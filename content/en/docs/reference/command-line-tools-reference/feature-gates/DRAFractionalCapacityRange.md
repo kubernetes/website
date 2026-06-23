@@ -23,4 +23,4 @@ feature, which must also be enabled.
 In 1.37, the feature gate is enabled by default if the minimum compatibility version is 1.37 or later.
 
 For more information, see
-[Fractional capacity range](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#fractional-capacity-range).
+[Fractional capacity range](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#fractional-capacity-range).
