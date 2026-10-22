@@ -141,22 +141,32 @@ Consider a container configured with `restartPolicy: NotRequired` for CPU and `r
 * If only memory resources are changed, the container is restarted.
 * If *both* CPU and memory resources are changed simultaneously, the container is restarted (due to the memory policy).
 
-## Resizing memory-backed emptyDir volumes
+## Resizing memory-backed emptyDir volumes {#resizing-memory-backed-emptydir-volumes}
 
 {{< feature-state feature_gate_name="InPlacePodVerticalScalingMemoryBackedVolumes" >}}
 
-When the `InPlacePodVerticalScalingMemoryBackedVolumes` feature gate is enabled, the Pod `/resize` subresource supports updating the `sizeLimit` of memory-backed (`medium: Memory`) `emptyDir` volumes on running Pods without restarting containers or recreating the Pod.
+When the `InPlacePodVerticalScalingMemoryBackedVolumes` feature gate is enabled, the Pod `/resize` subresource supports dynamically adding, modifying, or removing the `sizeLimit` of existing memory-backed (`medium: Memory`) `emptyDir` volumes on running Pods without restarting containers or recreating the Pod. Container `resizePolicy` settings do not apply to volume resizes; updating `sizeLimit` alone never restarts containers.
 
-When a volume's `sizeLimit` is updated via the `/resize` subresource, the Kubelet dynamically updates the underlying `tmpfs` mount without container disruption while safely preventing out-of-memory errors or false-positive eviction triggers.
-
-To resize a memory-backed `emptyDir` volume, update `spec.volumes[].emptyDir.sizeLimit` targeting the Pod's `resize` subresource:
+To set or update the `sizeLimit` of a memory-backed `emptyDir` volume, patch `spec.volumes[].emptyDir.sizeLimit` targeting the Pod's `resize` subresource:
 
 ```shell
 kubectl patch pod <pod-name> --subresource resize --patch \
   '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":"200Mi"}}]}}'
 ```
 
-You can monitor the resize progress using the Pod's status conditions (`PodResizePending` and `PodResizeInProgress`). Once completed, you can verify the actual volume capacity inside the running container (for example, using `kubectl exec` to run `df -h`).
+To remove an existing `sizeLimit` so the volume capacity falls back to the Pod's memory limit (or node allocatable memory if Pod limits are unset), set `sizeLimit` to `null`:
+
+```shell
+kubectl patch pod <pod-name> --subresource resize --patch \
+  '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":null}}]}}'
+```
+
+Key behaviors when resizing memory-backed `emptyDir` volumes:
+
+* **Effective capacity:** A memory-backed `emptyDir` volume is capped at the smallest of its `sizeLimit` (if set), the Pod's memory limit (if set), and the node's allocatable memory. If `sizeLimit` is unset or larger than the Pod's memory limit, the volume capacity adjusts automatically when you resize container or Pod memory limits. See [Considerations for memory backed `emptyDir` volumes](/docs/concepts/configuration/manage-resources-containers/#memory-backed-emptydir) for memory accounting details.
+* **Decreasing `sizeLimit`:** If you decrease `sizeLimit` below the amount of data currently stored in the volume, the existing mount and files remain intact without restarting containers. The kubelet keeps the resize in progress with `reason: Error` on the `PodResizeInProgress` condition, emits a `ResizeError` event, and continues to retry until volume usage drops below the requested limit or you specify a new `sizeLimit`.
+
+You can monitor resize progress using the Pod's `PodResizePending` and `PodResizeInProgress` conditions and Pod events, and verify the active volume capacity inside a running container (for example, `kubectl exec <pod-name> -- df -h /cache`).
 
 ## Limitations
 
@@ -198,7 +208,7 @@ to a race condition where memory usage may spike right after the check is perfor
   unless the `resizePolicy` for memory is `RestartContainer`.
   If the `WorkloadControlledSwap` feature gate is enabled, most of these resizes are allowed; see
   [resize swap limits in place](/docs/concepts/cluster-administration/swap-memory-management/#resize-swap-limits).
-* **Memory-Backed Volume Resizing:** Resizing memory-backed (`medium: Memory`) `emptyDir` volumes in-place requires nodes running cgroup v2. On cgroup v1 nodes, in-place volume resize requests are rejected as infeasible. Disk-backed `emptyDir` volumes and persistent volumes cannot be resized via the Pod `/resize` subresource.
+* **Memory-Backed Volume Resizing:** Resizing memory-backed (`medium: Memory`) `emptyDir` volumes in-place requires nodes running cgroup v2; on cgroup v1 nodes, volume resize requests are rejected with `PodResizePending` (`reason: Infeasible`). Only the `sizeLimit` of existing `medium: Memory` `emptyDir` volumes can be added, modified, or removed via `/resize`; adding, removing, renaming, or reordering volume entries in `spec.volumes`, resizing static Pods, and resizing disk-backed `emptyDir` or persistent volumes via `/resize` are not supported.
 
 These restrictions might be relaxed in future Kubernetes versions.
 
