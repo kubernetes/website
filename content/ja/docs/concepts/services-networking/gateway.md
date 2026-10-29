@@ -27,13 +27,16 @@ Gateway APIのデザインとアーキテクチャは次の原則から成りま
 
 ## リソースモデル
 
-Gateway APIには3つの安定版のAPIの種類があります:
+Gateway APIには4つの安定版のAPIの種類があります:
 
 * __GatewayClass:__ 共通の設定を持ち、クラスを実装するコントローラーによって管理されたゲートウェイの集合を定義します。
 
 * __Gateway:__ クラウドロードバランサーなどのトラフィックを処理するインフラストラクチャのインスタンスを定義します。
 
 * __HTTPRoute:__ Gatewayリスナーからバックエンドのネットワークエンドポイントへのトラフィックのマッピングに関する、HTTP固有のルールを定義します。
+これらのエンドポイントは多くの場合、{{<glossary_tooltip text="Service" term_id="service">}}で表されます。
+
+* __GRPCRoute:__ Gatewayリスナーからバックエンドのネットワークエンドポイントへのトラフィックのマッピングに関する、gRPC固有のルールを定義します。
 これらのエンドポイントは多くの場合、{{<glossary_tooltip text="Service" term_id="service">}}で表されます。
 
 Gateway APIは、組織のロール指向の性質をサポートするために、相互に依存関係を持つ異なるAPIの種類によって構成されます。
@@ -73,19 +76,24 @@ Gatewayはトラフィックを処理するインフラストラクチャのイ�
 これは、Serviceのようなバックエンドに対して、フィルタリング、分散、分割などのようなトラフィック処理のために使用されるネットワークエンドポイントを定義します。
 例えばGatewayは、HTTPトラフィックを受け付けるために構成された、クラウドロードバランサーやクラスター内のプロキシサーバーを表す場合があります。
 
-最小のGatewayリソースの例:
+典型的なGatewayリソースの例:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: example-gateway
+  namespace: example-namespace
 spec:
   gatewayClassName: example-class
   listeners:
   - name: http
     protocol: HTTP
     port: 80
+    hostname: "www.example.com"
+    allowedRoutes:
+      namespaces:
+        from: Same
 ```
 
 この例では、トラフィックを処理するインフラストラクチャのインスタンスは、80番ポートでHTTPトラフィックをリッスンするようにプログラムされています。
@@ -93,15 +101,22 @@ spec:
 このアドレスは、ルートで定義されたバックエンドのネットワークエンドポイントのトラフィックを処理するためのネットワークエンドポイントとして使用されます。
 
 このAPIの種類の完全な定義については、[Gateway](https://gateway-api.sigs.k8s.io/references/spec/#gateway.networking.k8s.io/v1.Gateway)のリファレンスを参照してください。
+HTTPS/TLSリスナーの構成に関するガイダンスについては、[Gateway API TLS Guide](https://gateway-api.sigs.k8s.io/guides/tls/)を参照してください。
+
+{{< note >}}
+デフォルトでは、Gatewayは同じ名前空間からのルートのみを受け入れます。
+名前空間をまたぐルートを受け入れるためには、`allowedRoutes`を設定する必要があります。
+{{< /note >}}
+
 
 ### HTTPRoute {#api-kind-httproute}
 
 HTTPRouteの種類は、Gatewayリスナーからバックエンドのネットワークエンドポイントに対するHTTPリクエストのルーティングの振る舞いを指定します。
-Serviceバックエンドに対して、実装はバックエンドのネットワークエンドポイントをService IPまたはServiceの背後のエンドポイントとして表すことができます。
+Serviceバックエンドに対して、実装はバックエンドのネットワークエンドポイントをService IPまたはServiceの背後のEndpointSliceとして表すことができます。
 基盤となるGatewayの実装に適用される設定はHTTPRouteによって表されます。
 例えば、新しいHTTPRouteを定義することにより、クラウドロードバランサーやクラスター内のプロキシサーバーの追加のトラフィックルートを構成する場合があります。
 
-最小のHTTPRouteの例:
+典型的なHTTPRouteの例:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -127,6 +142,64 @@ spec:
 
 このAPIの種類の完全な定義については、[HTTPRoute](https://gateway-api.sigs.k8s.io/references/spec/#gateway.networking.k8s.io/v1.HTTPRoute)のリファレンスを参照してください。
 
+### GRPCRoute {#api-kind-grpcroute}
+
+GRPCRouteの種類は、Gatewayリスナーからバックエンドのネットワークエンドポイントに対するgRPCリクエストのルーティングの振る舞いを指定します。
+Serviceバックエンドに対して、実装はバックエンドのネットワークエンドポイントをService IPまたはServiceの背後のEndpointSliceとして表すことができます。
+基盤となるGatewayの実装に適用される設定はGRPCRouteによって表されます。
+例えば、新しいGRPCRouteを定義することにより、クラウドロードバランサーやクラスター内のプロキシサーバーの追加のトラフィックルートを構成する場合があります。
+
+GRPCRouteをサポートするGatewayは、HTTP/1からの初期アップグレードを行うことなく、HTTP/2をサポートする必要があります。
+そのため、gRPCトラフィックが適切に流れることが保証されます。
+
+典型的なGRPCRouteの例:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: example-grpcroute
+spec:
+  parentRefs:
+  - name: example-gateway
+  hostnames:
+  - "svc.example.com"
+  rules:
+  - backendRefs:
+    - name: example-svc
+      port: 50051
+```
+
+この例では、Host:ヘッダーに`svc.example.com`が設定されたgRPCトラフィックが、`example-gateway`という名前のGatewayから、`50051`番ポート上の`example-svc`という名前のServiceにルーティングされます。
+
+GRPCRouteを使うと、以下の例のように特定のgRPCサービスにマッチさせることができます：
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: example-grpcroute
+spec:
+  parentRefs:
+  - name: example-gateway
+  hostnames:
+  - "svc.example.com"
+  rules:
+  - matches:
+    - method:
+        service: com.example
+        method: Login
+    backendRefs:
+    - name: foo-svc
+      port: 50051
+```
+
+このケースでは、GRPCRouteはsvc.example.comへのいかなるトラフィックにもマッチし、正しいバックエンドにトラフィックをフォワードするためにルーティング規則を適用します。
+指定されているマッチは1つだけなので、com.example.User.Loginメソッドへのリクエストのみがsvc.example.comにフォワードされます。
+このルートでは、他のいかなるメソッドのRPCもマッチしません。
+
+このAPIの種類の完全な定義については、[GRPCRoute](https://gateway-api.sigs.k8s.io/references/spec/#grpcroute)のリファレンスを参照してください。
+
 ## リクエストフロー
 
 以下は、GatewayとHTTPRouteを使用してHTTPトラフィックをServiceにルーティングする簡単な例です:
@@ -147,7 +220,7 @@ spec:
 Gateway APIは幅広い機能をカバーし、広く実装されています。
 この組み合わせは、APIがどこで使われても一貫した体験を提供することを保証するために、明確な適合性の定義とテストを必要とします。
 
-リリースチャンネル、サポートレベル、そして適合テストの実行などの詳細を理解するためには、[適合性](https://gateway-api.sigs.k8s.io/concepts/conformance/)のドキュメントを参照してください。
+リリースチャンネル、サポートレベル、そして適合テストの実行などの詳細を理解するためには、[適合性](https://gateway-api.sigs.k8s.io/docs/concepts/conformance/)のドキュメントを参照してください。
 
 ## Ingressからの移行
 
@@ -167,4 +240,4 @@ Gateway API CRDを[インストール](https://gateway-api.sigs.k8s.io/guides/#i
 選択した実装のドキュメントを必ず確認し、注意点を理解するようにしてください。
 {{< /note >}}
 
-すべてのGateway API種別の追加の詳細については[API仕様](https://gateway-api.sigs.k8s.io/reference/spec/)を参照してください。
+すべてのGateway API種別の追加の詳細については[API仕様](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/)を参照してください。
