@@ -1,7 +1,7 @@
 ---
 title: Deployment
 id: deployment
-full_link: /ja/docs/concepts/workloads/controllers/deployment/
+full_link: /docs/concepts/workloads/controllers/deployment/
 short_description: >
   クラスター上の複製されたアプリケーションを管理します。
 

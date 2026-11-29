@@ -1,7 +1,7 @@
 ---
 title: ボリュームの動的プロビジョニング
 id: dynamicvolumeprovisioning
-full_link: /ja/docs/concepts/storage/dynamic-provisioning
+full_link: /docs/concepts/storage/dynamic-provisioning
 short_description: >
  ユーザーがストレージボリュームの自動作成をリクエストできるようにします。
 

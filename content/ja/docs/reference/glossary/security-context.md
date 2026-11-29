@@ -1,7 +1,7 @@
 ---
 title: Security Context
 id: security-context
-full_link: /ja/docs/tasks/configure-pod-container/security-context/
+full_link: /docs/tasks/configure-pod-container/security-context/
 short_description: >
   `securityContext`フィールドは、Podまたはコンテナの権限とアクセス制御の設定を定義します。
 

@@ -6,7 +6,7 @@ weight: 110
 
 <!-- overview -->
 
-[Ingress](/ja/docs/concepts/services-networking/ingress/)とは、クラスター内のServiceに外部からのアクセスを許可するルールを定義するAPIオブジェクトです。[Ingressコントローラー](/ja/docs/concepts/services-networking/ingress-controllers/)はIngress内に設定されたルールを満たすように動作します。
+[Ingress](/docs/concepts/services-networking/ingress/)とは、クラスター内のServiceに外部からのアクセスを許可するルールを定義するAPIオブジェクトです。[Ingressコントローラー](/docs/concepts/services-networking/ingress-controllers/)はIngress内に設定されたルールを満たすように動作します。
 
 このページでは、簡単なIngressをセットアップして、HTTPのURIに応じてwebまたはweb2というServiceにリクエストをルーティングする方法を説明します。
 
@@ -280,6 +280,6 @@ weight: 110
 
 ## {{% heading "whatsnext" %}}
 
-* [Ingress](/ja/docs/concepts/services-networking/ingress/)についてさらに学ぶ。
-* [Ingressコントローラー](/ja/docs/concepts/services-networking/ingress-controllers/)についてさらに学ぶ。
-* [Service](/ja/docs/concepts/services-networking/service/)についてさらに学ぶ。
+* [Ingress](/docs/concepts/services-networking/ingress/)についてさらに学ぶ。
+* [Ingressコントローラー](/docs/concepts/services-networking/ingress-controllers/)についてさらに学ぶ。
+* [Service](/docs/concepts/services-networking/service/)についてさらに学ぶ。

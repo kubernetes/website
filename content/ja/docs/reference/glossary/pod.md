@@ -1,7 +1,7 @@
 ---
 title: Pod
 id: pod
-full_link: /ja/docs/concepts/workloads/pods/
+full_link: /docs/concepts/workloads/pods/
 short_description: >
   一番小さく一番シンプルな Kubernetes のオブジェクト。Pod とはクラスターで動作しているいくつかのコンテナのまとまりです。
 

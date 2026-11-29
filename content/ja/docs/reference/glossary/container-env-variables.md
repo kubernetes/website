@@ -1,7 +1,7 @@
 ---
 title: コンテナ環境変数
 id: container-env-variables
-full_link: /ja/docs/concepts/containers/container-environment/
+full_link: /docs/concepts/containers/container-environment/
 short_description: >
   コンテナ環境変数は、Pod内で実行されているコンテナに関する有用な情報を提供する`name=value`のペアです。
 

@@ -1,7 +1,7 @@
 ---
 title: Kubectl
 id: kubectl
-full_link: /ja/docs/reference/kubectl/
+full_link: /docs/reference/kubectl/
 short_description: >
   Kubernetesクラスターと通信するためのコマンドラインツールです。
 

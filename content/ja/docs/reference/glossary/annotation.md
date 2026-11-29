@@ -1,7 +1,7 @@
 ---
 title: アノテーション
 id: annotation
-full_link: /ja/docs/concepts/overview/working-with-objects/annotations
+full_link: /docs/concepts/overview/working-with-objects/annotations
 short_description: >
   任意の非識別メタデータをオブジェクトにアタッチするために使用されるキーと値のペア。
 aka: 

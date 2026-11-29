@@ -1,7 +1,7 @@
 ---
 title: 名前(Name)
 id: name
-full_link: /ja/docs/concepts/overview/working-with-objects/names
+full_link: /docs/concepts/overview/working-with-objects/names
 short_description: >
   クライアントから提供され、リソースURL内のオブジェクトを参照する文字列です。例えば`/api/v1/pods/何らかの名前`のようになります。
 

@@ -40,7 +40,7 @@ KEPは、Kubernetesプロジェクトにおけるすべての新機能および�
 **KG**: [各リリース](https://kubernetes.io/releases/release/#the-release-cycle)において、各SIGはそのリリースに含めたいと考えている機能をリリースチームに共有します。
 先ほど述べたとおり、これらの変更の前提となるのがKEPです。
 KEPは標準化された設計ドキュメントであり、すべての作成者がリリースサイクルの最初の数週間で記入し、承認されなければなりません。
-ほとんどの機能は、alpha、beta、最終的にはGAという[3つのフェーズを経て進行します](https://kubernetes.io/ja/docs/reference/command-line-tools-reference/feature-gates/#feature-stages)。
+ほとんどの機能は、alpha、beta、最終的にはGAという[3つのフェーズを経て進行します](/docs/reference/command-line-tools-reference/feature-gates/#feature-stages)。
 そのため、機能を承認するということは、SIGにとって大きな責任を伴う決定となります。
 
 KEPは、ある機能に関する唯一の信頼できる情報源としての役割があります。

@@ -1,7 +1,7 @@
 ---
 title: Horizontal Pod Autoscaler
 id: horizontal-pod-autoscaler
-full_link: /ja/docs/tasks/run-application/horizontal-pod-autoscale/
+full_link: /docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/
 short_description: >
   水平Pod自動スケーラーは、ターゲットCPU使用率またはカスタムメトリクスターゲットに基づいて、Podのレプリカ数をスケーリングするAPIリソースです。
 

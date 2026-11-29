@@ -1,7 +1,7 @@
 ---
 title: ファイナライザー
 id: finalizer
-full_link: /ja/docs/concepts/overview/working-with-objects/finalizers/
+full_link: /docs/concepts/overview/working-with-objects/finalizers/
 short_description: >
   削除対象としてマークされたオブジェクトを完全に削除する前に、特定の条件が満たされるまでKubernetesを待機させるための名前空間付きのキーです。
 

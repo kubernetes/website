@@ -12,7 +12,7 @@ CRIは、クラスターコンポーネントを再コンパイルすること�
 
 kubeletとContainerRuntime間の通信のメインプロトコルです。
 
-Kubernetes Container Runtime Interface(CRI)は、[クラスターコンポーネント](/ja/docs/concepts/overview/components/#node-components){{< glossary_tooltip text="kubelet" term_id="kubelet" >}}と{{<glossary_tooltip text="container runtime" term_id="container-runtime">}}間の通信用のメイン[gRPC](/ja/docs/concepts/overview/components/#node-components)プロトコルを定義します。
+Kubernetes Container Runtime Interface(CRI)は、[クラスターコンポーネント](/docs/concepts/overview/components/#node-components){{< glossary_tooltip text="kubelet" term_id="kubelet" >}}と{{<glossary_tooltip text="container runtime" term_id="container-runtime">}}間の通信用のメイン[gRPC](/docs/concepts/overview/components/#node-components)プロトコルを定義します。
 
 <!-- body -->
 
@@ -20,7 +20,7 @@ Kubernetes Container Runtime Interface(CRI)は、[クラスターコンポーネ
 
 {{< feature-state for_k8s_version="v1.23" state="stable" >}}
 
-kubeletは、gRPCを介してコンテナランタイムに接続するときにクライアントとして機能します。ランタイムおよびイメージサービスエンドポイントは、コンテナランタイムで使用可能である必要があります。コンテナランタイムは、`--image-service-endpoint`[コマンドラインフラグ](/ja/docs/reference/command-line-tools-reference/kubelet)を使用して、kubelet内で個別に設定できます。
+kubeletは、gRPCを介してコンテナランタイムに接続するときにクライアントとして機能します。ランタイムおよびイメージサービスエンドポイントは、コンテナランタイムで使用可能である必要があります。コンテナランタイムは、`--image-service-endpoint`[コマンドラインフラグ](/docs/reference/command-line-tools-reference/kubelet)を使用して、kubelet内で個別に設定できます。
 
 Kubernetes v{{< skew currentVersion >}}の場合、kubeletはCRI `v1`の使用を優先します。
 コンテナランタイムがCRIの`v1`をサポートしていない場合、kubeletはサポートされている古いバージョンのネゴシエーションを試みます。
