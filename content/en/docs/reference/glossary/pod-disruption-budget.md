@@ -1,7 +1,7 @@
 ---
 id: pod-disruption-budget
 title: Pod Disruption Budget
-full-link: /docs/concepts/workloads/pods/disruptions/
+full_link: /docs/concepts/workloads/pods/disruptions/
 short_description: >
  An object that limits the number of Pods of a replicated application that are down simultaneously from voluntary disruptions.
 
