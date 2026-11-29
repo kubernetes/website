@@ -1151,9 +1151,12 @@ revision before creating its Pods. This supports explicit scheduling intent
 such as [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/),
 topology co-location, and disruption behavior.
 
-This feature requires the `GenericWorkload` feature gate. Topology co-location
-additionally requires the `TopologyAwareWorkloadScheduling` feature gate, and
-shared resource claims require the `DRAWorkloadResourceClaims` feature gate.
+This feature requires the `WorkloadWithDeployment` and `GenericWorkload`
+feature gates and the `scheduling.k8s.io/v1beta1`
+{{< glossary_tooltip text="API group" term_id="api-group" >}} to be enabled.
+Topology co-location additionally requires the
+`TopologyAwareWorkloadScheduling` feature gate, and shared resource claims
+require the `DRAWorkloadResourceClaims` feature gate.
 
 When `.spec.scheduling` is omitted, the controllers do not create Workload or
 PodGroup objects, and the Deployment uses standard pod-by-pod scheduling.
