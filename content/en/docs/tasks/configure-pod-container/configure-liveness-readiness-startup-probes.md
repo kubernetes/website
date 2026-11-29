@@ -39,8 +39,10 @@ When the kubelet starts or restarts, each probe worker also waits a **random**
 delay of up to one `periodSeconds` before its first probe run. That stagger is
 separate from `initialDelaySeconds` and avoids many probes firing at once after
 kubelet comes up.
-{{< /note >}} To perform a probe, the
-kubelet executes the command `cat /tmp/healthy` in the target container. If the
+{{< /note >}}
+
+To perform a probe, the kubelet executes the command `cat /tmp/healthy` in the
+target container. If the
 command succeeds, it returns 0, and the kubelet considers the container to be alive and
 healthy. If the command returns a non-zero value, the kubelet kills the container
 and restarts it.
