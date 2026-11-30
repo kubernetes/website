@@ -191,15 +191,15 @@ before each Pod of the group is filtered and scored:
    by earlier Pods of the same group (for example, the remaining nodes of a multi-node victim group
    with the `all` disruption mode).
 2. Other nodes are ordered by preemption cost: fewer PodDisruptionBudget violations first,
-   then lower-priority victims and fewer of them,
-   and finally less important victim types (standalone Pods before PodGroups,
+   lower-priority victims first, then fewer of them at each priority level,
+   and finally less important victim types (individual Pods before PodGroups with mode `all`,
    PodGroups before CompositePodGroups, smaller groups before larger ones).
 3. Score plugins only break ties between feasible nodes within the best available rank.
 4. Once a Pod of the group is tentatively placed on a node, the victims on that node are marked as condemned,
    so the remaining Pods of the group see updated ranks.
 
-In a benchmark used during development, where a high-priority PodGroup needed half of a 1,000-node cluster,
-this reduced the number of evicted Pods from 600 to 100, which is the minimum needed to fit the group.
+As a result, the scheduler packs the preemptor onto free nodes and already-disrupted victim groups first,
+minimizing unnecessary evictions across the rest of the cluster.
 To track condemned victims, `DefaultPreemption` now also implements the `Reserve` extension point,
 which is enabled by default when the `GenericWorkload` feature gate is enabled.
 
@@ -210,8 +210,10 @@ gated by the separate Alpha `PodGroupPreemptionPolicy` feature gate.
 In v1.38 that feature gate is removed, and the field is part of the Beta API,
 gated by `GenericWorkload` (and by `CompositePodGroup` for CompositePodGroups).
 
-The field works like `preemptionPolicy` on Pods: if you omit it,
-the priority admission controller fills it in from the group's PriorityClass.
+The field works like `preemptionPolicy` on Pods: when a PodGroup or
+CompositePodGroup is created and the field is omitted,
+the priority admission controller fills it in from the group's PriorityClass
+or from the global default class.
 It is authoritative for the whole group.
 A PodGroup with `preemptionPolicy: Never` never triggers workload-aware preemption,
 and every Pod in the group must use the same policy as the group:
@@ -247,6 +249,22 @@ PodGroups created in v1.37 without `preemptionPolicy` keep working:
 for them, the scheduler falls back to the previous behavior,
 which requires all Pods in the group to share the same `preemptionPolicy` and uses it for the group.
 
+### Metrics
+
+Workload-aware preemption metrics now tell PodGroup and CompositePodGroup
+preemptors apart, and report what kind of victims were evicted:
+
+* `scheduler_workload_preemption_attempts_total` and `scheduler_workload_preemption_victims`
+  have a new `preemptor` label (`podgroup` or `compositepodgroup`).
+* `scheduler_preemption_evaluation_duration_seconds` now reports CompositePodGroup preemptors
+  as `compositepodgroup`.
+* `scheduler_preemption_workload_disruptions` has a new `victim` label. A disruption is either
+  a whole group evicted with the `all` disruption mode (`victim` is `podgroup` or
+  `compositepodgroup`, the type of its topmost `all` group), or a single Pod evicted on
+  its own (`victim="pod"`).
+* `scheduler_framework_extension_point_duration_seconds` reports the time spent ranking
+  nodes during preemption under `extension_point="RankNodes"`.
+
 **Other improvements:**
 
 * The `all` disruption mode now requires the `gang` scheduling policy:
@@ -254,14 +272,11 @@ which requires all Pods in the group to share the same `preemptionPolicy` and us
   that combine `all` with the `basic` policy. Existing objects can still be updated.
 * When choosing victims, Pods of groups with the `single` disruption mode now rank as individual Pods,
   instead of above standalone Pods of the same priority.
-* Nominations are cleaned up more reliably: the scheduler clears stale `nominatedNodeName` values
-  of PodGroup Pods that failed or were left unplaced, and clears the nominations of lower-priority Pods
-  on every node nominated for a preempting PodGroup.
+* Fixed nomination handling for PodGroups: stale `nominatedNodeName` values of failed or
+  unplaced PodGroup Pods are cleared, and so are the nominations of lower-priority
+  Pods on the nodes nominated for a preempting PodGroup.
 * At startup, `kube-scheduler` logs an error for every enabled `PostFilter` plugin
   that is not also enabled at `PodGroupPostFilter`, because such plugins never run for Pods of a PodGroup.
-* Preemption metrics now distinguish PodGroup and CompositePodGroup preemptors,
-  and `scheduler_preemption_workload_disruptions` has a new `victim` label
-  (`pod`, `podgroup` or `compositepodgroup`).
 
 **Upgrading from v1.37:**
 
@@ -273,6 +288,7 @@ which requires all Pods in the group to share the same `preemptionPolicy` and us
   the `all` disruption mode with the `basic` scheduling policy.
 * If a custom `KubeSchedulerConfiguration` disables `DefaultPreemption` at the `Reserve` extension point,
   workload-aware preemption falls back to unranked node selection.
+* Adapt dashboards to reflect changes in workload-aware preemption meetrics.
 
 ## Topology-aware scheduling {#topology-aware-scheduling}
 
