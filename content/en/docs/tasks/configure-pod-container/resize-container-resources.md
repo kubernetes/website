@@ -58,7 +58,7 @@ The `kubectl` client version must be at least v1.32 to use the `--subresource=re
 
 ## Pod resize status
 
-Kubernetes updates the Pod's status conditions to indicate the state of a resize request:
+The kubelet and `kube-scheduler` update the Pod's status conditions to indicate the state of a resize request:
 
 * `type: PodResizePending`: The Kubelet cannot immediately grant the request.
   The `message` field provides an explanation of why.
@@ -75,9 +75,10 @@ Kubernetes updates the Pod's status conditions to indicate the state of a resize
   `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
   `kube-scheduler` sets this condition to `True` once it has completed feasibility
   evaluation (and any required preemption) for a `Deferred` resize. Rather than
-  transitioning to `False`, this condition is removed by the Kubelet once it
-  actuates the resize, the resize is reverted, or the Kubelet re-evaluates the
-  resize and finds that node resources are still insufficient.
+  transitioning to `False`, this condition is removed by the kubelet once it
+  accepts the resize (setting `PodResizeInProgress`), the resize is reverted, or
+  the kubelet re-evaluates the resize and finds that node resources are still
+  insufficient.
 
 ### How deferred resizes are retried and preempted
 
@@ -93,11 +94,14 @@ have `SchedulerEvaluationCompleted` set).
 If a node lacks sufficient capacity to fulfill a higher-priority Pod's resize
 request, the scheduler can preempt (evict) lower-priority pods on that node
 to free up the required CPU or memory capacity, emitting `FailedScheduling`
-warning events if preemption is disabled on the node or cannot free sufficient
-resources. Once preempted victims finish terminating and the resize fits,
-`kube-scheduler` sets `SchedulerEvaluationCompleted` (`reason: DeferredPodResize`);
-if another workload consumes the freed space before actuation, the kubelet clears
-`SchedulerEvaluationCompleted` so the scheduler re-evaluates the Pod.
+warning events while preemption is in progress or if preemption is disabled on
+the node or cannot free sufficient resources. Once preempted victims finish
+terminating and the resize fits, `kube-scheduler` sets
+`SchedulerEvaluationCompleted` (`reason: DeferredPodResize`); the kubelet can
+accept the resize as soon as node capacity is available without waiting for this
+condition, and if another workload consumes the freed space before acceptance,
+the kubelet clears `SchedulerEvaluationCompleted` so `kube-scheduler` re-evaluates
+the Pod.
 For more details, see
 [Preemption for in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
 {{< /note >}}

@@ -205,6 +205,17 @@ extension points:
   gate is enabled. It tracks victims condemned during workload-aware preemption
   to guide victim-aware node ranking.
   {{< /note >}}
+- `DeferredPodScheduling`: Evaluates deferred
+  [in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize)
+  requests on their assigned node, enforces node-level resize preemption
+  policies (`spec.podPreemptionPolicy.disableResizePreemption`), and sets the
+  `SchedulerEvaluationCompleted` Pod condition once evaluation completes without
+  re-binding the Pod. Requires the
+  `InPlacePodVerticalScalingSchedulerPreemption` feature gate (enabled by
+  default). Disabling this plugin in a scheduling profile at `filter` or `bind`
+  opts that profile out of evaluating deferred Pod resizes and logs an
+  informational message at `kube-scheduler` startup.
+  Extension points: `preFilter`, `filter`, `bind`.
 - `TopologyPlacementGenerator`: Provides the default placement generation mechanism for PodGroup's topology
   constraints.
   Extension points: `placementGenerate`.
