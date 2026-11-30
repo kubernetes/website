@@ -14,5 +14,18 @@ tags:
 
 <!--more--> 
 
-RBAC은 퍼미션(permission) 규칙을 포함하는 *역할* 과 역할에 정의된 퍼미션을 사용자 집합에 부여하는 *역할 바인딩* 을 이용한다.
+RBAC은 네 가지 종류의 쿠버네티스 오브젝트를 사용한다.
 
+Role
+: 특정 네임스페이스 안에서의 퍼미션(permission) 규칙을 정의한다.
+
+ClusterRole
+: 클러스터 전체에 대한 퍼미션 규칙을 정의한다.
+
+RoleBinding
+: 역할에 정의된 퍼미션을 특정 네임스페이스 안의 사용자 집합에 부여한다.
+
+ClusterRoleBinding
+: 역할에 정의된 퍼미션을 클러스터 전체에 걸쳐 사용자 집합에 부여한다.
+
+더 자세한 정보는 [RBAC](/docs/reference/access-authn-authz/rbac/) 문서를 참고한다.
