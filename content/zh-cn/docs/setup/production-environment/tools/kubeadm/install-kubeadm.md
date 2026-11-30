@@ -261,13 +261,13 @@ for more information.
 
 {{< note >}}
 <!--
-Docker Engine does not implement the [CRI](/docs/concepts/architecture/cri/)
+Docker Engine does not implement the [CRI](/docs/concepts/containers/cri/)
 which is a requirement for a container runtime to work with Kubernetes.
 For that reason, an additional service [cri-dockerd](https://mirantis.github.io/cri-dockerd/)
 has to be installed. cri-dockerd is a project based on the legacy built-in
 Docker Engine support that was [removed](/dockershim) from the kubelet in version 1.24.
 -->
-Docker Engine 没有实现 [CRI](/zh-cn/docs/concepts/architecture/cri/)，
+Docker Engine 没有实现 [CRI](/zh-cn/docs/concepts/containers/cri/)，
 而这是容器运行时在 Kubernetes 中工作所需要的。
 为此，必须安装一个额外的服务 [cri-dockerd](https://mirantis.github.io/cri-dockerd/)。
 cri-dockerd 是一个基于传统的内置 Docker 引擎支持的项目，
@@ -372,7 +372,7 @@ This is because kubeadm and Kubernetes require
 <!--
 For more information on version skews, see:
 
-* Kubernetes [version and version-skew policy](/docs/setup/release/version-skew-policy/)
+* Kubernetes [version and version-skew policy](/releases/version-skew-policy/)
 * Kubeadm-specific [version skew policy](/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/#version-skew-policy)
 -->
 关于版本偏差的更多信息，请参阅以下文档：
@@ -535,9 +535,9 @@ exist by default, and it should be created before the curl command.
 <!--
 2. Add the Kubernetes `yum` repository. The `exclude` parameter in the
    repository definition ensures that the packages related to Kubernetes are
-   not upgraded upon running `yum update` as there's a special procedure that
+   not upgraded upon running a normal `dnf update` as there's a special procedure that
    must be followed for upgrading Kubernetes. Please note that this repository
-   have packages only for Kubernetes {{< skew currentVersion >}}; for other
+   has packages only for Kubernetes {{< skew currentVersion >}}; for other
    Kubernetes minor versions, you need to change the Kubernetes minor version
    in the URL to match your desired minor version (you should also check that
    you are reading the documentation for the version of Kubernetes that you
@@ -557,7 +557,7 @@ exist by default, and it should be created before the curl command.
    ```
 -->
 2. 添加 Kubernetes 的 `yum` 仓库。在仓库定义中的 `exclude` 参数确保了与
-   Kubernetes 相关的软件包在运行 `yum update` 时不会升级，因为升级
+   Kubernetes 相关的软件包在运行正常 `dnf update` 时不会升级，因为升级
    Kubernetes 需要遵循特定的过程。请注意，此仓库仅包含适用于
    Kubernetes {{< skew currentVersion >}} 的软件包；
    对于其他 Kubernetes 次要版本，则需要更改 URL 中的 Kubernetes 次要版本以匹配你所需的次要版本
@@ -577,14 +577,34 @@ exist by default, and it should be created before the curl command.
    ```
 
 <!--
-3. Install kubelet, kubeadm and kubectl, and enable kubelet to ensure it's automatically started on startup:
+3. Install kubelet, kubeadm and kubectl:
 -->
-3. 安装 kubelet、kubeadm 和 kubectl，并启用 kubelet
-   以确保它在启动时自动启动:
+3. 安装 kubelet、kubeadm 和 kubectl
+
+   <!--
+   For systems with DNF4 (Fedora < 41, RHEL/CentOS < 10)
+   -->
+   对于使用 DNF4 的系统（Fedora < 41、RHEL/CentOS < 10）：
+  
+   ```shell
+   sudo dnf install -y kubelet kubeadm kubectl --disableexcludes=kubernetes
+   ```
+   <!--
+   For Fedora systems with DNF5:
+   -->
+   对于使用 DNF5 的 Fedora 系统：
 
    ```shell
-   sudo yum install -y kubelet kubeadm kubectl --disableexcludes=kubernetes
-   sudo systemctl enable --now kubelet
+   sudo dnf install -y kubelet kubeadm kubectl --setopt=disable_excludes=kubernetes
+   ```
+
+   <!--
+   For RHEL/CentOS 10 and later, to avoid pulling in `iptables` as a dependency:
+   -->
+   对于 RHEL/CentOS 10 及更高版本，为避免拉取 `iptables` 作为依赖项：
+
+   ```shell
+   sudo dnf install -y kubelet kubeadm kubectl --setopt=disable_excludes=kubernetes --setopt=install_weak_deps=False
    ```
 
 {{% /tab %}}
