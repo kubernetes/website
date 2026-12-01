@@ -201,7 +201,7 @@ choco install minikube
 
 {{< note >}}
 
-Для использования опции `--vm-driver` с командой `minikube start` укажите имя установленного вами гипервизора в нижнем регистре в заполнителе `<driver_name>` команды ниже. Доступные драйверы перечислены в [документации minikube](https://minikube.sigs.k8s.io/docs/drivers/).
+Для использования опции `--vm-driver` с командой `minikube start` укажите имя установленного вами гипервизора в нижнем регистре в заполнителе `<driver_name>` команды ниже. Список поддерживаемых драйверов приведён в [документации Minikube](https://minikube.sigs.k8s.io/docs/drivers/).
 
 {{< /note >}}
 
