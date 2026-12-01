@@ -19,7 +19,7 @@ The `ContainerStopSignals` feature gate added in Kubernetes v1.33 adds stop sign
 
 ## Default behavior
 
-If a container has a stop signal defined in its lifecycle, the container runtime would use the signal defined in the lifecycle to kill the container, if the operating system also supports the specified signal. If there is no custom stop signal defined in the container lifecycle, the runtime will fallback to the stop signal defined in the container image. If there is no stop signal defined in the container image, the default stop signal of the container runtime would be used. The default signal is `SIGTERM` for both container and CRI-O
+If a container has a stop signal defined in its lifecycle, the container runtime would use the signal defined in the lifecycle to kill the container, if the operating system also supports the specified signal. If there is no custom stop signal defined in the container lifecycle, the runtime will fallback to the stop signal defined in the container image. If there is no stop signal defined in the container image, the default stop signal of the container runtime would be used. The default signal is `SIGTERM` for both container and CRI-O.
 
 ## How to use container stop signals?
 
