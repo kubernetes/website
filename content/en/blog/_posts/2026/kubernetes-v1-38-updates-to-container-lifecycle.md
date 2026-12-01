@@ -7,7 +7,7 @@ author: >
   Sreeram Venkitesh (DigitalOcean)
 ---
 
-The `StopSignal` lifecycle hook that lets you customize a container's stop signal is graduating to beta starting Kubernetes v1.38. Kubernetes v1.33 had introduced the new `StopSignal` lifecycle in the Pod API which allowed you to override the stop signal sent to containers when they are being terminated.
+The `StopSignal` lifecycle that lets you customize a container's stop signal is graduating to beta starting Kubernetes v1.38. Kubernetes v1.33 had introduced the new `StopSignal` lifecycle in the Pod API which allowed you to override the stop signal sent to containers when they are being terminated.
 
 This blog post goes into the details of this new feature and how you can use it.
 
