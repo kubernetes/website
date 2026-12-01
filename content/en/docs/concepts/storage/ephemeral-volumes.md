@@ -265,15 +265,14 @@ it to circumvent other policies.
 
 When the `DynamicNodeLocalEphemeralVolumes` feature gate is enabled, you can
 dynamically add and remove supported node-local ephemeral volumes (`emptyDir`,
-`configMap`, `secret`, `projected`, and `image`) in `.spec.volumes` and update
-`.spec.containers[*].volumeMounts` on a running Pod using the Pod `/dynamic`
-subresource, without recreating the Pod.
+`configMap`, `secret`, `projected`, and `image`) in `.spec.volumes` on a running
+Pod using the Pod `/dynamic` subresource, without recreating the Pod.
 
-Modifying `volumeMounts` on an existing container requires setting
-`dynamicVolumeMountPolicy.restartPolicy: RestartContainer` on that container so
-the kubelet restarts the container in-place to actuate the updated mounts. You
-can also mount newly added volumes into newly added ephemeral containers (or
-dynamically added containers when `DynamicContainers` is enabled). Host-level
+Existing containers' `volumeMounts` remain immutable. Dynamically added volumes
+can be mounted by newly added application containers (added via `/dynamic` when
+the `DynamicContainers` feature gate is also enabled) or newly created
+[ephemeral containers](/docs/concepts/workloads/pods/ephemeral-containers/), and
+removed from `.spec.volumes` once no remaining container mounts them. Host-level
 preparation and teardown progress for supported volumes is reported in
 `status.volumeStatuses[*].hostPhase` (`Pending`, `HostMounted`, `Unmounting`).
 

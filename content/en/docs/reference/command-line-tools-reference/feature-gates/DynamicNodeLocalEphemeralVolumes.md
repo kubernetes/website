@@ -11,6 +11,6 @@ stages:
     fromVersion: "1.38"
 ---
 Enables dynamically adding and removing node-local ephemeral volumes (`configMap`,
-`secret`, `projected`, `emptyDir`, and `image`) and container `volumeMounts` on
-running Pods via the Pod `/dynamic` subresource. For details, see
+`secret`, `projected`, `emptyDir`, and `image`) on running Pods via the Pod
+`/dynamic` subresource. For details, see
 [Dynamically Add and Remove Ephemeral Volumes](/docs/tasks/configure-pod-container/configure-dynamic-volumes/).
