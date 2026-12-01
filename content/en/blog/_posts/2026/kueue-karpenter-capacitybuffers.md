@@ -40,19 +40,21 @@ A CapacityBuffer asks an autoscaler to keep room in the cluster for a number of 
 The CapacityBuffer admission check uses it to make Kueue wait for capacity:
 
 1. Kueue reserves quota for the workload, as usual.
-2. Kueue creates a CapacityBuffer for the workload's Pods, and Karpenter adds the nodes they need.
-3. Once Karpenter reports that the buffer has room, Kueue admits the workload, and the job starts on that capacity.
-
-If the capacity does not arrive in time, the workload does not hold its quota forever.
-With a timeout configured, Kueue releases the quota so other workloads can use it, puts the workload back in the queue, and tries again later.
+2. Kueue creates a CapacityBuffer for the workload's Pods.
+3. Karpenter sees the CapacityBuffer and tries to make room for the Pods, adding nodes if needed.
+4. Once Karpenter reports that the buffer has room, Kueue admits the workload, and the job starts on that capacity.
+   If the capacity does not arrive before the configured timeout, Kueue releases the quota so other workloads can use it,
+   puts the workload back in the queue, and tries again later.
 
 The [CapacityBuffer admission check documentation](https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/) describes the details,
 such as which parts of a workload get a CapacityBuffer and the states the check goes through.
 
 ## Getting started
 
-You need Kueue v0.21 or later, with the alpha APIs installed and the `CapacityBufferACC` feature gate enabled,
-and Karpenter v1.14 or later, with its alpha `CapacityBuffer` feature gate enabled.
+You need Kueue v0.21 or later, with the alpha APIs installed and the `CapacityBufferACC` feature gate
+[enabled](https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/#enable-the-capacitybuffer-admission-check),
+and Karpenter v1.14 or later, with its alpha `CapacityBuffer`
+[feature gate](https://karpenter.sh/docs/reference/settings/#feature-gates) enabled.
 
 The setup is small. A CapacityBufferConfig says which resources need capacity first and how long to wait for it:
 
@@ -90,5 +92,7 @@ Upstream work on CapacityBuffers would improve the integration:
 
 The design is described in [KEP-5133](https://github.com/kubernetes-sigs/kueue/tree/main/keps/5133-capacity-buffer-support).
 If you try the feature, feedback is very welcome, whether it works well for you or you run into problems.
-You can share it in the [Kueue repository](https://github.com/kubernetes-sigs/kueue/issues)
-or in the [#wg-batch](https://kubernetes.slack.com/messages/wg-batch) channel on Kubernetes Slack.
+You can share it in the [Kueue](https://github.com/kubernetes-sigs/kueue/issues)
+or [Karpenter](https://github.com/kubernetes-sigs/karpenter/issues) repositories,
+or in the [#wg-batch](https://kubernetes.slack.com/messages/wg-batch)
+or [#karpenter](https://kubernetes.slack.com/archives/C02SFFZSA2K) channels on Kubernetes Slack.
