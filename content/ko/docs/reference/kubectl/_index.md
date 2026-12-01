@@ -5,7 +5,7 @@ weight: 110
 no_list: true
 card:
   name: reference
-  title: 명령줄 도구:ㅈ
+  title: kubectl 명령줄 도구
   weight: 20
 ---
 
