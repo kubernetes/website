@@ -103,12 +103,16 @@ in the Linux kernel documentation.
 
 Instead of installing a seccomp profile on every node, you can publish the
 profile to an OCI registry and reference it from the `seccompProfile` of a Pod
-or container by setting `type: OCI`. The `oci.ref` field must be a
-digest-pinned reference, such as
+or container by setting `type: OCI`. The `oci.ref` field must be a fully
+qualified reference that names the registry and is pinned by a `sha256`,
+`sha384` or `sha512` digest, such as
 `registry.example.com/profiles/app@sha256:<digest>`. Tags are not accepted, so
 the profile that a workload uses changes only when you change the reference.
 Before the kubelet starts the Pod, it asks the container runtime to pull the
-profile, using the same credentials as for the Pod's container images.
+profile, using the same credentials as for the Pod's container images. After
+the Pod has started, the kubelet pulls a container's profile again right before
+it creates that container, for example on a restart. If that pull fails, only
+that container waits, and the rest of the Pod keeps running.
 
 The container runtime merges the pulled profile with a base profile. A syscall
 is allowed only if both the pulled profile and the base allow it, so a profile
@@ -129,10 +133,24 @@ artifact, or its `artifactType` together with an empty config, to
 Kubernetes recommends; which formats a container runtime accepts is up to the
 runtime. Use the digest of the pushed artifact in `oci.ref`.
 
-The scheduler places Pods that use `type: OCI` only on nodes where the feature
-is enabled, and the kubelet rejects them if the node's container runtime does
-not support pulling seccomp profiles. Privileged containers cannot use
-`type: OCI`. While the feature is alpha, the `baseline` and `restricted`
+The scheduler places Pods that use `type: OCI` only on nodes whose kubelet has
+the `SecurityProfileOCI` feature gate enabled and whose container runtime
+supports pulling seccomp profiles. A Pod that skips the scheduler because it
+sets `nodeName` is rejected by a kubelet of v1.38 or later if the node cannot
+run it.
+
+{{< warning >}}
+A kubelet older than v1.38 does not know `type: OCI` and runs the containers
+without any seccomp profile, as `Unconfined`. The scheduler never places these
+Pods on such a node, but a Pod bound with `nodeName` still runs there. Enable the
+feature gate only once every kubelet in the cluster runs v1.38 or later.
+{{< /warning >}}
+
+Privileged containers cannot use `type: OCI`, whether the profile is set on the
+container or inherited from the Pod, because container runtimes do not apply
+seccomp profiles to privileged containers. This includes privileged ephemeral
+containers, such as the one that `kubectl debug --profile=sysadmin` adds. While
+the feature is alpha, the `baseline` and `restricted`
 [Pod Security Standards](/docs/concepts/security/pod-security-standards/)
 reject `type: OCI`.
 
