@@ -157,10 +157,16 @@ kernel on behalf of some more-privileged process.)
 
 ### Restricting network access
 
-The [network policies](/docs/tasks/administer-cluster/declare-network-policy/) for a namespace
-allows application authors to restrict which pods in other namespaces may access pods and ports
-within their namespaces. Many of the supported [Kubernetes networking providers](/docs/concepts/cluster-administration/networking/)
-now respect network policy.
+As a cluster administrator, you should use
+[Cluster Network Policy](/docs/concepts/services-networking/cluster-network-policy/) to restrict
+network traffic in your cluster. It lets you set cluster-wide traffic rules, including rules
+that application developers cannot override. Your
+[network plugin](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/) must
+support ClusterNetworkPolicy.
+
+[NetworkPolicy](/docs/concepts/services-networking/network-policies/) is for application
+developers to secure their own applications. It is under the control of potentially untrusted
+application developers, so it does not cover the use cases of a cluster administrator.
 
 Quota and limit ranges can also be used to control whether users may request node ports or
 load-balanced services, which on many clusters can control whether those users applications
@@ -178,8 +184,8 @@ credentials for that node, or provisioning data such as kubelet credentials. The
 can be used to escalate within the cluster or to other cloud services under the same account.
 
 When running Kubernetes on a cloud platform, limit permissions given to instance credentials, use
-[network policies](/docs/tasks/administer-cluster/declare-network-policy/) to restrict pod access
-to the metadata API, and avoid using provisioning data to deliver secrets.
+an Admin tier [Cluster Network Policy](/docs/concepts/services-networking/cluster-network-policy/)
+to deny pod access to the metadata API, and avoid using provisioning data to deliver secrets.
 
 ### Controlling which nodes pods may access
 
