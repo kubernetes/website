@@ -23,7 +23,7 @@ and run code implemented in a handler when the corresponding lifecycle hook is e
 
 ## Container hooks
 
-There are three hooks that are exposed to Containers:
+There are two hooks that are exposed to Containers:
 
 `PostStart`
 
