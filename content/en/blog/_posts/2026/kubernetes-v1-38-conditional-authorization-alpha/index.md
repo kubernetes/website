@@ -7,21 +7,33 @@ author: >
    [Lucas Käldström](https://github.com/luxas) (Senior Applied Scientist at AWS)
 ---
 
-> Summary:
+Kubernetes users have for a long time expressed interest in extending Kubernetes RBAC with label and field selectors ([kubernetes/kubernetes#44703](https://github.com/kubernetes/kubernetes/issues/44703)) and security auditors have requested Kubernetes to provide a more cohesive access control policy interface ([kubernetes/kubernetes#118985](https://github.com/kubernetes/kubernetes/issues/118985)). 
 
+Today, with the introduction of the Conditional Authorization feature, [KEP-5681] at Alpha maturity in v1.38, [SIG Auth](https://github.com/kubernetes/community/tree/main/sig-auth) is happy to report that progress has been made towards both above mentioned goals.
+
+TODO: Link to user issue and audit issue.
+TODO: Mention [resourceName for create](https://github.com/kubernetes/kubernetes/issues/80295)
+TODO: Mention [old proposals](https://github.com/kubernetes/kubernetes/pull/27330)
+Mention DRA admin access.
+Mention more sample use-cases, and how it can generalize also the fine-grained node authz KEP.
+
+TODO: Mention kyverno also working on this.
+
+Before this feature, the expressiveness of [Kubernetes authorization](https://kubernetes.io/docs/reference/access-authn-authz/authorization/) policies was limited to [request metadata](https://kubernetes.io/docs/reference/access-authn-authz/authorization/#request-attributes-used-in-authorization), e.g. `lucas can create pods`. The Conditional Authorization feature, [KEP-5681] at Alpha maturity in v1.38, introduces the ability for the administrator to in addition express restrictions on the new and old API objects, for example, `lucas can create Pods, but only with non-root containers`.
+
+For various reasons, we in SIG Auth did not know, until recently, whether it would be technically or practically feasible to implement such object-level granularity in Kubernetes authorizers. However, we're glad to announce that we've made progress in this area with the Conditional Authorization feature ([KEP-5681]) shipped in Kubernetes v1.38, at the alpha maturity level.
+
+This blog post will walk through what a solution to this problem looks like, why it was complex to solve, how you can take the feature into use today, where SIG Auth is planning to go next with this feature, and how you can contribute to the effort.
+
+> Summary:
+>
 > - Kubernetes authorizers can now return "it depends on this object condition" in addition to "Allow", "Deny" and "No opinion" decisions.
 > - This empowers administrators to write uniform access control policies across authorization and admission in one single policy.
 > - You can use the feature today by configuring a webhook authorizer, but in the future SIG Auth plans a built-in object-aware authorization API (codenamed "RBAC++").
-> - If you want a video introduction to this feature, take a look at the latter part of [this KubeCon Atlanta 2025 talk] or [this KubeCon Amsterdam 2026 talk]
+> - If you want a video introduction to this feature, take a look at the latter part of [this KubeCon Atlanta 2025 talk] or [this KubeCon Amsterdam 2026 talk].
 
-[this KubeCon Atlanta 2025 talk]: https://youtu.be/JBM0PRyDaPs?si=dg5DqsjUET8s-avH
-[this KubeCon Amsterdam 2026 talk]: https://youtu.be/7aRWwlU_ewE?si=ZNBeneJ6frZA_kqv
-
-Kubernetes users have for a long time expressed interest in extending Kubernetes RBAC with label and field selectors, in order to not just say `lucas can create Pods` but `lucas can create Pods, but only with non-root containers`. For various reasons, we in SIG Auth did not know, until recently, whether would be technically or practically feasible to implement such object-level granularity in Kubernetes authorizers. 
-
-However, we're glad to announce that we've made progress in this area with the Conditional Authorization feature ([KEP-5681]) shipped in Kubernetes v1.38, at the alpha maturity level.
-
-This blog post will walk through what a solution to this problem looks like, why it was complex to solve, how you can take the feature into use today, where SIG Auth is planning to go next with this feature, and how you can contribute to the effort.
+[this KubeCon Atlanta 2025 talk]: https://youtu.be/JBM0PRyDaPs
+[this KubeCon Amsterdam 2026 talk]: https://youtu.be/7aRWwlU_ewE
 
 [KEP-5681]: https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/5681-conditional-authorization
 
@@ -29,17 +41,17 @@ This blog post will walk through what a solution to this problem looks like, why
 
 Those of you that are familiar with Kubernetes RBAC and Validating Admission Policies might be thinking: "I can express that with a combination of Kubernetes RBAC and Validating Admission Policy rules, how is this different?"
 
-This is partially true, but its a workaround that we've all had to live with, not a solution to the fundamental problem.
+This is partially true, but it is a workaround that we've all had to live with, not a solution to the fundamental problem.
 
-Let's recall the Kubernetes request chain. A Kubernetes API write request goes through the following phases (on a high level):
+Let's recall the Kubernetes request chain. A Kubernetes API **write** request goes through the following phases (on a high level):
 
 1. **Authentication**: This phase resolves who the user _is_, in terms of a username, a set of groups, and extra user metadata.
 1. **Authorization**: This phase checks "can this user perform this type of API request?", based on the user information and request metadata (API group, resource, namespace, name) alone.
-  1. Kubernetes RBAC operates in this phase.
+   - Kubernetes RBAC operates in this phase.
 1. Decoding of the request payload (new object), if any.
 1. **Mutating Admission**: Admission plugins can change fields on the request object according to various policies.
 1. **Validating Admission**: Admission plugins ensure the new (request payload) object and the old (stored) API objects are compliant to the rules of the cluster administrator.
-  1. Validating Admission Policy (VAP) or validating admission webhooks operates in this phase. 
+   - Validating Admission Policy (VAP) or validating admission webhooks operate in this phase.
 1. **Storage**: If the authorizer and all admission plugins accepted the request, the write request is applied and written to etcd.
 
 TODO: Insert picture.
@@ -47,19 +59,19 @@ TODO: Insert picture.
 While it is possible to declare a rule of "this user can perform write requests like this, but only on objects matching this criteria" by first creating an "over-granting" RBAC allow policy (e.g. `Role` and `RoleBinding`) and then creating a deny policy using `ValidatingAdmissionPolicy` and `ValidatingAdmissionPolicyBinding` to correct the over-grant, this approach has certain limitations:
 
 1. **Administrator complexity**: The administrator needs to create and understand four separate API objects, how they relate to each other, and two different paradigms (RBAC first, then CEL).
-  1. Ideally, the adminstrator could define their intended access control policy once, and then let the system figure it out under the hood.
-1. **Non-atomicity**: Because four API objects are needed, the desired policy cannot be atomically applied. Thus, the administrator needs to first apply the VAP deny policy, and when successfully applied, apply the RBAC allow rule, and perform removals in the opposite order. This in order to not have face a situation when only the overly broad RBAC allow rule would be applied alone.
-  1. Ideally, creates, updates and deletes of the access control policy itself is atomic, either applies or not as a unit.
+   - Ideally, the administrator could define their intended access control policy once, and then let the system figure it out under the hood.
+1. **Non-atomicity**: Because four API objects are needed, the desired policy cannot be atomically applied. Thus, the administrator needs to first apply the VAP deny policy, and when successfully applied, apply the RBAC allow rule, and perform removals in the opposite order. This avoids a situation where only the overly broad RBAC allow rule is applied.
+   - Ideally, creates, updates and deletes of the access control policy itself are atomic, either applying or not as a unit.
 1. **User experience**: If a user tries to understand their permissions, `kubectl auth can-i` will answer `yes`, even though the user actually is restricted to only write certain objects.
-  1. Ideally, the user can introspect the conditions that restrict their abilities to perform requests of a given type.
-1. **No read support**: `ValidatingAdmissionPolicy` (and admission plugins in general) only apply to write requests. Webhook authorizers in Kubernetes can restrict read requests since [KEP-4601], but not through a built-in API, and not in a way that resembles VAP.
-  1. Ideally, access control policies for writes and reads should be uniform, that is, as close to each other as possible.
+   - Ideally, the user can introspect the conditions that restrict their abilities to perform requests of a given type.
+1. **No read support**: `ValidatingAdmissionPolicy` (and admission plugins in general) only applying to write requests. Webhook authorizers in Kubernetes can restrict read requests since [KEP-4601], but not through a built-in API, and not in a way that resembles VAP.
+   - Ideally, access control policies for writes and reads should be uniform, that is, as close to each other as possible. Conditional authorization covers writes; for reads, see [below](#next-stop-help-shape-rbac).
 
 Now we have gathered a set of requirements for a solution. Next, enter Conditional Authorization.
 
 ## Solution: Conditional Authorization
 
-The solution to this problem is to extend set of decisions an authorizer can return to the Kubernetes API server with "it depends on this object condition", and the API server promising that any condition returned to it will be evaluated to an `Allow` before any request can complete.
+The solution to this problem is to extend the set of decisions an authorizer can return to the Kubernetes API server with "it depends on this object condition", and the API server promising that any condition returned to it will be evaluated to an `Allow` before any request can complete.
 
 TODO: Architecture diagram
 
@@ -68,7 +80,7 @@ This is made possible by a technique called [partial evaluation] (also see [this
 Consider an example of `users in the engineers group can create PersistentVolumeClaims, but only when storageClassName is "basic-ssd"` in a VAP/CEL-like expression language for illustration:
 
 ```cel
-request.verb in ["create", "update", "delete"] &&
+request.verb in ["create", "update", "patch"] &&
 request.apiGroup == "" &&
 request.resource == "persistentvolumeclaims" &&
 request.apiVersion == "v1" &&
@@ -98,7 +110,7 @@ the expression is simplified into just:
 object != nil && object.spec.storageClassName == "basic-ssd"
 ```
 
-as all other terms evaluated to `true`. This simplfied expression becomes the condition returned to the `kube-apiserver`. If this is an allow policy, it means that if the above simplified condition on the request object evaluates to true, the authorizer's decision is `Allow`. The authorizer thus returns this condition to the `kube-apiserver`, the `kube-apiserver` sees the request can become allowed, decodes the object, and in the admission phase, when the `object` variable indeed is available, enforces the conditions to evaluate to `Allow` (otherwise the request is rejected with a `403 Forbidden` HTTP status code).
+as all other terms evaluated to `true`. This simplified expression becomes the condition returned to the `kube-apiserver`. If this is an allow policy, it means that if the above simplified condition on the request object evaluates to true, the authorizer's decision is `Allow`. The authorizer thus returns this condition to the `kube-apiserver`, the `kube-apiserver` sees the request can become allowed, decodes the object, and in the admission phase, when the `object` variable becomes available, enforces the conditions to evaluate to `Allow` (otherwise the request is rejected with a `403 Forbidden` HTTP status code).
 
 ### Requests that cannot become allowed are denied early
 
@@ -128,7 +140,7 @@ object != nil &&
 object.spec.storageClassName == "basic-ssd"
 ```
 
-which can be simplified to just `false` in normal CEL-like semantics. This means that even though the access control policy was conditional on the object, the evaluation in this case is always `false`, irrespective of the `object`. If this is the case, the authorizer and/or kube-apiserver realize that we can fail fast and return `403 Forbidden` already at the authorization phase. This as no matter what the `object` is, we will get a `Deny` result, and thus we want to protect the server's resources and not spend CPU time and RAM to decode a (potentially malicious and large) request payload.
+which can be simplified to just `false` in normal CEL-like semantics. This means that even though the access control policy was conditional on the object, the evaluation in this case is always `false`, irrespective of the `object`. If this is the case, the authorizer and/or kube-apiserver realize that we can fail fast and return `403 Forbidden` already at the authorization phase. No matter what the `object` is, request won't become authorized, so we want to protect the server's resources and not spend CPU time and RAM to decode a (potentially malicious and large) request payload.
 
 ### Surfacing the conditions in `(Self)SubjectAccessReview`
 
@@ -151,6 +163,9 @@ spec:
     group: ""
     resource: persistentvolumeclaims
     version: v1
+  # SubjectAccessReview client declares it supports conditional decisions
+  authorizationOptions:
+    handledDecisionTypes: [Allow, Deny, NoOpinion, ConditionsMap, Union]
 status:
   conditionalDecision:
     type: ConditionsMap
@@ -169,7 +184,7 @@ status:
 
 ## Try it out!
 
-Right now, only the [webhook authorizer] in Kubernetes supports returning conditions. We expect to expand the set of authorizers that support conditions over time. In practice, it means that for now, you can try this out e.g. in a kind cluster or wherever you can configure authorizers (howver, this is usually not possible in managed Kubernetes cloud offerings).
+Right now, only the [webhook authorizer] in Kubernetes supports returning conditions. We expect to expand the set of authorizers that support conditions over time. In practice, it means that for now, you can try this out e.g. in a kind cluster or wherever you can configure authorizers (however, this is usually not possible in managed Kubernetes cloud offerings). Enable the `ConditionalAuthorization` feature gate on the kube-apiserver (alpha, off by default in v1.38); the `AuthorizationConditionsEnforcer` admission plugin then becomes active automatically.
 
 A year ago, when I prototyped these ideas and was writing up the [KEP][KEP-5681], I implemented a sample conditional authorizer [`kubernetes-cedar-authorizer`] for Kubernetes using [Cedar Policy], a CNCF Sandbox project. Cedar Policy is an authorization language and engine, a library that you can use to implement access control easier in your application. It supports attribute-, role- and relation-based access control (ABAC, RBAC and ReBAC), is designed to be fast and safe to execute, and provides advanced [policy querying][cedar-tpe] and [policy analysis] features to help you understand whether your policies actually do what you intended. (Disclaimer: I am a maintainer of the Cedar Policy project.)
 
@@ -180,7 +195,7 @@ Using Cedar and the `kubernetes-cedar-authorizer` project, the administrator cou
 ```cedar
 permit(
    principal is k8s::User,
-   action in [k8s::Action::"create", k8s::Action::"update", k8s::Action::"delete"],
+   action in [k8s::Action::"create", k8s::Action::"update", k8s::Action::"patch"],
    resource is core::persistentvolumeclaims
 ) when {
    principal.groups.contains("engineers") &&
@@ -225,15 +240,17 @@ Furthermore, active exploration work is in progress in SIG Auth for the [Authent
 
 Finally, I want to thank everyone that's been contributing to this feature along the way, including, but not limited to (alphabetical order):
 
-- Jordan Liggitt, Google
 - David Eads, Red Hat
 - Evan Hearne, Red Hat
+- Jordan Liggitt, Google
+- Micah Hausler, AWS
 - Mo Khan, Microsoft
 - Standa Láznička, Microsoft
-- Micah Hausler, AWS
-- Tim Bannister, Control Plane
+- Tim Bannister, Collabora
 
 [KEP-4601]: https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/4601-authorize-with-selectors
 [SIG Auth biweekly meeting]: https://github.com/kubernetes/community/tree/main/sig-auth
 [the meeting agenda]: https://docs.google.com/document/d/1BiW9kcQYDeMtaItFMz5qG1XdCd5jNeJcQMRdb3UORdI/edit?tab=t.0#heading=h.ucn6b5acqauf
 [Authenticator Provided Authorization Constraints]: https://github.com/kubernetes/enhancements/pull/5918
+
+TODO: Hook, join the SIG Auth meetings!
