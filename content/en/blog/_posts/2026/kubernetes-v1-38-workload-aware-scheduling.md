@@ -4,12 +4,11 @@ title: "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta"
 draft: true
 slug: kubernetes-v1-38-workload-aware-scheduling
 author: >
-  TBD,
-  Heba Elayoty (Microsoft),
-  Matt Matejczyk (Google),
+  Antoni Zawodny (Google),
   Dominik Marciński (Google),
-  Antoni Zawodny (Google)
-# TODO: list the PR author and the remaining area section owners as "Name (Organization)".
+  Heba Elayoty (Microsoft),
+  Maciej Wyrzuc (Google),
+  Matt Matejczyk (Google)
 ---
 
 <!--
@@ -35,22 +34,20 @@ and preempt it as a whole rather than Pod by Pod.
 Since Kubernetes v1.35, the Workload-Aware Scheduling (WAS) effort has been building
 these capabilities into `kube-scheduler`, one release at a time.
 
-In Kubernetes v1.38, [topology-aware scheduling](#topology-aware-scheduling) and the
-[CompositePodGroup API](#compositepodgroup-api) graduate to Beta.
-They join the Workload and PodGroup APIs, [gang scheduling](#gang-scheduling) and
-[workload-aware preemption](#workload-aware-preemption), which reached Beta in v1.37.
-For the first time, the entire WAS core is Beta,
-and all of its APIs are served from `scheduling.k8s.io/v1beta1`.
-The [controller integration APIs](#controller-integration-apis), which let workload controllers
-expose these capabilities in their own APIs, graduate to Beta as well.
-Built on those APIs, the [Job integration](#job-integration) graduates to Beta,
-and the [Deployment integration](#deployment-integration) arrives in Alpha.
+In Kubernetes v1.38, topology-aware scheduling and the CompositePodGroup API graduate to Beta.
+They join gang scheduling and workload-aware preemption, which got there in v1.37,
+so for the first time the entire WAS core is in Beta.
+Workload controllers get a common language for these features, too:
+the building blocks they embed in their own APIs graduate alongside the core,
+so gang scheduling or a topology constraint looks the same on a Job, a Deployment,
+or any other workload whose controller adopts them.
+The Job integration built on them is Beta, and the Deployment integration debuts in Alpha.
 
 This release is less about new concepts and more about making the existing ones dependable.
 `kube-apiserver` and `kube-scheduler` now enforce the same consistency rules at every level of a workload,
 scheduling failures are reported on the objects you would check first,
 preemption prefers cheaper victims,
-and the cost of topology-aware placement stays bounded in large clusters.
+and topology-aware scheduling stays fast in large clusters because it no longer evaluates every possible placement.
 
 ## Workload-aware scheduling in v1.38 at a glance {#was-core}
 
