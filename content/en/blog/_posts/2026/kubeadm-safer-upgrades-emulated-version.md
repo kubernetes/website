@@ -7,50 +7,41 @@ author: >
   Paco Xu (DaoCloud)
 ---
 
-For a long time, a Kubernetes control plane upgrade could only move forward.
-As soon as a new kube-apiserver starts, it serves the APIs and turns on the features
-of the new release, and clients and controllers can start to depend on them.
-If you find a problem a few hours later, going back to the previous minor release is risky:
-by then, the cluster may already store data that the older release does not understand.
+A Kubernetes control plane upgrade has always been one-way. Once the new kube-apiserver
+starts, it serves the new APIs and enables the new features, and clients begin to use them.
+If you hit a problem a few hours later, the cluster may already hold data that the previous
+minor release cannot read, so going back is risky.
 
 [KEP-4330: Compatibility Versions](https://github.com/kubernetes/enhancements/tree/master/keps/sig-architecture/4330-compatibility-versions)
-gives cluster administrators a way out. Control plane components can emulate an earlier
-Kubernetes release through the `--emulated-version` command line argument, so a minor
-version upgrade can happen in two steps: first you upgrade the binaries while the cluster
-keeps behaving like the old release, then you switch on the new behavior once you are confident.
+changes this. With `--emulated-version`, control plane components can behave like an earlier
+release, which splits a minor upgrade into two steps: upgrade the binaries, then turn on
+the new behavior.
 
-This article looks at compatibility versions from the point of view of
-[kubeadm](/docs/reference/setup-tools/kubeadm/). kubeadm does not add a new API for this.
-Everything you need is already there: `extraArgs` in the kubeadm `ClusterConfiguration`,
-the phases of `kubeadm upgrade`, and the documented way to reconfigure a kubeadm cluster.
-As an example, the walkthrough below upgrades a cluster from v1.37 to v1.38.
+This article shows how to do that with [kubeadm](/docs/reference/setup-tools/kubeadm/).
+The example upgrades a cluster from v1.37 to v1.38.
 
 ## What is an emulated version?
 
-The [emulation option](/docs/concepts/cluster-administration/compatibility-version/)
-is set with the `--emulated-version` argument of the control plane components;
-kube-apiserver, kube-controller-manager, and kube-scheduler have accepted it since Kubernetes v1.32.
-The emulated version can't be newer than the binary version, and each binary lists the range
-it supports in its `--help` output. For example, kube-scheduler v1.37 accepts `1.34` to `1.37`.
+kube-apiserver, kube-controller-manager, and kube-scheduler have accepted
+[`--emulated-version`](/docs/concepts/cluster-administration/compatibility-version/)
+since Kubernetes v1.32. The value can't be newer than the binary, and each binary prints
+the supported range in its `--help` output; kube-scheduler v1.37, for example,
+accepts `1.34` to `1.37`.
 
-When a component runs with an emulated version:
+A component that runs with an emulated version:
 
-- capabilities that were introduced after the emulated version are not available;
-- capabilities that were removed after the emulated version are still available;
-- feature gates use the defaults of the emulated version.
+- does not offer capabilities introduced after that version;
+- still offers capabilities removed after that version;
+- uses that version's feature gate defaults.
 
-Each component also has a minimum compatibility version, which you can set with
-`--min-compatibility-version` since v1.35. It controls which older releases the component
-stays compatible with, for example through the storage versions it writes to etcd,
-and it defaults to one minor version below the emulated version.
-The workflow in this article relies on that default, so you don't need to set it.
+Each component also has a minimum compatibility version (`--min-compatibility-version`,
+since v1.35), which determines, among other things, the storage versions written to etcd.
+It defaults to one minor version below the emulated version. This article relies on
+that default.
 
-This is what makes a two-step upgrade possible. A v1.38 kube-apiserver that emulates v1.37
-does not serve APIs or enable features that only exist in v1.38, so neither clients nor
-controllers can start to use them, and the data it writes to etcd stays readable by v1.37.
-As long as the emulated version stays at 1.37, moving the binaries back to v1.37 remains an option.
-
-Here is how the state of the cluster changes during the upgrade:
+So a v1.38 kube-apiserver that emulates v1.37 serves no v1.38-only APIs, enables no
+v1.38-only features, and writes data that v1.37 can read. While the emulated version
+stays at 1.37, you can still move the binaries back to v1.37.
 
 | Stage | Control plane binaries | Emulated version | kube-proxy and kubelets | Roll back the binaries? |
 | ----- | ---------------------- | ---------------- | ----------------------- | ----------------------- |
@@ -60,77 +51,74 @@ Here is how the state of the cluster changes during the upgrade:
 
 ## How kubeadm fits in
 
-When this topic came up in [kubeadm#3263](https://github.com/kubernetes/kubeadm/issues/3263),
-the conclusion was that kubeadm should not wrap configuration that is already possible with
-`extraArgs` or component configuration. For compatibility versions, existing kubeadm features
-cover the whole flow:
+The discussion in [kubeadm#3263](https://github.com/kubernetes/kubeadm/issues/3263)
+concluded that kubeadm should not wrap settings that `extraArgs` or component configuration
+already cover. For compatibility versions, they cover the whole flow. `extraArgs` in the
+[v1beta4 `ClusterConfiguration`](/docs/reference/config-api/kubeadm-config.v1beta4/)
+passes `--emulated-version` (and `--min-compatibility-version`, if you need it) to the
+three components, and `kubeadm upgrade` renders the static Pod manifests from that
+configuration, so the argument carries over to the new binaries. The steps below add only
+two things to a regular upgrade: `--skip-phases` holds CoreDNS and kube-proxy at their
+current version during the validation window, and the documented reconfiguration procedure
+raises the emulated version at the end.
 
-- `extraArgs` in the [v1beta4 `ClusterConfiguration`](/docs/reference/config-api/kubeadm-config.v1beta4/)
-  pass `--emulated-version` to kube-apiserver, kube-controller-manager, and kube-scheduler.
-  `kubeadm upgrade apply` and `kubeadm upgrade node` render the new static Pod manifests
-  from the `ClusterConfiguration` stored in the `kubeadm-config` ConfigMap,
-  so an argument stored there carries over to the new binaries.
-- The `--skip-phases` flag of [`kubeadm upgrade`](/docs/reference/setup-tools/kubeadm/kubeadm-upgrade-phase/)
-  keeps CoreDNS and kube-proxy at their current version during the validation window.
-- The steps in [Reconfiguring a kubeadm cluster](/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure/)
-  raise the emulated version once you are done.
-
-If you ever need `--min-compatibility-version`, you can set it the same way.
-
-What kubeadm does not do is keep track of the emulated version for you. In particular,
-the kubelet and kube-proxy don't support `--emulated-version`, and KEP-4330 restates the
-[version skew policy](/releases/version-skew-policy/) in terms of the emulated version of
-the API server: neither the kubelet nor kube-proxy may be newer than the version that
-kube-apiserver emulates. Keep both at v1.37 until you finalize the upgrade.
+kubeadm does not track the emulated version for you. The kubelet and kube-proxy don't
+support `--emulated-version`, and KEP-4330 restates the
+[version skew policy](/releases/version-skew-policy/) in terms of the API server's emulated
+version: neither may be newer than the version kube-apiserver emulates.
+Keep both at v1.37 until you finalize the upgrade.
 
 ## Before you begin
 
-- You need a cluster that was created with kubeadm and runs v1.37.
-- Read the v1.38 release notes and the [kubeadm upgrade guide](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/).
-  Everything in that guide still applies; this article only changes the order of some steps.
-  If you normally pass `--patches` to kubeadm, keep passing the same directory to every
-  kubeadm command in this article.
-- Back up etcd and the `/etc/kubernetes` directory on every control plane node.
-- Rehearse the whole procedure, including the rollback, on a test cluster.
+- You need a kubeadm cluster running v1.37.
+- Read the v1.38 release notes and the
+  [kubeadm upgrade guide](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/).
+  The guide still applies; this article only reorders some steps. If you use `--patches`,
+  pass the same directory to every kubeadm command below.
+- Back up etcd and `/etc/kubernetes` on every control plane node.
+- Rehearse the procedure, including the rollback, on a test cluster.
 
 ## Step 1: Pin the emulated version in the ClusterConfiguration
 
-Edit the `ClusterConfiguration` that kubeadm stores in the cluster:
+Edit the `ClusterConfiguration` stored in the cluster:
 
 ```shell
 kubectl edit configmap kubeadm-config -n kube-system
 ```
 
-Under `data.ClusterConfiguration`, add an `emulated-version` argument for the three
-control plane components, next to any `extraArgs` you already have:
+Under `data.ClusterConfiguration`, add an `emulated-version` entry for each of the three
+components. Append it to the `extraArgs` list that is already there; don't replace the
+list, or the existing arguments are lost:
 
 ```yaml
 apiServer:
   extraArgs:
+  # ...keep the existing entries...
   - name: emulated-version
     value: "1.37"
 controllerManager:
   extraArgs:
+  # ...keep the existing entries...
   - name: emulated-version
     value: "1.37"
 scheduler:
   extraArgs:
+  # ...keep the existing entries...
   - name: emulated-version
     value: "1.37"
 ```
 
-Quote the value, so that YAML treats `1.37` as a string. The configuration is stored as a
-YAML string inside the ConfigMap and is not validated when you save it, so check the
-indentation carefully.
+Quote the value so that YAML reads `1.37` as a string, and check the indentation:
+the configuration is a YAML string inside the ConfigMap and is not validated on save.
 
-Nothing restarts at this point. The new argument is used the next time kubeadm writes the
-static Pod manifests, which happens in the next step.
+Nothing restarts yet. kubeadm picks up the argument when it next writes the static Pod
+manifests, in step 2.
 
 ## Step 2: Upgrade the control plane binaries
 
 Follow the [kubeadm upgrade guide](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/)
-for the control plane nodes, with two differences: skip the `addon` phase,
-and don't upgrade the kubelet yet.
+for the control plane nodes, with two differences: skip the `addon` phase and don't upgrade
+the kubelet.
 
 On the first control plane node, after upgrading the kubeadm package to v1.38:
 
@@ -139,28 +127,20 @@ sudo kubeadm upgrade plan
 sudo kubeadm upgrade apply v1.38.x --skip-phases=addon
 ```
 
-Then, on each of the other control plane nodes, one node at a time:
+On each of the other control plane nodes, one at a time:
 
 ```shell
 sudo kubeadm upgrade node --skip-phases=addon
 ```
 
-If you drive upgrades with an `UpgradeConfiguration` file instead of flags,
-the same setting is available as `apply.skipPhases` and `node.skipPhases`.
+With an `UpgradeConfiguration` file, use `apply.skipPhases` and `node.skipPhases` instead.
 
-kubeadm writes new static Pod manifests that use the v1.38 images. Because the
-`ClusterConfiguration` now contains the extra argument, every new component starts with
-`--emulated-version=1.37`. By default, kubeadm upgrades CoreDNS and kube-proxy once all
-control plane instances run the new version; skipping the `addon` phase keeps both add-ons
-untouched until step 5.
+kubeadm writes static Pod manifests with the v1.38 images, and every component starts with
+`--emulated-version=1.37`. Skipping the `addon` phase leaves CoreDNS and kube-proxy alone
+until step 5.
 
-For clusters with more than one control plane node, this has a nice side effect.
-kubeadm upgrades control plane nodes one at a time, so for a while new and old components
-run side by side. With the emulated version pinned, the upgraded kube-controller-manager and
-kube-scheduler keep acting like v1.37, which matches the API servers that haven't been upgraded yet.
-
-Check the result. The API server reports its binary version, its emulated version,
-and its minimum compatibility version:
+Check the result. The API server reports its binary, emulated, and minimum compatibility
+versions:
 
 ```shell
 kubectl get --raw /version
@@ -181,7 +161,7 @@ The output is similar to this:
 }
 ```
 
-You can also confirm the argument on every control plane node:
+You can also check the argument on each control plane node:
 
 ```shell
 sudo grep -- '--emulated-version' /etc/kubernetes/manifests/*.yaml
@@ -189,44 +169,39 @@ sudo grep -- '--emulated-version' /etc/kubernetes/manifests/*.yaml
 
 ## Step 3: Validate the new binaries
 
-You now have a validation window: the control plane runs the v1.38 binaries,
-but behaves like v1.37. Use it to watch for the problems that are hard to spot in a
-test environment, such as performance regressions, changes in behavior that are not
-guarded by feature gates, or issues with webhooks, operators, and other clients that
-talk to the new binaries. Run your usual smoke tests and keep an eye on your control plane
-metrics and SLOs.
+The control plane now runs v1.38 binaries but behaves like v1.37. Use this window to look
+for problems that test environments tend to miss: performance regressions, behavior changes
+that aren't behind a feature gate, and issues with webhooks, operators, or other clients.
+Run your smoke tests and watch your control plane metrics and SLOs.
 
-How long you stay in this state is up to you. Treat it as a transition, though,
-not as a place to stay: plan to either finalize the upgrade or roll back.
+You decide how long the window lasts, but it is a temporary state. Plan to either finalize
+or roll back.
 
 ## If something goes wrong: roll back the binaries
 
-As long as the emulated version is still 1.37, you can move the control plane back to the
-v1.37 binaries. kubeadm has no dedicated rollback command, but its version checks allow
-moving the control plane down by one minor version, so you can use the v1.37 kubeadm binary:
+While the emulated version is still 1.37, you can return to the v1.37 binaries.
+kubeadm has no rollback command, but its version checks allow moving the control plane
+down by one minor version, so use the v1.37 kubeadm:
 
-1. On each control plane node, install the kubeadm v1.37 package again.
+1. On each control plane node, reinstall the kubeadm v1.37 package.
 1. On the first control plane node, run `sudo kubeadm upgrade apply v1.37.x`.
 1. On each of the other control plane nodes, one at a time, run `sudo kubeadm upgrade node`.
 
-kubeadm writes static Pod manifests that use the v1.37 images again. The `emulated-version`
-argument can stay in the `ClusterConfiguration`: it now matches the binary version,
-and it pins the emulated version again on your next upgrade attempt. CoreDNS, kube-proxy,
-and the kubelets were never upgraded, so there is nothing else to revert.
+kubeadm writes manifests with the v1.37 images again. You can leave `emulated-version` in
+the `ClusterConfiguration`; it matches the binary version and will pin the emulated version
+on your next attempt. CoreDNS, kube-proxy, and the kubelets were never upgraded, so there
+is nothing else to revert.
 
-Downgrading with kubeadm is not part of the regular upgrade guide,
-so rehearse this path on a test cluster before you rely on it.
+The regular upgrade guide does not cover downgrades.
 
 ## Step 4: Finalize the upgrade
 
-When you are happy with the new binaries, raise the emulated version.
-First, edit the `kubeadm-config` ConfigMap again, and either remove the three
-`emulated-version` entries or set their value to `"1.38"`.
-Removing them returns the components to the default, which is the binary version.
-Setting them to `"1.38"` has the same effect today, and it means that your next
-kubeadm upgrade (to v1.39) starts with the emulated version already pinned.
+Edit the `kubeadm-config` ConfigMap again and either remove the three `emulated-version`
+entries or set them to `"1.38"`. Both give the same result today: removing them falls back
+to the default, which is the binary version, while `"1.38"` leaves the version pinned for
+your next upgrade to v1.39.
 
-Then apply the change to the static Pod manifests, as described in
+Then apply the change to the static Pod manifests, following
 [Reconfiguring a kubeadm cluster](/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure/).
 Save the updated `ClusterConfiguration` to a file and copy it to every control plane node:
 
@@ -235,8 +210,8 @@ kubectl get configmap kubeadm-config -n kube-system \
   -o jsonpath='{.data.ClusterConfiguration}' > clusterconfig.yaml
 ```
 
-Update kube-apiserver on every control plane node first, one node at a time.
-Wait for the API server to become healthy before you move on to the next node:
+Update kube-apiserver first, one control plane node at a time, and wait for each API server
+to become healthy before moving on:
 
 ```shell
 sudo kubeadm init phase control-plane apiserver --config clusterconfig.yaml
@@ -249,57 +224,67 @@ sudo kubeadm init phase control-plane controller-manager --config clusterconfig.
 sudo kubeadm init phase control-plane scheduler --config clusterconfig.yaml
 ```
 
-This order keeps kube-controller-manager and kube-scheduler from emulating a newer version
+In this order, kube-controller-manager and kube-scheduler never emulate a newer version
 than the API servers they talk to.
 
-The kube-apiserver manifest also contains settings that are specific to each node,
-such as the advertise address. If a control plane node does not use the address that
-kubeadm detects by default, add an `InitConfiguration` with that node's `localAPIEndpoint`
-to the file before you run the command on that node. In any case, back up
-`/etc/kubernetes/manifests` first, and compare the new manifests with the old ones.
+The kube-apiserver manifest contains node-specific settings such as the advertise address.
+If a node does not use the address kubeadm detects by default, add an `InitConfiguration`
+with that node's `localAPIEndpoint` to the file before running the command there.
+Back up `/etc/kubernetes/manifests` first and compare the new manifests with the old ones.
 
 Afterwards, `kubectl get --raw /version` reports `"emulationMinor": "38"`.
 
-If a problem only shows up after this step, KEP-4330 also describes an emulation version
-rollback: you set the emulated version back to 1.37 and keep the v1.38 binaries.
+### Rolling back the emulated version
+
+If a problem shows up only after this step, you can lower the emulated version again and
+keep the v1.38 binaries, as described in
+[Story 2 of KEP-4330](https://github.com/kubernetes/enhancements/tree/master/keps/sig-architecture/4330-compatibility-versions#story-2).
+Do this before step 5: once the kubelets and kube-proxy run v1.38, they are newer than the
+emulated version, which the version skew policy does not allow.
+
+1. Remove any feature gates that are new in v1.38 from the `ClusterConfiguration`.
+   With the emulated version at 1.37, the components reject them.
+1. Set the three `emulated-version` entries in the `kubeadm-config` ConfigMap back to
+   `"1.37"` and export `clusterconfig.yaml` again.
+1. Apply the change in the reverse order of the finalization: update
+   kube-controller-manager and kube-scheduler on every control plane node first, then
+   kube-apiserver, one node at a time. That way, kube-controller-manager and kube-scheduler
+   again never emulate a newer version than the API servers.
+1. Check that `kubectl get --raw /version` reports `"emulationMinor": "37"`.
+
+When the problem is fixed, repeat step 4.
 
 ## Step 5: Upgrade the add-ons and the nodes
 
-With the control plane behaving like v1.38, upgrade CoreDNS and kube-proxy
-from any control plane node:
+Upgrade CoreDNS and kube-proxy from any control plane node:
 
 ```shell
 sudo kubeadm upgrade node phase addon all
 ```
 
-Then upgrade the kubelet on all nodes, exactly as the
-[kubeadm upgrade guide](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/) describes:
-drain the node, upgrade the kubelet and kubectl packages, restart the kubelet,
-and uncordon the node. On worker nodes, run `sudo kubeadm upgrade node` first, as usual.
+Then upgrade the kubelet on all nodes as described in the
+[kubeadm upgrade guide](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/):
+drain the node, upgrade the kubelet and kubectl packages, restart the kubelet, and uncordon
+the node. On worker nodes, run `sudo kubeadm upgrade node` first, as usual.
 
 ## Things to keep in mind
 
-- **Alpha features and alpha APIs are outside the scope of emulation.**
-  Don't count on alpha functionality to behave like the emulated version.
-- **Feature gates follow the emulated version.** Setting a feature gate that does not exist
-  yet in the emulated version is rejected, so add feature gates that are new in v1.38
-  only after you finalize the upgrade.
-- **Beta APIs that are disabled by default need extra care.** If you enable such an API,
-  read about the `--emulation-forward-compatible` argument of kube-apiserver in the KEP first.
-- **kubeadm still upgrades one minor version at a time.** KEP-4330 also opens the door to
-  skip-version upgrades of the binaries, but kubeadm doesn't support that.
-- **KEP-4330 is in alpha at the time of writing.** Check the KEP and the `--help` output
-  of your binaries before you rely on this workflow in production.
+- **Emulation does not cover alpha features and alpha APIs.**
+  Don't expect them to behave like the emulated version.
+- **Feature gates follow the emulated version.** A gate that doesn't exist in the emulated
+  version is rejected, so add gates that are new in v1.38 only after you finalize.
+- **Beta APIs that are off by default need extra care.** If you enable one, read about
+  kube-apiserver's `--emulation-forward-compatible` argument in the KEP first.
+- **kubeadm still upgrades one minor version at a time.** KEP-4330 also allows skip-version
+  upgrades of the binaries, but kubeadm doesn't support them.
+- **KEP-4330 is alpha at the time of writing.** Check the KEP and the `--help` output of
+  your binaries before using this workflow in production.
 
 ## What's next?
 
-Whether kubeadm should do more, for example an upgrade option that pins the emulated
-version for you, depends on your feedback. If you try this workflow, please share your
-experience in [kubeadm#3263](https://github.com/kubernetes/kubeadm/issues/3263).
-
-If you run highly available control planes, also have a look at the
-[Mixed Version Proxy](/blog/2026/05/15/kubernetes-1-36-feature-mixed-version-proxy-beta/),
-which graduated to beta in v1.36 and also makes control plane upgrades safer.
+Whether kubeadm should do more, such as an upgrade option that pins the emulated version
+for you, depends on user feedback. If you try this workflow, please report how it went in
+[kubeadm#3263](https://github.com/kubernetes/kubeadm/issues/3263).
 
 ## Acknowledgments
 
@@ -325,9 +310,8 @@ Thanks to the kubeadm maintainers and KEP-4330 contributors:
 
 kubeadm is developed by
 [SIG Cluster Lifecycle](https://github.com/kubernetes/community/blob/master/sig-cluster-lifecycle/README.md).
-You can join the discussion here:
+Join the discussion:
 
-- [kubeadm#3263](https://github.com/kubernetes/kubeadm/issues/3263): guidance for using compatibility versions with kubeadm
 - [KEP-4330 enhancement issue](https://github.com/kubernetes/enhancements/issues/4330)
 - Slack: [#kubeadm](https://kubernetes.slack.com/messages/kubeadm) or [#sig-cluster-lifecycle](https://kubernetes.slack.com/messages/sig-cluster-lifecycle)
 - [Mailing list](https://groups.google.com/g/kubernetes-sig-cluster-lifecycle)
