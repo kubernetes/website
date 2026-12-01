@@ -9,6 +9,7 @@ linkTitle: "Документация"
 main_menu: true
 weight: 10
 hide_feedback: true
+notoc: true
 menu:
   main:
     title: "Документация"
@@ -53,7 +54,7 @@ cards:
   description: "Пройдите обучение и сертификацию по Kubernetes, чтобы успешнее вести cloud native-проекты."
   button: "Перейти к обучению"
   button_path: "/training"
-- name: Download
+- name: download
   title: Скачать Kubernetes
   description: Установите Kubernetes или обновитесь до актуальной версии.
   button: "Скачать Kubernetes"
