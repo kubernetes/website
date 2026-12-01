@@ -84,69 +84,31 @@ and into making it obvious why a group is not being scheduled.
 
 During a [PodGroup scheduling cycle](/docs/concepts/scheduling-eviction/podgroup-scheduling/),
 `kube-scheduler` evaluates the Pods of a group one by one against a single snapshot of the cluster.
-After each Pod, `PlacementFeasible` plugins decide whether the placement found so far
-already satisfies the group's requirements, could still satisfy them once the remaining Pods are evaluated,
-or can no longer satisfy them, in which case the scheduler stops evaluating the group early.
+After each Pod, `PlacementFeasible` plugins check whether the group meets its requirements,
+or can still meet them, so the scheduler can give up early when it can't.
 The `GangScheduling` plugin uses this to enforce `minCount` for PodGroups
 and `minGroupCount` for CompositePodGroups.
 
-Starting with v1.38, `placementFeasible` is an extension point that you can configure in
-[`KubeSchedulerConfiguration`](/docs/reference/scheduling/config/#extension-points),
-so out-of-tree plugins can implement their own feasibility rules for groups:
-
-```yaml
-apiVersion: kubescheduler.config.k8s.io/v1
-kind: KubeSchedulerConfiguration
-profiles:
-- schedulerName: default-scheduler
-  plugins:
-    placementFeasible:
-      enabled:
-      - name: ExampleGroupFeasibility # an out-of-tree plugin
-```
-
-Because `PlacementFeasible` now covers what gang scheduling previously used `Permit` for,
-the `GangScheduling` plugin no longer implements the `Permit` extension point;
-it works exclusively through `PreEnqueue` and `PlacementFeasible`.
+Starting with v1.38, you can configure `placementFeasible` in
+[`KubeSchedulerConfiguration`](/docs/reference/scheduling/config/#extension-points)
+like any other extension point, so out-of-tree plugins can add their own feasibility rules for groups.
+Because it now covers what gang scheduling previously used `Permit` for,
+the `GangScheduling` plugin no longer implements `Permit`;
+it works only through `PreEnqueue` and `PlacementFeasible`.
 
 ### Clearer reasons when a group cannot be scheduled
 
-When a Pod cannot be scheduled because its PodGroup failed as a whole,
-the Pod's `PodScheduled` condition now points at the group
-instead of repeating the group's failure details in every Pod:
-
-```
-parent pod group "training-workers" is unschedulable
-```
-
-The details are reported once, in the `PodGroupInitiallyScheduled` condition of the PodGroup,
-and they are more precise than before.
-For a gang that cannot reach its `minCount`, the message tells you how far it got
-(trimmed output of `kubectl get podgroup training-workers -o yaml`):
-
-```yaml
-apiVersion: scheduling.k8s.io/v1beta1
-kind: PodGroup
-metadata:
-  name: training-workers
-spec:
-  schedulingPolicy:
-    gang:
-      minCount: 8
-status:
-  conditions:
-  - type: PodGroupInitiallyScheduled
-    status: "False"
-    reason: Unschedulable
-    message: "scheduling policy's minimum threshold (8) cannot be satisfied: 5 scheduled, 1 unschedulable, 2 not-evaluated"
-```
+When a PodGroup fails as a whole, its Pods no longer repeat the group's failure details.
+Their `PodScheduled` condition just points at the group
+(`parent pod group "training-workers" is unschedulable`),
+and the details are reported once, in the `PodGroupInitiallyScheduled` condition of the PodGroup.
+For a gang that can't reach its `minCount`, that condition now says how close the gang got:
+how many Pods were scheduled, how many were found unschedulable, and how many weren't evaluated yet.
 
 A new `PodGroupError` reason separates configuration problems from capacity problems.
 If the Pods of a group don't all use the same `schedulerName`,
 or don't match the group's `priority` or `preemptionPolicy`,
-the scheduler doesn't attempt to schedule the group and reports `PodGroupError` on the PodGroup,
-rather than just marking each of its Pods as unschedulable.
-Also, a race that could flip an already `True` `PodGroupInitiallyScheduled` condition back to `False` has been fixed.
+the scheduler reports `PodGroupError` on the PodGroup instead of trying to schedule it.
 
 ### A note for controller authors
 
@@ -154,13 +116,33 @@ Also, a race that could flip an already `True` `PodGroupInitiallyScheduled` cond
 If a controller replaces a PodGroup with a new one that has the same name but a different scheduling policy,
 Pods can be placed according to the wrong policy.
 Use a new name for every runtime PodGroup instance, for example by deriving it from the UID of the owning object.
-The [`workloadbuilder`](/docs/concepts/workloads/workload-api/workloadbuilder/) library provides
-`GenerateWorkloadName` and `GeneratePodGroupName` helpers that do exactly that.
+
+### Metrics {#gang-scheduling-metrics}
+
+The PodGroup scheduling and queue metrics now tell PodGroups and CompositePodGroups apart:
+
+* `scheduler_podgroup_schedule_attempts_total`, `scheduler_podgroup_scheduling_attempt_duration_seconds`
+  and `scheduler_podgroup_scheduling_algorithm_duration_seconds` have a new `entity` label
+  (`podgroup` or `compositepodgroup`).
+  `scheduler_podgroup_scheduling_algorithm_duration_seconds` also gains a `profile` label.
+* The `type` label of `scheduler_queued_entities` and `scheduler_queue_incoming_entities_total`
+  is renamed to `entity` (`pod`, `podgroup` or `compositepodgroup`).
+
+**Other improvements:**
+
+* Once `PodGroupInitiallyScheduled` is `True`, it stays `True`:
+  a race that could flip it back to `False` is fixed.
+* The scheduling queue no longer slows down when lots of cluster events arrive
+  while PodGroups are still waiting for enough Pods to be created.
+* If a PodGroup is deleted and recreated under the same name while the scheduler's watch is interrupted,
+  the scheduler now treats it as a new object instead of an update of the old one.
 
 **Upgrading from v1.37:**
 
 * If a custom `KubeSchedulerConfiguration` lists `GangScheduling` under `plugins.permit.enabled`,
   remove that entry before upgrading; otherwise `kube-scheduler` fails to start.
+* Update dashboards and alerts that filter `scheduler_queued_entities` or
+  `scheduler_queue_incoming_entities_total` by the `type` label; the label is now called `entity`.
 
 ## Workload-aware preemption {#workload-aware-preemption}
 
@@ -285,7 +267,7 @@ preemptors apart, and report what kind of victims were evicted:
   the `all` disruption mode with the `basic` scheduling policy.
 * If a custom `KubeSchedulerConfiguration` disables `DefaultPreemption` at the `Reserve` extension point,
   workload-aware preemption falls back to unranked node selection.
-* Adapt dashboards to reflect changes in workload-aware preemption meetrics.
+* Adapt dashboards to reflect changes in workload-aware preemption metrics.
 
 ## Topology-aware scheduling {#topology-aware-scheduling}
 
