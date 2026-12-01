@@ -10,5 +10,7 @@ stages:
     defaultValue: true
     fromVersion: "1.36"
 ---
-Add a `message` field to the entries of `allocatedResourcesStatus` in the container status,
+Enable the `message` field to the entries of `allocatedResourcesStatus` in a container status
+associated with a _dynamic resource allocation_.
+This provides API clients
 with extra human-readable details about the health of each assigned device.
