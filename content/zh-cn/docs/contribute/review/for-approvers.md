@@ -16,8 +16,8 @@ weight: 20
 <!-- overview -->
 
 <!--
-SIG Docs [Reviewers](/docs/contribute/participate/#reviewers) and
-[Approvers](/docs/contribute/participate/#approvers) do a few extra things
+SIG Docs [Reviewers](/docs/contribute/participate/roles-and-responsibilities/#reviewers) and
+[Approvers](/docs/contribute/participate/roles-and-responsibilities/#approvers) do a few extra things
 when reviewing a change.
 
 Every week a specific docs approver volunteers to triage and review pull requests.
@@ -31,8 +31,8 @@ In addition to the rotation, a bot assigns reviewers and approvers
 for the PR based on the owners for the affected files.
 -->
 SIG Docs
-[评阅人（Reviewers）](/zh-cn/docs/contribute/participate/#reviewers)
-和[批准人（Approvers）](/zh-cn/docs/contribute/participate/#approvers)
+[评阅人（Reviewers）](/zh-cn/docs/contribute/participate/roles-and-responsibilities/#reviewers)
+和[批准人（Approvers）](/zh-cn/docs/contribute/participate/roles-and-responsibilities/#approvers)
 在对变更进行评审时需要做一些额外的事情。
 
 每周都有一个特定的文档批准人自愿负责对 PR 进行分类和评阅。
