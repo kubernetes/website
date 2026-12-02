@@ -50,7 +50,7 @@ In-place pod resize is generally available and enabled by default; it requires n
 To enable automatic scheduler preemption for deferred resize requests, the
 `InPlacePodVerticalScalingSchedulerPreemption`
 [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-must also be enabled for your control plane.
+must also be enabled for your control plane and nodes.
 
 To dynamically resize memory-backed (`medium: Memory`) `emptyDir` volumes, the `InPlacePodVerticalScalingMemoryBackedVolumes` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) must also be enabled for your control plane and nodes, and the underlying nodes must be running cgroup v2.
 
@@ -58,7 +58,7 @@ The `kubectl` client version must be at least v1.32 to use the `--subresource=re
 
 ## Pod resize status
 
-The Kubelet updates the Pod's status conditions to indicate the state of a resize request:
+The kubelet and `kube-scheduler` update the Pod's status conditions to indicate the state of a resize request:
 
 * `type: PodResizePending`: The Kubelet cannot immediately grant the request.
   The `message` field provides an explanation of why.
@@ -71,6 +71,14 @@ The Kubelet updates the Pod's status conditions to indicate the state of a resiz
   but the changes are still being applied.
   This is usually brief but might take longer depending on the resource type and runtime behavior.
   Any errors during actuation are reported in the `message` field (along with `reason: Error`).
+* `type: SchedulerEvaluationCompleted` (`reason: DeferredPodResize`): When the
+  `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
+  `kube-scheduler` sets this condition to `True` once it has completed feasibility
+  evaluation (and any required preemption) for a `Deferred` resize. Rather than
+  transitioning to `False`, this condition is removed by the kubelet once it
+  accepts the resize (setting `PodResizeInProgress`), the resize is reverted, or
+  the kubelet re-evaluates the resize and finds that node resources are still
+  insufficient.
 
 ### How deferred resizes are retried and preempted
 
@@ -81,10 +89,19 @@ for example when another pod is removed or scaled down.
 {{< feature-state feature_gate_name="InPlacePodVerticalScalingSchedulerPreemption" >}}
 
 When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
-`kube-scheduler` watches for pods with `Deferred` resize status.
+`kube-scheduler` watches for pods with `Deferred` resize status (that do not yet
+have `SchedulerEvaluationCompleted` set).
 If a node lacks sufficient capacity to fulfill a higher-priority Pod's resize
 request, the scheduler can preempt (evict) lower-priority pods on that node
-to free up the required CPU or memory capacity.
+to free up the required CPU or memory capacity, emitting `FailedScheduling`
+warning events while preemption is in progress or if preemption is disabled on
+the node or cannot free sufficient resources. Once preempted victims finish
+terminating and the resize fits, `kube-scheduler` sets
+`SchedulerEvaluationCompleted` (`reason: DeferredPodResize`); the kubelet can
+accept the resize as soon as node capacity is available without waiting for this
+condition, and if another workload consumes the freed space before acceptance,
+the kubelet clears `SchedulerEvaluationCompleted` so `kube-scheduler` re-evaluates
+the Pod.
 For more details, see
 [Preemption for in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
 {{< /note >}}
@@ -93,7 +110,8 @@ If there are multiple deferred
 resizes, they are retried according to the following priority:
 
 * Pods with a higher Priority (based on PriorityClass) will have their resize request retried first.
-* If two pods have the same Priority, resize of guaranteed pods will be retried before the resize of burstable pods.
+* When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled, if two pods have the same Priority, pods with `preemptionPolicy: PreemptLowerPriority` (the default) will be retried before pods with `preemptionPolicy: PreemptNever`.
+* If two pods have the same Priority (and preemption policy, when applicable), resize of guaranteed pods will be retried before the resize of burstable pods.
 * If all else is the same, pods that have been in the Deferred state longer will be prioritized.
 
 A higher priority resize being marked as pending will not block the remaining pending resizes from being attempted;

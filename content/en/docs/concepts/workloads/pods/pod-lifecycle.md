@@ -617,6 +617,7 @@ PodConditions:
 * `PodResizePending`: a pod resize was requested but cannot be applied. See [Pod resize status](/docs/tasks/configure-pod-container/resize-container-resources#pod-resize-status).
 * `PodResizeInProgress`: the pod is in the process of resizing. See
   [Pod resize status](/docs/tasks/configure-pod-container/resize-container-resources#pod-resize-status).
+* `SchedulerEvaluationCompleted`: `kube-scheduler` has completed feasibility evaluation (and any required preemption) for a deferred in-place pod resize. See [Pod resize status](/docs/tasks/configure-pod-container/resize-container-resources#pod-resize-status).
 
 Field name           | Description
 :--------------------|:-----------
