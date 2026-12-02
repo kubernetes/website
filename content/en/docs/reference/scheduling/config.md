@@ -205,7 +205,7 @@ extension points:
   gate is enabled. It tracks victims condemned during workload-aware preemption
   to guide victim-aware node ranking.
   {{< /note >}}
-- `TopologyPlacement`: Provides the default placement generation mechanism for PodGroup's topology
+- `TopologyPlacementGenerator`: Provides the default placement generation mechanism for PodGroup's topology
   constraints.
   Extension points: `placementGenerate`.
 - `PodGroupPodsCount`: Provides the placement scoring algorithm based on the number of pods that
