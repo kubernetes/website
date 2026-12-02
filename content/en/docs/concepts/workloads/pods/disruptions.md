@@ -231,6 +231,36 @@ can happen, according to:
 - the type of controller
 - the cluster's resource capacity
 
+## EvictionRequest API {#evictionrequest-api}
+
+{{< feature-state feature_gate_name="EvictionRequestAPI" >}}
+
+The [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/) turns a voluntary
+disruption of a Pod into a process that the participants in the cluster coordinate, instead of
+an immediate termination of the Pod.
+
+The components that cause voluntary disruptions, such as node maintenance tooling, a descheduler,
+or a cluster autoscaler, can act as _requesters_. A requester declares its intent by creating an
+EvictionRequest for each Pod that it wants to remove from a node. It can then follow which Pods
+are being handled, by whom, and when the eviction is expected to finish. It can also withdraw the
+request, for example when the maintenance is called off.
+
+The controllers that manage applications can act as _responders_. A responder handles the eviction
+in a way that suits the application before the Pod is terminated. For example, it can start a
+replacement Pod first so that a single-replica application moves without downtime, migrate data
+or a virtual machine to another node, or checkpoint a long-running computation.
+
+Several requesters can ask for the eviction of the same Pod, and several responders can take part
+in it one after another. The control plane coordinates them, so that only one responder works on
+a Pod at a time.
+
+If none of these responders terminates the Pod, a default responder acts as a fallback. It evicts
+the Pod using [API-initiated eviction](/docs/concepts/scheduling-eviction/api-eviction/), which
+honors PodDisruptionBudgets.
+
+For more details, see
+[Comparison with API-initiated eviction and PodDisruptionBudgets](/docs/concepts/scheduling-eviction/evictionrequest-api/#comparison-with-api-initiated-eviction-and-poddisruptionbudgets).
+
 ## Pod disruption conditions {#pod-disruption-conditions}
 
 {{< feature-state feature_gate_name="PodDisruptionConditions" >}}
@@ -291,8 +321,14 @@ may make sense in these scenarios:
 Pod Disruption Budgets support this separation of roles by providing an
 interface between the roles.
 
-If you do not have such a separation of responsibilities in your organization,
-you may not need to use Pod Disruption Budgets.
+The [EvictionRequest API](#evictionrequest-api) extends this interface. The Cluster Manager, or the
+tooling that it runs, only creates an EvictionRequest for a Pod that should be evicted. The
+Application Owner decides through a responder how and when the application leaves the node. Neither
+role needs to know how the other one works, and both can follow the progress of the eviction in the
+API.
+
+The EvictionRequest API is also useful when a Pod Disruption Budget is not suitable for the
+application, for example when the application runs as a single replica.
 
 ## How to perform Disruptive Actions on your Cluster
 
@@ -310,8 +346,15 @@ the nodes in your cluster, such as a node or system software upgrade, here are s
    - Writing disruption-tolerant applications is tricky, but the work to tolerate voluntary
      disruptions largely overlaps with work to support autoscaling and tolerating
      involuntary disruptions.
-
-
+- Write disruption tolerant applications and use [EvictionRequests](#evictionrequest-api).
+  - Allows custom disruption handling. A responder can implement its own replication or
+    scaling logic, which keeps downtime and resource duplication at the level that the
+    application needs, even for special applications such as those with a single replica.
+  - Allows more automation of cluster administration, and makes the progress of each eviction
+    visible in the API.
+  - Cluster tooling has to create EvictionRequests, and application controllers have to
+    implement a responder.
+  - Applications that do not handle evictions themselves are still protected by their PDBs.
 
 
 ## {{% heading "whatsnext" %}}
@@ -320,6 +363,8 @@ the nodes in your cluster, such as a node or system software upgrade, here are s
 * Follow steps to protect your application by [configuring a Pod Disruption Budget](/docs/tasks/run-application/configure-pdb/).
 
 * Learn more about [draining nodes](/docs/tasks/administer-cluster/safely-drain-node/)
+
+* Learn how to coordinate evictions with the [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/).
 
 * Learn about [updating a deployment](/docs/concepts/workloads/controllers/deployment/#updating-a-deployment)
   including steps to maintain its availability during the rollout.
