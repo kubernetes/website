@@ -634,6 +634,8 @@ endpoint returns 200 if:
 
 1. the node is not being deleted (there is no deletion timestamp set for the Node).
 
+A 200 from `/healthz` only means the proxy is still within its health timeout. Updates that are still queued inside that timeout leave the check successful, so it does not confirm that a particular Service change has been programmed. Check the relevant data path separately.
+
 kube-proxy returns 503 and marks the node as not
 eligible when it's being deleted because it supports connection
 draining for terminating nodes. A couple of important things occur from the point
