@@ -3,9 +3,9 @@ layout: blog
 title: "What AI agents do with cluster access, and how to contain them"
 slug: what-ai-agents-do-with-cluster-access
 author: >
-  [Simran Kaur] (https://github.com/itssimrank),
-  [Pradeep Varadharajan] (https://github.com/pradeepvrd),
-  [Aish Sundar] (https://github.com/AishSundar)
+  [Simran Kaur](https://github.com/itssimrank),
+  [Pradeep Varadharajan](https://github.com/pradeepvrd),
+  [Aish Sundar](https://github.com/AishSundar)
 draft: true
 ---
 
