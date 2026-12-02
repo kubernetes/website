@@ -266,7 +266,7 @@ or support for running Windows Pods in the host's network namespace.
 #### Field compatibility for Pod security context {#compatibility-v1-pod-spec-containers-securitycontext}
 
 Only the `securityContext.runAsNonRoot` and `securityContext.windowsOptions` from the Pod
-[`securityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context) fields work on Windows.
+[`securityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSecurityContext) fields work on Windows.
 
 ## Node problem detector
 
