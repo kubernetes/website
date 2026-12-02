@@ -24,7 +24,9 @@ In Kubernetes, the Pod's overhead is set at
 time according to the overhead associated with the Pod's
 [RuntimeClass](/docs/concepts/containers/runtime-class/).
 
-A pod's overhead is considered in addition to the sum of container resource requests when
+A pod's overhead is considered in addition to the Pod's
+[resource requests](/docs/concepts/configuration/manage-resources-containers/)
+(whether specified at the Pod level in `spec.resources` or aggregated from containers) when
 scheduling a Pod. Similarly, the kubelet will include the Pod overhead when sizing the Pod cgroup,
 and when carrying out Pod eviction ranking.
 
@@ -104,24 +106,27 @@ The output is:
 map[cpu:250m memory:120Mi]
 ```
 
-If a [ResourceQuota](/docs/concepts/policy/resource-quotas/) is defined, the sum of container requests as well as the
-`overhead` field are counted.
+If a [ResourceQuota](/docs/concepts/policy/resource-quotas/) is defined, the Pod's resource requests
+(Pod-level or aggregated across containers) as well as the `overhead` field are counted.
 
 When the kube-scheduler is deciding which node should run a new Pod, the scheduler considers that Pod's
-`overhead` as well as the sum of container requests for that Pod. For this example, the scheduler adds the
-requests and the overhead, then looks for a node that has 2.25 CPU and 320 MiB of memory available.
+`overhead` as well as the Pod's resource requests (Pod-level or aggregated across containers). For this
+example, the scheduler adds the requests and the overhead, then looks for a node that has 2.25 CPU and
+320 MiB of memory available.
 
 Once a Pod is scheduled to a node, the kubelet on that node creates a new {{< glossary_tooltip
 text="cgroup" term_id="cgroup" >}} for the Pod. It is within this pod that the underlying
 container runtime will create containers.
 
-If the resource has a limit defined for each container (Guaranteed QoS or Burstable QoS with limits defined),
-the kubelet will set an upper limit for the pod cgroup associated with that resource (cpu.cfs_quota_us for CPU
-and memory.limit_in_bytes memory). This upper limit is based on the sum of the container limits plus the `overhead`
-defined in the PodSpec.
+If the resource has a Pod-level limit or a limit defined for each container (Guaranteed QoS or Burstable QoS
+with limits defined), the kubelet sets an upper limit for the pod cgroup associated with that resource
+(`cpu.cfs_quota_us` for CPU and `memory.limit_in_bytes` for memory on cgroup v1, or `cpu.max` and
+`memory.max` on cgroup v2). This upper limit is based on the Pod's resource limit (Pod-level or aggregated
+across containers) plus the `overhead` defined in the PodSpec.
 
-For CPU, if the Pod is Guaranteed or Burstable QoS, the kubelet will set `cpu.shares` based on the
-sum of container requests plus the `overhead` defined in the PodSpec.
+For CPU, if the Pod is Guaranteed or Burstable QoS, the kubelet sets `cpu.shares` (or `cpu.weight` on
+cgroup v2) based on the Pod's CPU request (Pod-level or aggregated across containers) plus the `overhead`
+defined in the PodSpec.
 
 Looking at our example, verify the container requests for the workload:
 
