@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: 'Kubernetes v1.38: Introducing Conditional Authorization (Alpha)'
-draft: true
+date: 2026-12-12T10:30:00-08:00
 slug: kubernetes-v1-38-conditional-authorization-alpha
 author: >
    [Lucas Käldström](https://github.com/luxas) (Senior Applied Scientist at AWS)
@@ -63,7 +63,37 @@ This is partially true, but it is a workaround (to a part of what users have ask
 
 Note: A read request skips phases 3-5, and thus goes directly from Authorization to Storage.
 
-TODO: Insert picture.
+{{< mermaid >}}
+flowchart LR
+    client([Request]) -- "+ RequestInfo" --> authn
+    authn["Authentication"] -- "+ UserInfo" --> authz
+    authz["Authorization"]
+    authz -- "reads (get, list, watch)<br>skip decoding and admission" --> storage
+    authz -- "writes<br>(create, update, patch, delete)" --> decode
+    decode["Decode request body"] -- "+ new/old object" --> mutating
+    mutating["Mutating admission"] --> validating
+    validating["Validating admission"] --> storage
+    storage["Storage<br><i>etcd</i>"] --> ok([200])
+    authn --> e401([401])
+    authz --> e403([403])
+    decode --> e400([400])
+    mutating --> e40x([40x])
+    validating --> e40x
+    %% invisible links keep the status codes in one row below the pipeline
+    e401 ~~~ e403 ~~~ e400 ~~~ e40x
+
+    classDef k8s fill:#326ce5,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef err fill:#fff,stroke:#d32f2f,stroke-width:2px,color:#d32f2f;
+    classDef ok fill:#fff,stroke:#2e7d32,stroke-width:2px,color:#2e7d32;
+    classDef plain fill:#fff,stroke:#000,stroke-width:1px,color:#000;
+    class authn,authz,decode,mutating,validating,storage k8s;
+    class e401,e403,e400,e40x err;
+    class ok ok;
+    class client plain;
+{{< /mermaid >}}
+
+Figure 1. Read and write requests through the API server stages, and the
+information each stage adds.
 
 Because Kubernetes RBAC can only allow, but validating admission control can only deny, the administrator first have to "over-grant" using RBAC API objects, then create a deny policy using Validating Admission Policy API objects to compensate for the over-grant to get the intended right-sized behavior, as described in the introduction. This approach has certain limitations:
 
@@ -86,7 +116,44 @@ The solution to this problem is to:
 1. make the Kubernetes API server promise to the authorizer that any conditional decision returned by the authorizer will be enforced by the Kubernetes API server's `AuthorizationConditionsEnforcer` admission plugin to evaluate to `Allow`, before the corresponding API request can complete, and
 1. extend the authorizer interface with a new method to evaluate any conditions returned (`EvaluateConditions`).
 
-TODO: Architecture diagram
+{{< mermaid >}}
+flowchart LR
+    authorizer["Authorizer<br>(<i>for example a webhook</i>)"]
+    client([Request]) -- "+ RequestInfo" --> authn
+    authn["Authentication"] -- "+ UserInfo" --> authz
+    authz["Authorization"] <-- "partial evaluation of SubjectAccessReview<br>⇒ Allow / Deny / NoOpinion / Conditions" --> authorizer
+    authorizer <-. "AuthorizationConditionsReview, if conditional:<br>evaluate the ConditionsAwareDecision<br>on the new/old object" .-> enforcer
+    authz -- "+ ConditionsAwareDecision" --> decode
+    decode["Decode request body"] -- "+ new/old object" --> mutating
+    mutating["Mutating admission"] --> enforcer
+    subgraph validating [Validating admission]
+        enforcer["AuthorizationConditionsEnforcer"]
+    end
+    enforcer --> storage
+    storage["Storage<br><i>etcd</i>"] --> ok([200])
+    authn --> e401([401])
+    authz --> e403a([403])
+    enforcer --> e403b([403])
+    %% invisible links keep the status codes in one row below the pipeline
+    e401 ~~~ e403a ~~~ e403b
+
+    style validating fill:#e8eefb,stroke:#326ce5,stroke-width:2px,color:#326ce5
+    classDef k8s fill:#326ce5,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef ext fill:#fff,stroke:#2e7d32,stroke-width:2px,color:#000;
+    classDef err fill:#fff,stroke:#d32f2f,stroke-width:2px,color:#d32f2f;
+    classDef ok fill:#fff,stroke:#2e7d32,stroke-width:2px,color:#2e7d32;
+    classDef plain fill:#fff,stroke:#000,stroke-width:1px,color:#000;
+    class authn,authz,decode,mutating,enforcer,storage k8s;
+    class authorizer ext;
+    class e401,e403a,e403b err;
+    class ok ok;
+    class client plain;
+{{< /mermaid >}}
+
+Figure 2. Conditional authorization: the authorizer returns a
+ConditionsAwareDecision at authorization time, the
+AuthorizationConditionsEnforcer evaluates it against the objects at admission
+time.
 
 The authorizer can realize this by implementing partial evaluation, by marking the data that is unknown at authorization time (the new and old API objects) as _unknown_ during the authorization-time evaluation. On a high level, expressions relating only to known data is evaluated normally, but expressions related to unknown data are left unchanged. The output of partial evalution of a boolean expression is thus `true`, `false` or another (_residual_) expression. Partial evaluation is supported by for example [Cedar Policy](https://cedarpolicy.com/blog/tpe), [CEL](https://pkg.go.dev/cel.dev/cel-go@v0.33.4/cel#PartialVars), and [OPA](https://www.openpolicyagent.org/docs/filtering/partial-evaluation). The conditional authorizatio feature is not specific to any single format, but works with any authorization engine.
 
