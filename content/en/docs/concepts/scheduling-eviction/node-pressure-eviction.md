@@ -565,6 +565,7 @@ to estimate or measure an optimal memory limit value for that container.
 ## {{% heading "whatsnext" %}}
 
 - Learn about [API-initiated Eviction](/docs/concepts/scheduling-eviction/api-eviction/)
+- Learn about [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/)
 - Learn about [Pod Priority and Preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 - Learn about [PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/)
 - Learn about [Quality of Service](/docs/tasks/configure-pod-container/quality-service-pod/) (QoS)

@@ -25,6 +25,10 @@ nodes.
 - You should have read about [Pod Disruptions](/docs/concepts/workloads/pods/disruptions/).
 - You should confirm with your cluster owner or service provider that they respect
   Pod Disruption Budgets.
+- For advanced use cases, see
+[Comparison with API-initiated eviction and PodDisruptionBudgets](/docs/concepts/scheduling-eviction/evictionrequest-api/#comparison-with-api-initiated-eviction-and-poddisruptionbudgets)
+  to learn how the EvictionRequest API compares with API-initiated eviction and what role
+  PodDisruptionBudgets play in it.
 
 <!-- steps -->
 
@@ -81,6 +85,16 @@ due to a voluntary disruption.
 - Restartable Batch Job:
   - Concern: Job needs to complete in case of voluntary disruption.
     - Possible solution: Do not create a PDB. The Job controller will create a replacement pod.
+
+{{< note >}}
+A PodDisruptionBudget only applies to
+[API-initiated eviction](/docs/concepts/scheduling-eviction/api-eviction/), where it can
+allow or deny the eviction of a Pod based on how many Pods are healthy. For advanced use cases,
+such as moving a single-instance application to another node before its Pod is terminated,
+use the [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/) and
+register a responder for your Pods.
+{{< /note >}}
+
 
 ### Rounding logic when specifying percentages
 
@@ -157,6 +171,8 @@ you are requiring zero voluntary evictions. When you set zero voluntary eviction
 object such as ReplicaSet, then you cannot successfully drain a Node running one of those Pods.
 If you try to drain a Node where an unevictable Pod is running, the drain never completes.
 This is permitted as per the semantics of `PodDisruptionBudget`.
+If you want to move such Pods without downtime instead of blocking the drain, see the
+[EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/).
 
 You can find examples of pod disruption budgets defined below. They match pods with the label
 `app: zookeeper`.
