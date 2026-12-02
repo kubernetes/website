@@ -110,7 +110,8 @@ If there are multiple deferred
 resizes, they are retried according to the following priority:
 
 * Pods with a higher Priority (based on PriorityClass) will have their resize request retried first.
-* If two pods have the same Priority, resize of guaranteed pods will be retried before the resize of burstable pods.
+* When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled, if two pods have the same Priority, pods with `preemptionPolicy: PreemptLowerPriority` (the default) will be retried before pods with `preemptionPolicy: PreemptNever`.
+* If two pods have the same Priority (and preemption policy, when applicable), resize of guaranteed pods will be retried before the resize of burstable pods.
 * If all else is the same, pods that have been in the Deferred state longer will be prioritized.
 
 A higher priority resize being marked as pending will not block the remaining pending resizes from being attempted;

@@ -360,10 +360,13 @@ preemption in several key ways:
   Pods on the node at `max(allocated, actual)` (ignoring their unfulfilled
   desired resize requests) to match kubelet admission and avoid preempting
   more lower-priority Pods than physically necessary.
-* **Resource blocking**: The requested resources of the resizing Pod are
-  considered already consumed for scheduler resource accounting on that node,
-  blocking other lower-priority Pods from using them until the resize is
-  eventually performed or the deferred status is removed by the Kubelet.
+* **Resource blocking**: For newly scheduled Pods, the desired resources of a
+  resizing Pod are considered already consumed on its node, blocking any
+  incoming Pod that cannot preempt the resizing Pod (not only lower-priority
+  Pods) from using that capacity until the resize is performed or the `Deferred`
+  status is removed by the kubelet. In contrast, as noted above, other
+  `Deferred` resizes on the same node ignore this Pod's unfulfilled desired
+  resize request.
 * **Duplicate preemption suppression without `nominatedNodeName`**: The
   `nominatedNodeName` field in the Pod's status is not set because the Pod is
   already bound to its target node. Instead, `kube-scheduler` inspects the
@@ -393,9 +396,9 @@ preemption in several key ways:
   non-critical) in `kube-scheduler` (honoring `PriorityClass` rules, graceful
   termination, `PodDisruptionBudget`s, and node-level preemption policies).
 * **Workload-aware scheduling interaction**: Deferred resize Pods belonging to a
-  `PodGroup` are evaluated and preempted individually on their assigned node,
-  while candidate victim selection honors workload-aware preemption rules (such
-  as preferring standalone Pods for eviction over disrupting an entire
+  `PodGroup` are evaluated and trigger preemption individually on their assigned
+  node, while candidate victim selection honors workload-aware preemption rules
+  (such as preferring standalone Pods for eviction over disrupting an entire
   `PodGroup`).
 * **Node-level preemption policy**: Preemption can be disabled specifically for
   in-place resizes on specific nodes using the Node spec's
@@ -403,6 +406,20 @@ preemption in several key ways:
   Unlike standard preemption, which can only be disabled per-priority-class
   using `preemptionPolicy: Never`, this allows operators or autoscaling systems
   to disable preemption on individual nodes.
+
+{{< note >}}
+Enable the `InPlacePodVerticalScalingSchedulerPreemption` feature gate
+consistently across both `kube-scheduler` and nodes (kubelet). During version
+skew or mismatched enablement:
+
+* If enabled on `kube-scheduler` but disabled on a node, the kubelet does not
+  clear the `SchedulerEvaluationCompleted` condition, so `kube-scheduler` will
+  not re-evaluate a deferred resize if freed capacity is claimed by another
+  workload before acceptance.
+* If enabled on a node but disabled on `kube-scheduler`, the kubelet still
+  bypasses node-local admission preemption for critical Pod resizes, leaving
+  those resizes without preemption.
+{{< /note >}}
 
 #### Observability for in-place resize preemption {#observability-for-in-place-resize-preemption}
 
