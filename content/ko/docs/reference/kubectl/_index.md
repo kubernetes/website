@@ -14,8 +14,8 @@ card:
 
 이 툴의 이름은 `kubectl`이다.
 
-구성을 위해, `kubectl` 은 config 파일을 $HOME/.kube 에서 찾는다.
-KUBECONFIG 환경 변수를 설정하거나 [`--kubeconfig`](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
+구성을 위해, `kubectl`은 `$HOME/.kube` 디렉터리에서 `config`라는 이름의 파일을 찾는다.
+`KUBECONFIG` 환경 변수를 설정하거나 [`--kubeconfig`](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
 플래그를 설정하여 다른 [kubeconfig](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
 파일을 지정할 수 있다.
 
@@ -71,7 +71,7 @@ kubectl [command] [TYPE] [NAME] [flags]
   * 하나 이상의 파일로 리소스를 지정하려면 다음을 사용한다. `-f file1 -f file2 -f file<#>`
 
     * YAML이 특히 구성 파일에 대해
-      더 사용자 친화적이므로, JSON 대신 YAML을 사용한다<br/>
+      더 사용자 친화적이므로, JSON 대신 YAML을 사용한다.<br/>
       예: `kubectl get -f ./pod.yaml`
 
 * `flags`: 선택적 플래그를 지정한다. 예를 들어, `-s` 또는 `--server` 플래그를 사용하여
@@ -99,7 +99,7 @@ kubectl [command] [TYPE] [NAME] [flags]
 `POD_NAMESPACE` 환경 변수가 설정되어 있으면, 네임스페이스에 속하는 자원에 대한
 CLI 작업은 환경 변수에 설정된 네임스페이스를 기본값으로 사용한다. 예를 들어, 환경 변수가 `seattle`로 설정되어 있으면,
 `kubectl get pods` 명령은 `seattle` 네임스페이스에 있는 파드 목록을 반환한다. 이는 파드가
-네임스페이스에 속하는 자원이며, 명령어에 네임스페이스를 특정하지 않았기 때문이다.
+네임스페이스에 속하는 자원이며, 명령어에 네임스페이스를 지정하지 않았기 때문이다.
 `kubectl api-resources` 명령을 실행하고 결과를 확인하여 특정 자원이 네임스페이스에 속하는 자원인지 판별한다.
 
 명시적으로 `--namespace <value>` 인자를 사용하면 위와 같은 동작을 오버라이드한다.
@@ -269,12 +269,12 @@ kubectl [command] [TYPE] [NAME] -o <output_format>
 `-o custom-columns=<spec>` | 쉼표로 구분된 [사용자 정의 열](#custom-columns) 목록을 사용하여 테이블을 출력한다.
 `-o custom-columns-file=<filename>` | `<filename>` 파일에서 [사용자 정의 열](#custom-columns) 템플릿을 사용하여 테이블을 출력한다.
 `-o json`     | JSON 형식의 API 오브젝트를 출력한다.
-`-o jsonpath=<template>` | [jsonpath](/ko/docs/reference/kubectl/jsonpath/) 표현식에 정의된 필드를 출력한다.
-`-o jsonpath-file=<filename>` | `<filename>` 파일에서 [jsonpath](/ko/docs/reference/kubectl/jsonpath/) 표현식으로 정의된 필드를 출력한다.
+`-o jsonpath=<template>` | [jsonpath](/docs/reference/kubectl/jsonpath/) 표현식에 정의된 필드를 출력한다.
+`-o jsonpath-file=<filename>` | `<filename>` 파일에서 [jsonpath](/docs/reference/kubectl/jsonpath/) 표현식으로 정의된 필드를 출력한다.
 `-o kyaml`    | [KYAML](/docs/reference/encodings/kyaml/) 형식의 API 오브젝트를 출력한다.
 `-o name`     | 리소스 이름만 출력한다.
 `-o wide`     | 추가 정보가 포함된 일반 텍스트 형식으로 출력된다. 파드의 경우, 노드 이름이 포함된다.
-`-o yaml`     | YAML 형식의 API 오브젝트를 출력한다. KYAML는 쿠버네티스 한정의 YAML의 방언이며, YAML로 파싱가능하다.
+`-o yaml`     | YAML 형식의 API 오브젝트를 출력한다. KYAML은 쿠버네티스 전용 YAML 방언이며, YAML로 파싱할 수 있다.
 
 ##### 예제
 
