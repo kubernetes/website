@@ -135,15 +135,26 @@ runtime. Use the digest of the pushed artifact in `oci.ref`.
 
 The scheduler places Pods that use `type: OCI` only on nodes whose kubelet has
 the `SecurityProfileOCI` feature gate enabled and whose container runtime
-supports pulling seccomp profiles. A Pod that skips the scheduler because it
-sets `nodeName` is rejected by a kubelet of v1.38 or later if the node cannot
-run it.
+supports pulling seccomp profiles. A Pod bypasses that check if it sets
+`nodeName`, or if a client other than the scheduler binds it to a node through
+the `binding` subresource. A kubelet of v1.38 or later rejects such a Pod if
+the node cannot run it.
 
 {{< warning >}}
 A kubelet older than v1.38 does not know `type: OCI` and runs the containers
 without any seccomp profile, as `Unconfined`. The scheduler never places these
-Pods on such a node, but a Pod bound with `nodeName` still runs there. Enable the
-feature gate only once every kubelet in the cluster runs v1.38 or later.
+Pods on such a node, but a Pod that bypasses the scheduler still runs there.
+The same applies to an ephemeral container with `type: OCI` that is added to a
+Pod already running on such a node. Enable the feature gate only once every
+kubelet in the cluster runs v1.38 or later.
+
+As an additional safeguard, a cluster administrator can use a
+[ValidatingAdmissionPolicy](/docs/reference/access-authn-authz/validating-admission-policy/)
+to reject Pods that set both `spec.nodeName` and a seccomp profile of
+`type: OCI`. Such a policy does not cover the `binding` subresource, because a
+binding request does not contain the Pod; use
+[RBAC](/docs/reference/access-authn-authz/rbac/) to limit who can create
+`pods/binding`.
 {{< /warning >}}
 
 Privileged containers cannot use `type: OCI`, whether the profile is set on the
@@ -152,7 +163,9 @@ seccomp profiles to privileged containers. This includes privileged ephemeral
 containers, such as the one that `kubectl debug --profile=sysadmin` adds. While
 the feature is alpha, the `baseline` and `restricted`
 [Pod Security Standards](/docs/concepts/security/pod-security-standards/)
-reject `type: OCI`.
+do not allow `type: OCI`, so
+[Pod Security Admission](/docs/concepts/security/pod-security-admission/)
+rejects such Pods in namespaces that enforce either of these levels.
 
 #### Considerations for seccomp {#seccomp-considerations}
 
