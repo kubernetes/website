@@ -151,7 +151,7 @@ CPU에 대해 `restartPolicy: NotRequired`로, 메모리에 대해 `restartPolic
 
 `InPlacePodVerticalScalingMemoryBackedVolumes` 기능 게이트가 활성화되면, 파드 `/resize` 서브리소스를 통해 컨테이너를 재시작하거나 파드를 재생성하지 않고도 실행 중인 파드에 있는 메모리 기반(`medium: Memory`) `emptyDir` 볼륨의 `sizeLimit`을 업데이트할 수 있다.
 
-`/resize` 서브리소스를 통해 볼륨의 `sizeLimit`이 업데이트되면, kubelet은 컨테이너 중단 없이 볼륨의 기반이 되는 `tmpfs` 마운트를 동적으로 업데이트하며, 메모리 부족(out-of-memory) 오류나 오탐(false-positive)으로 인한 축출이 발생하지 않도록 안전하게 방지한다.
+`/resize` 서브리소스를 통해 볼륨의 `sizeLimit`이 업데이트되면, kubelet은 컨테이너 중단 없이 볼륨의 기반이 되는 `tmpfs` 마운트를 동적으로 업데이트하며, 메모리 부족(out-of-memory) 오류나 오탐(false-positive)으로 인한 축출을 안전하게 방지한다.
 
 메모리 기반 `emptyDir` 볼륨을 리사이즈하려면, 파드의 `resize` 서브리소스를 대상으로 `spec.volumes[].emptyDir.sizeLimit`을 업데이트한다.
 
