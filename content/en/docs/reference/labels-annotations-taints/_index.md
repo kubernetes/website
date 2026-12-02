@@ -1946,7 +1946,7 @@ Example: `node.kubernetes.io/unreachable: "NoExecute"`
 Used on: Node
 
 The Node controller adds the taint to a Node corresponding to the
-[NodeCondition](/docs/concepts/architecture/nodes/#condition) `Ready` being `Unknown`.
+[NodeCondition](/docs/reference/node/node-status/#condition) `Ready` being `Unknown`.
 
 ### node.kubernetes.io/unschedulable
 
