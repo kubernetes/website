@@ -27,12 +27,12 @@ You can enable _topology aware routing_ in one of two ways:
 Kubernetes clusters are often deployed in multi-zone environments.
 Topology aware routing provides a mechanism to help keep traffic close to
 where it originated. When calculating the endpoints for a {{< glossary_tooltip
-term_id="Service" >}}, the EndpointSlice controller considers the topology
-(region and zone) of each endpoint and populates the `hints` field to indicate
-which zone (or node) should consume it. Cluster components such as
-{{< glossary_tooltip term_id="kube-proxy" text="kube-proxy" >}} can then consume
-those hints, and use them to influence how the traffic is routed (favoring
-topologically closer endpoints).
+term_id="Service" >}}, the EndpointSlice controller considers the location
+(zone and node) of each endpoint and populates the `hints` field to indicate
+which zone (or node) should consume it. The service proxy (for example,
+{{< glossary_tooltip term_id="kube-proxy" text="kube-proxy" >}}) then uses
+those hints to influence how traffic is routed, favoring topologically closer
+endpoints.
 
 ## How it works
 
@@ -44,7 +44,7 @@ only changes how the hints are decided.
 ### EndpointSlice controller {#implementation-control-plane}
 
 The EndpointSlice controller is responsible for setting hints on EndpointSlices.
-Based on the topology of each endpoint (its region and zone) and the routing
+Based on the location of each endpoint (its zone and node) and the routing
 preference in effect, the controller populates a `hints` field on each endpoint
 indicating which zone (or node) it should serve.
 
@@ -69,6 +69,7 @@ endpoints:
     conditions:
       ready: true
     hostname: pod-1
+    nodeName: node-1
     zone: zone-a
     hints:
       forZones:
@@ -77,28 +78,26 @@ endpoints:
         - name: "node-1"
 ```
 
-### kube-proxy {#implementation-kube-proxy}
+### Service proxy {#implementation-service-proxy}
 
-The kube-proxy component filters the endpoints it routes to based on the hints
-set by the EndpointSlice controller. In most cases, this means that kube-proxy is
-able to route traffic to endpoints that are topologically close, for example in
-the same zone. When no suitable local endpoints are available, kube-proxy falls
-back to routing across the wider cluster.
-
-You can use topology aware routing even in a cluster that does not use `kube-proxy`,
-provided that your cluster's network data plane supports EndpointSlice hints.
+The service proxy filters the endpoints it routes to based on the hints set by
+the EndpointSlice controller. In most cases, this means that, for Services using
+topology aware routing, the service proxy is able to route traffic to endpoints
+that are topologically close, for example in the same zone. When no suitable
+local endpoints are available, the service proxy falls back to routing across
+the wider cluster.
 
 ## Using topology aware routing
 
 There are two ways to express a topology-aware routing preference for a Service:
 
 * The [`spec.trafficDistribution`](#traffic-distribution) field is the
-  recommended approach, and has been generally available since Kubernetes v1.33.
+  recommended approach.
 * The [`service.kubernetes.io/topology-mode`](#topology-mode-annotation)
   annotation is the legacy approach.
 
 If the `service.kubernetes.io/topology-mode` annotation is set to `Auto`, it
-will take precedence over `trafficDistribution`.
+takes precedence over `trafficDistribution`.
 
 ### The trafficDistribution field {#traffic-distribution}
 
@@ -107,36 +106,41 @@ will take precedence over `trafficDistribution`.
 Set the `spec.trafficDistribution` field on a
 {{< glossary_tooltip term_id="Service" >}} to express a preference for how
 traffic should be routed, for example
-`PreferSameZone` to keep traffic within the client's zone, or `PreferSameNode` to
-prefer the client's node. This is the recommended way to use topology aware
-routing.
+`PreferSameZone` to prefer endpoints in the client's zone, or `PreferSameNode` to
+prefer endpoints on the client's node.
 
 For more details and comparison with the topology-mode annotation method, see
 [Traffic distribution control](/docs/reference/networking/virtual-ips/#traffic-distribution).
 
 ### The topology-mode annotation {#topology-mode-annotation}
 
-Setting the [`service.kubernetes.io/topology-mode`](/docs/reference/labels-annotations-taints/#service-kubernetes-io-topology-mode)
-annotation to "Auto" (on a Service) enables an
-older heuristic: the EndpointSlice controller calculates each zone's share of the
-total allocatable CPU, and uses those proportions as the target for how much
-traffic each zone should receive. It then sets `forZones` hints on endpoints so
-that kube-proxy keeps traffic within the client's zone.
+The [`service.kubernetes.io/topology-mode`](/docs/reference/labels-annotations-taints/#service-kubernetes-io-topology-mode)
+annotation is the legacy way to enable topology aware routing. Its only
+supported value is `Auto`. If the annotation is set to `Auto`, it takes
+precedence over `trafficDistribution`.
 
-If the `service.kubernetes.io/topology-mode` annotation is set to `Auto`, it
-takes precedence over `trafficDistribution`.
+Setting the annotation to `Auto` enables an older heuristic: the EndpointSlice
+controller allocates endpoints to each zone in proportion to that zone's share
+of the total allocatable CPU, and sets `forZones` hints on endpoints
+accordingly.
 
-The `Auto` heuristic has several limitations:
+The topology-mode annotation has several limitations:
 
-* **Requires enough endpoints per zone.** The heuristic works well only with
+* **Requires enough endpoints per zone.** It works only with
   roughly 3 or more endpoints per zone. With fewer endpoints than zones, or no
-  balanced allocation, it sets no hints and kube-proxy routes cluster-wide.
+  balanced allocation, it sets no hints and the service proxy routes
+  cluster-wide.
 
 * **Assumes traffic tracks zone capacity.** It assumes traffic is roughly
   proportional to each zone's allocatable CPU. Traffic concentrated in one zone
-  can overload that zone's endpoints, and it interacts poorly with autoscaling: a
+  can overload that zone's endpoints.
+
+* **May not work well with autoscaling.** For example, if a lot of traffic
+  originates from a single zone, only the endpoints allocated to that zone
+  handle that traffic. That could result in either a
   {{< glossary_tooltip text="HorizontalPodAutoscaler" term_id="horizontal-pod-autoscaler" >}}
-  may miss the load, or new Pods may start in another zone.
+  not picking up on this event, or newly added Pods starting in a different
+  zone.
 
 * **Sensitive to node information.** No hints are set if **any** node lacks the
   `topology.kubernetes.io/zone` label or an allocatable CPU value. Not-ready
@@ -144,13 +148,8 @@ The `Auto` heuristic has several limitations:
   {{< glossary_tooltip text="tolerations" term_id="toleration" >}} are ignored
   when computing proportions, which can skew results.
 
-* **Transitions fall back.** During changes such as adding a zone, kube-proxy may
-  route across all zones until hints are populated.
-
-* **Incompatible with `internalTrafficPolicy: Local`.** Topology Aware Routing
-  hints are ignored on a Service that sets `internalTrafficPolicy: Local`,
-  although you can still use each feature on different Services in the same
-  cluster.
+* **Falls back during transitions.** During changes such as adding a zone, the
+  service proxy may route across all zones until hints are populated.
 
 ## {{% heading "whatsnext" %}}
 
