@@ -21,6 +21,8 @@ card:
 
 ## Установка kubectl в Linux
 
+Актуальные команды для Linux см. в отдельном руководстве [«Установка и настройка kubectl в Linux»](/docs/tasks/tools/install-kubectl-linux/).
+
 ### Установка бинарного файла kubectl с помощью curl в Linux
 
 1. Загрузите последнюю версию с помощью команды:
