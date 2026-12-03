@@ -174,7 +174,7 @@ rollout-demo-canary-8e5c0d9f6a-xyz78   1/1     Running   0          15s   10.244
 트래픽 분배를 확인하기 위해 서비스를 여러 번 테스트한다.
 
 ```shell
-kubectl run curl-test --image=docker.io/library/curlimages/curl:latest --rm -it --restart=Never -- \
+kubectl run curl-test --image=curlimages/curl:latest --rm -it --restart=Never -- \
   sh -c 'for i in $(seq 1 10); do curl -s http://rollout-demo-service; echo; done'
 ```
 
