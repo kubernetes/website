@@ -21,10 +21,10 @@ This task assumes that you have met the following prerequisites:
   1. You have read about the [PodDisruptionBudget](/docs/concepts/workloads/pods/disruptions/) concept,
      and have [configured PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/) for
      applications that need them.
-  1. If you use the EvictionRequest API to drain the node, you have also read about the
-     [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/), and you have
-     encouraged application owners to register responders and create PodDisruptionBudgets for the
-     applications that need them.
+  1. If you drain the node with the [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/),
+     you should have encouraged application owners to register responders and create PodDisruptionBudgets
+     for the applications that need them.
+
 <!-- steps -->
 
 ## (Optional) Configure a disruption budget {#configure-poddisruptionbudget}

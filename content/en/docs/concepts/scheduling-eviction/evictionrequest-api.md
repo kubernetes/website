@@ -321,7 +321,8 @@ responder can be changed. Each update follows these steps:
 3. Set `heartbeatTime` to the current time to signal that the eviction is not stuck. The value cannot move backwards.
    If it is not updated for 20 minutes, the controller marks you as `Interrupted` and the next responder becomes
    active. Send a heartbeat regularly, for example every few minutes, so that a short outage of your controller does
-   not exceed the deadline.
+   not exceed the deadline. Do not send heartbeats more often than every 20 seconds, to avoid overloading the control
+   plane.
 4. Set `expectedCompletionTime` if you can make a reasonable estimate of when your part of the eviction ends.
 5. Set `message` to describe the progress in human-readable form.
 6. When your part is done, set `completionTime` to the current time. This ends your turn, whether or not you terminated
@@ -362,7 +363,7 @@ The eviction succeeds as soon as the Pod is no longer running. It is enough for 
 | Condition | Reason | Meaning |
 |---|---|---|
 | `TargetEvicted` | `PodTerminal` | The Pod reached a terminal phase. The Pod object still exists. |
-| `TargetEvicted` | `PodDeleted` | The Pod was deleted. |
+| `TargetEvicted` | `PodDeleted` | The Pod was deleted (removed from the API). |
 | `Failed` | `EvictionInvalid` | The target is not valid, for example the Pod does not exist or its UID does not match. |
 | `Failed` | `CanceledDueToNoRequesters` | Every requester withdrew or deleted its request. |
 | `Failed` | `NoFurtherResponder` | All responders finished without evicting the Pod. |
@@ -458,8 +459,7 @@ A node maintenance or drain tool cordons the node and creates one EvictionReques
 the Eviction API in a retry loop. It then watches the `TargetEvicted` and `Failed` conditions to learn when the node is
 empty, and reads the Evictions to show which responder is working on each Pod and when it expects to finish. If the
 maintenance is called off, the tool sets the intent of its requests to `Withdrawn` and the applications stay where they
-are. See [Safely Drain a Node](/docs/tasks/administer-cluster/safely-drain-node/) for the drain process that is based on
-API-initiated eviction.
+are. See [Safely Drain a Node](/docs/tasks/administer-cluster/safely-drain-node/) for additional considerations.
 
 ### Descheduling and autoscaling
 
