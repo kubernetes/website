@@ -46,7 +46,7 @@ weight: 350
 [kubeadm 클러스터 업그레이드](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/)를 참조한다.
 
 클러스터를 업그레이드한 후에는
-[`kubectl` 최신 버전 설치](/docs/tasks/tools/)를 잊지 않는다.
+[`kubectl` 최신 버전을 설치](/docs/tasks/tools/)하는 것을 잊지 않는다.
 
 ### 수동 배포
 
@@ -64,7 +64,7 @@ weight: 350
 - 사용하는 경우, cloud controller manager
 
 이 시점에서 
-[`kubectl` 최신 버전 설치](/docs/tasks/tools/)를 해야 한다.
+[`kubectl` 최신 버전을 설치](/docs/tasks/tools/)해야 한다.
 
 클러스터의 각 노드에 대해 해당 노드를 [드레인](/docs/tasks/administer-cluster/safely-drain-node/)한 다음
 {{< skew currentVersion >}} kubelet을 사용하는 새 노드로 교체하거나
