@@ -123,6 +123,14 @@ then the Eviction API will allow voluntary disruption of one (but not two) pods 
 The group of pods that comprise the application is specified using a label selector, the same
 as the one used by the application's controller (deployment, stateful-set, etc).
 
+{{< caution >}}
+Do not configure PodDisruptionBudgets so that the same Pod matches more than one PDB.
+The eviction API rejects eviction of a Pod covered by multiple PDBs. Overlapping selectors
+are unsupported for ongoing protection; see
+[Arbitrary workloads and arbitrary selectors](/docs/tasks/run-application/configure-pdb/#arbitrary-controllers-and-selectors)
+for the temporary overlap used when migrating between PDBs.
+{{< /caution >}}
+
 The "intended" number of pods is computed from the `.spec.replicas` of the workload resource
 that is managing those pods. The control plane discovers the owning workload resource by
 examining the `.metadata.ownerReferences` of the Pod.
@@ -141,7 +149,7 @@ The default behavior is to wait for the application pods to become [healthy](/do
 before the drain can proceed.
 
 When a pod is evicted using the eviction API, it is gracefully
-[terminated](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination), honoring the
+[terminated](/docs/concepts/workloads/pods/pod-termination/), honoring the
 `terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#podspec-v1-core).
 
 ## PodDisruptionBudget example {#pdb-example}
@@ -251,11 +259,11 @@ indicates one of the following reasons for the Pod termination:
 : Pod has been marked for {{<glossary_tooltip term_id="api-eviction" text="eviction using the Kubernetes API">}} .
 
 `DeletionByPodGC`
-: Pod, that is bound to a no longer existing Node, is due to be deleted by [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection).
+: Pod, that is bound to a no longer existing Node, is due to be deleted by [Pod garbage collection](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection).
 
 `TerminationByKubelet`
 : Pod has been terminated by the kubelet, because of either {{<glossary_tooltip term_id="node-pressure-eviction" text="node pressure eviction">}},
-  the [graceful node shutdown](/docs/concepts/architecture/nodes/#graceful-node-shutdown),
+  the [graceful node shutdown](/docs/concepts/cluster-administration/node-shutdown/#graceful-node-shutdown),
   or preemption for [system critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/).
 
 In all other disruption scenarios, like eviction due to exceeding
@@ -272,7 +280,7 @@ Pod disruption condition will be cleared.
 {{< /note >}}
 
 Along with cleaning up the pods, the Pod garbage collector (PodGC) will also mark them as failed if they are in a non-terminal
-phase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)).
+phase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)).
 
 When using a Job (or CronJob), you may want to use these Pod disruption conditions as part of your Job's
 [Pod failure policy](/docs/concepts/workloads/controllers/job#pod-failure-policy).
