@@ -50,7 +50,7 @@ terminated 또는 completed 상태인 경우에는 `PreStop` 훅 호출이 실�
 핸들러에 전달되는 파라미터는 없다.
 
 종료 동작에 대한 더 자세한 설명은
-[파드의 종료](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)에서 확인할 수 있다.
+[파드의 종료](/docs/concepts/workloads/pods/pod-termination/)에서 확인할 수 있다.
 
 `StopSignal`
 
@@ -58,7 +58,7 @@ StopSignal 라이프사이클은 컨테이너가 중지될 때 컨테이너로 �
 이를 설정하면 컨테이너 이미지에 정의된 `STOPSIGNAL` 지시를 재정의한다.
 
 커스텀 중지 신호를 사용한 종료 동작에 대한 더 자세한 설명은
-[중지 신호](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-stop-signals)에서 확인할 수 있다.
+[중지 신호](/docs/concepts/workloads/pods/pod-termination/#pod-termination-stop-signals)에서 확인할 수 있다.
 
 ### 훅 핸들러 구현
 
