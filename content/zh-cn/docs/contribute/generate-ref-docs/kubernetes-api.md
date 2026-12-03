@@ -63,7 +63,7 @@ Get a local clone of the following repositories:
 获取以下仓库的本地克隆：
 
 ```shell
-git clone github.com/kubernetes-sigs/reference-docs
+git clone https://github.com/kubernetes-sigs/reference-docs
 ```
 
 <!--
