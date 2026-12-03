@@ -9,10 +9,10 @@ author: >
 
 Many teams run batch and AI/ML workloads on clusters that grow and shrink with demand.
 [Kueue](https://kueue.sigs.k8s.io/) decides when those workloads can start,
-and an autoscaler such as [Karpenter](https://github.com/kubernetes-sigs/karpenter) adds the nodes they need.
+and an autoscaler such as [Karpenter](https://karpenter.sh/) adds the nodes they need.
 Until now, Kueue could admit a job before Karpenter had the nodes for it, because Kueue had no way to ask Karpenter for capacity and wait until it was ready.
 
-Kueue v0.21 adds a CapacityBuffer admission check, an alpha feature that closes this gap.
+Kueue v0.21 adds a [CapacityBuffer admission check](https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/), an alpha feature that closes this gap.
 Kueue now asks the autoscaler for capacity through the
 [CapacityBuffer](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler/apis/capacitybuffer) API,
 which Karpenter supports, and admits a workload only after Karpenter reports that it has room for it.
@@ -41,7 +41,7 @@ The CapacityBuffer admission check uses it to make Kueue wait for capacity:
 
 1. Kueue reserves quota for the workload, as usual.
 2. Kueue creates a CapacityBuffer for the workload's Pods.
-3. Karpenter sees the CapacityBuffer and tries to make room for the Pods, adding nodes if needed.
+3. Karpenter sees the [CapacityBuffer](https://karpenter.sh/docs/concepts/capacitybuffers/) and tries to make room for the Pods, adding nodes if needed.
 4. Once Karpenter reports that the buffer has room, Kueue admits the workload, and the job starts on that capacity.
    If the capacity does not arrive before the configured timeout, Kueue releases the quota so other workloads can use it,
    puts the workload back in the queue, and tries again later.
@@ -68,6 +68,9 @@ spec:
   - nvidia.com/gpu
   timeoutSeconds: 600
 ```
+
+`timeoutSeconds` is optional. If it is unset, Kueue waits for the capacity without a limit.
+Set it long enough to cover how long new nodes take to start in your cluster.
 
 An AdmissionCheck with the `kueue.x-k8s.io/capacity-buffer` controller refers to it, and a ClusterQueue lists that AdmissionCheck.
 From then on, Kueue waits for Karpenter's capacity before it admits workloads that request GPUs from that ClusterQueue.
