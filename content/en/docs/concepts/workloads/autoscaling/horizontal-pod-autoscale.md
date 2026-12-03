@@ -708,7 +708,7 @@ You can also read more about [_vertical_ Pod autoscaling](/docs/concepts/workloa
 For more information on HorizontalPodAutoscaler:
 
 - Read a [walkthrough example](/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) for horizontal pod autoscaling.
-- Read documentation for [`kubectl autoscale`](/docs/reference/generated/kubectl/kubectl-commands/#autoscale).
+- Read documentation for [`kubectl autoscale`](/docs/reference/kubectl/generated/kubectl_autoscale/).
 - If you would like to write your own custom metrics adapter, check out the
   [boilerplate](https://github.com/kubernetes-sigs/custom-metrics-apiserver) to get started.
 - Read the [API reference](/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/) for HorizontalPodAutoscaler.
