@@ -215,12 +215,6 @@ client_address=10.240.0.3
 
 이를 피하기 위해 쿠버네티스는
 [클라이언트 소스 IP 주소를 보존](/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip)하는 기능이 있다.
-`service.spec.externalTrafficPolicy` 의 값을 `Local` 로 하면
-오직 로컬 엔드포인트로만 프록시 요청하고
-다른 노드로 트래픽 전달하지 않는다. 이 방법은 원본
-소스 IP 주소를 보존한다. 만약 로컬 엔드 포인트가 없다면,
-그 노드로 보내진 패킷은 버려지므로
-패킷 처리 규칙에서 정확한 소스 IP 임을 신뢰할 수 있으므로,
 `service.spec.externalTrafficPolicy`의 값을 `Local`로 하면
 kube-proxy는 로컬 엔드포인트로만 요청을 프록시하고
 다른 노드로 트래픽을 전달하지 않는다. 이 방법은 원본
@@ -267,9 +261,9 @@ client_address=198.51.100.79
 ## `Type=LoadBalancer` 인 서비스에서 소스 IP
 
 [`Type=LoadBalancer`](/docs/concepts/services-networking/service/#loadbalancer)인
-서비스로 보낸 패킷은 소스 NAT를 기본으로 하는데, `Ready` 상태로
-스케줄 가능한 모든 쿠버네티스 노드는
-로드 밸런싱 트래픽에 적합하다. 따라서 엔드포인트가 없는 노드에
+서비스로 보낸 패킷은 소스 NAT가 기본으로 적용된다. `Ready` 상태인
+스케줄 가능한 모든 쿠버네티스 노드가
+로드 밸런싱 트래픽에 적합하기 때문이다. 따라서 엔드포인트가 없는 노드에
 패킷이 도착하면 시스템은 엔드포인트를 *포함한* 노드에 프록시를
 수행하고 패킷 상에서 노드의 IP 주소로 소스 IP 주소를 변경한다
 (이전 섹션에서 기술한 것처럼).
