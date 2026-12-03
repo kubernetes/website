@@ -53,7 +53,7 @@ kind create cluster
 - LoadBalancer 타입 서비스에 주소를 할당하는 LoadBalancer 컨트롤러
 - 게이트웨이 API 명세를 구현하는 게이트웨이 API 컨트롤러
 
-cloud-provider-kind는 또한 클러스터에 게이트웨이 API 커스텀리소스데피니션(CustomResourceDefinition)을 자동으로 설치합니다.
+cloud-provider-kind는 또한 클러스터에 게이트웨이 API 커스텀 리소스 데피니션(CRD)을 자동으로 설치합니다.
 
 kind 클러스터를 생성한 것과 같은 호스트에서 cloud-provider-kind를 도커 컨테이너로 실행합니다.
 
@@ -62,7 +62,7 @@ VERSION="$(basename $(curl -s -L -o /dev/null -w '%{url_effective}' https://gith
 docker run -d --name cloud-provider-kind --rm --network host -v /var/run/docker.sock:/var/run/docker.sock registry.k8s.io/cloud-provider-kind/cloud-controller-manager:${VERSION}
 ```
 
-**참고:** 일부 시스템에서는 도커 소켓에 접근하기 위해 상위 권한이 필요할 수 있습니다.
+**참고:** 일부 시스템에서는 도커 소켓에 접근하기 위해 더 높은 권한이 필요할 수 있습니다.
 
 cloud-provider-kind가 실행 중인지 확인합니다.
 
