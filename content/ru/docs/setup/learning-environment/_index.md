@@ -2,6 +2,9 @@
 title: Среда обучения
 content_type: concept
 weight: 20
+aliases:
+- /ru/docs/setup/learning-environment/kind/
+- /ru/docs/setup/learning-environment/minikube/
 ---
 
 <!-- overview -->
