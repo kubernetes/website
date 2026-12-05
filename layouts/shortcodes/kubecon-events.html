@@ -1,6 +1,15 @@
 {{ $data := .Site.Data.events.kubecon }}
+{{ $limit := $data.display_limit | default 2 }}
 
-{{ range $data.events -}}
+{{/* Events are kept until the end of their last day, evaluated at site build time */}}
+{{ $upcoming := slice }}
+{{ range sort $data.events "start_date" }}
+  {{ if ((time.AsTime .end_date).AddDate 0 0 1).After now }}
+    {{ $upcoming = $upcoming | append . }}
+  {{ end }}
+{{ end }}
+
+{{ range first $limit $upcoming -}}
 {{ $startDate := time.AsTime .start_date -}}
 {{ $endDate := time.AsTime .end_date -}}
 {{ $regionKeys := dict "North America" "kubecon_region_north_america" "Europe" "kubecon_region_europe" "India" "kubecon_region_india" "Japan" "kubecon_region_japan" "China" "kubecon_region_china" "Event" "kubecon_region_event" }}
