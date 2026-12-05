@@ -67,7 +67,7 @@ The Kubelet updates the Pod's status conditions to indicate the state of a resiz
 * `type: PodResizePending`: The Kubelet cannot immediately grant the request.
   The `message` field provides an explanation of why.
     * `reason: Infeasible`: The requested resize is impossible on the current node
-      (for example, requesting more resources than the node has).
+      (for example, in-place resizing CPU or memory alongside another feature such as Swap or the static CPU manager policy that does not support resizing).
     * `reason: Deferred`: The requested resize is currently not possible,
       but might become feasible later (for example if another pod is removed).
       The Kubelet will retry the resize.
@@ -75,6 +75,16 @@ The Kubelet updates the Pod's status conditions to indicate the state of a resiz
   but the changes are still being applied.
   This is usually brief but might take longer depending on the resource type and runtime behavior.
   Any errors during actuation are reported in the `message` field (along with `reason: Error`).
+
+If a Pod's total CPU or memory requests exceed the node's allocatable resources,
+or if the node is not running Linux, the API server rejects the resize request during
+admission (see [PodResizeValidator](/docs/reference/access-authn-authz/admission-controllers/#podresizevalidator)).
+In this case, the failure is not reported through the Pod's status conditions.
+
+On Linux nodes, a resize request that fits within the node's allocatable resources
+but exceeds the node's currently free resources is accepted. The kubelet then adds
+a `PodResizePending` condition with `reason: Deferred`, as described above,
+and periodically retries the resize.
 
 ### How deferred resizes are retried and preempted
 
@@ -274,9 +284,9 @@ You should now observe:
 * `status.containerStatuses[0].restartCount` has increased to `1` (or more, if restarts happened previously),
   indicating the container was restarted to apply the memory change.
 
-## Troubleshooting: Infeasible resize request
+## Troubleshooting: Resize request rejected by the API server
 
-Next, try requesting an unreasonable amount of CPU, such as 1000 full cores (written as `"1000"` instead of `"1000m"` for millicores), which likely exceeds node capacity.
+Next, try requesting an unreasonable amount of CPU, such as 1000 full cores (written as `"1000"` instead of `"1000m"` for millicores), which likely exceeds the node's allocatable resources.
 
 ```shell
 # Attempt to patch with an excessively large CPU request
@@ -284,22 +294,69 @@ kubectl patch pod resize-demo -n qos-example --subresource resize --patch \
   '{"spec":{"containers":[{"name":"pause", "resources":{"requests":{"cpu":"1000"}, "limits":{"cpu":"1000"}}}]}}'
 ```
 
-Query the Pod's details:
+If the request exceeds the node's allocatable resources, you should see output similar to:
+
+```shell
+Error from server (Forbidden): pods "resize-demo" is forbidden: node didn't have enough allocatable resources: cpu, requested: 1000000, allocatable: 20000
+```
+
+The API server rejected the resize request.
+The Pod spec is not changed, and no `PodResizePending` condition is added.
+
+## Troubleshooting: Pending resize request
+
+Then, request an amount of CPU that fits within the node's allocatable CPU,
+but would make the node's total CPU requests exceed it.
+
+Check the node's allocatable CPU and current CPU requests:
+
+```shell
+kubectl describe node
+```
+
+You should see output similar to:
+
+```shell
+Allocatable:
+  cpu:                20
+...
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                1900m (9%)  800m (4%)
+```
+
+The exact values depend on your node's capacity and the Pods running on it.
+
+In this example, the other Pods request `1100m` CPU (`1900m` total minus `800m`
+for `resize-demo`). Request `19800m` CPU, which would increase the total CPU
+requests to `20900m`, exceeding the node's allocatable CPU.
+
+```shell
+kubectl patch pod resize-demo -n qos-example --subresource resize --patch \
+  '{"spec":{"containers":[{"name":"pause", "resources":{"requests":{"cpu":"19800m"}, "limits":{"cpu":"19800m"}}}]}}'
+```
+
+Check the Pod status shortly after patching:
 
 ```shell
 kubectl get pod resize-demo --output=yaml --namespace=qos-example
 ```
 
-You'll see changes indicating the problem:
+You'll see changes indicating that the resize is pending:
 
-* The `spec.containers[0].resources` reflects the *desired* state (`cpu: "1000"`).
-* A condition with `type: PodResizePending` and `reason: Infeasible` was added to the Pod.
-* The condition's `message` will explain why (`Node didn't have enough capacity: cpu, requested: 800000, capacity: ...`)
-* Crucially, `status.containerStatuses[0].resources` will *still show the previous values* (`cpu: 800m`, `memory: 300Mi`),
-  because the infeasible resize was not applied by the Kubelet.
-* The `restartCount` will not have changed due to this failed attempt.
+* The `spec.containers[0].resources` field reflects the *desired* state (`cpu: 19800m`).
+* A condition with `type: PodResizePending` and `reason: Deferred` was added to the Pod.
+* The condition's `message` will explain why (`Node didn't have enough resource: cpu, requested: 19800, used: 1100, capacity: 20000`).
+* Crucially, `status.containerStatuses[0].resources` still shows the previous values (`cpu: 800m`, `memory: 300Mi`), because the deferred resize has not been applied by the Kubelet.
+* The `status.containerStatuses[0].restartCount` will not have changed due to this pending attempt.
 
-To fix this, you would need to patch the pod again with feasible resource values.
+The API server accepts the request, but the Kubelet defers the resize.
+
+The Kubelet periodically retries the resize and applies it when sufficient CPU
+becomes available. Alternatively, you can patch the Pod again with feasible
+resource values.
 
 ## Clean up
 
