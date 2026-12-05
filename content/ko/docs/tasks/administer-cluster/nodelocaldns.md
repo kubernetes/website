@@ -45,7 +45,7 @@ DNAT 규칙과 연결 추적(connection tracking)을 거치지 않는다.
   TCP conntrack 항목은 연결이 종료되면 제거되지만
   UDP 항목은 타임아웃될 때까지 남아 있어야 한다
   ([기본](https://www.kernel.org/doc/Documentation/networking/nf_conntrack-sysctl.txt)
-  `nf_conntrack_udp_timeout` 값은 30초)
+  `nf_conntrack_udp_timeout` 값은 30초).
 
 * DNS 쿼리를 UDP에서 TCP로 업그레이드하면 UDP 패킷 유실과 DNS 타임아웃(보통 최대 30초,
   3회 재시도 + 10초 타임아웃)으로 인한 꼬리 지연 시간(tail latency)을 줄일 수 있다.
