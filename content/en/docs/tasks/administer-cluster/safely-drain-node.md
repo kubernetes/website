@@ -21,6 +21,9 @@ This task assumes that you have met the following prerequisites:
   1. You have read about the [PodDisruptionBudget](/docs/concepts/workloads/pods/disruptions/) concept,
      and have [configured PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/) for
      applications that need them.
+  1. If you drain the node with the [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/),
+     you should have encouraged application owners to register responders and create PodDisruptionBudgets
+     for the applications that need them.
 
 <!-- steps -->
 
@@ -45,6 +48,8 @@ node before you perform maintenance on the node (e.g. kernel upgrade,
 hardware maintenance, etc.). Safe evictions allow the pod's containers
 to [gracefully terminate](/docs/concepts/workloads/pods/pod-termination/)
 and will respect the PodDisruptionBudgets you have specified.
+`kubectl drain` uses [API-initiated eviction](/docs/concepts/scheduling-eviction/api-eviction/)
+and does not respect the responders of the [EvictionRequest API](#evictionrequest-api).
 
 {{< note >}}
 By default `kubectl drain` ignores certain system pods on the node
@@ -132,6 +137,31 @@ eviction process), you can also programmatically cause evictions using the
 eviction API.
 
 For more information, see [API-initiated eviction](/docs/concepts/scheduling-eviction/api-eviction/).
+
+## The EvictionRequest API {#evictionrequest-api}
+
+{{< feature-state feature_gate_name="EvictionRequestAPI" >}}
+
+The EvictionRequest API is intended to become the standard way to evict Pods when you drain a
+node. It adds coordination between components, extensibility, and observability to the eviction
+process.
+
+You can use it as a replacement for API-initiated eviction without changing your applications.
+Pods that have no custom responders are evicted using API-initiated eviction, and their
+PodDisruptionBudgets are respected.
+
+In addition, application owners can write responders that take part in the eviction of their
+Pods. This makes the eviction process extensible and allows applications to behave better during
+a disruption. For example, a responder can start a replacement Pod before the evicted Pod is
+terminated, migrate its data to another node, or checkpoint a long-running computation.
+
+More than one tool can request the eviction of the same Pod, for example node drain tooling and a
+rescheduling component, without interfering with each other. The progress of every eviction is
+visible in the API, including which responder is handling a Pod and when it expects to finish.
+
+To drain a node this way, create an EvictionRequest for each Pod on the node and observe the result.
+
+For more information, see [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/).
 
 ## {{% heading "whatsnext" %}}
 

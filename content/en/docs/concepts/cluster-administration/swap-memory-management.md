@@ -56,6 +56,13 @@ The swap behaviors you can choose for Linux nodes are:
 `LimitedSwap`
 : Kubernetes workloads can utilize swap memory.
 
+`WorkloadControlledSwap`
+: Kubernetes workloads can utilize swap memory only up to the swap limit that they set in
+  `resources.limits.swap`. A workload that does not set a swap limit cannot use swap.
+  This behavior requires the `WorkloadControlledSwap`
+  [feature gate](/docs/reference/command-line-tools-reference/feature-gates/).
+  See [workload-controlled swap limits](#workload-controlled-swap-limits).
+
 {{< note >}}
 If you choose the NoSwap behavior, and you configure the kubelet to tolerate
 swap space (`failSwapOn: false`), then your workloads don't use any swap.
@@ -72,6 +79,189 @@ The kubelet uses the container runtime API, and directs the container runtime to
 apply specific configuration (for example, in the cgroup v2 case, `memory.swap.max`) in a manner that will
 enable the desired swap configuration for a container. For runtimes that use control groups, or cgroups,
 the container runtime is then responsible for writing these settings to the container-level cgroup.
+
+## Workload-controlled swap limits {#workload-controlled-swap-limits}
+
+{{< feature-state feature_gate_name="WorkloadControlledSwap" >}}
+
+You can set the maximum amount of swap that a container or a Pod is allowed to use.
+You set it as a limit for the `swap` resource, next to the limits for `cpu` and `memory`:
+
+- `resources.limits.swap` on a container, including an init container, limits that container.
+- `spec.resources.limits.swap` limits the whole Pod. This uses
+  [pod-level resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/).
+
+The swap limit is separate from the memory limit. For example, a container with a memory
+limit of 2Gi and a swap limit of 1Gi can use up to 2Gi of RAM and up to 1Gi of swap.
+
+To use swap limits, enable the `WorkloadControlledSwap`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) on the API server,
+and on the kubelet of every node where the limits should apply.
+
+### Configure a node for workload-controlled swap {#workload-controlled-swap-node}
+
+To make swap opt-in for every Pod on a node, set the swap behavior of that node to
+`WorkloadControlledSwap` in the kubelet configuration:
+
+```yaml
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+failSwapOn: false
+featureGates:
+  WorkloadControlledSwap: true
+memorySwap:
+  swapBehavior: WorkloadControlledSwap
+```
+
+On this node, a container can use swap only if it has a swap limit, either its own or the Pod's.
+
+### Set a swap limit {#set-a-swap-limit}
+
+The container in this Pod can use up to 1Gi of swap:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: swap-limit-demo
+spec:
+  containers:
+  - name: app
+    image: busybox:1.28
+    command: ["sleep", "3600"]
+    resources:
+      requests:
+        memory: 1Gi
+      limits:
+        memory: 2Gi
+        swap: 1Gi
+```
+
+The following rules apply to swap limits:
+
+- You can set `swap` only in `limits`. The API server rejects `requests.swap`.
+- A swap limit does not change the [QoS class](/docs/concepts/workloads/pods/pod-qos/) of the Pod.
+  A Pod in the Guaranteed QoS class can use swap up to its limit.
+- If both the Pod and a container set a swap limit, the limit of the container cannot be higher
+  than the limit of the Pod.
+- You cannot set a swap limit for a Windows Pod, or in the overhead of a Pod.
+- LimitRange and ResourceQuota do not support the `swap` resource.
+- The scheduler does not take swap limits into account. To run a Pod on a node that has swap,
+  use node labels or taints, as described in [swap-aware scheduling](#swap-aware-scheduling).
+- The sum of the swap limits of the Pods on a node can be larger than the swap capacity of the node.
+
+### How the kubelet determines the swap limit {#swap-limit-precedence}
+
+For each container, the kubelet uses the first of the following that is set:
+
+1. The swap limit of the container.
+1. The swap limit of the Pod. Containers that do not set their own swap limit share the limit of the Pod.
+1. The default of the swap behavior of the node.
+
+The outcome depends on the swap behavior of the node:
+
+| Swap limit of the container or Pod | `NoSwap` | `LimitedSwap` | `WorkloadControlledSwap` |
+| --- | --- | --- | --- |
+| Not set | No swap | The [calculated limit](#how-is-the-swap-limit-being-determined-with-limitedswap) | No swap |
+| Set to more than zero | No swap | Swap up to the limit that you set | Swap up to the limit that you set |
+| Set to `0` | No swap | No swap | No swap |
+
+{{< note >}}
+On a `LimitedSwap` node, when a Pod sets
+[pod-level resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)
+(`spec.resources`) for CPU or memory without setting `spec.resources.limits.swap`, the kubelet
+still sets the Pod's cgroup swap limit to the calculated `LimitedSwap` value (for example, `0` for
+a Guaranteed Pod). Because the Pod's cgroup limit also caps every container inside it, a container's
+own `resources.limits.swap` cannot exceed that Pod cap, and the kubelet records a
+`SwapLimitNotEnforced` warning event if it does. To use swap above the calculated cap (or at all
+in a Guaranteed Pod with pod-level CPU or memory resources), set `spec.resources.limits.swap` on
+the Pod as well.
+{{< /note >}}
+
+If a Pod with a swap limit runs on a node that cannot enforce the limit (for example, a node with
+the `NoSwap` behavior or a node that uses cgroup v1), the Pod still starts and its containers run
+without swap. The kubelet records a `SwapLimitNotEnforced` warning event for the Pod.
+
+### Share a swap limit between the containers of a Pod {#pod-level-swap-limit}
+
+This Pod sets a swap limit of 200Mi for the whole Pod, and two of its containers
+set their own swap limit:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-swap-limit-demo
+spec:
+  resources:
+    limits:
+      memory: 512Mi
+      swap: 200Mi
+  containers:
+  - name: worker
+    image: busybox:1.28
+    command: ["sleep", "3600"]
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+        swap: 64Mi
+  - name: cache
+    image: busybox:1.28
+    command: ["sleep", "3600"]
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+        swap: "0"
+  - name: helper
+    image: busybox:1.28
+    command: ["sleep", "3600"]
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+```
+
+The `worker` container can use up to 64Mi of swap and the `cache` container cannot use swap.
+The `helper` container does not set a swap limit, so it can use up to the 200Mi of the Pod.
+Together, the containers cannot use more than 200Mi of swap.
+
+### Resize swap limits in place {#resize-swap-limits}
+
+You can change the swap limit of a running Pod through the `resize` subresource, in the same way as
+you [resize CPU and memory](/docs/tasks/configure-pod-container/resize-container-resources/).
+The kubelet applies the new limit without restarting the container. For example:
+
+```shell
+kubectl patch pod swap-limit-demo --subresource resize --patch \
+  '{"spec":{"containers":[{"name":"app", "resources":{"limits":{"swap":"2Gi"}}}]}}'
+```
+
+If you lower a swap limit below the amount of swap that is in use, the kubelet keeps the resize
+in progress and applies the new limit once the swap usage has dropped below it. While waiting,
+the `PodResizeInProgress` condition reports reason `Error` and the kubelet emits a `ResizeError`
+event; this is expected, and the kubelet continues to retry the resize.
+
+With the feature gate enabled, you can also resize the memory request of a container that uses
+swap on a node with the `LimitedSwap` behavior. The kubelet recalculates the swap limit of that
+container. The kubelet still rejects three kinds of resize as infeasible:
+
+- a change to the pod-level memory request of a Pod that has no pod-level swap limit
+- a change that makes the memory request of a container equal to its memory limit,
+  when neither the container nor the Pod has a swap limit
+- a change to a swap limit on a node where swap is disabled
+
+### Swap limits in the Pod status {#swap-limit-status}
+
+The Pod status reports the swap limits that the kubelet has applied:
+`status.containerStatuses[*].resources.limits.swap` for containers that set their own swap limit,
+and `status.resources.limits.swap` for the Pod. A container that inherits the Pod's swap limit
+does not report it in container status. A swap limit that the kubelet has not applied,
+for example on a node with the `NoSwap` behavior, does not appear in the status.
 
 ## Observability for swap use
 
@@ -268,14 +458,15 @@ cat /proc/sys/vm/min_free_kbytes
 
 ### Unutilized swap space
 
-Under the `LimitedSwap` behavior, the amount of swap available to a Pod is determined automatically,
+Under the `LimitedSwap` behavior, when no explicit [swap limit](#workload-controlled-swap-limits)
+is set, the amount of swap available to a Pod is determined automatically,
 based on the proportion of the memory requested relative to the node's total memory
 (For more details, see the [section below](#how-is-the-swap-limit-being-determined-with-limitedswap)).
 
 This design means that usually there would be some portion of swap that will remain
 restricted for Kubernetes workloads.
-For example, since Kubernetes {{< skew currentVersion >}} does not permit swap use for
-Pods in the Guaranteed {{< glossary_tooltip text="QoS class" term_id="qos-class" >}},
+For example, without an explicit `limits.swap`, `LimitedSwap` does not permit swap use for
+Pods in the Guaranteed {{< glossary_tooltip text="QoS class" term_id="qos-class" >}}, so
 the amount of swap that's proportional to the memory request for Guaranteed pods would
 remain unused by Kubernetes workloads.
 
@@ -356,7 +547,11 @@ misconfiguration could potentially compromise the entire node rather than just a
 workload. To mitigate this risk and ensure the health of the node, we have implemented
 Swap with automatic configuration of limitations.
 
-With `LimitedSwap`, Pods that do not fall under the Burstable QoS classification (i.e.
+The rules and formula below apply when no explicit `limits.swap` is set on the container or Pod.
+With the `WorkloadControlledSwap` feature gate enabled, an explicit
+[swap limit](#workload-controlled-swap-limits) overrides these automatic `LimitedSwap` rules.
+
+With `LimitedSwap`, when no explicit swap limit is set, Pods that do not fall under the Burstable QoS classification (i.e.
 `BestEffort`/`Guaranteed` QoS Pods) are prohibited from utilizing swap memory.
 `BestEffort` QoS Pods exhibit unpredictable memory consumption patterns and lack
 information regarding their memory usage, making it difficult to determine a safe
@@ -364,8 +559,8 @@ allocation of swap memory.
 Conversely, `Guaranteed` QoS Pods are typically employed for applications that rely on the
 precise allocation of resources specified by the workload, with memory being immediately available.
 To maintain the aforementioned security and node health guarantees,
-these Pods are not permitted to use swap memory when `LimitedSwap` is in effect.
-In addition, high-priority pods are not permitted to use swap in order to ensure the memory
+these Pods are not permitted to use swap memory automatically when `LimitedSwap` is in effect.
+In addition, high-priority pods are not permitted to use swap automatically in order to ensure the memory
 they consume always resides in RAM, hence ready to use.
 
 Prior to detailing the calculation of the swap limit, it is necessary to define the following terms:
@@ -380,9 +575,41 @@ In other words, the amount of swap that a container is able to use is proportion
 memory request, the node's total physical memory and the total amount of swap memory on
 the node that is available for use by Pods.
 
-It is important to note that, for containers within Burstable QoS Pods, it is possible to
-opt-out of swap usage by specifying memory requests that are equal to memory limits.
-Containers configured in this manner will not have access to swap memory.
+It is important to note that, for containers within Burstable QoS Pods that do not set an explicit
+`limits.swap`, it is possible to opt-out of swap usage by specifying memory requests that are equal
+to memory limits. Containers configured in this manner will not have access to swap memory.
+
+### LimitedSwap with Pod-level resources {#limitedswap-pod-level-resources}
+
+When a Pod uses [Pod-level resources](/docs/concepts/configuration/manage-resources-containers/#pod-level-resource-specification)
+on a Linux node configured with cgroup v2 and `LimitedSwap`, the kubelet enforces
+swap limits at both the Pod cgroup and container cgroup levels.
+
+A Pod with Pod-level resources is eligible for swap only if it has `Burstable`
+QoS, is not a critical Pod, has a non-zero effective memory request, and its
+effective Pod memory request does not equal its effective Pod memory limit.
+Ineligible Pods (including `Burstable` Pods whose Pod-level memory request equals
+their Pod-level memory limit) receive no swap (`memory.swap.max` is set to `0`)
+at both the Pod and container levels.
+
+For an eligible Pod, `podMemoryRequest` is the Pod's effective memory request
+excluding Pod overhead (`spec.resources.requests.memory` when set, or the
+aggregate container memory request otherwise). The Pod cgroup's swap limit is
+configured using the same proportional formula:
+
+( `podMemoryRequest` / `nodeTotalMemory` ) × `totalPodsSwapAvailable`
+
+Inside an eligible Pod, each container's swap limit depends on its memory
+specification and remains bounded by the parent Pod cgroup's swap limit:
+
+{{< table caption="Container swap behavior inside a swap-eligible Pod with Pod-level resources" >}}
+| Container memory specification | Container swap behavior |
+| --- | --- |
+| No memory request or limit | Shares the Pod's swap limit (`memory.swap.max` set to `max`) when `spec.resources.requests.memory` is set; otherwise no swap (`0`). |
+| Memory request less than limit, or memory request only | Proportional to `containerMemoryRequest`, bounded by the Pod cgroup's swap limit. |
+| Memory request equal to limit | Opts out of swap (`memory.swap.max` set to `0`). |
+| Ephemeral container | No swap (`memory.swap.max` set to `0`). |
+{{< /table >}}
 
 
 ## {{% heading "whatsnext" %}}
