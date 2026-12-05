@@ -1,237 +1,212 @@
 ---
+reviewers:
+- liggitt
+- mikedanese
+- munnerz
+- enj
 title: 証明書と証明書署名リクエスト
+api_metadata:
+- apiVersion: "certificates.k8s.io/v1"
+  kind: "CertificateSigningRequest"
+  override_link_text: "CSR v1"
+- apiVersion: "certificates.k8s.io/v1"
+  kind: "PodCertificateRequest"
+- apiVersion: "certificates.k8s.io/v1"
+  kind: "ClusterTrustBundle"
 content_type: concept
 weight: 60
 ---
 
-
 <!-- overview -->
 
-Kubernetes 証明書とトラスト バンドル API により、
-[X.509](https://www.itu.int/rec/T-REC-X.509) を提供することによる資格情報のプロビジョニング
-Kubernetes API のクライアントがリクエストおよび取得するためのプログラム インターフェイス
-認証局 (CA) からの X.509 {{< glossary_tooltip term_id="certificate" text="certificates" >}}。
-[トラストバンドル](#cluster-trust-bundles)の配布もサポートされています。
+Kubernetesの証明書およびトラストバンドルAPIは、Kubernetes APIのクライアントが認証局（CA）から[X.509](https://www.itu.int/rec/T-REC-X.509) {{< glossary_tooltip term_id="certificate" text="certificates" >}}をプログラムから要求・取得できるインターフェースを提供し、X.509認証情報のプロビジョニングを自動化します。
+
+[トラストバンドル](#cluster-trust-bundles)の配布もサポートしています。
+
 <!-- body -->
 
 ## 証明書署名リクエスト
+
 {{< feature-state for_k8s_version="v1.19" state="stable" >}}
 
-[CertificateSigningRequest](/docs/reference/kubernetes-api/authentication-resources/certificate-signing-request-v1/)
-(CSR) リソースは、証明書の署名を要求するために使用されます。
-指定された署名者によって、その後リクエストは承認または拒否される可能性があります。
-ついにサインされます。
+[CertificateSigningRequest](/docs/reference/kubernetes-api/authentication-resources/certificate-signing-request-v1/)（CSR）リソースは、指定した署名者に証明書への署名を要求するために使用します。要求は、署名される前に承認または拒否できます。
 
-### リクエスト署名プロセス
-CertificateSigningRequest リソース タイプを使用すると、クライアントは X.509 証明書を要求できます。
-署名リクエストに基づいて発行されます。
-CertificateSigningRequest オブジェクトには、PEM エンコードされた PKCS#10 署名リクエストが含まれています。
-`spec.request` フィールド。 CertificateSigningRequest は署名者 (
-`spec.signerName` フィールドを使用して、リクエストが行われる受信者）を指定します。
-API バージョン `certificates.k8s.io/v1` 以降では、`spec.signerName` が必須キーであることに注意してください。
-Kubernetes v1.22 以降では、クライアントはオプションで `spec.expirationSeconds` を設定できます。
-フィールドを使用して、発行された証明書の特定の有効期間を要求します。有効な最小値
-このフィールドの値は `600`、つまり 10 分です。
-CertificateSigningRequest を作成したら、署名する前に承認する必要があります。
-選択した署名者に応じて、CertificateSigningRequest が自動的に承認される場合があります
-{{< glossary_tooltip text="controller" term_id="controller" >}} による。
-それ以外の場合は、CertificateSigningRequest を REST API (または client-go) 経由で手動で承認する必要があります。
-または、`kubectl certificate approve` を実行します。同様に、CertificateSigningRequest も拒否される場合があります。
-これにより、構成された署名者にリクエストに署名してはならないことが通知されます。
-承認された証明書の場合、次のステップは署名です。関連する署名コントローラー
-まず署名条件が満たされていることを検証してから、証明書を作成します。
-次に、署名コントローラーは CertificateSigningRequest を更新し、新しい証明書を
-既存の CertificateSigningRequest オブジェクトの `status.certificate` フィールド。の
-`status.certificate` フィールドが空であるか、PEM 形式でエンコードされた X.509 証明書が含まれています。
-署名者がこれを行うまで、CertificateSigningRequest `status.certificate` フィールドは空です。
-`status.certificate` フィールドに値が入力されると、リクエストは完了し、クライアントは次の操作を行うことができます。
-CertificateSigningRequest リソースから署名付き証明書 PEM データを取得します。
-承認条件が満たされない場合、署名者は代わりに証明書の署名を拒否できます。
-クラスター内に残る古い CertificateSigningRequest リソースの数を減らすために、ガベージ コレクション
-コントローラーは定期的に実行されます。ガベージ コレクションにより、変更されていない CertificateSigningRequest が削除されます
-一定期間の状態:
-* 承認されたリクエスト: 1 時間後に自動的に削除されます
-* 拒否されたリクエスト: 1 時間後に自動的に削除されます
-* 失敗したリクエスト: 1 時間後に自動的に削除されます
-* 保留中のリクエスト: 24 時間後に自動的に削除されます
-* すべてのリクエスト: 発行された証明書の有効期限が切れると自動的に削除されます
-### 証明書署名承認 {#authorization}
-CertificateSigningRequest の作成と CertificateSigningRequest の取得を許可するには:
-* 動詞: `create`、`get`、`list`、`watch`、グループ: `certificates.k8s.io`、リソース: `certificatesigningrequests`
-例えば：
+### 署名リクエストの処理
+
+CertificateSigningRequestリソースタイプを使用すると、クライアントは署名リクエストに基づいてX.509証明書の発行を要求できます。CertificateSigningRequestオブジェクトには、PEMでエンコードされたPKCS#10署名リクエストが`spec.request`フィールドに含まれます。CertificateSigningRequestでは、リクエストの宛先となる署名者を`spec.signerName`フィールドで指定します。APIバージョン`certificates.k8s.io/v1`以降では、`spec.signerName`は必須フィールドです。Kubernetes v1.22以降では、クライアントは`spec.expirationSeconds`フィールドを設定して、発行される証明書に特定の有効期間を要求できます。このフィールドに設定できる最小値は`600`（10分）です。
+
+作成したCertificateSigningRequestは、署名される前に承認されていなければなりません。選択された署名者によっては、CertificateSigningRequestが{{< glossary_tooltip text="controller" term_id="controller" >}}によって自動的に承認されることがあります。それ以外の場合は、REST API（またはclient-go）を使うか、`kubectl certificate approve`を実行して、CertificateSigningRequestを手動で承認する必要があります。同様に、CertificateSigningRequestを拒否することもできます。拒否すると、設定された署名者に対して、そのリクエストに署名してはならないことを通知します。
+
+承認された証明書については、次に署名を行います。署名コントローラーはまず署名の条件が満たされていることを検証し、その後、証明書を作成します。続いて署名コントローラーはCertificateSigningRequestを更新し、作成した証明書を既存のCertificateSigningRequestオブジェクトの`status.certificate`フィールドに格納します。`status.certificate`フィールドは空であるか、PEM形式でエンコードされたX.509証明書を含みます。署名者が処理するまで、CertificateSigningRequestの`status.certificate`フィールドは空です。
+
+`status.certificate`フィールドに値が設定されるとリクエストは完了し、クライアントはCertificateSigningRequestリソースから署名済み証明書のPEMデータを取得できます。承認の条件が満たされない場合、署名者は証明書への署名を拒否できます。
+
+古いCertificateSigningRequestリソースがクラスター内に残り続ける数を減らすため、ガベージコレクションコントローラーが定期的に実行されます。ガベージコレクションは、一定期間状態が変化していないCertificateSigningRequestを削除します。
+
+* 承認済みリクエスト: 1時間後に自動的に削除
+* 拒否済みリクエスト: 1時間後に自動的に削除
+* 失敗したリクエスト: 1時間後に自動的に削除
+* 保留中のリクエスト: 24時間後に自動的に削除
+* すべてのリクエスト: 発行された証明書の有効期限が切れた後に自動的に削除
+
+### 証明書署名の認可 {#authorization}
+
+CertificateSigningRequestの作成と、任意のCertificateSigningRequestの取得を許可するには、次の権限が必要です。
+
+* Verbs: `create`、`get`、`list`、`watch`、group: `certificates.k8s.io`、resource: `certificatesigningrequests`
+
+例:
+
 {{% code_sample file="access/certificate-signing-request/clusterrole-create.yaml" %}}
-CertificateSigningRequest の承認を許可するには:
-* 動詞: `get`、`list`、`watch`、グループ: `certificates.k8s.io`、リソース: `certificatesigningrequests`
-* 動詞: `update`、グループ: `certificates.k8s.io`、リソース: `certificatesigningrequests/approval`
-* 動詞: `approve`、グループ: `certificates.k8s.io`、リソース: `signers`、リソース名: `<signerNameDomain>/<signerNamePath>` または `<signerNameDomain>/*`
-例えば：
+
+CertificateSigningRequestの承認を許可するには、次の権限が必要です。
+
+* Verbs: `get`、`list`、`watch`、group: `certificates.k8s.io`、resource: `certificatesigningrequests`
+* Verbs: `update`、group: `certificates.k8s.io`、resource: `certificatesigningrequests/approval`
+* Verbs: `approve`、group: `certificates.k8s.io`、resource: `signers`、resourceName: `<signerNameDomain>/<signerNamePath>`または`<signerNameDomain>/*`
+
+例:
+
 {{% code_sample file="access/certificate-signing-request/clusterrole-approve.yaml" %}}
-CertificateSigningRequest への署名を許可するには:
-* 動詞: `get`、`list`、`watch`、グループ: `certificates.k8s.io`、リソース: `certificatesigningrequests`
-* 動詞: `update`、グループ: `certificates.k8s.io`、リソース: `certificatesigningrequests/status`
-* 動詞: `sign`、グループ: `certificates.k8s.io`、リソース: `signers`、リソース名: `<signerNameDomain>/<signerNamePath>` または `<signerNameDomain>/*`
+
+CertificateSigningRequestへの署名を許可するには、次の権限が必要です。
+
+* Verbs: `get`、`list`、`watch`、group: `certificates.k8s.io`、resource: `certificatesigningrequests`
+* Verbs: `update`、group: `certificates.k8s.io`、resource: `certificatesigningrequests/status`
+* Verbs: `sign`、group: `certificates.k8s.io`、resource: `signers`、resourceName: `<signerNameDomain>/<signerNamePath>`または`<signerNameDomain>/*`
+
 {{% code_sample file="access/certificate-signing-request/clusterrole-sign.yaml" %}}
 
 ## 署名者
-署名者は、署名する可能性のある、または署名するエンティティを抽象的に表します。
-署名されたセキュリティ証明書。
-特定のクラスターの外部で利用できる署名者は、情報を提供する必要があります。
-署名者の仕組みについて消費者が CertificateSigningRequest の意味を理解できるようにする
-および (有効な場合) [ClusterTrustBundles](#cluster-trust-bundles)。
-これには以下が含まれます:
-1. **信頼の配布**: トラスト アンカー (CA 証明書または証明書バンドル) がどのように配布されるか。
-1. **許可されたサブジェクト**: 禁止されたサブジェクトが要求された場合の制限および動作。
-1. **許可された x509 拡張機能**: IP subjectAltNames、DNS subjectAltNames、
-   電子メールの subjectAltNames、URI subjectAltNames など、および許可されていない拡張子が要求された場合の動作。
-1. **許可されたキーの使用法/拡張キーの使用法**: および動作に対する制限
-   署名者が決定した使用法と異なる使用法が CSR に指定されている場合。
-1. **有効期限/証明書の有効期間**: 署名者によって修正されるか、管理者によって構成可能か、CSR `spec.expirationSeconds` フィールドによって決定されるかなど
-   署名者が決定した有効期限が CSR `spec.expirationSeconds` フィールドと異なる場合の動作。
-1. **CA ビットの許可/不許可**: 署名者が許可していない場合に CSR に CA 証明書の要求が含まれている場合の動作。
-通常、CertificateSigningRequest の `status.certificate` フィールドには、
-CSR が承認され、証明書が発行されると、単一の PEM エンコードされた X.509 証明書が発行されます。
-一部の署名者は、複数の証明書を `status.certificate` フィールドに保存します。で
-その場合、署名者向けの文書でその意味を明記する必要があります。
-追加の証明書。たとえば、これは証明書に加えて
-TLS ハンドシェイク中に提示される中間ファイル。
-_トラストアンカー_ (ルート証明書) を利用可能にしたい場合は、これを行う必要があります。
-CertificateSigningRequest およびその `status.certificate` フィールドとは別に。たとえば、
-ClusterTrustBundle を使用することもできます。
-PKCS#10 署名要求フォーマットには、
-証明書の有効期限または有効期間。したがって、有効期限または有効期間を設定する必要があります
-CSR オブジェクトの `spec.expirationSeconds` フィールドを通じて。組み込みの署名者
-`ClusterSigningDuration` 構成オプションを使用します。デフォルトは 1 年です。
-(kube-controller-manager の `--cluster-signing-duration` コマンドライン フラグ)
-`spec.expirationSeconds` が指定されていない場合のデフォルトとして。 `spec.expirationSeconds`の場合
-が指定されている場合、`spec.expirationSeconds` と `ClusterSigningDuration` の最小値は
-使用されています。
+
+署名者は、セキュリティ証明書に署名する可能性のある、または署名したエンティティを抽象的に表します。
+
+特定のクラスターの外部から利用できる署名者は、その仕組みに関する情報を提供する必要があります。そうすることで利用者は、その署名者がCertificateSigningRequestおよび（有効になっている場合は）[ClusterTrustBundles](#cluster-trust-bundles)に対して何を意味するのかを理解できます。情報には次の項目を含めます。
+
+1. **信頼の配布**: トラストアンカー（CA証明書または証明書バンドル）の配布方法。
+1. **許可されるサブジェクト**: 許可されないサブジェクトが要求された場合の制限と動作。
+1. **許可されるx509拡張**: IP subjectAltName、DNS subjectAltName、Email subjectAltName、URI subjectAltNameなど、および許可されない拡張が要求された場合の動作。
+1. **許可されるキー用途 / 拡張キー用途**: CSRに署名者が決定した用途と異なる用途が指定された場合の制限と動作。
+1. **有効期限 / 証明書の有効期間**: 署名者が固定するのか、管理者が設定できるのか、CSRの`spec.expirationSeconds`フィールドで決まるのかなど。また、署名者が決定した有効期限がCSRの`spec.expirationSeconds`フィールドと異なる場合の動作。
+1. **CAビットの許可 / 不許可**: 署名者が許可していないにもかかわらず、CSRにCA証明書の要求が含まれている場合の動作。
+
+通常、CertificateSigningRequestの`status.certificate`フィールドには、CSRが承認され証明書が発行されると、PEMでエンコードされた単一のX.509証明書が格納されます。署名者によっては、`status.certificate`フィールドに複数の証明書を格納します。その場合は、追加の証明書が何を意味するのかを署名者のドキュメントに記載してください。たとえば、TLSハンドシェイクで提示する証明書と中間証明書を格納する場合があります。
+
+_トラストアンカー_（ルート証明書）を利用可能にする場合は、CertificateSigningRequestおよびその`status.certificate`フィールドとは別に提供してください。たとえば、ClusterTrustBundleを使用できます。
+
+PKCS#10署名リクエスト形式には、証明書の有効期限や有効期間を指定する標準的な仕組みがありません。そのため、有効期限や有効期間はCSRオブジェクトの`spec.expirationSeconds`フィールドで設定する必要があります。組み込みの署名者は、`spec.expirationSeconds`が指定されていない場合のデフォルトとして、`ClusterSigningDuration`設定オプション（kube-controller-managerの`--cluster-signing-duration`コマンドラインフラグ）を使用します。このデフォルトは1年です。`spec.expirationSeconds`が指定されている場合は、`spec.expirationSeconds`と`ClusterSigningDuration`のうち短い方が使用されます。
+
 {{< note >}}
-`spec.expirationSeconds` フィールドは Kubernetes v1.22 で追加されました。 Kubernetes の以前のバージョンでは、このフィールドは考慮されません。
-v1.22 より前の Kubernetes API サーバーは、オブジェクトの作成時にこのフィールドをサイレントに削除します。
+`spec.expirationSeconds`フィールドはKubernetes v1.22で追加されました。それより前のKubernetesバージョンでは、このフィールドは考慮されません。v1.22より前のKubernetes APIサーバーは、オブジェクト作成時にこのフィールドを黙って削除します。
 {{< /note >}}
-### Kubernetes 署名者
-Kubernetes は、それぞれがよく知られている `signerName` を持つ組み込み署名者を提供します。
-1. `kubernetes.io/kube-apiserver-client`: API サーバーによってクライアント証明書として受け入れられる証明書に署名します。
-   {{< glossary_tooltip term_id="kube-controller-manager" >}} によって自動承認されることはありません。
-   1. 信頼配布: 署名された証明書は、API サーバーによってクライアント証明書として受け入れられる必要があります。 CA バンドルは他の手段では配布されません。
-   1. 許可された件名 - 件名に制限はありませんが、承認者と署名者は承認または署名しないことを選択できます。
-      クラスター管理者レベルのユーザーやグループなどの特定の主題は、ディストリビューションとインストールの間で異なります。
-      ただし、承認と署名の前に追加の精査が必要です。
-      `CertificateSubjectRestriction` アドミッション プラグインは、`system:masters` を制限するためにデフォルトで有効になっています。
-      ただし、多くの場合、これはクラスター内の唯一のクラスター管理サブジェクトではありません。
-   1. 許可された x509 拡張子 - subjectAltName およびキー使用法の拡張子を尊重し、他の拡張子を破棄します。
-   1. 許可されたキーの使用 - `["client auth"]` を含める必要があります。 `["digital signature", "key encipherment", "client auth"]` を超えるキーの使用法を含めてはなりません。
-   1. 有効期限/証明書の有効期間 - この署名者の kube-controller-manager 実装では、最小値に設定されます。
-      `--cluster-signing-duration` オプション、または指定されている場合は CSR オブジェクトの `spec.expirationSeconds` フィールド。
-   1. CA ビットの許可/不許可 - 許可されません。
-1. `kubernetes.io/kube-apiserver-client-kubelet`: によってクライアント証明書として受け入れられるクライアント証明書に署名します。
-   APIサーバー。
-   {{< glossary_tooltip term_id="kube-controller-manager" >}} によって自動承認される場合があります。
-   1. 信頼配布: 署名された証明書は、API サーバーによってクライアント証明書として受け入れられる必要があります。 CA バンドル
-      他の手段では配布されません。
-   1. 許可される対象 - 組織は正確に `["system:nodes"]`、一般名は「`system:node:${NODE_NAME}`」です。
-   1. 許可された x509 拡張子 - キー使用拡張子を尊重し、subjectAltName 拡張子を禁止し、他の拡張子を削除します。
-   1. 許可されたキーの使用法 - `["key encipherment", "digital signature", "client auth"]` または `["digital signature", "client auth"]`。
-   1. 有効期限/証明書の有効期間 - この署名者の kube-controller-manager 実装では、最小値に設定されます。
-      `--cluster-signing-duration` オプション、または指定されている場合は CSR オブジェクトの `spec.expirationSeconds` フィールド。
-   1. CA ビットの許可/不許可 - 許可されません。
-1. `kubernetes.io/kubelet-serving`: 有効な kubelet サービス証明書として受け入れられるサービス証明書に署名します。
-   API サーバーによって保証されますが、その他の保証はありません。
-   {{< glossary_tooltip term_id="kube-controller-manager" >}} によって自動承認されることはありません。
-   1. 信頼配布: 署名された証明書は、kubelet への接続を終了するために有効なものとして API サーバーによって受け入れられる必要があります。
-      CA バンドルは他の手段では配布されません。
-   1. 許可される対象 - 組織は正確に `["system:nodes"]`、一般名は「`system:node:${NODE_NAME}`」です。
-   1. 許可された x509 拡張子 - キーの使用法と DNSName/IPAddress subjectAltName 拡張子を尊重し、EmailAddress と
-      URI subjectAltName 拡張子は、他の拡張子を削除します。少なくとも 1 つの DNS または IP subjectAltName が存在する必要があります。
-   1. 許可されたキーの使用法 - `["key encipherment", "digital signature", "server auth"]` または `["digital signature", "server auth"]`。
-   1. 有効期限/証明書の有効期間 - この署名者の kube-controller-manager 実装では、最小値に設定されます。
-      `--cluster-signing-duration` オプション、または指定されている場合は CSR オブジェクトの `spec.expirationSeconds` フィールド。
-   1. CA ビットの許可/不許可 - 許可されません。
-1. `kubernetes.io/legacy-unknown`: 信頼性の保証はまったくありません。 Kubernetes の一部のサードパーティ ディストリビューション
-   は、それによって署名されたクライアント証明書を尊重する場合があります。安定した CertificateSigningRequest API (バージョン `certificates.k8s.io/v1` 以降)
-   `signerName` を `kubernetes.io/legacy-unknown` として設定することはできません。
-   {{< glossary_tooltip term_id="kube-controller-manager" >}} によって自動承認されることはありません。
-   1. 信託分配：なし。 Kubernetes クラスターには、この署名者に対する標準の信頼または配布はありません。
-   1. 許可される科目 - 任意
-   1. 許可された x509 拡張子 - subjectAltName およびキー使用法の拡張子を尊重し、他の拡張子を破棄します。
-   1. 許可されたキーの使用法 - 任意
-   1. 有効期限/証明書の有効期間 - この署名者の kube-controller-manager 実装では、最小値に設定されます。
-      `--cluster-signing-duration` オプションの、または指定されている場合は CSR オブジェクトの `spec.expirationSeconds` フィールド。
-   1. CA ビットの許可/不許可 - 許可されません。
-1. `kubernetes.io/kube-apiserver-serving`: kube-apiserver の提供を検証するために使用できる証明書に署名します。
-   証明書。署名と承認は kube-controller-manager の外部で処理されます。
+
+### Kubernetesの署名者
+
+Kubernetesには、よく知られた`signerName`をそれぞれ持つ組み込み署名者があります。
+
+1. `kubernetes.io/kube-apiserver-client`: APIサーバーがクライアント証明書として認める証明書に署名します。{{< glossary_tooltip term_id="kube-controller-manager" >}}によって自動承認されることはありません。
+   1. 信頼の配布: 署名済み証明書はAPIサーバーによってクライアント証明書として認められなければなりません。CAバンドルは他の手段では配布されません。
+   1. 許可されるサブジェクト: サブジェクトに制限はありません。ただし、承認者と署名者は承認または署名しないことを選択できます。クラスター管理者レベルのユーザーやグループなど、特定のサブジェクトはディストリビューションやインストールによって異なりますが、承認・署名前に十分な確認が必要です。`CertificateSubjectRestriction`アドミッションプラグインは、`system:masters`を制限するためデフォルトで有効ですが、クラスター内のクラスター管理者サブジェクトはこれだけとは限りません。
+   1. 許可されるx509拡張: subjectAltNameとキー用途の拡張を認め、それ以外の拡張を破棄します。
+   1. 許可されるキー用途: `["client auth"]`を含めなければなりません。`["digital signature", "key encipherment", "client auth"]`に含まれないキー用途を指定してはなりません。
+   1. 有効期限 / 証明書の有効期間: この署名者のkube-controller-manager実装では、`--cluster-signing-duration`オプション、または指定されている場合はCSRオブジェクトの`spec.expirationSeconds`フィールドのうち短い方に設定されます。
+   1. CAビットの許可 / 不許可: 許可されません。
+
+1. `kubernetes.io/kube-apiserver-client-kubelet`: APIサーバーがクライアント証明書として認めるクライアント証明書に署名します。{{< glossary_tooltip term_id="kube-controller-manager" >}}によって自動承認されることがあります。
+   1. 信頼の配布: 署名済み証明書はAPIサーバーによってクライアント証明書として認められなければなりません。CAバンドルは他の手段では配布されません。
+   1. 許可されるサブジェクト: 組織は厳密に`["system:nodes"]`、コモンネームは"`system:node:${NODE_NAME}`"です。
+   1. 許可されるx509拡張: キー用途の拡張を認め、subjectAltName拡張を禁止し、それ以外の拡張を破棄します。
+   1. 許可されるキー用途: `["key encipherment", "digital signature", "client auth"]`または`["digital signature", "client auth"]`。
+   1. 有効期限 / 証明書の有効期間: この署名者のkube-controller-manager実装では、`--cluster-signing-duration`オプション、または指定されている場合はCSRオブジェクトの`spec.expirationSeconds`フィールドのうち短い方に設定されます。
+   1. CAビットの許可 / 不許可: 許可されません。
+
+1. `kubernetes.io/kubelet-serving`: APIサーバーが有効なkubeletサービング証明書として認めるサービング証明書に署名しますが、それ以外の保証はありません。{{< glossary_tooltip term_id="kube-controller-manager" >}}によって自動承認されることはありません。
+   1. 信頼の配布: 署名済み証明書は、kubeletへの接続を終端するために有効な証明書としてAPIサーバーに認められなければなりません。CAバンドルは他の手段では配布されません。
+   1. 許可されるサブジェクト: 組織は厳密に`["system:nodes"]`、コモンネームは"`system:node:${NODE_NAME}`"です。
+   1. 許可されるx509拡張: キー用途およびDNSName/IPAddress subjectAltName拡張を認め、EmailAddressおよびURI subjectAltName拡張を禁止し、それ以外の拡張を破棄します。少なくとも1つのDNSまたはIP subjectAltNameが存在しなければなりません。
+   1. 許可されるキー用途: `["key encipherment", "digital signature", "server auth"]`または`["digital signature", "server auth"]`。
+   1. 有効期限 / 証明書の有効期間: この署名者のkube-controller-manager実装では、`--cluster-signing-duration`オプション、または指定されている場合はCSRオブジェクトの`spec.expirationSeconds`フィールドのうち短い方に設定されます。
+   1. CAビットの許可 / 不許可: 許可されません。
+
+1. `kubernetes.io/legacy-unknown`: 信頼について一切保証しません。Kubernetesのサードパーティー製ディストリビューションによっては、この署名者が署名したクライアント証明書を認める場合があります。安定版のCertificateSigningRequest API（`certificates.k8s.io/v1`以降）では、`signerName`に`kubernetes.io/legacy-unknown`を設定できません。{{< glossary_tooltip term_id="kube-controller-manager" >}}によって自動承認されることはありません。
+   1. 信頼の配布: なし。Kubernetesクラスターにおいて、この署名者に対する標準的な信頼や配布方法はありません。
+   1. 許可されるサブジェクト: 任意。
+   1. 許可されるx509拡張: subjectAltNameとキー用途の拡張を認め、それ以外の拡張を破棄します。
+   1. 許可されるキー用途: 任意。
+   1. 有効期限 / 証明書の有効期間: この署名者のkube-controller-manager実装では、`--cluster-signing-duration`オプション、または指定されている場合はCSRオブジェクトの`spec.expirationSeconds`フィールドのうち短い方に設定されます。
+   1. CAビットの許可 / 不許可: 許可されません。
+
+1. `kubernetes.io/kube-apiserver-serving`: kube-apiserverのサービング証明書の検証に使用できる証明書に署名します。署名と承認はkube-controller-managerの外部で処理されます。
     - {{< feature-state feature_gate_name="ClusterTrustBundle" >}}
-    1.信頼配布: 署名付き証明書は、TLS の kube-apiserver によって使用されます。
-       サーバー認証。 CA バンドルは ClusterTrustBundle オブジェクトを使用して配布されます
-       `kubernetes.io/kube-apiserver-serving` 署名者名で識別できます。
-    1. 許可されたサブジェクト - 「サブジェクト」自体は、RFC2818 により TLS サーバー認証では非推奨になりました。ただし、
-       DNS/IP {{< glossary_tooltip text="SANs" term_id="san" >}} では同じルールに従う必要があります。
-       以下の「許可される x509 拡張子」セクションから。
-    1. 許可された x509 拡張子 - subjectAltName およびキー使用法の拡張子を尊重します。で
-       少なくとも 1 つの DNS または IP subjectAltName が存在する必要があります。証明書の SAN DNS/IP
-       kube-apiserver のホスト名/IP を解決/ポイントする必要があります。
-    1. 許可されたキーの使用法 - ["キー暗号化"、"デジタル署名"、"サーバー認証"] または ["デジタル署名"、"サーバー認証"]。
-    1. 有効期限/証明書の有効期間 - 推奨される最大有効期間は 30 日です。
-    1. CA ビットの許可/不許可 - Kubernetes プロジェクトでは推奨されていません。
+    1. 信頼の配布: 署名済み証明書は、TLSサーバー認証のためにkube-apiserverによって使用されます。CAバンドルは、`kubernetes.io/kube-apiserver-serving`署名者名で識別できるClusterTrustBundleオブジェクトを使って配布されます。
+    1. 許可されるサブジェクト: TLSサーバー認証では、RFC2818により「Subject」自体が非推奨です。ただし、下記の「許可されるx509拡張」セクションにあるDNS/IP {{< glossary_tooltip text="SANs" term_id="san" >}}と同じ規則に従う必要があります。
+    1. 許可されるx509拡張: subjectAltNameとキー用途の拡張を認めます。少なくとも1つのDNSまたはIP subjectAltNameが存在しなければなりません。証明書のSANのDNS/IPは、kube-apiserverのホスト名/IPを解決するか指し示す必要があります。
+    1. 許可されるキー用途: ["key encipherment", "digital signature", "server auth"]または["digital signature", "server auth"]。
+    1. 有効期限 / 証明書の有効期間: 推奨される最大有効期間は30日です。
+    1. CAビットの許可 / 不許可: Kubernetesプロジェクトでは推奨していません。
+
 {{< note >}}
-`spec.expirationSeconds` フィールドは Kubernetes v1.22 で追加されました。 Kubernetes の以前のバージョンでは、このフィールドは考慮されません。
-v1.22 より前の Kubernetes API サーバーは、オブジェクトの作成時にこのフィールドをサイレントに削除します。
+`spec.expirationSeconds`フィールドはKubernetes v1.22で追加されました。それより前のKubernetesバージョンでは、このフィールドは考慮されません。v1.22より前のKubernetes APIサーバーは、オブジェクト作成時にこのフィールドを黙って削除します。
 {{< /note >}}
-kube-controller-manager は、組み込みの各コントローラーに対して [コントロール プレーン署名](#signer-control-plane) を実装します。
-`kubernetes.io/kube-apiserver-serving` を除く署名者。これらすべての障害は、kube-controller-manager ログでのみ報告されます。
-`kubernetes.io/kube-apiserver-serving` 署名者の信頼ドメインでの証明書の署名は完全に制御されます。
-クラスター管理者。
-上記のケース以外の信頼は厳密に禁止されています。
-偶然のこと。たとえば、一部のディストリビューションでは、`kubernetes.io/legacy-unknown` をクライアント証明書として受け入れる場合があります。
-kube-apiserver ですが、これは標準ではありません。
-これらの使用法は、ServiceAccount トークンのシークレット `.data[ca.crt]` とはまったく関係ありません。その CA バンドルは
-デフォルトのサービス (`kubernetes.default.svc`) を使用して API サーバーへの接続を検証することが保証されています。
+
+kube-controller-managerは、`kubernetes.io/kube-apiserver-serving`を除く各組み込み署名者について[コントロールプレーンの署名](#signer-control-plane)を実装しています。これらの署名者に関する失敗は、kube-controller-managerのログにのみ報告されます。`kubernetes.io/kube-apiserver-serving`署名者の信頼ドメインにおける証明書の署名は、クラスター管理者が完全に制御します。
+
+上記で説明した場合以外の信頼は、厳密には偶然のものです。たとえば、一部のディストリビューションでは`kubernetes.io/legacy-unknown`をkube-apiserverのクライアント証明書として認める場合がありますが、これは標準ではありません。
+
+これらの用途はいずれも、ServiceAccountトークンSecretの`.data[ca.crt]`とは関係ありません。このCAバンドルで保証されるのは、デフォルトサービス（`kubernetes.default.svc`）を使用したAPIサーバーへの接続を検証することだけです。
+
 ### カスタム署名者
-独自のカスタム署名者を導入することもできます。署名者には同様のプレフィックスが付いた名前が必要ですが、
-独自のドメイン名。たとえば、ドメイン `open-fictional.example` を使用するオープン ソース プロジェクトを表す場合、
-その場合は、署名者名として `issuer.open-fictional.example/service-mesh` を使用できます。
-カスタム署名者は、Kubernetes API を使用して証明書を発行します。 [API ベースの署名者](#signer-api) を参照してください。
+
+独自のカスタム署名者を導入することもできます。署名者名には同様の接頭辞を付けますが、独自のドメイン名を使用してください。たとえば、`open-fictional.example`ドメインを使用するオープンソースプロジェクトを代表する場合は、署名者名として`issuer.open-fictional.example/service-mesh`を使用できます。
+
+カスタム署名者はKubernetes APIを使用して証明書を発行します。[APIベースの署名者](#signer-api)を参照してください。
+
 ## 署名
-### コントロール プレーンの署名者 {#signer-control-plane}
-Kubernetes コントロール プレーンは、それぞれの機能を実装します。
-[Kubernetes 署名者](/docs/reference/access-authn-authz/certificate-signing-requests/#kubernetes-signers)、
-kube-controller-manager の一部として。
-CertificateSigningRequest を作成し、それを承認してもらう実際の例については、
-Kubernetes コントロール プレーンによって署名されています。を参照してください。
-[CertificateSigningRequest を使用して Kubernetes API クライアントの証明書を発行する](/docs/tasks/tls/certificate-issue-client-csr/)。
+
+### コントロールプレーンの署名者 {#signer-control-plane}
+
+Kubernetesのコントロールプレーンは、kube-controller-managerの一部として、[Kubernetesの署名者](/docs/reference/access-authn-authz/certificate-signing-requests/#kubernetes-signers)をそれぞれ実装しています。
+
+CertificateSigningRequestを作成し、Kubernetesのコントロールプレーンに承認・署名させる実践的な例については、[CertificateSigningRequestを使用してKubernetes APIクライアントの証明書を発行する](/docs/tasks/tls/certificate-issue-client-csr/)を参照してください。
+
 {{< note >}}
-Kubernetes v1.18 より前では、kube-controller-manager は次の CSR に署名します。
-承認済みとしてマークされました。
+Kubernetes v1.18より前のkube-controller-managerは、承認済みとマークされたCSRにはどれでも署名していました。
 {{< /note >}}
+
 ## 承認または拒否 {#approval-rejection}
-[署名者](#signers) が CertificateSigningRequest に基づいて証明書を発行する前に、
-署名者は通常、その CSR の発行が「承認」されたことを確認します。
-### コントロール プレーンの自動承認 {#approval-rejection-control-plane}
-kube-controller-manager には、証明書の組み込み承認者が付属しています。
-さまざまな権限を委任する `kubernetes.io/kube-apiserver-client-kubelet` の署名者名
-認可に対するノード認証情報の CSR に対する権限。
-kube-controller-manager は SubjectAccessReview リソースを API サーバーに POST します。
-証明書承認の権限を確認するため。
-### `kubectl` {#approval-rejection-kubectl} を使用した承認または拒否
-`kubectl certificate approve` および `kubectl certificate deny` コマンドを使用して CertificateSigningRequest を手動で承認 (または拒否) できます。
-kubectl を使用して CSR を承認するには:
+
+[署名者](#signers)は、CertificateSigningRequestに基づいて証明書を発行する前に、通常、そのCSRの発行が_承認_されていることを確認します。
+
+### コントロールプレーンによる自動承認 {#approval-rejection-control-plane}
+
+kube-controller-managerには、`kubernetes.io/kube-apiserver-client-kubelet`というsignerNameを持つ証明書用の組み込み承認者が含まれています。この承認者は、ノード認証情報用CSRに対するさまざまな権限を認可に委ねます。
+
+kube-controller-managerは、証明書の承認権限を確認するため、SubjectAccessReviewリソースをAPIサーバーにPOSTします。
+
+### `kubectl`を使用した承認または拒否 {#approval-rejection-kubectl}
+
+適切な権限を持つKubernetes管理者は、`kubectl certificate approve`および`kubectl certificate deny`コマンドを使ってCertificateSigningRequestを手動で承認（または拒否）できます。
+
+kubectlでCSRを承認するには、次のようにします。
+
 ```shell
 kubectl certificate approve <certificate-signing-request-name>
 ```
 
-同様に、CSR を拒否するには:
+同様に、CSRを拒否するには次のようにします。
+
 ```shell
 kubectl certificate deny <certificate-signing-request-name>
 ```
 
-### Kubernetes API {#approval-rejection-api-client} を使用した承認または拒否
-REST API のユーザーは、`approval` に UPDATE リクエストを送信することで CSR を承認できます。
-承認される CSR のサブリソース。たとえば、次のように書くことができます
-特定のものを監視する {{< glossary_tooltip term_id="operator-pattern" text="operator" >}}
-CSR の種類を確認し、それを承認するために UPDATE を送信します。
-承認または拒否リクエストを行う場合は、`Approved` または `Denied` を設定します。
-決定した状態に基づくステータス条件:
-`Approved` CSR の場合:
+### Kubernetes APIを使用した承認または拒否 {#approval-rejection-api-client}
+
+REST APIのユーザーは、承認対象のCSRの`approval`サブリソースにUPDATEリクエストを送信することで、CSRを承認できます。たとえば、特定の種類のCSRを監視し、承認するためのUPDATEを送信する{{< glossary_tooltip term_id="operator-pattern" text="operator" >}}を作成できます。
+
+承認または拒否のリクエストを行うときは、判断した状態に応じて`Approved`または`Denied`のステータス条件を設定します。
+
+`Approved` CSRの場合:
+
 ```yaml
 apiVersion: certificates.k8s.io/v1
 kind: CertificateSigningRequest
@@ -245,7 +220,8 @@ status:
     type: Approved
 ```
 
-`Denied` CSR の場合:
+`Denied` CSRの場合:
+
 ```yaml
 apiVersion: certificates.k8s.io/v1
 kind: CertificateSigningRequest
@@ -259,19 +235,18 @@ status:
     type: Denied
 ```
 
-マシンに優しい理由で `status.conditions.reason` を設定するのが通常です
-TitleCase を使用したコード。これは規則ですが、任意に設定できます
-あなたが好きです。人間が使用するためのメモを追加したい場合は、
-`status.conditions.message` フィールド。
-## API ベースの署名者 {#signer-api}
-REST API のユーザーは、**update** リクエストを `status` に送信することで CSR に署名できます。
-署名する CSR のサブリソース。
-このリクエストの一部として、`status.certificate` フィールドを設定して、
-署名された証明書。このフィールドには、1 つ以上の PEM エンコードされた証明書が含まれます。
-すべての PEM ブロックには「CERTIFICATE」ラベルがあり、ヘッダーが含まれていない必要があります。
-エンコードされたデータは BER エンコードされた ASN.1 証明書構造である必要があります。
-[RFC5280 のセクション 4](https://tools.ietf.org/html/rfc5280#section-4.1) に記載されているとおり。
+通常、`status.conditions.reason`にはTitleCaseの機械可読な理由コードを設定します。これは慣例であり、任意の値を設定することもできます。人間向けの注記を追加したい場合は、`status.conditions.message`フィールドを使用します。
+
+## APIベースの署名者 {#signer-api}
+
+REST APIのユーザーは、署名対象CSRの`status`サブリソースに**update**リクエストを送信することでCSRに署名できます。
+
+このリクエストでは、`status.certificate`フィールドに署名済み証明書を設定します。このフィールドには、PEMでエンコードされた1つ以上の証明書を格納します。
+
+すべてのPEMブロックには「CERTIFICATE」ラベルが必要で、ヘッダーを含めてはなりません。また、エンコードされたデータは、[RFC5280のセクション4](https://tools.ietf.org/html/rfc5280#section-4.1)に記載されたBERエンコードのASN.1 Certificate構造でなければなりません。
+
 証明書の内容の例:
+
 ```
 -----BEGIN CERTIFICATE-----
 MIIDgjCCAmqgAwIBAgIUC1N1EJ4Qnsd322BhDPRwmg3b/oAwDQYJKoZIhvcNAQEL
@@ -296,12 +271,10 @@ M1fLPhLyR54fGaY+7/X8P9AZzPefAkwizeXwe9ii6/a08vWoiE4=
 -----END CERTIFICATE-----
 ```
 
-非 PEM コンテンツは、CERTIFICATE PEM ブロックの前後に表示される可能性があり、検証されていません。
-[RFC7468 のセクション 5.2](https://www.rfc-editor.org/rfc/rfc7468#section-5.2) で説明されている説明テキストを許可するため。
-JSON または YAML でエンコードされる場合、このフィールドは Base-64 でエンコードされます。
-CertificateSigningRequest が承認されて署名されると、署名された 
-`status.certificate` フィールドに証明書を入力します。を含む CertificateSigningRequest 
-上記の証明書の例は次のようになります。
+説明用テキストを許可するため、CERTIFICATE PEMブロックの前後に非PEMコンテンツが現れることがありますが、その内容は検証されません。詳細は[RFC7468のセクション5.2](https://www.rfc-editor.org/rfc/rfc7468#section-5.2)を参照してください。
+
+JSONまたはYAMLでエンコードする場合、このフィールドはbase-64エンコードされます。CertificateSigningRequestが承認・署名されると、`status.certificate`フィールドに署名済み証明書が含まれます。上記の証明書例を含むCertificateSigningRequestは、次のようになります。
+
 ```yaml
 apiVersion: certificates.k8s.io/v1
 kind: CertificateSigningRequest
@@ -311,122 +284,81 @@ status:
 ```
 
 ## PodCertificateRequests {#pod-certificate-requests}
+
 {{< feature-state feature_gate_name="PodCertificateRequest" >}}
 
-PodCertificateRequests は、証明書をプロビジョニングするために調整された API オブジェクトです。
-クラスター内でポッドとして実行されるワークロード。  通常、ユーザーはそうではありません
-PodCertificateRequests と直接対話しますが、[podCertificate] を使用します。
-投影されたボリューム ソース](
-/docs/concepts/storage/projected-volumes#podcertificate)、これは `kubelet`
-安全なキーのプロビジョニングと証明書の自動更新を処理する機能。
-ポッド内のアプリケーションは、証明書の読み取り方法のみを知る必要があります。
-ファイルシステムから。
-PodCertificateRequests は CertificateSigningRequests に似ていますが、
-より狭いユースケースによって可能になる、よりシンプルなフォーマット。
-PodCertificateRequest には次の仕様フィールドがあります。
+PodCertificateRequestは、クラスター内でPodとして実行されるワークロードに証明書をプロビジョニングするためのAPIオブジェクトです。通常、ユーザーがPodCertificateRequestを直接操作することはありません。[podCertificate
+projected volume source](
+/docs/concepts/storage/projected-volumes#podcertificate)を使用します。これは、セキュアな鍵のプロビジョニングと証明書の自動更新を処理するkubeletの機能です。Pod内のアプリケーションは、ファイルシステムから証明書を読み取る方法だけを知っていれば済みます。
+
+PodCertificateRequestはCertificateSigningRequestに似ていますが、用途が限定されているため、より単純な形式になっています。
+
+PodCertificateRequestには次のspecフィールドがあります。
+
 * `signerName`: このリクエストの宛先となる署名者。
-* `podName` および `podUID`: Kubelet が証明書を要求しているポッド。
-* `serviceAccountName` および `serviceAccountUID`: ポッドに対応する ServiceAccount。
-* `nodeName` および `nodeUID`: ポッドに対応するノード。
-* `maxExpirationSeconds`: ワークロード作成者が有効にする最大存続期間
-  この証明書を受け入れます。  指定しない場合、デフォルトは 24 時間です。
-* `stubPKCS10Request`: 最小限
-  [PKCS#10](https://www.rfc-editor.org/rfc/rfc2986) CSR。署名者は抽出する必要があります
-  この CSR からの公開キー。通常、他のアクションを実行する必要はありません
-  署名者側からこのフィールドを使用すると、CSR 署名が API によってチェックされます。
-  サーバー。 Kubelet からのリクエストには公開鍵情報のみが含まれます
-  CSRの中で。
-* `unverifiedUserAnnotations`: ユーザーが追加のパスを渡すことができるマップ
-  署名者実装への情報。からそのままコピーしたものです
-  [podCertificate 投影ボリュームの `userAnnotations`] フィールド
-  ソース](/docs/concepts/storage/projected-volumes#podcertificate)。エントリは次のとおりです。
-  オブジェクトのメタデータ注釈と同じ検証の対象になります。
-  さらに、すべてのキーにはドメイン接頭辞を付ける必要があります。制限はありません
-  ただし、フィールド全体の全体的なサイズ制限は除きます。以外
-  これらの基本的な検証に加えて、API サーバーは追加の検証を実行しません。
-  検証。署名者の実装は、使用する際に細心の注意を払う必要があります。
-  このデータ。署名者は、事前にこのデータを本質的に信頼してはなりません。
-  適切な検証手順を実行します。署名者は次のことを文書化する必要があります。
-  サポートされるキーと値。署名者はキーを含むリクエストを拒否する必要があります
-  彼らは認識していません。
-ノードは、PodCertificateRequest を作成するためのアクセス許可を自動的に受け取り、
-それらに関連する PodCertificateRequests を読み取ります (
-`spec.nodeName` フィールド)。  `NodeRestriction` アドミッション プラグイン (有効な場合)
-ノードが、に対応する PodCertificateRequest のみを作成できるようにします。
-現在ノード上で実行されている実際のポッド。
-作成後、PodCertificateRequest の `spec` は不変になります。
-CSR とは異なり、PodCertificateRequest には
-承認フェーズ。  PodCertificateRequest が作成されると、署名者の
-コントローラーはリクエストを発行するか拒否するかを直接決定します。  また、
-永続的なエラーが発生した場合に、リクエストを失敗としてマークするオプション
-リクエストを発行しようとしています。
-これらのアクションのいずれかを実行するには、署名コントローラーに
-PodCertificateRequest タイプと
-署名者の名前:
-* 動詞: **update**、グループ: `certificates.k8s.io`、リソース:
-  `podcertificaterequests/status`
-* 動詞: **sign**、グループ: `certificates.k8s.io`、リソース: `signers`、
-  リソース名: `<signerNameDomain>/<signerNamePath>` または `<signerNameDomain>/*`
-署名管理者は、本来の情報以外の情報を自由に考慮できます。
-リクエストに含まれていますが、リクエスト内の情報に依存する可能性があります。
-正確であること。  たとえば、署名コントローラーはポッドをロードして次の情報を読み取る可能性があります。
-注釈を設定するか、ServiceAccount で SubjectAccessReview を実行します。
-要求に応じて証明書を発行するには、署名コントローラーは次の操作を行います。
-* `status.conditions` に `Issued` 条件を追加します。
-※発行された証明書を`status.certificateChain`に入れます
-* 証明書の `NotBefore` フィールドと `NotAfter` フィールドを
-  `status.notBefore` および `status.notAfter` フィールド — これらのフィールドは
-  デバッグを容易にするために、Kubernetes API に非正規化されています。
-* を使用して証明書の更新を開始する時間を提案します。
-  `status.beginRefreshAt`。
-リクエストを拒否するには、署名コントローラーは「拒否」条件をリクエストに追加します。
-`status.conditions[]`。
-リクエストを失敗としてマークするには、署名コントローラーは「失敗」条件をリクエストに追加します。
-`status.conditions[]`。
-これらの条件はすべて相互に排他的であり、ステータスが「True」である必要があります。  いいえ
-他の条件タイプは PodCertificateRequests で許可されます。  さらに、
-これらの条件のいずれかが設定されると、`status` フィールドは不変になります。
-すべての条件と同様、`status.conditions[].reason` フィールドには以下が含まれます。
-TitleCase 内の条件を説明する機械可読コード。  の
-`status.conditions[].message` フィールドは、自由形式の説明を目的としています。
-人間の消費。
-端末の PodCertificateRequest がクラスター内に蓄積されないようにするには、
-`kube-controller-manager` コントローラーは古いすべての PodCertificateRequests を削除します
-15分以上。  すべての証明書発行フローは 以内に完了することが期待されます。
-この15分の制限。
-## クラスター信頼バンドル {#cluster-trust-bundles}
+* `podName`および`podUID`: Kubeletが証明書を要求しているPod。
+* `serviceAccountName`および`serviceAccountUID`: Podに対応するServiceAccount。
+* `nodeName`および`nodeUID`: Podに対応するNode。
+* `maxExpirationSeconds`: ワークロードの作成者がこの証明書について受け入れる最大有効期間。指定しない場合のデフォルトは24時間です。
+* `stubPKCS10Request`: 最小限の[PKCS#10](https://www.rfc-editor.org/rfc/rfc2986) CSR。署名者はこのCSRから公開鍵を抽出してください。通常、署名者側でこのフィールドに対して他の処理を行う必要はありません。CSRの署名はAPIサーバーが検証します。Kubeletからのリクエストには、CSR内に公開鍵情報だけが含まれます。
+* `unverifiedUserAnnotations`: 署名者の実装に追加情報を渡すためのマップ。[podCertificate projected volume source](/docs/concepts/storage/projected-volumes#podcertificate)の`userAnnotations`フィールドから逐語的にコピーされます。エントリーはオブジェクトメタデータのアノテーションと同じ検証を受けますが、すべてのキーにドメインの接頭辞が必要という点が異なります。値には、フィールド全体のサイズ制限を除き、制限はありません。これらの基本的な検証以外に、APIサーバーは追加の検証を行いません。署名者の実装は、このデータを利用する際に十分注意してください。適切な検証手順を実行するまでは、このデータを本質的に信頼してはなりません。署名者はサポートするキーと値を文書化し、認識できないキーを含むリクエストを拒否してください。
+
+Nodeには、PodCertificateRequestの作成と、自分に関連するPodCertificateRequestの読み取りを行う権限が自動的に付与されます（`spec.nodeName`フィールドで決まります）。`NodeRestriction`アドミッションプラグインが有効な場合、Nodeが現在そのNode上で実行されている実在のPodに対応するPodCertificateRequestだけを作成できるようにします。
+
+作成後、PodCertificateRequestの`spec`は不変です。
+
+CSRとは異なり、PodCertificateRequestには承認フェーズがありません。PodCertificateRequestが作成されると、署名者のコントローラーがリクエストを発行するか拒否するかを直接決定します。発行を試みた際に永続的なエラーが発生した場合は、リクエストを失敗としてマークすることもできます。
+
+これらのいずれかの処理を行うには、署名コントローラーがPodCertificateRequestタイプと署名者名の両方に対する適切な権限を持っている必要があります。
+
+* Verbs: **update**、group: `certificates.k8s.io`、resource: `podcertificaterequests/status`
+* Verbs: **sign**、group: `certificates.k8s.io`、resource: `signers`、resourceName: `<signerNameDomain>/<signerNamePath>`または`<signerNameDomain>/*`
+
+署名コントローラーは、リクエストに含まれる情報以外の情報も自由に考慮できますが、リクエスト内の情報は正確であるとみなせます。たとえば、署名コントローラーはPodを読み込み、Podに設定されたアノテーションを読み取ったり、ServiceAccountに対してSubjectAccessReviewを実行したりできます。
+
+リクエストに応じて証明書を発行するには、署名コントローラーは次の処理を行います。
+
+* `status.conditions`に`Issued`条件を追加する。
+* 発行した証明書を`status.certificateChain`に格納する。
+* 証明書の`NotBefore`と`NotAfter`フィールドを`status.notBefore`および`status.notAfter`フィールドに格納する。これらのフィールドはデバッグを容易にするため、Kubernetes APIに非正規化して格納されます。
+* 証明書の更新を開始する時刻として`status.beginRefreshAt`を提示する。
+
+リクエストを拒否するには、署名コントローラーが`status.conditions[]`に「Denied」条件を追加します。
+
+リクエストを失敗としてマークするには、署名コントローラーが`status.conditions[]`に「Failed」条件を追加します。
+
+これらの条件はすべて相互排他的であり、statusは"True"でなければなりません。PodCertificateRequestでは、他の条件タイプは許可されません。また、これらの条件のいずれかが設定されると、`status`フィールドは不変になります。
+
+すべての条件と同様に、`status.conditions[].reason`フィールドには条件を説明するTitleCaseの機械可読コードを格納します。`status.conditions[].message`フィールドには、人間が読むための自由形式の説明を格納します。
+
+終了状態のPodCertificateRequestがクラスター内に蓄積しないように、`kube-controller-manager`のコントローラーが15分より古いPodCertificateRequestをすべて削除します。すべての証明書発行フローは、この15分の制限時間内に完了することが想定されています。
+
+## Cluster trust bundle {#cluster-trust-bundles}
+
 {{< feature-state feature_gate_name="ClusterTrustBundle" >}}
 
-ClusterTrustBundles は、X.509 信頼を配布するためのクラスタースコープのオブジェクトです。
-クラスター内のワークロードにアンカー (ルート証明書) を追加します。それらは設計されています
-CertificateSigningRequests の [署名者](#signers) の概念とうまく連携します。
-ClusterTrustBundles は 2 つのモードで使用できます。
-[署名者リンク](#ctb-signer-linked) および [署名者リンクなし](#ctb-signer-unlinked)。
+ClusterTrustBundleは、クラスター内のワークロードにX.509トラストアンカー（ルート証明書）を配布するためのクラスター・スコープのオブジェクトです。CertificateSigningRequestの[署名者](#signers)の概念とうまく連携できるよう設計されています。
+
+ClusterTrustBundleは、[署名者にリンクされた](#ctb-signer-linked)モードと[署名者にリンクされていない](#ctb-signer-unlinked)モードの2通りで使用できます。
+
 ### 共通プロパティと検証 {#ctb-common}
-すべての ClusterTrustBundle オブジェクトには、その内容に対する強力な検証があります。
-`trustBundle` フィールド。このフィールドには 1 つ以上の X.509 証明書が含まれている必要があります。
-DER シリアル化されており、それぞれが PEM `CERTIFICATE` ブロックでラップされています。証明書
-有効な X.509 証明書として解析する必要があります。
-ブロック間データやブロック内ヘッダーなどの難解な PEM 機能は、次のいずれかです。
-オブジェクトの検証中に拒否されるか、オブジェクトのコンシューマによって無視される可能性があります。
-さらに、消費者は証明書を並べ替えることができます。
-独自の任意だが安定した順序を持つバンドル。
-ClusterTrustBundle オブジェクトは、
-クラスター。クラスターが [RBAC](/docs/reference/access-authn-authz/rbac/) を使用している場合
-すべての ServiceAccount には、次のことを許可するデフォルトの権限があります。
-すべての ClusterTrustBundle オブジェクトを **get**、**list**、**watch** します。
-独自の認証メカニズムを使用し、有効にしている場合
-クラスター内の ClusterTrustBundles を使用するには、同等のルールを設定する必要があります。
-これらのオブジェクトをクラスター内で公開すると、意図したとおりに動作します。
-クラスター信頼バンドルをデフォルトでリストする権限がない場合は、
-クラスターでは、アクセス権のあるサービス アカウントになりすまして、次のことを行うことができます。
-利用可能な ClusterTrustBundle を参照してください。
+
+すべてのClusterTrustBundleオブジェクトには、`trustBundle`フィールドの内容に対する厳格な検証があります。このフィールドには、DERシリアライズされた1つ以上のX.509証明書が含まれていなければならず、それぞれがPEMの`CERTIFICATE`ブロックでラップされている必要があります。証明書は有効なX.509証明書として解析できなければなりません。
+
+ブロック間データやブロック内ヘッダーなど、特殊なPEM機能は、オブジェクトの検証時に拒否されるか、オブジェクトの利用者によって無視されます。また、利用者はバンドル内の証明書を、任意でありながら一貫した独自の順序に並べ替えることができます。
+
+ClusterTrustBundleオブジェクトは、クラスター内で誰でも読み取れるものとみなしてください。[RBAC](/docs/reference/access-authn-authz/rbac/)認可を使用している場合、すべてのServiceAccountには、すべてのClusterTrustBundleオブジェクトに対して**get**、**list**、**watch**を許可するデフォルトの権限が付与されます。独自の認可機構を使用し、クラスターでClusterTrustBundlesを有効にしている場合は、意図したとおりに機能するよう、これらのオブジェクトをクラスター内で公開する同等のルールを設定してください。
+
+クラスターでデフォルトではクラスタートラストバンドルをlistする権限がない場合、アクセスできるサービスアカウントになりすまして、利用可能なClusterTrustBundleを確認できます。
+
 ```bash
 kubectl get clustertrustbundles --as='system:serviceaccount:mynamespace:default'
 ```
 
-### 署名者にリンクされた ClusterTrustBundles {#ctb-signer-linked}
-署名者にリンクされた ClusterTrustBundle は、次のように _署名者名_ に関連付けられます。
+### 署名者にリンクされたClusterTrustBundle {#ctb-signer-linked}
+
+署名者にリンクされたClusterTrustBundleは、次のように_署名者名_と関連付けられます。
+
 ```yaml
 apiVersion: certificates.k8s.io/v1
 kind: ClusterTrustBundle
@@ -437,25 +369,17 @@ spec:
   trustBundle: "<... PEM data ...>"
 ```
 
-これらの ClusterTrustBundle は、署名者固有のコントローラーによって保守されることを目的としています。
-コントローラはクラスタ内にあるため、いくつかのセキュリティ機能があります。
-* 署名者にリンクされた ClusterTrustBundle を作成または更新するには、許可されている必要があります
-  署名者に対する **attest** 権限 (カスタム認可動詞 `attest`、
-  API グループ `certificates.k8s.io`;リソース パス `signers`)。設定できます
-  特定のリソース名の認可
-  `<signerNameDomain>/<signerNamePath>` または次のようなパターンに一致します
-  `<signerNameDomain>/*`。
-* 署名者にリンクされた ClusterTrustBundles は、**spec.signerName から派生したプレフィックス**を付けて名前を付ける必要があります
-  `spec.signerName` フィールド。スラッシュ (`/`) はコロン (`:`) に置き換えられます。
-  最後にコロンが追加されます。この後に任意の名前が続きます。のために
-  たとえば、署名者 `example.com/mysigner` は、
-  ClusterTrustBundle `example.com:mysigner:<arbitrary-name>`。
-署名者にリンクされた ClusterTrustBundle は通常、ワークロードで使用されます。
-の組み合わせによって
-署名者名の [フィールド セレクター](/docs/concepts/overview/working-with-objects/field-selector/)、および別の
-[ラベル セレクター](/docs/concepts/overview/working-with-objects/labels/#label-selector)。
-### 署名者がリンクされていない ClusterTrustBundles {#ctb-signer-unlinked}
-署名者がリンクされていない ClusterTrustBundles には、次のように空の `spec.signerName` フィールドがあります。
+これらのClusterTrustBundleは、クラスター内の署名者固有コントローラーによって管理されることを想定しているため、いくつかのセキュリティ機能があります。
+
+* 署名者にリンクされたClusterTrustBundleを作成または更新するには、署名者に対する**attest**権限（カスタム認可Verb `attest`、APIグループ`certificates.k8s.io`、リソースパス`signers`）が必要です。特定のリソース名`<signerNameDomain>/<signerNamePath>`に対する認可、または`<signerNameDomain>/*`のようなパターンに一致する認可を設定できます。
+* 署名者にリンクされたClusterTrustBundleの名前は、`spec.signerName`フィールドから導出した接頭辞で始まらなければなりません。スラッシュ（`/`）はコロン（`:`）に置き換え、末尾にコロンを付けます。その後に任意の名前を続けます。たとえば、署名者`example.com/mysigner`は、ClusterTrustBundle `example.com:mysigner:<arbitrary-name>`にリンクできます。
+
+署名者にリンクされたClusterTrustBundleは通常、署名者名に対する[field selector](/docs/concepts/overview/working-with-objects/field-selectors/)と、別の[label selector](/docs/concepts/overview/working-with-objects/labels/#label-selectors)を組み合わせてワークロードから参照します。
+
+### 署名者にリンクされていないClusterTrustBundle {#ctb-signer-unlinked}
+
+署名者にリンクされていないClusterTrustBundleでは、次の例のように`spec.signerName`フィールドが空です。
+
 ```yaml
 apiVersion: certificates.k8s.io/v1
 kind: ClusterTrustBundle
@@ -466,26 +390,25 @@ spec:
   trustBundle: "<... PEM data ...>"
 ```
 
-これらは主にクラスター構成の使用例を目的としています。
-署名者からリンクされていない各 ClusterTrustBundle は、独立したオブジェクトです。
-署名者にリンクされた ClusterTrustBundles の慣習的なグループ化動作。
-署名者がリンクされていない ClusterTrustBundle には、`attest` 動詞要件はありません。
-代わりに、通常のメカニズムを使用してそれらへのアクセスを直接制御します。
-ロールベースのアクセス制御など。
-署名者にリンクされた ClusterTrustBundles と区別するために、次の名前が付けられます。
-署名者がリンクされていない ClusterTrustBundles には **コロン (`:`) を含めてはなりません**。
-### ポッドから ClusterTrustBundles にアクセスする {#ctb-projection}
+これらは主にクラスター構成のユースケースを想定しています。署名者にリンクされていない各ClusterTrustBundleは、署名者にリンクされたClusterTrustBundleで一般的なグループ化が行われるのとは異なり、独立したオブジェクトです。
+
+署名者にリンクされていないClusterTrustBundleには、`attest` Verbの要件はありません。代わりに、ロールベースアクセス制御など、通常の仕組みを使用して直接アクセスを制御します。
+
+署名者にリンクされたClusterTrustBundleと区別するため、署名者にリンクされていないClusterTrustBundleの名前にはコロン（`:`）を含めてはなりません。
+
+### PodからClusterTrustBundleにアクセスする {#ctb-projection}
+
 {{< feature-state feature_gate_name="ClusterTrustBundleProjection" >}}
-ClusterTrustBundles のコンテンツは、ConfigMap や Secret と同様に、コンテナ ファイル システムに注入できます。
-詳細については、[clusterTrustBundle プロジェクト ボリューム ソース](/docs/concepts/storage/projected-volumes#clustertrustbundle) を参照してください。
+
+ClusterTrustBundleの内容は、ConfigMapやSecretと同じようにコンテナのファイルシステムへ注入できます。詳しくは、[clusterTrustBundle projected volume source](/docs/concepts/storage/projected-volumes#clustertrustbundle)を参照してください。
+
 ## {{% heading "whatsnext" %}}
-* [クラスター内の TLS 証明書の管理](/docs/tasks/tls/managing-tls-in-a-cluster/) を読む
-* [CertificateSigningRequest を使用して Kubernetes API クライアントの証明書を発行する](/docs/tasks/tls/certificate-issue-client-csr/) を読む
-* 組み込みの kube-controller-manager のソース コードを表示します。
-  [署名者](https://github.com/kubernetes/kubernetes/blob/32ec6c212ec9415f604ffc1f4c1f29b782968ff1/pkg/controller/certificates/signer/cfssl_signer.go)
-* 組み込みの kube-controller-manager のソース コードを表示します。
-  [承認者](https://github.com/kubernetes/kubernetes/blob/32ec6c212ec9415f604ffc1f4c1f29b782968ff1/pkg/controller/certificates/approver/sarapprove.go)
-* X.509 自体の詳細については、[RFC 5280](https://tools.ietf.org/html/rfc5280#section-3.1) セクション 3.1 を参照してください。
-* PKCS#10 証明書署名リクエストの構文については、[RFC 2986](https://tools.ietf.org/html/rfc2986) を参照してください。
-* ClusterTrustBundle API についてお読みください。
+
+* [クラスター内のTLS証明書を管理する](/docs/tasks/tls/managing-tls-in-a-cluster/)を読む
+* [CertificateSigningRequestを使用してKubernetes APIクライアントの証明書を発行する](/docs/tasks/tls/certificate-issue-client-csr/)を読む
+* kube-controller-managerに組み込まれた[署名者](https://github.com/kubernetes/kubernetes/blob/32ec6c212ec9415f604ffc1f4c1f29b782968ff1/pkg/controller/certificates/signer/cfssl_signer.go)のソースコードを見る
+* kube-controller-managerに組み込まれた[承認者](https://github.com/kubernetes/kubernetes/blob/32ec6c212ec9415f604ffc1f4c1f29b782968ff1/pkg/controller/certificates/approver/sarapprove.go)のソースコードを見る
+* X.509自体の詳細については、[RFC 5280](https://tools.ietf.org/html/rfc5280#section-3.1)のセクション3.1を参照する
+* PKCS#10証明書署名リクエストの構文については、[RFC 2986](https://tools.ietf.org/html/rfc2986)を参照する
+* ClusterTrustBundle APIについて読む:
   * {{< page-api-reference kind="ClusterTrustBundle" >}}
