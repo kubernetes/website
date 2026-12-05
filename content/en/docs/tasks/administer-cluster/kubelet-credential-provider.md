@@ -113,10 +113,10 @@ providers:
     # Matching partial subdomains like 'app*.k8s.io' is also supported. Each glob can only match
     # a single subdomain segment, so `*.io` does **not** match `*.k8s.io`.
     #
-    # A match exists between an image and a matchImage when all of the below are true:
+    # A match exists between an image and an entry in matchImages when all of the below are true:
     # - Both contain the same number of domain parts and each part matches.
-    # - The URL path of an matchImages must be a prefix of the target image URL path.
-    # - If the matchImages contains a port, then the port must match in the image as well.
+    # - For each entry in matchImages, the URL path must be a prefix of the target image URL path.
+    # - If an entry in matchImages contains a port, then the port must match in the image as well.
     #
     # Example values of matchImages:
     # - 123456789.dkr.ecr.us-east-1.amazonaws.com
