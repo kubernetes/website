@@ -698,6 +698,21 @@ guidelines, which cover this exact use case.
 {{% /tab %}}
 {{< /tabs >}}
 
+## Debug slow HorizontalPodAutoscaler reconciliation
+
+Reconciliation latency is not always caused by metric retrieval. The
+`scale_get`, `scale_update`, and `status_update` phases are API requests;
+client throttling, API Priority and Fairness, etcd, or admission webhooks can
+add latency. For these phases, inspect
+`rest_client_rate_limiter_duration_seconds` for client-side throttling and
+`apiserver_request_duration_seconds` by resource and subresource for
+API-server latency.
+
+The following decision diagram uses existing metrics to help identify where
+reconciliation is delayed:
+
+![Decision diagram for debugging slow HPA reconciliation](/images/docs/hpa-reconciliation-debug.png)
+
 ## {{% heading "whatsnext" %}}
 
 If you configure autoscaling in your cluster, you may also want to consider using
