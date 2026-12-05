@@ -146,6 +146,33 @@ Additionally, the following constraint is specific to Pod-level resource resize:
   Pod 级别限制，从而实现 Pod 内容器之间的资源共享。
 
 <!--
+* Exclusive CPUs: If your nodes use the
+  [static CPU manager policy](/docs/tasks/administer-cluster/cpu-management-policies/)
+  and both the `InPlacePodVerticalScalingExclusiveCPUs` and the `PodLevelResourceManagers`
+  [feature gates](/docs/reference/command-line-tools-reference/feature-gates/) are enabled,
+  the kubelet rejects as infeasible any resize that changes the number of exclusive CPUs
+  of a Guaranteed pod with pod-level resources. This affects the pod-level CPU request and
+  the CPU request of each container whenever the previous or the new value is an integer
+  number of CPUs. For example, resizes from 2 to 3 CPUs, from 800m to 2, or from
+  2 to 1500m are infeasible. Fractional-to-fractional resizes, such as 200m to 300m,
+  are unaffected. Adding or removing a container that uses exclusive CPUs is also infeasible
+  even when you do not enable the `PodLevelResourceManagers` feature gate.
+  For more information, see
+  [Resize CPU Resources of Pods with Exclusive CPUs](/docs/tasks/configure-pod-container/resize-exclusive-cpus/).
+-->
+* 独占 CPU：如果节点使用
+  [静态 CPU 管理器策略](/zh-cn/docs/tasks/administer-cluster/cpu-management-policies/)，
+  并且 `InPlacePodVerticalScalingExclusiveCPUs` 和 `PodLevelResourceManagers`
+  这两个[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)均已启用，
+  则对于具有 Pod 级别资源的 Guaranteed Pod，kubelet 会将任何改变其独占 CPU
+  数量的调整请求作为不可行请求拒绝。只要原值或新值为整数个 CPU，此限制就会影响
+  Pod 级别 CPU 请求和每个容器的 CPU 请求。例如，从 2 个 CPU 调整为 3 个、从 800m
+  调整为 2 或从 2 调整为 1500m 都是不可行的。非整数到非整数的调整（例如从 200m
+  调整为 300m）不受影响。即使未启用 `PodLevelResourceManagers` 特性门控，
+  添加或移除使用独占 CPU 的容器也不可行。更多信息请参阅
+  [调整使用独占 CPU 的 Pod 的 CPU 资源](/zh-cn/docs/tasks/configure-pod-container/resize-exclusive-cpus/)。
+
+<!--
 ## Example: Resizing Pod-Level Resources
 
 First, create a Pod designed for in-place CPU resize and restart-required memory resize.
