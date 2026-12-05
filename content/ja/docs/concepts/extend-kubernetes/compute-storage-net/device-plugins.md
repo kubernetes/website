@@ -444,4 +444,4 @@ pluginapi.Device{ID: "25102017", Health: pluginapi.Healthy, Topology:&pluginapi.
 * ノードでの[拡張リソースの通知](/docs/tasks/administer-cluster/extended-resource-node/)について学ぶ
 * [Topology Manager](/docs/tasks/administer-cluster/topology-manager/)について学ぶ
 * Kubernetesで[TLS Ingressのハードウェアアクセラレーション](/blog/2019/04/24/hardware-accelerated-ssl/tls-termination-in-ingress-controllers-using-kubernetes-device-plugins-and-runtimeclass/)を使う方法を読む
-* [DRAによる拡張リソースの割り当て](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource)について詳しく読む
+* [DRAによる拡張リソースの割り当て](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource)について詳しく読む
