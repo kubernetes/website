@@ -132,7 +132,7 @@ other = "Последняя версия"
 other = "Предыдущие версии"
 
 [end_of_life]
-other = "Конец жизни:"
+other = "Окончание поддержки:"
 
 [envvars_heading]
 other = "Переменные окружения"
@@ -525,11 +525,14 @@ other = "January 2006"
 [release_cherry_pick_deadline]
 other = "Дедлайн для Cherry Pick"
 
+[release_details]
+other = "Подробнее о релизе"
+
 [release_end_of_life_date]
-other = "Дата конца жизни (EOL)"
+other = "Дата окончания поддержки"
 
 [release_full_details_initial_text]
-other = "Полная информация по релизу"
+other = "Для Kubernetes"
 
 [release_information_navbar]
 other = "Информация о релизе"
@@ -555,13 +558,13 @@ other = "**%s** переходит в режим поддержки (maintenance
 other = "Примечание"
 
 [release_schedule]
-other = "План патч-версий"
+other = "см. график патч-релизов"
 
 [release_target_date]
 other = "Планируемая дата"
 
 [release_changelog]
-other = "Changelog"
+other = "список изменений"
 
 [seealso_heading]
 other = "См. также"
