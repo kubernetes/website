@@ -1383,11 +1383,11 @@ Kubernetes 源代码中为每个字段定义了 `patchMergeKey`：
 <!--
 #### Merge a list of primitive elements
 
-As of Kubernetes 1.5, merging lists of primitive elements is not supported.
+Merging lists of primitive elements is not supported.
 -->
 #### 合并基本类型元素 list
 
-在 Kubernetes 1.5 中，尚不支持对由基本类型元素构成的 list 进行合并。
+不支持合并由基本类型元素组成的列表。
 
 {{< note >}}
 <!--
@@ -1770,7 +1770,7 @@ the live configuration that do not go through `kubectl apply`.
 <!--
 ### Changing the owner from a configuration file to a direct imperative writer
 
-As of Kubernetes 1.5, changing ownership of a field from a configuration file to
+Changing ownership of a field from a configuration file to
 an imperative writer requires manual steps:
 
 - Remove the field from the configuration file.
@@ -1778,7 +1778,7 @@ an imperative writer requires manual steps:
 -->
 ### 将属主从配置文件改为直接指令式写者
 
-在 Kubernetes 1.5 中，将字段的属主从配置文件切换到某指令式写者需要手动执行以下步骤：
+将字段的管理权从配置文件转移给命令式写者时，需要手动执行以下步骤：
 
 - 从配置文件中删除该字段；
 - 将字段从现时对象的 `kubectl.kubernetes.io/last-applied-configuration`
