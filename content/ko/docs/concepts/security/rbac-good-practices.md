@@ -66,8 +66,8 @@ weight: 60
 보편적으로는 `system:` 계정에 부여되는 권한을 수정하는 것은 지양한다.
 클러스터 권한을 하드닝할 수 있는 방법은 다음과 같다.
 
-- `system:unauthenticated` 그룹의 바인딩은 누구에게나
- 네트워크 레벨에서 API 서버와 통신할 수 있는 권한을 부여하므로, 바인딩을 검토해 보고 가능하면 제거한다.
+- `system:unauthenticated` 그룹의 바인딩은 네트워크 수준에서 API 서버에 도달할 수 있는 누구에게나
+  API 접근 권한을 부여하므로, 바인딩을 검토하고 가능하면 제거한다.
 - `automountServiceAccountToken: false`를 설정함으로써, 서비스 어카운트 토큰의 자동 마운트 사용을 지양한다.
  더 자세한 내용은
  [기본 서비스 어카운트 토큰 사용법](/docs/tasks/configure-pod-container/configure-service-account/#use-the-default-service-account-to-access-the-api-server)을 참고한다.
