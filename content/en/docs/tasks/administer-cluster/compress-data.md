@@ -202,13 +202,6 @@ API server logs a warning at startup similar to:
 --storage-compression-config=/etc/kubernetes/compression/storage-compression.yaml compresses secrets. A Secret's size in etcd shows how compressible its contents are, even when encryption at rest is configured.
 ```
 
-{{< alert color="caution" title="Caution" >}}
-Compression makes an object's stored size depend on its contents, not only on its length. Someone
-who can read etcd or its backups, and who can change part of an object without being able to read
-it, can learn about the rest of the object by watching its stored size change. Before you name
-`secrets`, check that nobody can `update` or `patch` them without `get` or `list`.
-{{< /alert >}}
-
 ## Compress data {#compress-data}
 
 Turning on compression starts a one-time burst of etcd writes. When an API server reads an object
@@ -531,8 +524,8 @@ rewrites it in the form the configuration asks for.
 
 The API server exposes seven metrics for compression, all at ALPHA stability. Each API server
 reports only what it did itself, so read the metrics from every API server. There's no metric for
-the compression ratio or for bytes saved: on a resource with only a few objects, such a metric
-would reveal how compressible each object is.
+the compression ratio or for bytes saved. To see what compression saves, compare the etcd database
+size as described in [Compress existing data](#compress-existing-data).
 
 ### Activity
 
