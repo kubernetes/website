@@ -43,12 +43,13 @@ Windowsのサポートは、`WindowsCPUAndMemoryAffinity`フィーチャーゲ�
 これにはコンテナランタイム側のサポートも必要です。  
 Windowsでは、[None](#policy-none)ポリシーと[BestEffort](#policy-best-effort)ポリシーのみがサポートされています。
 
-## メモリマネージャーの動作
+## メモリマネージャーの動作 {#how-does-the-memory-manager-operate}
 
 Linuxノードでは、メモリマネージャーは`Guaranteed` QoSクラスのPodに対して、保証されたメモリ(およびHugePage)の割り当てを提供します。
 メモリマネージャーをすぐに動作させるには、[メモリマネージャーの設定](#memory-manager-configuration)セクションのガイドラインに従い、その後、[`Guaranteed` QoSクラスへのPodの配置](#placing-a-pod-in-the-guaranteed-qos-class)セクションの例に従って`Guaranteed` Podを準備し、デプロイします。
 
-メモリマネージャーはヒントプロバイダーであり、トポロジーマネージャーにトポロジーヒントを提供します。トポロジーマネージャーは、そのヒントに従って要求されたリソースを揃えます。
+メモリマネージャーはヒントプロバイダーであり、トポロジーマネージャーにトポロジーヒントを提供します。
+トポロジーマネージャーは、そのヒントに従って要求されたリソースを揃えます。
 Linuxでは、Podに対して`cgroups`(具体的には`cpuset.mems`)も適用します。
 Podの受け入れおよびデプロイのプロセス全体を、次のフロー図に示します。
 
@@ -74,7 +75,8 @@ Podのメモリ要求が単一のNUMAノードの容量を超えるたびに、�
 ### ポリシー {#policies}
 
 Kubernetesのメモリマネージャーには3つのポリシーがあります。
-kubelet設定の`memoryManagerPolicy`設定フィールドを使用してポリシーを選択できます。Kubernetes {{< skew currentVersion >}}で使用可能な値は次のとおりです。
+kubelet設定の`memoryManagerPolicy`設定フィールドを使用してポリシーを選択できます。
+Kubernetes {{< skew currentVersion >}}で使用可能な値は次のとおりです。
 
 * [`None`](#policy-none)(デフォルト)
 * [`Static`](#policy-static)(Linuxのみ)
@@ -111,17 +113,17 @@ WindowsにおけるNUMAノードの割り当てはLinuxとは異なります。
 代わりに、Windowsオペレーティングシステムのスケジューラーが、CPUの割り当てに基づいて最適なNUMAノードを選択します。
 Windowsスケジューラーが他のNUMAノードを最適と判断した場合、そのノードを使用する可能性があります。
 
-このポリシーは、内部の_ノードマップ_を使用して、利用可能なメモリ量と要求されたメモリ量を追跡します。
+このポリシーは、内部の _ノードマップ_ を使用して、利用可能なメモリ量と要求されたメモリ量を追跡します。
 メモリマネージャーは、リソースを割り当てる前に、NUMAノード上に十分なメモリがあることを可能な限り確認します。  
 つまり、ほとんどの場合、メモリ割り当ては指定どおりに機能します。
 
 ## 予約済みメモリの設定 {#reserved-memory-flag}
 
 管理者は、ノードの予約済みメモリの合計量を設定できます。
-この事前設定された値は、Podが実際に利用できる[ノード割り当て可能](/ja/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable)メモリの量を計算するために使用されます。
+この事前設定された値は、Podが実際に利用できる[ノード割り当て可能](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable)メモリの量を計算するために使用されます。
 
-Kubernetesスケジューラーは、割り当て可能なメモリの情報を使用してPodの[スケジューリング](/ja/docs/concepts/scheduling-eviction/)を最適化します。
-_ノード割り当て可能_の仕組みは、ノード管理者が、ノードの安定性を確保するために、kubeletまたはオペレーティングシステムのプロセス用としてKubernetesノードのシステムリソースを予約する際に一般的に使用されます。
+Kubernetesスケジューラーは、割り当て可能なメモリの情報を使用してPodの[スケジューリング](/docs/concepts/scheduling-eviction/)を最適化します。
+_ノード割り当て可能_ の仕組みは、ノード管理者が、ノードの安定性を確保するために、kubeletまたはオペレーティングシステムのプロセス用としてKubernetesノードのシステムリソースを予約する際に一般的に使用されます。
 
 関連するkubeletの設定には、`kubeReserved`、`systemReserved`、`reservedMemory`があります。
 `reservedMemory`設定を使用すると、予約済みメモリの合計を分割し、複数のNUMAノードに割り当てることができます。
