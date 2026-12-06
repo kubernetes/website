@@ -101,13 +101,13 @@ That delay starts at the time when a taint gets added to a device, which is reco
 <!--
 Taints apply as described above also to ResourceClaims allocating "all" devices on a node.
 All devices must be untainted or all of their taints must be tolerated.
-Allocating a device with admin access (described [above](#admin-access))
+Allocating a device with [admin access](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#admin-access)
 is not exempt either. An admin using that mode must explicitly tolerate all taints
 to access tainted devices.
 -->
 如上所述，污点同样适用于分配节点上"所有"设备的 ResourceClaim。
 必须所有设备都未被打上污点，或者它们的所有污点都被容忍。
-使用管理员访问（见[上文](#admin-access)的描述）分配设备同样不能豁免。
+使用[管理员访问](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#admin-access)分配设备同样不能豁免。
 使用该模式的管理员必须显式容忍所有污点才能访问被污染的设备。
 
 <!--
