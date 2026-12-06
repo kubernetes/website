@@ -1,5 +1,6 @@
 {{- $thisPageInboundConceptPages := partial "docs/api-reference-concept-pages.html" . -}}
-{{- /* With a single concept page, its description is already used as the page lead */ -}}
+{{- /* With a single concept page, its description is already used as the page lead.
+       Keep this rule in sync with docs/page-lead.html. */ -}}
 {{- $showConceptDescription := ne (len $thisPageInboundConceptPages) 1 -}}
 
 {{- $pageUrl := slice -}}
