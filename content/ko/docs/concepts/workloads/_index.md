@@ -11,7 +11,7 @@ card:
 ---
 
 {{< glossary_definition term_id="workload" length="short" >}}
-워크로드가 단일 컴포넌트이거나 함께 작동하는 여러 컴포넌트이든 관계없이, 쿠버네티스에서는 워크로드를
+워크로드가 단일 컴포넌트이든 함께 작동하는 여러 컴포넌트이든 관계없이, 쿠버네티스에서는 워크로드를
 [_파드_](/docs/concepts/workloads/pods) 집합에서 실행한다.
 쿠버네티스에서 파드는 클러스터에서 실행되는 하나 이상의
 {{< glossary_tooltip text="컨테이너" term_id="container" >}}로 구성된 집합을 나타낸다.
@@ -23,7 +23,7 @@ card:
 노드가 나중에 정상 상태로 복구되더라도 새 파드를 생성해야 한다.
 
 하지만 관리를 훨씬 쉽게 하기 위해 각 파드를 직접 관리할 필요는 없다.
-대신 파드 집합을 관리해 주는 _워크로드 리소스_를 사용할 수 있다.
+대신 파드 집합을 관리해 주는 *워크로드 리소스*를 사용할 수 있다.
 이러한 리소스는 사용자가 지정한 상태에 맞게 적절한 수와 유형의 파드가
 실행되도록 보장하는 {{< glossary_tooltip term_id="controller" text="컨트롤러" >}}를
 구성한다.
@@ -77,7 +77,7 @@ _모든_ 파드를 사용할 수 있어야만 작업을 수행하도록 하려�
 [갱 스케줄링(gang scheduling)](/docs/concepts/scheduling-eviction/gang-scheduling/)과 같은 고급 스케줄링 정책을 적용할 수 있다.
 컨트롤러는 런타임에 이러한 템플릿으로 [파드그룹(PodGroup)](/docs/concepts/workloads/podgroup-api/) 오브젝트를 생성하고,
 `Pods`는 해당 `PodGroup`을
-`spec.schedulingGroup` 필드를 통해 참조한다. 이는 "전부 아니면 전무(all-or-nothing)" 배치가 필요한 배치 처리 및 머신러닝 워크로드에
+`spec.schedulingGroup` 필드를 통해 참조한다. 이는 "전부 아니면 전무(all-or-nothing)" 배치가 필요한 일괄(batch) 처리 및 머신러닝 워크로드에
 특히 유용하다.
 
 ## {{% heading "whatsnext" %}}
@@ -95,7 +95,7 @@ _모든_ 파드를 사용할 수 있어야만 작업을 수행하도록 하려�
 
 쿠버네티스가 애플리케이션 파드를 관리하는 방식을 이해하는 데 도움이 되는
 개념은 다음 두 가지다.
-* [가비지(Garbage) 수집](/docs/concepts/architecture/garbage-collection/)은 오브젝트를 _소유하는 리소스_가
+* [가비지(Garbage) 수집](/docs/concepts/architecture/garbage-collection/)은 오브젝트를 *소유하는 리소스*가
   삭제된 후 클러스터에서 해당 오브젝트를 정리한다.
 * [_완료-이후-TTL(TTL-after-finished)_ 컨트롤러](/docs/concepts/workloads/controllers/ttlafterfinished/)는
   잡이 완료된 뒤 지정된 시간이 지나면 잡을 삭제한다.
