@@ -47,7 +47,7 @@ The CertificateSigningRequest object includes a PEM-encoded PKCS#10 signing requ
 the `spec.request` field. The CertificateSigningRequest denotes the signer (the
 recipient that the request is being made to) using the `spec.signerName` field.
 Note that `spec.signerName` is a required key after API version `certificates.k8s.io/v1`.
-In Kubernetes v1.22 and later, clients may optionally set the `spec.expirationSeconds`
+Clients may optionally set the `spec.expirationSeconds`
 field to request a particular lifetime for the issued certificate. The minimum valid
 value for this field is `600`, i.e. ten minutes.
 
@@ -259,11 +259,6 @@ as part of the kube-controller-manager.
 For a hands-on example of creating a CertificateSigningRequest and having it approved and
 signed by the Kubernetes control plane, see
 [Issue a Certificate for a Kubernetes API Client Using A CertificateSigningRequest](/docs/tasks/tls/certificate-issue-client-csr/).
-
-{{< note >}}
-Prior to Kubernetes v1.18, the kube-controller-manager would sign any CSRs that
-were marked as approved.
-{{< /note >}}
 
 ## Approval or rejection  {#approval-rejection}
 
