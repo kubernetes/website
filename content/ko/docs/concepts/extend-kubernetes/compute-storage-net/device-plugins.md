@@ -182,8 +182,8 @@ kubelet 인스턴스에 자신을 다시 등록할 것으로 기대된다. 새 k
 리소스의 용량(capacity) 개수는 변경되지 않는다.
 
 실패한 장치에 할당되었던 파드는 계속해서 이 장치에 할당된다.
-해당 장치에 의존하는 코드는 일반적으로 실패하기 시작하며, 파드의
-`restartPolicy`가 `Always`가 아니면 파드는 실패(Failed) 단계에
+해당 장치에 의존하는 코드는 일반적으로 실패하기 시작하며, 파드는
+`restartPolicy`가 `Always`가 아니면 실패(Failed) 단계에
 진입하고, 그렇지 않으면 크래시 루프(crash loop)에 빠질 수 있다.
 
 쿠버네티스 v1.31 이전에는 파드가 실패한 장치와 연관됐는지 확인하려면
@@ -222,7 +222,7 @@ kubelet 인스턴스에 자신을 다시 등록할 것으로 기대된다. 새 k
 과거에는 장치 플러그인의 API 버전을 반드시 kubelet의 버전과 정확하게 일치시켜야 했다.
 이 기능이 v1.12에서 베타로 승격된 이후에는 더 이상 엄격한 요구사항이 아니다.
 API는 버전이 관리되며 베타 승격 이후 변경 없이 유지되어
-kubelet 업그레이드를 원활하게 수행할 수 있다.
+kubelet 업그레이드는 원활하게 진행될 것이다.
 다만 안정화 전에는 API가 변경될 수 있으므로, 업그레이드가
 호환성을 깨뜨리지 않는다고 보장할 수는 없다.
 
@@ -248,7 +248,7 @@ kubelet 업그레이드를 원활하게 수행할 수 있다.
 
 장치 플러그인에서 제공하는 리소스를 모니터링하려면, 모니터링 에이전트가
 노드에서 사용 중인 장치 셋을 검색하고 메트릭과 연관될 컨테이너를 설명하는
-메타데이터를 얻을 수 있어야 한다. 장치 모니터링 에이전트가 노출시키는
+메타데이터를 얻을 수 있어야 한다. 장치 모니터링 에이전트가 노출하는
 [프로메테우스](https://prometheus.io/) 지표는
 [쿠버네티스 Instrumentation 가이드라인](https://github.com/kubernetes/community/blob/main/contributors/devel/sig-instrumentation/metric-instrumentation.md)을 따라
 `pod`, `namespace` 및 `container` 프로메테우스 레이블을 사용하여 컨테이너를 식별해야 한다.
@@ -348,7 +348,7 @@ message CDIDevice {
 ```
 {{< note >}}
 `List` 엔드포인트의 `ContainerResources` 내부에 있는 cpu_ids는 특정 컨테이너에 할당된
-전용 CPU에 해당한다. 공유 풀(shared pool)에 속한 CPU를 확인하려면 `List`
+독점 CPU에 해당한다. 공유 풀(shared pool)에 속한 CPU를 확인하려면 `List`
 엔드포인트를 아래 설명과 같이 `GetAllocatableResources` 엔드포인트와 함께 사용해야
 한다.
 1. `GetAllocatableResources`를 호출하여 할당 가능한 모든 CPU 목록을 조회
