@@ -1,0 +1,11 @@
+{{- /* Generated API reference pages repeat their description in the body.
+       For those, use the description of the related concept page instead, if there is exactly one. */ -}}
+{{- $lead := .Params.description -}}
+{{- if (and (eq .Params.content_type "api_reference") .Params.api_metadata) -}}
+{{- $lead = "" -}}
+{{- $conceptPages := partial "docs/api-reference-concept-pages.html" . -}}
+{{- if eq (len $conceptPages) 1 -}}
+{{- $lead = (index $conceptPages 0).Description -}}
+{{- end -}}
+{{- end -}}
+{{- with $lead }}<div class="lead">{{ . | markdownify }}</div>{{ end -}}
