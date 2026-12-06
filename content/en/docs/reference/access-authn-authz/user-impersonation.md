@@ -36,15 +36,6 @@ The following HTTP headers can be used to performing an impersonation request:
   must be lower-case, and any characters which aren't [legal in HTTP header labels](https://tools.ietf.org/html/rfc7230#section-3.2.6)
   MUST be utf8 and [percent-encoded](https://tools.ietf.org/html/rfc3986#section-2.1).
 
-{{< note >}}
-Prior to 1.11.3 (and 1.10.7, 1.9.11), `( extra name )` could only contain characters which
-were [legal in HTTP header labels](https://tools.ietf.org/html/rfc7230#section-3.2.6).
-{{< /note >}}
-
-{{< note >}}
-`Impersonate-Uid` is only available in versions 1.22.0 and higher.
-{{< /note >}}
-
 An example of the impersonation headers used when impersonating a user with groups:
 
 ```http
