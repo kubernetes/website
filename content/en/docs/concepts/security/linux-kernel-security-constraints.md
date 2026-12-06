@@ -264,7 +264,7 @@ capability that you can't grant with the securityContext. This is useful for
 containers that want to use operating system administrative capabilities such
 as manipulating the network stack or accessing hardware devices.
 
-In Kubernetes version 1.26 and later, you can also run Windows containers in a
+You can also run Windows containers in a
 similarly privileged mode by setting the `windowsOptions.hostProcess` flag on
 the security context of the Pod spec. For details and instructions, see
 [Create a Windows HostProcess Pod](/docs/tasks/configure-pod-container/create-hostprocess-pod/).
