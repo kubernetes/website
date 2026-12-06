@@ -106,6 +106,8 @@ kubectl version
 
 ## Установка kubectl в macOS
 
+Актуальные команды для macOS см. в отдельном руководстве [«Установка и настройка kubectl в macOS»](/docs/tasks/tools/install-kubectl-macos/).
+
 ### Установка бинарного файла kubectl с помощью curl в macOS
 
 1. Загрузите последнюю версию:
