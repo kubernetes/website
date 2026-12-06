@@ -142,7 +142,7 @@ Job objects in the `maintenance` namespace using that service account.
 
 To assign a ServiceAccount to a Pod, you set the `spec.serviceAccountName`
 field in the Pod specification. Kubernetes then automatically provides the
-credentials for that ServiceAccount to the Pod. In v1.22 and later, Kubernetes
+credentials for that ServiceAccount to the Pod. Kubernetes
 gets a short-lived, **automatically rotating** token using the `TokenRequest`
 API and mounts the token as a
 [projected volume](/docs/concepts/storage/projected-volumes/#serviceaccounttoken).
@@ -174,17 +174,17 @@ following methods:
   could use a sidecar container within the same pod to fetch these tokens
   and make them available to the application workload.
 * [Token Volume Projection](/docs/tasks/configure-pod-container/configure-service-account/#serviceaccount-token-volume-projection)
-  (also recommended): In Kubernetes v1.20 and later, use the Pod specification to
+  (also recommended): Use the Pod specification to
   tell the kubelet to add the service account token to the Pod as a
   *projected volume*. Projected tokens expire automatically, and the kubelet
   rotates the token before it expires.
 * [Service Account Token Secrets](/docs/tasks/configure-pod-container/configure-service-account/#manually-create-an-api-token-for-a-serviceaccount)
   (not recommended): You can mount service account tokens as Kubernetes
-  Secrets in Pods. These tokens don't expire and don't rotate. In versions prior to v1.24, a permanent token was automatically created for each service account.
-  This method is not recommended anymore, especially at scale, because of the risks associated
-  with static, long-lived credentials. The [LegacyServiceAccountTokenNoAutoGeneration feature gate](/docs/reference/command-line-tools-reference/feature-gates-removed)
-  (which was enabled by default from Kubernetes v1.24 to v1.26),  prevented Kubernetes from automatically creating these tokens for
-  ServiceAccounts. The feature gate is removed in v1.27, because it was elevated to GA status; you can still create indefinite service account tokens manually, but should take into account the security implications.
+  Secrets in Pods. These tokens don't expire and don't rotate, and Kubernetes
+  doesn't create them automatically. This method is not recommended, especially
+  at scale, because of the risks associated with static, long-lived credentials.
+  You can still create these tokens manually, but you should take the security
+  implications into account.
 
 #### Node audience restriction for service account tokens {#node-audience-restriction}
 
