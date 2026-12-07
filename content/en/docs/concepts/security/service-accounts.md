@@ -153,7 +153,9 @@ with the credentials for an assigned ServiceAccount, whether that is the
 
 To prevent Kubernetes from automatically injecting
 credentials for a specified ServiceAccount or the `default` ServiceAccount, set the
-`automountServiceAccountToken` field in your Pod specification to `false`.
+`automountServiceAccountToken` field in your Pod specification to `false` or set the 
+top-level `automountServiceAccountToken` field in your ServiceAccount specification 
+to `false`.
 
 <!-- OK to remove this historical detail after Kubernetes 1.31 is released -->
 
