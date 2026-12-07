@@ -445,8 +445,7 @@ In v1.38, the controller integration APIs graduate to Beta.
 ### Building blocks move to `scheduling.k8s.io/v1`
 
 Controllers embed the building blocks directly into stable `v1` APIs, such as `spec.scheduling` on a `batch/v1` Job or an `apps/v1` Deployment.
-A change to the Go import path of an embedded type breaks client libraries, and `v1` fields must keep their wire format.
-To avoid a breaking `v1beta1` transition, the building blocks graduate directly into the `k8s.io/api/scheduling/v1` package.
+Moving embedded types through a temporary `v1beta1` package breaks client code, so the building blocks move directly into `k8s.io/api/scheduling/v1`.
 This example shows how the Job API composes them:
 
 ```go
