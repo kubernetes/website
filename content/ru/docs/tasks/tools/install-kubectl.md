@@ -181,6 +181,8 @@ kubectl version
 
 ## Установка kubectl в Windows
 
+Актуальные команды для Windows см. в отдельном руководстве [«Установка и настройка kubectl в Windows»](/docs/tasks/tools/install-kubectl-windows/).
+
 ### Установка бинарного файла kubectl с помощью curl в Windows
 
 1. Загрузите последнюю версию {{< skew currentPatchVersion >}} по [этой ссылке](https://dl.k8s.io/release/v{{< skew currentPatchVersion >}}/bin/windows/amd64/kubectl.exe).
