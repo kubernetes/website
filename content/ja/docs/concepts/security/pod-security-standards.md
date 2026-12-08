@@ -1,7 +1,9 @@
 ---
 title: Podセキュリティの標準
+description: >
+  Podセキュリティの標準で定義されている、さまざまなポリシーレベルの詳細な説明です。
 content_type: concept
-weight: 10
+weight: 15
 ---
 
 <!-- overview -->
@@ -13,7 +15,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 | プロファイル | 説明 |
 | ------ | ----------- |
 | <strong style="white-space: nowrap">特権</strong> | 制限のかかっていないポリシーで、可能な限り幅広い権限を提供します。このポリシーは既知の特権昇格を認めます。 |
-| <strong style="white-space: nowrap">ベースライン</strong> | 制限は最小限にされたポリシーですが、既知の特権昇格を防止します。デフォルト（最小の指定）のPod設定を許容します。 |
+| <strong style="white-space: nowrap">ベースライン</strong> | 制限は最小限にされたポリシーですが、既知の特権昇格を防止します。デフォルト（最小限の指定）のPod設定を許容します。 |
 | <strong style="white-space: nowrap">制限</strong> | 厳しく制限されたポリシーで、Podを強化するための現在のベストプラクティスに沿っています。 |
 
 <!-- body -->
@@ -23,7 +25,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 ### 特権 {#privileged}
 
 **_特権_ ポリシーは意図的に開放されていて、完全に制限がかけられていません。**
-この種のポリシーは通常、特権ユーザーまたは信頼されたユーザーが管理する、システムまたはインフラレベルのワークロードに対して適用されることを意図しています。
+この種のポリシーは通常、特権を持つ信頼されたユーザーが管理する、システムまたはインフラレベルのワークロードに対して適用されることを意図しています。
 
 特権ポリシーは制限がないことと定義されます。
 特権セキュリティポリシーの適用されたPodを定義すると、そのPodは典型的なコンテナの隔離メカニズムをバイパスすることができます。
@@ -31,7 +33,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 
 ### ベースライン {#baseline}
 
-**_ベースライン_ ポリシーは、一般的なコンテナ化されたランタイムに適用しやすく、かつ既知の特権昇格を防ぐことを意図しています。**
+**_ベースライン_ ポリシーは、一般的なコンテナ化されたワークロードに適用しやすく、かつ既知の特権昇格を防ぐことを意図しています。**
 このポリシーはクリティカルではないアプリケーションの運用者または開発者を対象にしています。
 次の項目は強制、または無効化すべきです。
 
@@ -49,9 +51,9 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 			<td><strong>ポリシー</strong></td>
 		</tr>
     	<tr>
-			<td style="white-space: nowrap">ホストのプロセス</td>
+			<td style="white-space: nowrap">HostProcess</td>
 			<td>
-        		<p>Windows Podは、Windowsノードへの特権的なアクセスを可能にする<a href="/docs/tasks/configure-pod-container/create-hostprocess-pod">HostProcessコンテナ</a>を実行する機能を提供します。
+        		<p>Windows Podは、Windowsホストマシンへの特権的なアクセスを可能にする<a href="/docs/tasks/configure-pod-container/create-hostprocess-pod">HostProcessコンテナ</a>を実行する機能を提供します。
 				ベースラインポリシーでは、ホストへの特権的なアクセスは禁止されています。
 				{{< feature-state for_k8s_version="v1.26" state="stable" >}}</p>
 				<p><strong>制限されるフィールド</strong></p>
@@ -88,7 +90,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 		<tr>
 			<td style="white-space: nowrap">特権コンテナ</td>
 			<td>
-				<p>特権を持つPodはほとんどのセキュリティ機構を無効化できるので、禁止すべきです。</p>
+				<p>特権を持つPodはほとんどのセキュリティ機構を無効化できるため、禁止すべきです。</p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
 					<li><code>spec.containers[*].securityContext.privileged</code></li>
@@ -148,7 +150,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 		<tr>
 			<td style="white-space: nowrap">ホストのポート</td>
 			<td>
-				<p>HostPortは完全に禁止するか（推奨）、最小限の既知のリストに限定すべきです。</p>
+				<p>HostPortは完全に禁止するか(推奨)、既知のリストに限定すべきです。</p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
 					<li><code>spec.containers[*].ports[*].hostPort</code></li>
@@ -158,13 +160,13 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 				<p><strong>認められる値</strong></p>
 				<ul>
 					<li>Undefined/nil</li>
-					<li>Known list (組み込みの<a href="/docs/concepts/security/pod-security-admission/">Pod Security Admission controller</a>では未サポート)</li>
+					<li>既知のリスト(組み込みの<a href="/docs/concepts/security/pod-security-admission/">Podセキュリティアドミッションコントローラー</a>では未サポート)</li>
 					<li><code>0</code></li>
 				</ul>
 			</td>
 		</tr>
 		<tr>
-			<td>ホストのProbe / ライフサイクルフック (v1.34+)</td>
+			<td>ホストのProbe/ライフサイクルフック (v1.34+)</td>
 			<td>
 				<p>Probeとライフサイクルフックのhostフィールドは禁止すべきです。</p>
 				<p><strong>制限されるフィールド</strong></p>
@@ -200,7 +202,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 		<tr>
 			<td style="white-space: nowrap">AppArmor</td>
 			<td>
-				<p>サポートされるホストでは、AppArmorの<code>RuntimeDefault</code>プロファイルがデフォルトで適用されます。
+				<p>サポートされるホストでは、AppArmorプロファイルの<code>RuntimeDefault</code>がデフォルトで適用されます。
 				ベースラインのポリシーはデフォルトのAppArmorプロファイルの上書きや無効化を防ぎ、許可されたプロファイルのセットを上書きできないよう制限すべきです。</p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
@@ -244,7 +246,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 					<li><code>container_t</code></li>
 					<li><code>container_init_t</code></li>
 					<li><code>container_kvm_t</code></li>
-					<li><code>container_engine_t</code> (since Kubernetes 1.31)</li>
+					<li><code>container_engine_t</code>(Kubernetes 1.31以降)</li>
 				</ul>
 				<hr />
 				<p><strong>制限されるフィールド</strong></p>
@@ -303,8 +305,8 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 		<tr>
 			<td style="white-space: nowrap">Sysctl</td>
 			<td>
-				<p>Sysctlはセキュリティ機構を無効化したり、ホストの全てのコンテナに影響を与えたりすることが可能なので、「安全」なサブセットを除いては禁止すべきです。
-				コンテナまたはPodの中にsysctlがあり名前空間が分離されていて、同じノードの別のPodやプロセスから分離されている場合はsysctlは安全だと考えられます。</p>
+				<p>Sysctlはセキュリティ機構を無効化したり、ホストの全てのコンテナに影響を与えることが可能なため、許可された「安全」なサブセットを除いては禁止すべきです。
+				sysctlは、コンテナまたはPodの名前空間内にあり、なおかつ同じノード上の別のPodやプロセスから分離されている場合は安全であると考えられます。</p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
 					<li><code>spec.securityContext.sysctls[*].name</code></li>
@@ -317,11 +319,11 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 					<li><code>net.ipv4.ip_unprivileged_port_start</code></li>
 					<li><code>net.ipv4.tcp_syncookies</code></li>
 					<li><code>net.ipv4.ping_group_range</code></li>
-					<li><code>net.ipv4.ip_local_reserved_ports</code> (since Kubernetes 1.27)</li>
-					<li><code>net.ipv4.tcp_keepalive_time</code> (since Kubernetes 1.29)</li>
-					<li><code>net.ipv4.tcp_fin_timeout</code> (since Kubernetes 1.29)</li>
-					<li><code>net.ipv4.tcp_keepalive_intvl</code> (since Kubernetes 1.29)</li>
-					<li><code>net.ipv4.tcp_keepalive_probes</code> (since Kubernetes 1.29)</li>
+					<li><code>net.ipv4.ip_local_reserved_ports</code>(Kubernetes 1.27以降)</li>
+					<li><code>net.ipv4.tcp_keepalive_time</code>(Kubernetes 1.29以降)</li>
+					<li><code>net.ipv4.tcp_fin_timeout</code>(Kubernetes 1.29以降)</li>
+					<li><code>net.ipv4.tcp_keepalive_intvl</code>(Kubernetes 1.29以降)</li>
+					<li><code>net.ipv4.tcp_keepalive_probes</code>(Kubernetes 1.29以降)</li>
 				</ul>
 			</td>
 		</tr>
@@ -361,7 +363,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 					<li><code>spec.volumes[*]</code></li>
 				</ul>
 				<p><strong>認められる値</strong></p>
-				<code>spec.volumes[*]</code> リストのすべての項目では、以下のいずれかのフィールドにnull以外の値が設定される必要があります:
+				<code>spec.volumes[*]</code>リストのすべての項目では、以下のいずれかのフィールドにnull以外の値が設定される必要があります:
 				<ul>
 					<li><code>spec.volumes[*].configMap</code></li>
 					<li><code>spec.volumes[*].csi</code></li>
@@ -378,7 +380,7 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 			<td style="white-space: nowrap">特権昇格(v1.8+)</td>
 			<td>
 				<p>特権昇格(ファイルモードのset-user-IDまたはset-group-IDのような方法による)は禁止すべきです。
-				v1.25以降では、<em><a href="#os-specific-policy-controls">これはLinuxのみのポリシーです</a><code>(spec.os.name != windows)</code></em></p>
+				<em>v1.25以降では、<a href="#os-specific-policy-controls">これはLinuxのみのポリシーです</a><code>(spec.os.name != windows)</code></em></p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
 					<li><code>spec.containers[*].securityContext.allowPrivilegeEscalation</code></li>
@@ -430,11 +432,11 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 			</td>
 		</tr>
 		<tr>
-  			<td style="white-space: nowrap">Seccomp (v1.19+)</td>
+  			<td style="white-space: nowrap">Seccomp(v1.19+)</td>
 			<td>
 				<p>Seccompプロファイルは認められる値の一つを明示的に設定する必要があります。
 				<code>Unconfined</code>プロファイルと<em>未設定</em>のどちらも禁止されています。
-				v1.25以降では、<em><a href="#os-specific-policy-controls">これはLinuxのみのポリシーです</a><code>(spec.os.name != windows)</code></em></p>
+				<em>v1.25以降では、<a href="#os-specific-policy-controls">これはLinuxのみのポリシーです</a><code>(spec.os.name != windows)</code></em></p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
 					<li><code>spec.securityContext.seccompProfile.type</code></li>
@@ -457,8 +459,8 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 			<td style="white-space: nowrap">ケーパビリティ(v1.22+)</td>
 			<td>
 				<p>
-					コンテナはすべてのケーパビリティを削除する必要があり、<code>NET_BIND_SERVICE</code>のケーパビリティを追加することだけが許可されています。
-					v1.25以降では、<em><a href="#os-specific-policy-controls">これはLinuxのみのポリシーです</a><code>(spec.os.name != windows)</code></em>
+					コンテナは<code>ALL</code>のケーパビリティを削除する必要があり、<code>NET_BIND_SERVICE</code>のケーパビリティを追加することだけが許可されています。
+					<em>v1.25以降では、<a href="#os-specific-policy-controls">これはLinuxのみのポリシーです</a><code>(spec.os.name != windows)</code></em>
 				</p>
 				<p><strong>制限されるフィールド</strong></p>
 				<ul>
@@ -494,17 +496,17 @@ Podセキュリティの標準はセキュリティを幅広くカバーする�
 機構が成熟してきたら、ポリシーごとに下記に定義されます。
 それぞれのポリシーを強制する方法についてはここでは定義しません。
 
-[**Pod Security Admission Controller**](/docs/concepts/security/pod-security-admission/)
+[**Podセキュリティアドミッションコントローラー**](/docs/concepts/security/pod-security-admission/)
 
-- {{< example file="security/podsecurity-privileged.yaml" >}}特権namespace{{< /example >}}
-- {{< example file="security/podsecurity-baseline.yaml" >}}ベースラインnamespace{{< /example >}}
-- {{< example file="security/podsecurity-restricted.yaml" >}}制限namespace{{< /example >}}
+- {{< example file="security/podsecurity-privileged.yaml" >}}特権ポリシーのNamespace{{< /example >}}
+- {{< example file="security/podsecurity-baseline.yaml" >}}ベースラインポリシーのNamespace{{< /example >}}
+- {{< example file="security/podsecurity-restricted.yaml" >}}制限ポリシーのNamespace{{< /example >}}
 
 ### 代替案 {#alternatives}
 
 {{% thirdparty-content %}}
 
-Kubernetesエコシステムでは、セキュリティプロファイルを強制するための他の選択肢も開発されています。
+Kubernetesエコシステムでは、ポリシーを強制するための他の選択肢も開発されています。
 
 - [Kubewarden](https://github.com/kubewarden)
 - [Kyverno](https://kyverno.io/policies)
@@ -512,22 +514,22 @@ Kubernetesエコシステムでは、セキュリティプロファイルを強�
 
 ## PodのOSフィールド {#pod-os-field}
 
-KubernetesではLinuxとWindowsの動作するノードをどちらも利用できます。
+Kubernetesでは、LinuxまたはWindowsのいずれかが動作するノードを使用できます。
 両方の種類のノードを一つのクラスターに混在させることもできます。
 Kubernetesにおいて、WindowsはLinuxベースのワークロードと比べ制限事項や相違点があります。
 具体的には、Podの`securityContext`フィールドの多くは[Windowsでは効果がありません](/docs/concepts/windows/intro/#compatibility-v1-pod-spec-containers-securitycontext)。
 
 {{< note >}}
-v1.24以前のKubeletはPodのOSフィールドを強制しないため、もしもクラスターにv1.24以前のバージョンのノードがある場合は、制限ポリシーはv1.25以前に固定されるべきです。
+v1.24より前のKubeletはPodのOSフィールドを強制しないため、もしもクラスターにv1.24より前のバージョンのノードがある場合は、制限ポリシーはv1.25より前に固定されるべきです。
 {{< /note >}}
 
 ### Podセキュリティの標準における制限ポリシーの変更点 {#restricted-pod-security-standard-changes}
 
 Kubernetes v1.25での他の重要な変更点として、 _制限_ ポリシーは`pod.spec.os.name`フィールドを使用するようにアップデートされました。
-OS名に基づき、OS固有の特定のポリシーが他のOSでは緩和されるようになりました。
+OS名に基づき、特定のOSに固有のポリシーが、他のOSでは緩和されるようになりました。
 
-#### OS固有のポリシー制御 {#os-specific-policy-controls}
-以下の制御における制限は、`.spec.os.name`が`windows`以外のときのみ要求されます:
+#### OS固有のポリシー項目 {#os-specific-policy-controls}
+以下の項目における制限は、`.spec.os.name`が`windows`以外のときのみ要求されます:
 - 特権昇格
 - Seccomp
 - Linuxケーパビリティ
@@ -535,11 +537,11 @@ OS名に基づき、OS固有の特定のポリシーが他のOSでは緩和さ�
 ## ユーザー名前空間 {#user-namespaces}
 
 ユーザー名前空間はLinux固有の機能であり、ワークロードをより高度に隔離します。
-ユーザー名前空間を使用するPodが、Podセキュリティの標準と一緒に動作する仕組みは[ドキュメント](/docs/concepts/workloads/pods/user-namespaces#integration-with-pod-security-admission-checks)に記載されています。
+Podセキュリティの標準と併用した場合の動作については、ユーザー名前空間を使用するPodの[ドキュメント](/docs/concepts/workloads/pods/user-namespaces#integration-with-pod-security-admission-checks)に記載されています。
 
 ## FAQ {#faq}
 
-### 特権とベースラインの間のプロファイルがないのはどうしてですか? {#why-isn-t-there-a-profile-between-privileged-and-baseline}
+### 特権とベースラインの間のプロファイルがないのはどうしてですか？ {#why-isn-t-there-a-profile-between-privileged-and-baseline}
 
 ここで定義されている3つのプロファイルは最も安全(制限)から最も安全ではない(特権)まで、直線的に段階が設定されており、幅広いワークロードをカバーしています。
 ベースラインを超える特権が必要な場合、その多くはアプリケーションに特化しているため、その限られた要求に対して標準的なプロファイルを提供することはできません。
@@ -547,23 +549,23 @@ OS名に基づき、OS固有の特定のポリシーが他のOSでは緩和さ�
 
 将来、他のプロファイルの必要性が明らかになった場合、SIG Authはこの方針について再考する可能性があります。
 
-### セキュリティプロファイルとセキュリティコンテキストの違いは何ですか? {#what-s-the-difference-between-a-security-profile-and-a-security-context}
+### セキュリティプロファイルとセキュリティコンテキストの違いは何ですか？ {#what-s-the-difference-between-a-security-profile-and-a-security-context}
 
-[Security Context](/docs/tasks/configure-pod-container/security-context/)は実行時のコンテナやPodを設定するものです。
-Security ContextはPodのマニフェストの中でPodやコンテナの仕様の一部として定義され、コンテナランタイムへ渡されるパラメーターを示します。
+[セキュリティコンテキスト](/docs/tasks/configure-pod-container/security-context/)は実行時のコンテナやPodを設定するものです。
+セキュリティコンテキストはPodのマニフェストの中でPodやコンテナの仕様の一部として定義され、コンテナランタイムへ渡されるパラメーターを示します。
 
-セキュリティポリシーはコントロールプレーンの機構で、Security Contextとそれ以外も含め、特定の関連する設定を強制するものです。
+セキュリティプロファイルはコントロールプレーンの機構で、セキュリティコンテキストとそれ以外も含め、特定の関連する設定を強制するものです。
 2021年7月時点で、[Podセキュリティポリシー](/docs/concepts/policy/pod-security-policy/)は非推奨であり、組み込みの[Podセキュリティアドミッションコントローラー](/docs/concepts/security/pod-security-admission/)に移行しました。
 
 
-### サンドボックス化されたPodはどのように扱えばよいでしょうか? {#what-about-sandboxed-pods}
+### サンドボックス化されたPodはどのように扱えばよいでしょうか？ {#what-about-sandboxed-pods}
 
 現在のところ、Podがサンドボックス化されていると見なされるかどうかを制御できるAPI標準はありません。
-サンドボックス化されたPodはサンドボックス化されたランタイム（例えばgVisorやKata Containers）の使用により特定することは可能ですが、サンドボックス化されたランタイムの標準的な定義は存在しません。
+サンドボックス化されたPodは、サンドボックス化されたランタイム(例えばgVisorやKata Containers)の使用により特定することは可能ですが、サンドボックス化されたランタイムの標準的な定義は存在しません。
 
-サンドボックス化されたランタイムに対して必要な保護は、それ以外に対するものとは異なります。
-例えば、ワークロードがその基になるカーネルと分離されている場合、特権を制限する必要性は小さくなります。
+サンドボックス化されたワークロードに対して必要な保護は、他のワークロードとは異なることがあります。
+例えば、ワークロードがその基になるカーネルと分離されている場合、特権を制限する必要性は低くなります。
 これにより、強い権限を必要とするワークロードが隔離された状態を維持できます。
 
 加えて、サンドボックス化されたワークロードの保護はサンドボックス化の実装に強く依存します。
-したがって、全てのサンドボックス化されたワークロードに推奨される単一のポリシーは存在しません。
+したがって、全てのサンドボックス化されたワークロードに推奨される単一のプロファイルは存在しません。
