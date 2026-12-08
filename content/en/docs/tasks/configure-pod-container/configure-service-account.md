@@ -313,7 +313,8 @@ Next, verify it has been created. For example:
 
 ### Add image pull secret to service account
 
-Next, modify the default service account for the namespace to use this Secret as an imagePullSecret.
+The following patch replaces the default ServiceAccount’s entire `imagePullSecrets` list.
+Include any existing entries that you want new Pods to inherit.
 
 ```shell
 kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "myregistrykey"}]}'
@@ -364,10 +365,10 @@ ServiceAccount, the new Pod has its `spec.imagePullSecrets` field set automatica
 
 ```shell
 kubectl run nginx --image=<registry name>/nginx --restart=Never
-kubectl get pod nginx -o=jsonpath='{.spec.imagePullSecrets[0].name}{"\n"}'
+kubectl get pod nginx -o=jsonpath='{.spec.imagePullSecrets[*].name}{"\n"}'
 ```
 
-The output is:
+If `myregistrykey` is the only entry, the output is:
 
 ```
 myregistrykey

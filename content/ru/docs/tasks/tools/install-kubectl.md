@@ -1,6 +1,4 @@
 ---
-reviewers:
-- mikedanese
 title: Установка и настройка kubectl
 content_type: task
 weight: 10
@@ -22,6 +20,8 @@ card:
 <!-- steps -->
 
 ## Установка kubectl в Linux
+
+Актуальные команды для Linux см. в отдельном руководстве [«Установка и настройка kubectl в Linux»](/docs/tasks/tools/install-kubectl-linux/).
 
 ### Установка бинарного файла kubectl с помощью curl в Linux
 
@@ -106,6 +106,8 @@ kubectl version
 
 ## Установка kubectl в macOS
 
+Актуальные команды для macOS см. в отдельном руководстве [«Установка и настройка kubectl в macOS»](/docs/tasks/tools/install-kubectl-macos/).
+
 ### Установка бинарного файла kubectl с помощью curl в macOS
 
 1. Загрузите последнюю версию:
@@ -180,6 +182,8 @@ kubectl version
     ```
 
 ## Установка kubectl в Windows
+
+Актуальные команды для Windows см. в отдельном руководстве [«Установка и настройка kubectl в Windows»](/docs/tasks/tools/install-kubectl-windows/).
 
 ### Установка бинарного файла kubectl с помощью curl в Windows
 
