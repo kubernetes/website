@@ -2265,7 +2265,7 @@ For detailed configuration steps, refer to
 
 有关详细配置步骤，请参阅[为 Pod 或容器配置安全上下文](/zh-cn/docs/tasks/configure-pod-container/security-context/)。
 
-### 属主（UID）
+### 属主（UID）{#user-ownership-uid}
 
 {{< feature-state feature_gate_name="AtomicWriteVolumeUserFields" >}}
 
