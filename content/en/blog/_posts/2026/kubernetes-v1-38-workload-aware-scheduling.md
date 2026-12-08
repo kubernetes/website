@@ -409,9 +409,10 @@ attempt.
 ### Designing hierarchies that schedule well
 
 Finding a valid placement for a multi-level workload is an NP-hard problem, so `kube-scheduler`
-evaluates sibling groups greedily, in a single pass without backtracking. When heterogeneous sibling
-groups compete for the same capacity, the order of evaluation can determine whether a placement is
-found.
+evaluates sibling groups greedily, in a single pass without backtracking. When sibling groups with
+different resource or scheduling requirements compete for the same nodes, the order of evaluation
+can determine whether a placement is found - for example, a more flexible group placed first can
+consume the capacity needed by a sibling with stricter requirements.
 
 The documentation now includes
 [workload design recommendations](/docs/concepts/scheduling-eviction/podgroup-scheduling/#workload-design-recommendations)
