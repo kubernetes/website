@@ -142,9 +142,9 @@ Job objects in the `maintenance` namespace using that service account.
 
 To assign a ServiceAccount to a Pod, you set the `spec.serviceAccountName`
 field in the Pod specification. Kubernetes then automatically provides the
-credentials for that ServiceAccount to the Pod. Kubernetes
-gets a short-lived, **automatically rotating** token using the `TokenRequest`
-API and mounts the token as a
+credentials for that ServiceAccount to the Pod: it requests a short-lived,
+**automatically rotating** token using the `TokenRequest` API and mounts that
+token into the Pod as a
 [projected volume](/docs/concepts/storage/projected-volumes/#serviceaccounttoken).
 
 By default, Kubernetes provides the Pod
@@ -180,11 +180,14 @@ following methods:
   rotates the token before it expires.
 * [Service Account Token Secrets](/docs/tasks/configure-pod-container/configure-service-account/#manually-create-an-api-token-for-a-serviceaccount)
   (not recommended): You can mount service account tokens as Kubernetes
-  Secrets in Pods. These tokens don't expire and don't rotate, and Kubernetes
-  doesn't create them automatically. This method is not recommended, especially
-  at scale, because of the risks associated with static, long-lived credentials.
-  You can still create these tokens manually, but you should take the security
-  implications into account.
+  Secrets in Pods. These tokens don't expire and don't rotate. This method is
+  not recommended, especially at scale, because of the risks associated with
+  static, long-lived credentials. You can still create these tokens manually,
+  but you should take the security implications into account.
+  Before v1.24, Kubernetes automatically created one of these token Secrets for
+  every ServiceAccount. If your cluster was upgraded from v1.23 or older, it may
+  still have those auto-generated tokens; see
+  [auto-generated legacy ServiceAccount token clean up](/docs/reference/access-authn-authz/service-accounts-admin/#auto-generated-legacy-serviceaccount-token-clean-up).
 
 #### Node audience restriction for service account tokens {#node-audience-restriction}
 
