@@ -83,15 +83,16 @@ and into making it obvious why a group is not being scheduled.
 ### `PlacementFeasible` is now a configurable extension point
 
 During a [PodGroup scheduling cycle](/docs/concepts/scheduling-eviction/podgroup-scheduling/),
-`kube-scheduler` evaluates the Pods of a group one by one against a single snapshot of the cluster.
-After each Pod, `PlacementFeasible` plugins check whether the group meets its requirements,
+`kube-scheduler` evaluates the Pods of a PodGroup one by one against a single snapshot of the cluster.
+After each Pod, `PlacementFeasible` plugins check whether the PodGroup meets its requirements,
 or can still meet them, so the scheduler can give up early when it can't.
-The `GangScheduling` plugin uses this to enforce `minCount` for PodGroups
-and `minGroupCount` for CompositePodGroups.
+The `GangScheduling` plugin uses this to enforce `minCount`.
+For a CompositePodGroup, the same check runs after each of its child groups is evaluated,
+which is how `GangScheduling` enforces `minGroupCount`.
 
 Starting with v1.38, you can configure `placementFeasible` in
 [`KubeSchedulerConfiguration`](/docs/reference/scheduling/config/#extension-points)
-like any other extension point, so out-of-tree plugins can add their own feasibility rules for groups.
+like any other extension point, so out-of-tree plugins can add their own feasibility rules for PodGroups.
 Because it now covers what gang scheduling previously used `Permit` for,
 the `GangScheduling` plugin no longer implements `Permit`;
 it works only through `PreEnqueue` and `PlacementFeasible`.
@@ -119,7 +120,7 @@ Use a new name for every runtime PodGroup instance, for example by deriving it f
 
 ### Metrics {#gang-scheduling-metrics}
 
-The PodGroup scheduling and queue metrics now tell PodGroups and CompositePodGroups apart:
+The PodGroup scheduling and queue metrics now distinguish between PodGroups and CompositePodGroups:
 
 * `scheduler_podgroup_schedule_attempts_total`, `scheduler_podgroup_scheduling_attempt_duration_seconds`
   and `scheduler_podgroup_scheduling_algorithm_duration_seconds` have a new `entity` label
@@ -132,8 +133,7 @@ The PodGroup scheduling and queue metrics now tell PodGroups and CompositePodGro
 
 * Once `PodGroupInitiallyScheduled` is `True`, it stays `True`:
   a race that could flip it back to `False` is fixed.
-* The scheduling queue no longer slows down when lots of cluster events arrive
-  while PodGroups are still waiting for enough Pods to be created.
+* Optimizations of the scheduling queue for PodGroups that are still waiting for their Pods to be created.
 * If a PodGroup is deleted and recreated under the same name while the scheduler's watch is interrupted,
   the scheduler now treats it as a new object instead of an update of the old one.
 
@@ -163,7 +163,10 @@ so the Pods of the preemptor could scatter across nodes with expensive victims
 even when free nodes, or nodes already being cleared for the same group, were available.
 
 In v1.38, the `DefaultPreemption` plugin ranks candidate nodes by preemption cost during that pass,
-before each Pod of the group is filtered and scored:
+before filtering and scoring is performed for each Pod of the group.
+When a Pod of the group is tentatively placed on a node, all potential victims on that node become *condemned*.
+This simplification keeps ranking fast, but a condemned victim can still be reprieved at the end.
+The ranking works as follows:
 
 1. Nodes that need no additional evictions rank best.
    These are nodes without potential victims, and nodes whose victims were already condemned
@@ -174,8 +177,8 @@ before each Pod of the group is filtered and scored:
    and finally less important victim types (individual Pods before PodGroups with mode `all`,
    PodGroups before CompositePodGroups, smaller groups before larger ones).
 3. Score plugins only break ties between feasible nodes within the best available rank.
-4. Once a Pod of the group is tentatively placed on a node, the victims on that node are marked as condemned,
-   so the remaining Pods of the group see updated ranks.
+4. Ranks are recomputed for each Pod of the group,
+   so later Pods take into account the victims condemned by earlier ones.
 
 As a result, the scheduler packs the preemptor onto free nodes and already-disrupted victim groups first,
 minimizing unnecessary evictions across the rest of the cluster.
@@ -249,8 +252,10 @@ preemptors apart, and report what kind of victims were evicted:
 * The `all` disruption mode now requires the `gang` scheduling policy:
   `kube-apiserver` rejects new PodGroups, CompositePodGroups and Workload templates
   that combine `all` with the `basic` policy. Existing objects can still be updated.
-* When choosing victims, Pods of groups with the `single` disruption mode now rank as individual Pods,
-  instead of above standalone Pods of the same priority.
+* A Pod of a group with the `single` disruption mode is evicted on its own,
+  so when choosing victims, the scheduler now ranks it like a standalone Pod of the same priority.
+  Previously, such Pods were needlessly treated as more important than standalone Pods of the same priority,
+  which were therefore evicted first.
 * Fixed nomination handling for PodGroups: stale `nominatedNodeName` values of failed or
   unplaced PodGroup Pods are cleared, and so are the nominations of lower-priority
   Pods on the nodes nominated for a preempting PodGroup.
@@ -292,7 +297,7 @@ spec:
     - key: topology.example.com/rack
 ```
 
-For such a group, `kube-scheduler` generates candidate placements, one for each value of the node label,
+For such a group, `kube-scheduler` generates candidate placements, one for each value of the rack label,
 checks whether the group fits into each of them, and picks the best feasible one.
 In v1.38, TAS graduates to Beta, behind the `TopologyAwareWorkloadScheduling` feature gate.
 The Beta focuses on predictable performance in large clusters
