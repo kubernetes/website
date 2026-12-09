@@ -927,8 +927,8 @@ poorly-behaved workloads that may be harming system health.
 -->
 * `apiserver_flowcontrol_rejected_requests_total` 是一个计数器向量，
   记录被拒绝的请求数量（自服务器启动以来累计值），
-  可按标签 `flow_chema`（表示与请求匹配的 FlowSchema）、`priority_level`
-  （表示分配给请该求的优先级）和 `reason` 分解。
+  可按标签 `flow_schema`（表示与请求匹配的 FlowSchema）、`priority_level`
+  （表示分配给该请求的优先级）和 `reason` 分解。
   `reason` 标签将是以下值之一：
 
   <!--
