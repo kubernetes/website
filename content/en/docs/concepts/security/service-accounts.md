@@ -155,11 +155,6 @@ To prevent Kubernetes from automatically injecting
 credentials for a specified ServiceAccount or the `default` ServiceAccount, set the
 `automountServiceAccountToken` field in your Pod specification to `false`.
 
-<!-- OK to remove this historical detail after Kubernetes 1.31 is released -->
-
-In versions earlier than 1.22, Kubernetes provides a long-lived, static token
-to the Pod as a Secret.
-
 #### Manually retrieve ServiceAccount credentials {#get-a-token}
 
 If you need the credentials for a ServiceAccount to mount in a non-standard
@@ -182,8 +177,10 @@ following methods:
   (not recommended): You can mount service account tokens as Kubernetes
   Secrets in Pods. These tokens don't expire and don't rotate. This method is
   not recommended, especially at scale, because of the risks associated with
-  static, long-lived credentials. You can still create these tokens manually,
-  but you should take the security implications into account.
+  static, long-lived credentials. A leaked token stays valid even after the Pod
+  that used it is deleted; to revoke it, delete the token Secret. You can still
+  create these tokens manually, but you should take the security implications
+  into account.
   Before v1.24, Kubernetes automatically created one of these token Secrets for
   every ServiceAccount. If your cluster was upgraded from v1.23 or older, it may
   still have those auto-generated tokens; see
