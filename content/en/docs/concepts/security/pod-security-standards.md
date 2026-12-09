@@ -527,9 +527,9 @@ workloads. Specifically, many of the Pod `securityContext` fields
 [have no effect on Windows](/docs/concepts/windows/intro/#compatibility-v1-pod-spec-containers-securitycontext).
 
 ### Restricted Pod Security Standard changes
-Another important change, made in Kubernetes v1.25 is that the  _Restricted_ policy
-has been updated to use the `pod.spec.os.name` field. Based on the OS name, certain policies that are specific
-to a particular OS can be relaxed for the other OS.
+In Kubernetes v1.25 and later, the _Restricted_ policy uses the `pod.spec.os.name` field
+to determine which OS-specific controls apply. Based on the OS name, certain policies that
+are specific to a particular OS can be relaxed for the other OS.
 
 #### OS-specific policy controls
 Restrictions on the following controls are only required if `.spec.os.name` is not `windows`:
