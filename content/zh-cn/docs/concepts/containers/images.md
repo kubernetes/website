@@ -733,8 +733,8 @@ If now a container specifies an image `my-registry.example/images/subpath/my-ima
 to be pulled, then the kubelet will try to download it using both authentication
 sources if one of them fails.
 -->
-如果一个容器指定了要拉取的镜像 `my-registry.io/images/subpath/my-image`，
-并且其中一个失败，kubelet 将尝试同时使用两个身份验证源下载镜像。
+如果容器指定拉取镜像 `my-registry.example/images/subpath/my-image`，
+kubelet 会先使用一组匹配的凭据拉取镜像。如果拉取失败，则尝试另一组凭据。
 
 <!--
 ### Pre-pulled images
