@@ -447,6 +447,32 @@ These APIs give controller authors two tools:
   This library validates the scheduling configuration and compiles it into Workload, PodGroup, and CompositePodGroup objects.
 
 In v1.38, the controller integration APIs graduate to Beta.
+For example, this Job uses the building blocks in its `spec.scheduling` field:
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: training
+spec:
+  parallelism: 8
+  completions: 8
+  scheduling:
+    schedulingPolicy:
+      gang:
+        minCount: 8
+    schedulingConstraints:
+      topology:
+      - key: topology.example.com/rack
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: worker
+        image: registry.example/training:latest
+```
+
+The Job controller compiles `spec.scheduling` into a Workload and a PodGroup, and `kube-scheduler` places all 8 Pods in a single rack, or none of them.
 
 ### Building blocks move to `scheduling.k8s.io/v1`
 
@@ -520,8 +546,9 @@ Built on these building blocks and `workloadbuilder`, the
 graduates to Beta in v1.38 behind the `WorkloadWithJob` feature gate.
 Key behavior updates since v1.37 include:
 
-* Owned Jobs (such as Jobs created by a CronJob) that omit `spec.scheduling` no longer get `Basic` Workload and PodGroup objects.
-  Only standalone Jobs default to `Basic`, or owned Jobs that set `spec.scheduling` explicitly.
+* Owned Jobs (such as Jobs created by a CronJob) that omit `spec.scheduling` no longer get `basic` Workload and PodGroup objects.
+  A Job that sets `spec.scheduling` always gets a Workload and a PodGroup.
+  A Job that omits it gets the `basic` defaults only if it has no controller owner.
 * When you suspend a Job, the controller deletes its owned `PodGroup` and keeps the `Workload`.
   When the Job resumes, the controller creates a new `PodGroup` from that `Workload`.
 * If referenced scheduling objects are missing or invalid, the controller sets a new `SchedulingBlocked` condition and pauses Pod creation instead of failing the Job.
@@ -551,7 +578,9 @@ Several out-of-tree workload controllers already use the building blocks and `wo
 
 * Controller authors: import the building blocks from `k8s.io/api/scheduling/v1`.
   The `v1alpha3` aliases keep existing code working, and new code must use `v1`.
-* Controller authors: update code that builds topology constraints to use `WorkloadTopologyConstraint` instead of `v1alpha3.TopologyConstraint`.
+* Controller authors: the topology field of the building blocks (`WorkloadPodGroupSchedulingConstraints`/`WorkloadCompositePodGroupSchedulingConstraints`)
+  now takes `WorkloadTopologyConstraint`. Code that fills it with `v1alpha3.TopologyConstraint`
+  no longer compiles. The `PodGroup` and `CompositePodGroup` APIs themselves still use `TopologyConstraint`.
 * Controller authors: update callers of `BuildWorkload`, `NewPodGroup`, and `NewCompositePodGroup` to expect `scheduling.k8s.io/v1beta1` objects.
 * Controller authors: if the scheduling inputs do not change on an update, skip `Validate`.
   If they change, pass `ValidationInput.OldRoot` so that declarative validation checks immutability.
