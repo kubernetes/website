@@ -34,6 +34,9 @@ other = "Очистка"
 [china_icp_license]
 other = "ICP license:"
 
+[community_develop]
+other = "Развивай и вноси свой вклад"
+
 [community_events_calendar]
 other = "Календарь событий"
 
