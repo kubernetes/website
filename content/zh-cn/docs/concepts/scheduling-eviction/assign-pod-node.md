@@ -898,8 +898,8 @@ It's not recommended to use `mismatchLabelKeys` with labels that might be update
 Even if you edit the pod's label that is specified at `mismatchLabelKeys` **directly**, (that is, not via a deployment),
 kube-apiserver doesn't reflect the label update onto the merged `labelSelector`.
 -->
-不建议在 `matchLabelKeys` 中使用可能会直接在 Pod 上更新的标签。
-即使你编辑**直接**在 `matchLabelKeys` 中指定的 Pod 的标签
+不建议在 `mismatchLabelKeys` 中使用可能会直接在 Pod 上更新的标签。
+即使你直接编辑 Pod 上由 `mismatchLabelKeys` 指定的标签
 （也就是说，不是通过 Deployment 进行更新），
 kube-apiserver 也不会将这种标签的更新反映到合并后的 `labelSelector` 上。
 {{< /caution >}}
