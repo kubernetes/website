@@ -239,9 +239,7 @@ kubectl [command] [TYPE] [NAME] -o <output_format>
 `-o kyaml`    | [KYAML](/docs/reference/encodings/kyaml/)形式のAPIオブジェクトを出力します。
 `-o name`     | リソース名のみを表示します。
 `-o wide`     | 追加情報を含めて、プレーンテキスト形式で出力します。Podの場合は、Node名が含まれます。
-`-o yaml`     | YAML形式のAPIオブジェクトを出力します。
-
-KYAMLはKubernetes固有のYAMLの方言で、YAMLとして解析できます。
+`-o yaml`     | YAML形式のAPIオブジェクトを出力します。KYAMLはKubernetes固有のYAMLの方言で、YAMLとして解析できます。
 
 ##### 例 {#example}
 
