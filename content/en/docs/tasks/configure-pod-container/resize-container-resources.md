@@ -189,7 +189,7 @@ to a race condition where memory usage may spike right after the check is perfor
 * **Operating System:** Windows pods do not support in-place resize.
 * **Node Policies:** Pods managed by [static CPU or Memory manager policies](/docs/tasks/administer-cluster/cpu-management-policies/)
   cannot be resized in-place.
-* **Swap:** Pods utilizing [swap memory](/docs/concepts/architecture/nodes/#swap-memory) cannot resize memory requests
+* **Swap:** Pods utilizing [swap memory](/docs/concepts/cluster-administration/swap-memory-management/) cannot resize memory requests
   unless the `resizePolicy` for memory is `RestartContainer`.
 * **Memory-Backed Volume Resizing:** Resizing memory-backed (`medium: Memory`) `emptyDir` volumes in-place requires nodes running cgroup v2. On cgroup v1 nodes, in-place volume resize requests are rejected as infeasible. Disk-backed `emptyDir` volumes and persistent volumes cannot be resized via the Pod `/resize` subresource.
 
