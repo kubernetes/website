@@ -284,7 +284,7 @@ When a pod is evicted using the eviction API, it is gracefully
 `terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#podspec-v1-core).
 -->
 当使用驱逐 API 驱逐 Pod 时，Pod 会被体面地
-[终止](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)，
+[终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/)，
 期间会参考 [PodSpec](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#podspec-v1-core)
 中的 `terminationGracePeriodSeconds` 配置值。
 
@@ -489,7 +489,7 @@ Taint Manager（`kube-controller-manager` 中节点生命周期控制器的一�
 -->
 `DeletionByPodGC`
 : 绑定到一个不再存在的 Node 上的 Pod 将被
-[Pod 垃圾收集](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)删除。
+[Pod 垃圾收集](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)删除。
 
 <!--
 `TerminationByKubelet`
@@ -534,7 +534,7 @@ phase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifec
 -->
 在清理 Pod 的同时，如果这些 Pod 处于非终止阶段，
 则 Pod 垃圾回收器 (PodGC) 也会将这些 Pod 标记为失效
-（另见 [Pod 垃圾回收](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)）。
+（另见 [Pod 垃圾回收](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)）。
 
 <!--
 When using a Job (or CronJob), you may want to use these Pod disruption conditions as part of your Job's

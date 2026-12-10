@@ -44,7 +44,7 @@ API-initiated eviction is not the same as [node-pressure eviction](/docs/concept
 当 `Eviction` 对象创建出来之后，该对象将驱动 API 服务器终止选定的 Pod。
 
 API 发起的驱逐取决于你配置的 [`PodDisruptionBudgets`](/zh-cn/docs/tasks/run-application/configure-pdb/)
-和 [`terminationGracePeriodSeconds`](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle#pod-termination)。
+和 [`terminationGracePeriodSeconds`](/zh-cn/docs/concepts/workloads/pods/pod-termination/)。
 
 API 发起的驱逐不同于[节点压力引发的驱逐](/zh-cn/docs/concepts/scheduling-eviction/node-pressure-eviction/)。
 

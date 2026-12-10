@@ -66,7 +66,7 @@ Pods (even if those Pods are already bound to the node).
 kubelet 会尝试检测节点系统关闭事件并终止在节点上运行的所有 Pod。
 
 在节点终止期间，kubelet 保证 Pod 遵从常规的
-[Pod 终止流程](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)，
+[Pod 终止流程](/zh-cn/docs/concepts/workloads/pods/pod-termination/)，
 且不接受新的 Pod（即使这些 Pod 已经绑定到该节点）。
 
 <!--

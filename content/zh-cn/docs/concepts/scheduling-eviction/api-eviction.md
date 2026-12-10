@@ -30,7 +30,7 @@ on the Pod.
 
 API 发起的驱逐将遵从你的
 [`PodDisruptionBudgets`](/zh-cn/docs/tasks/run-application/configure-pdb/)
-和 [`terminationGracePeriodSeconds`](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle#pod-termination)
+和 [`terminationGracePeriodSeconds`](/zh-cn/docs/concepts/workloads/pods/pod-termination/)
 配置。
 
 使用 API 创建 Eviction 对象，就像对 Pod 执行策略控制的
