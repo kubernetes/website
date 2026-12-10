@@ -50,7 +50,7 @@ For more details, see
 The input to the authentication step is the entire HTTP request; however, it typically
 examines the headers and/or client certificate.
 
-Authentication modules include client certificates, password, plain tokens,
+Authentication modules include client certificates, plain tokens,
 bootstrap tokens, and JSON Web Tokens (used for service accounts).
 
 You can specify multiple authentication modules, and Kubernetes tries each one in sequence
@@ -119,10 +119,11 @@ interact with other APIs besides the Kubernetes API.
 
 Kubernetes supports multiple authorization modules, such as ABAC mode, RBAC mode,
 and Webhook mode. When an administrator creates a cluster, they configure the
-authorization modules that should be used in the API server. If more than one
-authorization module is configured, Kubernetes checks each module, and if
-any module authorizes the request, then the request can proceed. If all of
-the modules deny the request, then the request is denied (HTTP status code 403).
+authorization modules that the API server uses. If more than one
+authorization module is configured, Kubernetes checks each module in sequence.
+If any module allows or denies the request, Kubernetes stops checking and
+immediately applies that decision. If all modules return no opinion on the
+request, then the request is denied (HTTP status code 403).
 
 To learn more about Kubernetes authorization, including details about creating
 policies using the supported authorization modules, see [Authorization](/docs/reference/access-authn-authz/authorization/).
