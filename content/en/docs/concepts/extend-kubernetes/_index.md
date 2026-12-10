@@ -246,7 +246,7 @@ In addition to the built-in steps, there are several extensions:
 * The [Image Policy webhook](/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook)
   restricts what images can be run in containers.
 * To make arbitrary admission control decisions, a general
-  [Admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/#admission-webhooks)
+  [Admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/#what-are-admission-webhooks)
   can be used. Admission webhooks can reject creations or updates.
   Some admission webhooks modify the incoming request data before it is handled further by Kubernetes.
 
