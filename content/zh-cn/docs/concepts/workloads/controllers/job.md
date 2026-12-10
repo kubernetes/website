@@ -512,63 +512,87 @@ or completed for the same index will be deleted by the Job controller once they 
 <!--
 ## Integrate with Workload APIs
 -->
-## 与 Workload API 集成
+## 与 Workload API 集成   {#integrate-with-workload-apis}
 
 {{< feature-state feature_gate_name="WorkloadWithJob" >}}
 
 <!--
-When the [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/) feature gate is enabled,
-the Job controller automatically creates
-[Workload](/docs/concepts/workloads/workload-api/) and
-[PodGroup](/docs/reference/kubernetes-api/workload-resources/workload-v1alpha1/) objects
-for [qualifying parallel Jobs](#qualifying-criteria) before creating any Pods.
-This enables native [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/)
-where all Pods in a Job are scheduled together or none are scheduled.
+When the [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/)
+feature gate is enabled, the Job controller compiles a Job's `.spec.scheduling`
+configuration into [Workload](/docs/concepts/workloads/workload-api/) and
+[PodGroup](/docs/concepts/workloads/podgroup-api/) objects (`scheduling.k8s.io/v1beta1`)
+before it creates any Pods. This lets you express explicit scheduling intent for a Job,
+such as [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/) (all Pods
+scheduled together or none), topology co-location, and disruption behavior.
 -->
-当启用 [`WorkloadWithJob`](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/) 特性门控时，
-Job 控制器会在创建任何 Pod 之前，为[符合条件的并行 Job](#qualifying-criteria) 自动创建
+当启用 [`WorkloadWithJob`](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)
+特性门控时，Job 控制器会在创建任何 Pod 之前，将 Job 的 `.spec.scheduling` 配置编译为
 [Workload](/zh-cn/docs/concepts/workloads/workload-api/) 和
-[PodGroup](/zh-cn/docs/reference/kubernetes-api/workload-resources/workload-v1alpha1/) 对象。
-这启用了原生的 [Gang 调度](/zh-cn/docs/concepts/scheduling-eviction/gang-scheduling/)，
-其中 Job 中的所有 Pod 要么一起被调度，要么都不被调度。
+[PodGroup](/zh-cn/docs/concepts/workloads/podgroup-api/) 对象（`scheduling.k8s.io/v1beta1`）。
+这使你可以为 Job 显式表达调度意图，例如
+[Gang 调度](/zh-cn/docs/concepts/scheduling-eviction/gang-scheduling/)（所有 Pod 要么一起被调度，要么都不被调度）、
+拓扑共置以及干扰行为。
 
 <!--
-### Qualifying criteria
-
-The Job controller creates a Workload with a
-[gang scheduling policy](/docs/concepts/workloads/workload-api/policies/#gang-policy)
-when the Job meets all of the following conditions:
-
-- `.spec.parallelism` is greater than 1
-- `.spec.completionMode` is `Indexed`
-- `.spec.parallelism` equals `.spec.completions`
-- `.spec.template.spec.schedulingGroup` is not set
+When you omit `.spec.scheduling`, the Job defaults to the `Basic` scheduling
+policy, which preserves the standard pod-by-pod scheduling outcome of an ordinary
+Job. The controller still creates a `Workload` and `PodGroup` for every
+eligible Job (including `Basic` ones), so the observable objects are consistent
+regardless of the policy.
 -->
-### 符合条件
-
-当 Job 满足以下所有条件时，Job 控制器会创建带有
-[Gang 调度策略](/zh-cn/docs/concepts/workloads/workload-api/policies/#gang-policy)的 Workload：
-
-- `.spec.parallelism` 大于 1
-- `.spec.completionMode` 为 `Indexed`
-- `.spec.parallelism` 等于 `.spec.completions`
-- `.spec.template.spec.schedulingGroup` 未设置
+如果你省略 `.spec.scheduling`，Job 默认使用 `Basic` 调度策略，
+该策略保留普通 Job 逐个调度 Pod 的标准调度结果。
+控制器仍会为每个符合条件的 Job（包括使用 `Basic` 策略的 Job）创建 `Workload` 和 `PodGroup`，
+因此无论使用哪种策略，可观察到的对象都是一致的。
 
 <!--
-Jobs that do not match these criteria continue to schedule Pods independently,
-with no `Workload` or `PodGroup` created.
+### Scheduling configuration
 
-For example, the following Job runs 8 parallel indexed workers. When the feature
-is enabled, the Job controller creates a `Workload` and `PodGroup` with
-`minCount: 8` before creating any Pods, ensuring all 8 workers are
-scheduled together:
+The `.spec.scheduling` field accepts the following fields:
+
+- `schedulingPolicy`: exactly one of `basic` or `gang` must be specified. With `gang`,
+  all Pods must be schedulable together before any of them are bound. An omitted
+  `gang.minCount` defaults to the Job's `.spec.parallelism`. See
+  [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).
+- `schedulingConstraints`:
+  [topology](/docs/concepts/workloads/workload-api/topology-aware-scheduling/)
+  co-location constraints for the Job's Pods.
+- `disruptionMode`: whether the Pods are disrupted individually (`single`) or as a
+  group (`all`). See
+  [disruption and priority](/docs/concepts/workloads/workload-api/disruption-and-priority/).
+- `resourceClaims`: dynamic resource claims shared across the Job's Pods.
 -->
-不符合这些条件的 Job 会继续独立调度 Pod，
-不会创建 `Workload` 或 `PodGroup`。
+### 调度配置   {#scheduling-configuration}
 
-例如，以下 Job 运行 8 个并行的索引工作进程。当启用此特性时，
-Job 控制器会在创建任何 Pod 之前创建一个带有 `minCount: 8` 的 `Workload` 和 `PodGroup`，
-确保所有 8 个工作进程一起被调度：
+`.spec.scheduling` 字段接受以下字段：
+
+- `schedulingPolicy`：必须且只能指定 `basic` 或 `gang` 之一。使用 `gang` 时，
+  所有 Pod 必须能够一起被调度，之后才会绑定其中任何一个 Pod。
+  如果省略 `gang.minCount`，则默认为 Job 的 `.spec.parallelism`。
+  参阅 [PodGroup 调度策略](/zh-cn/docs/concepts/workloads/workload-api/policies/)。
+- `schedulingConstraints`：Job 的 Pod 的
+  [拓扑](/zh-cn/docs/concepts/workloads/workload-api/topology-aware-scheduling/)共置约束。
+- `disruptionMode`：Pod 是逐个被干扰（`single`）还是作为一个组被干扰（`all`）。
+  参阅 [Pod 组干扰和优先级](/zh-cn/docs/concepts/workloads/workload-api/disruption-and-priority/)。
+- `resourceClaims`：在 Job 的所有 Pod 之间共享的动态资源申领。
+
+<!--
+All `.spec.scheduling` fields are immutable after the Job is created, except for
+`schedulingPolicy.gang.minCount`, which you can change to
+[scale a gang elastically](#elastic-indexed-jobs).
+-->
+Job 创建之后，除 `schedulingPolicy.gang.minCount` 外，所有 `.spec.scheduling` 字段都不可变。
+你可以修改 `schedulingPolicy.gang.minCount` 来[弹性伸缩 Gang](#elastic-indexed-jobs)。
+
+<!--
+### Gang scheduling
+
+The following Job requests gang scheduling for its 8 Pods, co-located within a
+single zone, and disrupted together:
+-->
+### Gang 调度   {#gang-scheduling}
+
+以下 Job 为其 8 个 Pod 请求 Gang 调度，这些 Pod 共置于同一个可用区内，并且一起被干扰：
 
 ```yaml
 apiVersion: batch/v1
@@ -580,6 +604,14 @@ spec:
   parallelism: 8
   completions: 8
   completionMode: Indexed
+  scheduling:
+    schedulingPolicy:
+      gang: {}                # 省略 minCount -> 默认为 parallelism（8）
+    schedulingConstraints:
+      key:
+      - level: topology.kubernetes.io/zone
+    disruptionMode:
+      all: {}                 # 整个组一起被干扰
   template:
     spec:
       restartPolicy: Never
@@ -592,84 +624,132 @@ spec:
 ```
 
 <!--
-When the Job controller processes this Job, it automatically:
+When the Job controller processes this Job, it:
 
-1. Creates a [Workload](/docs/concepts/workloads/workload-api/) object in the same namespace. The Workload contains a
-   `podGroupTemplate` with a
-   [gang scheduling policy](/docs/concepts/workloads/workload-api/policies/#gang-policy)
-   where `minCount` equals the Job's parallelism.
-1. Creates a [PodGroup](/docs/reference/kubernetes-api/workload-resources/workload-v1alpha1/)
-   object based on that template.
-   The PodGroup is a standalone runtime scheduling unit that carries an inline copy
-   of the gang policy.
-1. Creates Pods with `spec.schedulingGroup.podGroupName` set to the PodGroup name,
-   linking each Pod to its scheduling group.
+1. Creates a [Workload](/docs/concepts/workloads/workload-api/) object in the same
+   namespace, containing a `podGroupTemplate` compiled from `.spec.scheduling`
+   (here, a [gang policy](/docs/concepts/workloads/workload-api/policies/) with
+   `minCount: 8`).
+1. Creates a PodGroup object from that template. The PodGroup is the runtime
+   scheduling unit and carries an inline copy of the policy.
+1. Creates Pods with `.spec.schedulingGroup.podGroupName` set to the PodGroup's
+   name, linking each Pod to its scheduling group.
 -->
-当 Job 控制器处理此 Job 时，它会自动：
+当 Job 控制器处理此 Job 时，它会：
 
-1. 在同一命名空间中创建一个 [Workload](/zh-cn/docs/concepts/workloads/workload-api/) 对象。
-   该 Workload 包含一个 `podGroupTemplate`，其中带有
-   [Gang 调度策略](/zh-cn/docs/concepts/workloads/workload-api/policies/#gang-policy)，
-   且 `minCount` 等于 Job 的并行度。
-1. 基于该模板创建一个 [PodGroup](/zh-cn/docs/reference/kubernetes-api/workload-resources/workload-v1alpha1/)
-   对象。PodGroup 是一个独立的运行时调度单元，携带队列策略的内联副本。
-1. 创建 `spec.schedulingGroup.podGroupName` 设置为 PodGroup 名称的 Pod，
-   将每个 Pod 链接到其调度组。
+1. 在同一命名空间中创建一个 [Workload](/zh-cn/docs/concepts/workloads/workload-api/) 对象，
+   其中包含一个由 `.spec.scheduling` 编译而来的 `podGroupTemplate`
+   （此处为 `minCount: 8` 的 [Gang 策略](/zh-cn/docs/concepts/workloads/workload-api/policies/)）。
+1. 基于该模板创建一个 PodGroup 对象。PodGroup 是运行时的调度单元，携带该策略的内联副本。
+1. 创建 Pod，并将其 `.spec.schedulingGroup.podGroupName` 设置为 PodGroup 的名称，
+   从而将每个 Pod 链接到其调度组。
 
 <!--
-Discovery of these objects is based on spec references (`controllerRef` and
-`podGroupTemplateRef`).
-
-The Workload and PodGroup are owned by the Job (via `ownerReferences`) and are
-automatically garbage collected when the Job is deleted.
+The controller discovers these objects through spec references
+(`Workload.spec.controllerRef` and `PodGroup.spec.workloadRef`), not by
+name. Objects the controller creates carry an `ownerReferences` entry pointing to
+the Job, so they are garbage collected when the Job is deleted.
 -->
-这些对象的发现基于规约引用（`controllerRef` 和 `podGroupTemplateRef`）。
-
-Workload 和 PodGroup 由 Job 拥有（通过 `ownerReferences`），
-当 Job 被删除时会被自动垃圾回收。
+控制器通过规约引用（`Workload.spec.controllerRef` 和 `PodGroup.spec.workloadRef`）
+而不是名称来发现这些对象。控制器所创建的对象带有指向该 Job 的 `ownerReferences` 条目，
+因此在 Job 被删除时会被垃圾回收。
 
 <!--
-### Opt-out for higher-level controllers
+### Default (Basic) scheduling
 
-If a Job's Pod template already has `spec.schedulingGroup` set, the Job controller
-does not create `Workload` or `PodGroup` objects. This allows higher-level controllers
-such as `JobSet` to manage the `Workload` and `PodGroup` lifecycle themselves.
+A Job that omits `.spec.scheduling` defaults to `Basic`, which acts as an implicit
+opt-out of gang scheduling. Its Pods schedule the same way as an ordinary Job,
+while a `Basic` `Workload` and `PodGroup` are still created:
 -->
-### 高级控制器的选择退出
+### 默认（Basic）调度   {#default-basic-scheduling}
 
-如果 Job 的 Pod 模板已经设置了 `spec.schedulingGroup`，Job 控制器
-不会创建 `Workload` 或 `PodGroup` 对象。这允许像 `JobSet` 这样的高级控制器
-自行管理 `Workload` 和 `PodGroup` 的生命周期。
+省略 `.spec.scheduling` 的 Job 默认使用 `Basic`，这相当于隐式地选择不使用 Gang 调度。
+其 Pod 的调度方式与普通 Job 相同，但仍会创建 `Basic` 的 `Workload` 和 `PodGroup`：
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-processor
+  namespace: batch
+spec:
+  parallelism: 10
+  completions: 10
+  # 省略 .spec.scheduling -> 默认使用 Basic 调度。
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: processor
+        image: processor-image:v1
+```
 
 <!--
-### CronJob behavior 
+### Higher-level controllers
 
-Jobs created by a `CronJob` do not have `schedulingGroup` set in the `PodTemplate`.
-If a CronJob-created `Job` matches the gang scheduling criteria, the Job controller
-creates a separate `Workload` and `PodGroup` for each Job instance.
+For a standalone Job, the Job controller owns both the `Workload` and the
+`PodGroup`. When a Job instead carries an `ownerReference` to a parent controller
+that compiles the `Workload` (for example, `JobSet`), the Job controller defers
+`Workload` ownership to that parent. Whether the Job controller still creates the
+runtime `PodGroup` depends on what the parent delegates:
 -->
-### CronJob 行为
+### 高级控制器   {#higher-level-controllers}
 
-由 `CronJob` 创建的 Job 在 `PodTemplate` 中没有设置 `schedulingGroup`。
-如果由 CronJob 创建的 `Job` 符合 Gang 调度条件，Job
-控制器会为每个 Job 实例创建单独的 `Workload` 和 `PodGroup`。
+对于独立的 Job，Job 控制器同时拥有 `Workload` 和 `PodGroup`。
+如果 Job 带有指向某个负责编译 `Workload` 的父控制器（例如 `JobSet`）的 `ownerReference`，
+Job 控制器会将 `Workload` 的所有权交给该父控制器。
+Job 控制器是否仍会创建运行时的 `PodGroup`，取决于父控制器委派了什么：
+
+<!--
+- If the parent sets the `scheduling.k8s.io/group-template-name` annotation on the
+  Job, the Job controller creates and owns the `PodGroup`, mapped to the parent's
+  named `PodGroupTemplate`.
+- Otherwise, the parent owns both objects and the Job controller creates neither;
+  it discovers the existing objects and uses them when creating Pods.
+
+If a Job's Pod template already has `.spec.template.spec.schedulingGroup` set, the
+Job controller creates neither object, letting you (or a higher-level controller)
+manage the `Workload`/`PodGroup` lifecycle yourself.
+-->
+- 如果父控制器在 Job 上设置了 `scheduling.k8s.io/group-template-name` 注解，
+  Job 控制器会创建并拥有 `PodGroup`，该 `PodGroup` 对应父控制器中指定名称的 `PodGroupTemplate`。
+- 否则，父控制器拥有这两个对象，Job 控制器不会创建其中任何一个；
+  它会发现已有的对象，并在创建 Pod 时使用它们。
+
+如果 Job 的 Pod 模板已经设置了 `.spec.template.spec.schedulingGroup`，
+Job 控制器不会创建这两个对象中的任何一个，由你（或高级控制器）自行管理
+`Workload`/`PodGroup` 的生命周期。
+
+<!--
+### CronJob behavior
+
+Jobs created by a `CronJob` are standalone; the `CronJob` does not create or manage
+`Workload` objects. If a `CronJob`'s `jobTemplate` sets `.spec.scheduling`, the Job
+controller creates a separate `Workload` and `PodGroup` for each Job instance,
+compiled from that Job's `.spec.scheduling` (defaulting to `Basic` when omitted).
+These objects are garbage collected when each Job completes or is deleted.
+-->
+### CronJob 行为   {#cronjob-behavior}
+
+由 `CronJob` 创建的 Job 是独立的；`CronJob` 不会创建或管理 `Workload` 对象。
+如果 `CronJob` 的 `jobTemplate` 设置了 `.spec.scheduling`，Job 控制器会为每个 Job 实例
+创建单独的 `Workload` 和 `PodGroup`，它们由该 Job 的 `.spec.scheduling` 编译而来
+（省略时默认为 `Basic`）。这些对象会在每个 Job 完成或被删除时被垃圾回收。
 
 <!--
 ### Limitations for Alpha release {#workload-integration-limitations}
 
-- Each Job maps to exactly one `PodGroup`. All Pods in the Job belong to the same
-  scheduling group.
-- The `minCount` in the gang policy is immutable. Updates to `.spec.parallelism`
-  are rejected for Jobs that use gang scheduling. See
-  [Elastic Indexed Jobs](#elastic-indexed-jobs) for details on this restriction.
+- Each Job maps to exactly one `PodGroup`; all Pods in the Job share a single
+  scheduling policy.
+- Only `schedulingPolicy.gang.minCount` is mutable; all other `.spec.scheduling`
+  fields are immutable after creation.
 - Suspended Jobs retain their `Workload` and `PodGroup` objects; they are not deleted
   on suspend or recreated on resume.
 -->
 ### Alpha 版本的限制  {#workload-integration-limitations}
 
-- 每个 Job 恰好映射到一个 `PodGroup`。Job 中的所有 Pod 都属于同一个调度组。
-- 队列策略中的 `minCount` 是不可变的。对于使用 Gang 调度的 Job，对 `.spec.parallelism` 的更新会被拒绝。
-  有关此限制的详细信息，请参阅[弹性索引 Job](#elastic-indexed-jobs)。
+- 每个 Job 恰好映射到一个 `PodGroup`；Job 中的所有 Pod 共享同一个调度策略。
+- 只有 `schedulingPolicy.gang.minCount` 是可变的；所有其他 `.spec.scheduling` 字段在创建后都不可变。
 - 被挂起的 Job 会保留其 `Workload` 和 `PodGroup` 对象；它们不会在挂起时被删除或在恢复时被重新创建。
 
 <!--
@@ -775,7 +855,7 @@ When `.spec.backoffLimitPerIndex` is specified, then `.spec.backoffLimit` defaul
 to 2147483647 (MaxInt32).
 
 Failed Pods associated with the Job are recreated by the Job controller with an
-exponential back-off delay (10s, 20s, 40s ...) capped at six minutes.
+exponential back-off delay (10s, 20s, 40s ...) capped at ten minutes.
 -->
 ### Pod 回退失效策略    {#pod-backoff-failure-policy}
 
@@ -788,7 +868,7 @@ exponential back-off delay (10s, 20s, 40s ...) capped at six minutes.
 默认为 2147483647 (MaxInt32)。
 
 与 Job 相关的失效的 Pod 会被 Job 控制器重建，回退重试时间将会按指数增长
-（从 10 秒、20 秒到 40 秒）最多至 6 分钟。
+（从 10 秒、20 秒到 40 秒）最多至 10 分钟。
 
 <!--
 The number of retries is calculated in two ways:
@@ -1541,7 +1621,7 @@ such as CronJob) have a default deletion
 policy of `orphanDependents` causing Pods created by an unmanaged Job to be left around
 after that Job is fully deleted.
 Even though the {{< glossary_tooltip text="control plane" term_id="control-plane" >}} eventually
-[garbage collects](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)
+[garbage collects](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)
 the Pods from a deleted Job after they either fail or complete, sometimes those
 lingering pods may cause cluster performance degradation or in worst case cause the
 cluster to go offline due to this degradation.
@@ -1733,7 +1813,7 @@ timer will be stopped and reset when a Job is suspended and resumed.
 
 <!--
 When you suspend a Job, any running Pods that don't have a status of `Completed`
-will be [terminated](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
+will be [terminated](/docs/concepts/workloads/pods/pod-termination/)
 with a SIGTERM signal. The Pod's graceful termination period will be honored and
 your Pod must handle this signal in this period. This may involve saving
 progress for later or undoing changes. Pods terminated this way will not count
@@ -2099,7 +2179,7 @@ observe that pods from a Job are stuck with the tracking finalizer.
 {{< /note >}}
 
 <!--
-### Elastic Indexed Jobs
+### Elastic Indexed Jobs {#elastic-indexed-jobs}
 -->
 ### 弹性索引 Job  {#elastic-indexed-jobs}
 
@@ -2123,15 +2203,33 @@ scaling an indexed Job, such as MPI, Horovod, Ray, and PyTorch training jobs.
 {{< note >}}
 <!--
 When the [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/)
-feature gate is enabled and a Job matches the
-[gang scheduling criteria](#integrate-with-workload-apis),
-updates to `.spec.parallelism` are rejected because the `Workload`'s `minCount` field
-is immutable. To scale a gang-scheduled Job, delete and recreate it with the
-new parallelism value.
+feature gate is enabled and a Job uses [gang scheduling](#integrate-with-workload-apis),
+the gang size follows the mutable `schedulingPolicy.gang.minCount` (or
+`.spec.parallelism` when `minCount` is unset).
+You can scale the gang in one of two ways:
+
+- set `.spec.scheduling.schedulingPolicy.gang.minCount` directly, or
+- change `.spec.parallelism` when `minCount` is unset.
+
+On either change, the controller recompiles the `Workload` and re-syncs the
+`PodGroup` size, rescaling the gang in place without recreating the Job. Updates
+apply only to Pods evaluated in future scheduling cycles and do not affect
+already-scheduled Pods. A `gang.minCount` greater than `.spec.parallelism` is
+rejected, since such a gang can never be satisfied.
 -->
-当启用 `WorkloadWithJob` 特性门控并满足 Gang 调度条件时，
-对 `.spec.parallelism` 的更新会被拒绝，因为 `Workload` 的 `minCount` 字段是不可变的。
-要扩展 Gang 调度的 Job，必须删除并重新创建它，使用新的并行度值。
+当启用 [`WorkloadWithJob`](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)
+特性门控且 Job 使用 [Gang 调度](#integrate-with-workload-apis)时，
+Gang 的规模取决于可变的 `schedulingPolicy.gang.minCount`
+（未设置 `minCount` 时取决于 `.spec.parallelism`）。
+你可以通过以下两种方式之一来伸缩 Gang：
+
+- 直接设置 `.spec.scheduling.schedulingPolicy.gang.minCount`；或
+- 在未设置 `minCount` 时修改 `.spec.parallelism`。
+
+无论进行哪种修改，控制器都会重新编译 `Workload` 并重新同步 `PodGroup` 的规模，
+从而在不重新创建 Job 的情况下就地伸缩 Gang。这些更新仅作用于在后续调度周期中被评估的 Pod，
+不影响已经被调度的 Pod。大于 `.spec.parallelism` 的 `gang.minCount` 会被拒绝，
+因为这样的 Gang 永远无法被满足。
 {{< /note >}}
 
 <!--
