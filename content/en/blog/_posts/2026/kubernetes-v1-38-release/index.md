@@ -54,7 +54,7 @@ a shared budget for CPU, memory and hugepages using `spec.resources`. Containers
 even share these resources. If the resource requirements of your workload change you can also adjust
 the Pod's CPU and memory requests and limits without recreating it.
 
-Both Pod-level resources and in-place Pod-level resize graduate to Stable in Kubernetes `v1.38` and
+Both Pod-level resources and in-place Pod-level resize graduate to Stable in Kubernetes v1.38 and
 are enabled by default on Linux nodes. If your nodes use `LimitedSwap`, make sure to read about the
 [change in swap behavior](#pod-level-resources-swap) before upgrading.
 
@@ -69,8 +69,8 @@ for partitionable devices in Dynamic Resource Allocation (DRA), device drivers c
 different ways of partitioning a physical device. Workloads can request a whole device or a smaller
 partition and the scheduler ensures that conflicting partitions are not allocated at the same time.
 
-This feature graduates to Stable in Kubernetes `v1.38`, and the `DRAPartitionableDevices` feature
-gate is now locked on.
+This feature graduates to Stable in Kubernetes v1.38, and the `DRAPartitionableDevices` feature gate
+is now locked on.
 
 This work was done as part of [KEP #4815](https://www.kubernetes.dev/resources/keps/4815/), led by
 [SIG Scheduling](https://www.kubernetes.dev/community/community-groups/sigs/scheduling/).
@@ -82,7 +82,7 @@ Pod. Kubernetes has been moving these connections from SPDY to WebSockets to imp
 with modern proxies and load balancers.
 
 `kubectl` has preferred WebSockets over SPDY by default for `exec`, `attach` and `cp` since v1.30,
-and for `port-forward` since v1.31. With the feature graduating to Stable in `v1.38`, the
+and for `port-forward` since v1.31. With the feature graduating to Stable in v1.38, the
 corresponding API server and kubelet feature gates can no longer be disabled.
 
 This work was done as part of [KEP #4006](https://www.kubernetes.dev/resources/keps/4006/), led by
@@ -103,7 +103,7 @@ that work by graduating topology-aware scheduling, the CompositePodGroup API, re
 APIs for workload controllers, and Job integration to Beta. You can now express scheduling
 requirements for a Job directly through its `spec.scheduling` field.
 
-Workload-aware scheduling remains opt-in in `v1.38`.
+Workload-aware scheduling remains opt-in in v1.38.
 
 This work was done as part of several KEPs, including
 [KEP #4671](https://www.kubernetes.dev/resources/keps/4671/),
@@ -121,7 +121,7 @@ Once a Pod is created most of its spec can't change. This can be limiting for wo
 agents that frequently need to start new containers for short-lived tasks. Rather than creating and
 initializing a new Pod for every task, these workloads could benefit from reusing an existing Pod.
 
-Kubernetes `v1.38` introduces two Alpha features that make this possible through the new
+Kubernetes v1.38 introduces two Alpha features that make this possible through the new
 `pods/dynamic` subresource.
 
 The `DynamicContainers` feature gate allows you to add and remove regular containers in eligible
@@ -147,10 +147,10 @@ informers no longer page through the data from etcd. They open a watch against t
 watch cache and receive the existing objects as a stream. The stream ends with a bookmark event,
 which tells the informer it is in sync.
 
-Introduced as Alpha in `v1.27` and Beta in `v1.32`, it graduates to Stable in `v1.38`. The
-`WatchList` and `WatchListClient` feature gates are now locked on. In a 5000-node scale test with
-compression enabled, the P99 latency of the streamed pod list dropped from 60 seconds (the highest
-value the histogram can record) to about 30 seconds.
+Introduced as Alpha in v1.27 and Beta in v1.32, it graduates to Stable in v1.38. The `WatchList` and
+`WatchListClient` feature gates are now locked on. In a 5000-node scale test with compression
+enabled, the P99 latency of the streamed pod list dropped from 60 seconds (the highest value the
+histogram can record) to about 30 seconds.
 
 This work was done as part of [KEP #3157](https://www.kubernetes.dev/resources/keps/3157) led by
 [SIG API Machinery](https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/).
@@ -163,10 +163,10 @@ proxies and load balancers don't support it. These commands now try a WebSocket 
 fall back to SPDY when the server can't handle it. The API server translates or tunnels the stream,
 using the new `v5.channel.k8s.io` and `v2.portforward.k8s.io` subprotocols.
 
-Introduced as Alpha in `v1.29`, with remote command streaming reaching Beta in `v1.30` and
-port-forward in `v1.31`, the feature graduates to Stable in `v1.38`. The API server and kubelet
-feature gates are locked on, and the two `kubectl` environment variables that let users opt out of
-WebSockets are removed.
+Introduced as Alpha in v1.29, with remote command streaming reaching Beta in v1.30 and port-forward
+in v1.31, the feature graduates to Stable in v1.38. The API server and kubelet feature gates are
+locked on, and the two `kubectl` environment variables that let users opt out of WebSockets are
+removed.
 
 This work was done as part of [KEP #4006](https://www.kubernetes.dev/resources/keps/4006) led by
 [SIG API Machinery](https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/).
@@ -179,7 +179,7 @@ command aliases and default flag values. Flags typed on the command line still t
 the defaults. It also lets you set a policy for which credential plugins kubectl may run, including
 an allowlist. The `kubectl kuberc` command can view and edit the file.
 
-Introduced as Alpha in v1.33 and Beta in v1.34, kuberc graduates to Stable in `v1.38`.
+Introduced as Alpha in v1.33 and Beta in v1.34, kuberc graduates to Stable in v1.38.
 
 This work was done as part of [KEP #3104](https://www.kubernetes.dev/resources/keps/3104) led by
 [SIG CLI](https://www.kubernetes.dev/community/community-groups/sigs/cli/).
@@ -192,7 +192,7 @@ to size each of them. Container requests can't add up to more than the pod-level
 sum of container limits may exceed the pod-level limit.
 
 Pod-level resources (Alpha in v1.32, Beta in v1.34) and in-place resizing of those values (Alpha in
-v1.35, Beta in v1.36) both graduate to Stable in `v1.38`. You can change a Pod's overall resources
+v1.35, Beta in v1.36) both graduate to Stable in v1.38. You can change a Pod's overall resources
 without restarting it. Resizing needs a container runtime that implements
 `UpdatePodSandboxResources`, which containerd and CRI-O do. Stable also brings swap support for Pods
 that use pod-level resources.
@@ -251,7 +251,7 @@ wanted to use TLS, they needed workarounds. This feature introduces the support 
 mode to the gRPC probe to use TLS without certificate verification. You can configure this behavior
 by setting `mode: TLS` in your probe's `grpc` configuration alongside `port` and `service`.
 
-In `v1.38`, this feature graduates from Alpha to Beta.
+In v1.38, this feature graduates from Alpha to Beta.
 
 This work was done as part of [KEP #4939](https://www.kubernetes.dev/resources/keps/4939/), led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
@@ -263,7 +263,7 @@ containers and pods, responses can exceed the gRPC message limit. This feature a
 RPCs (such as StreamContainers and StreamPodSandboxes) that stream results one item at a time to
 avoid hitting the gRPC message size limits while maintaining backward compatibility.
 
-In `v1.38`, this feature graduates from Alpha to Beta.
+In v1.38, this feature graduates from Alpha to Beta.
 
 This work was done as part of [KEP #5825](https://www.kubernetes.dev/resources/keps/5825/), led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
@@ -275,14 +275,14 @@ runtime to stop your container. This comes with a limitation for pre-built image
 define or introduce a change to it. This feature adds support for setting a custom stop signal for
 containers in the Pod specification.
 
-In `v1.38`, this feature graduates from Alpha to Beta.
+In v1.38, this feature graduates from Alpha to Beta.
 
 This work was done as part of [KEP #4960](https://www.kubernetes.dev/resources/keps/4960/), led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
 ### Windows CPU and Memory affinity
 
-Kubernetes `v1.38` brings CPU, Memory and Topology Manager support for Windows nodes to Beta. This
+Kubernetes v1.38 brings CPU, Memory and Topology Manager support for Windows nodes to Beta. This
 allows Windows workloads to make use of CPU and memory affinity, particularly when multiple
 workloads are sharing a node.
 
@@ -291,7 +291,7 @@ memory locality. The Topology Manager coordinates these allocations based on nod
 topology. Memory locality is best effort, since Windows does not guarantee NUMA-local memory
 allocation.
 
-The `WindowsCPUAndMemoryAffinity` feature gate is enabled by default in `v1.38`. CPU and memory
+The `WindowsCPUAndMemoryAffinity` feature gate is enabled by default in v1.38. CPU and memory
 affinity are applied only when administrators configure the corresponding manager policies.
 
 This work was done as part of [KEP #4885](https://www.kubernetes.dev/resources/keps/4885/), led by
@@ -299,7 +299,7 @@ This work was done as part of [KEP #4885](https://www.kubernetes.dev/resources/k
 
 ### API Server Write throughput
 
-Kubernetes `v1.38` promotes API Server Write Throughput to Beta, with the `ConsistentGetFromCache`
+Kubernetes v1.38 promotes API Server Write Throughput to Beta, with the `ConsistentGetFromCache`
 feature enabled by default.
 
 The enhancement reduces memory allocations in kube-apiserver when handling write requests.
@@ -324,7 +324,7 @@ high-concurrency servers may require higher limits for open files or processes t
 defaults. Without native support, users rely on workarounds that lack portability, security, and
 scalability in multi-tenant clusters.
 
-Kubernetes `v1.38` adds a `ulimits` field to the Container SecurityContext, letting users set POSIX
+Kubernetes v1.38 adds a `ulimits` field to the Container SecurityContext, letting users set POSIX
 resource limits (rlimits) such as `nofile` (open files), `nproc` (process count), and `memlock` per
 container.
 
@@ -339,10 +339,10 @@ CVE-2025-1974 demonstrated real-world consequences of this class of vulnerabilit
 such as client certificates or bearer tokens require manual credential management and an API server
 restart to change.
 
-Kubernetes `v1.38` lets kube-apiserver and aggregated API servers authenticate themselves to
-admission webhooks, without requiring manual credential configuration. They present a short-lived
-service account token bound to the webhook configuration, which webhooks can verify using a new
-token verification library for client-go and controller-runtime. Existing kubeconfig-based webhook
+Kubernetes v1.38 lets kube-apiserver and aggregated API servers authenticate themselves to admission
+webhooks, without requiring manual credential configuration. They present a short-lived service
+account token bound to the webhook configuration, which webhooks can verify using a new token
+verification library for client-go and controller-runtime. Existing kubeconfig-based webhook
 authentication setups continue to work without modification.
 
 This work was done as part of [KEP #6060](https://www.kubernetes.dev/resources/keps/6060) led by
@@ -357,7 +357,7 @@ gang-schedule a Deployment was to manually create a PodGroup and inject its name
 template. This approach is fragile: a Pod created before its referenced PodGroup exists hangs
 silently in `Pending` with no event or error.
 
-Kubernetes `v1.38` integrates Workload-aware Scheduling into Deployments through a user-facing
+Kubernetes v1.38 integrates Workload-aware Scheduling into Deployments through a user-facing
 `spec.scheduling` field (gated behind `WorkloadWithDeployment`, which requires `GenericWorkload`),
 allowing users to express scheduling intent such as gang scheduling, topology placement, disruption
 handling, and DRA resource claims. The Deployment and ReplicaSet controllers now manage Workload and
@@ -374,9 +374,9 @@ of Job failures. Today, different pod failure policy rules targeting different f
 the same generic `PodFailurePolicy` condition reason, so users cannot identify which rule caused a
 Job failure.
 
-Kubernetes `v1.38` adds an optional `name` field to `PodFailurePolicyRule` in the Job API. When a
-rule with `action: FailJob` matches a failed Pod, the Job controller includes the rule name in the
-Job failure condition message. The `PodFailurePolicy` condition reason and the existing matching and
+Kubernetes v1.38 adds an optional `name` field to `PodFailurePolicyRule` in the Job API. When a rule
+with `action: FailJob` matches a failed Pod, the Job controller includes the rule name in the Job
+failure condition message. The `PodFailurePolicy` condition reason and the existing matching and
 action semantics are preserved.
 
 This work was done as part of [KEP #4443](https://www.kubernetes.dev/resources/keps/4443) led by
@@ -388,7 +388,7 @@ Evicting a Pod isn't always as simple as terminating it. Applications may be in 
 important work, such as data migration or cleanup, and tools like kubectl drain rely on
 API-initiated eviction, which is application-agnostic.
 
-Kubernetes `v1.38` introduces new declarative APIs called EvictionRequest and Eviction behind the
+Kubernetes v1.38 introduces new declarative APIs called EvictionRequest and Eviction behind the
 `EvictionRequestAPI` feature gate, whose purpose is to coordinate the eviction of a Pod from a node.
 They create a contract between the eviction requester, the Pod, and the responder.
 
@@ -435,7 +435,7 @@ This work was done as part of [KEP #4858](https://www.kubernetes.dev/resources/k
 
 ### Beta: HTTP/2 cleartext (h2c) container probes
 
-Kubernetes `v1.38` graduates support for HTTP/2 cleartext (h2c) in container probes to Beta. This is
+Kubernetes v1.38 graduates support for HTTP/2 cleartext (h2c) in container probes to Beta. This is
 useful for applications that use HTTP/2 without TLS inside the cluster, such as gRPC-based services.
 
 Before this feature, kubelet’s HTTP probes could only use HTTP/1.1 for cleartext requests. This
@@ -461,7 +461,7 @@ Workload-aware preemption lets users set the priority of a PodGroup and define h
 disrupted. Then the scheduler can make room for higher-priority workloads while avoiding unnecessary
 disruptions.
 
-In `v1.38` the `PodGroupPreemptionPolicy` feature gate is merged into `GenericWorkload`, so both
+In v1.38 the `PodGroupPreemptionPolicy` feature gate is merged into `GenericWorkload`, so both
 capabilities are now managed under the same feature gate.
 
 This work was done as part of [KEP #5710](https://www.kubernetes.dev/resources/keps/5710/), led by
@@ -474,7 +474,7 @@ Lease renewal fails for longer than the configured `RenewDeadline`, the controll
 a consequence, temporary kube-apiserver or etcd unavailability amplifies into larger interruptions,
 forcing every controller to rebuild its caches and restart its reconciliation.
 
-Kubernetes `v1.38` introduces an opt-in recovery mode, behind the `LeaderElectionRecovery` feature
+Kubernetes v1.38 introduces an opt-in recovery mode, behind the `LeaderElectionRecovery` feature
 gate, built around a write gate that is only open when the controller manager is the leader. The
 write gate is a transport wrapper that the controller manager applies to the clients its controllers
 use. While the gate is closed, only safe HTTP methods (GET, HEAD, OPTIONS, TRACE) pass, every other
@@ -534,8 +534,8 @@ To learn more, refer to [KEP #4006](https://www.kubernetes.dev/resources/keps/40
 
 ### `kubectl`: `name` removed from kuberc credential plugin allowlist entries
 
-`kuberc` is Stable in `v1.38`, and it comes with a new `kubectl.config.k8s.io/v1` API. In that API,
-a credential plugin allowlist entry only takes `command`. The old `name` alias (deprecated since
+`kuberc` is Stable in v1.38, and it comes with a new `kubectl.config.k8s.io/v1` API. In that API, a
+credential plugin allowlist entry only takes `command`. The old `name` alias (deprecated since
 v1.36) didn't make the cut. If any of your allowlist entries still use `name`, switch them to
 `command`.
 
@@ -555,9 +555,9 @@ See [kubernetes/kubernetes#143396](https://github.com/kubernetes/kubernetes/pull
 
 ### Removal of the `metrics.k8s.io/v1alpha1` and `apidiscovery.k8s.io/v2beta1` APIs
 
-Two old API versions are gone in `v1.38`. The `metrics.k8s.io/v1alpha1` API was deprecated and
-unused, so it's been removed. If anything still calls it, move it to `metrics.k8s.io/v1`, which went
-Stable in v1.37. The `apidiscovery.k8s.io/v2beta1` aggregated discovery types (and the
+Two old API versions are gone in v1.38. The `metrics.k8s.io/v1alpha1` API was deprecated and unused,
+so it's been removed. If anything still calls it, move it to `metrics.k8s.io/v1`, which went Stable
+in v1.37. The `apidiscovery.k8s.io/v2beta1` aggregated discovery types (and the
 `AggregatedDiscoveryRemoveBetaType` feature gate) have also been removed. Clients should use
 `apidiscovery.k8s.io/v2`.
 
@@ -578,7 +578,7 @@ To learn more, refer to [KEP #2837](https://www.kubernetes.dev/resources/keps/28
 ### Feature gates removed for long-stable features
 
 A batch of feature gates for features that have been Stable and locked on for several releases were
-removed in `v1.38`, including `DynamicResourceAllocation`, `NodeSwap`,
+removed in v1.38, including `DynamicResourceAllocation`, `NodeSwap`,
 `SeparateTaintEvictionController`, `PodSchedulingReadiness`, `MatchLabelKeysInPodAffinity`,
 `RelaxedEnvironmentVariableValidation`, `CustomResourceFieldSelectors`, `CRDValidationRatcheting`,
 `ExecProbeTimeout`, `SystemdWatchdog`, `KubeletTracing` and `SupplementalGroupsPolicy`. The features
@@ -588,20 +588,19 @@ the
 [release notes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md).
 
 ### Release notes
-Check out the full details of the Kubernetes `v1.38` release in our
+Check out the full details of the Kubernetes v1.38 release in our
 [release notes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md).
 
 ### Availability
 
-Kubernetes `v1.38` is available for download on
+Kubernetes v1.38 is available for download on
 [GitHub](https://github.com/kubernetes/kubernetes/releases/tag/v1.38.0) or on the
 [Kubernetes download page](/releases/download/).
 
 To get started with Kubernetes, check out these [interactive tutorials](/docs/tutorials/) or run
 local Kubernetes clusters using [minikube](https://minikube.sigs.k8s.io/).
 
-You can also easily install `v1.38` using
-[kubeadm](/docs/setup/independent/create-cluster-kubeadm/).
+You can also easily install v1.38 using [kubeadm](/docs/setup/independent/create-cluster-kubeadm/).
 
 ### Release team
 
@@ -614,7 +613,7 @@ itself to its documentation and project management.
 
 We would like to thank the entire
 [release team](https://github.com/kubernetes/sig-release/blob/master/releases/release-1.38/release-team.md)
-for the hours spent hard at work to deliver the Kubernetes `v1.38` release to our community.
+for the hours spent hard at work to deliver the Kubernetes v1.38 release to our community.
 
 The Release Team's membership ranges from first-time shadows to returning team leads with experience
 forged over several release cycles.
@@ -635,7 +634,7 @@ This includes everything from individual contributions to the number of companie
 contributing and is an illustration of the depth and breadth of effort that goes into evolving this
 ecosystem.
 
-In the `v1.38` release cycle, which ran for 15 weeks from August 31st, 2026, to December 16th, 2026,
+In the v1.38 release cycle, which ran for 15 weeks from August 31st, 2026, to December 16th, 2026,
 contributions to Kubernetes reached a maximum of 328 different companies and 2762 individuals.
 
 Source for this data:
@@ -690,7 +689,7 @@ You can find the latest event details at the [CNCF Events Page](https://www.cncf
 
 ### Upcoming release webinar
 
-Join members of the Kubernetes `v1.38` Release Team on Wednesday, January 13th, 2027 at [TIME TBD]
+Join members of the Kubernetes v1.38 Release Team on Wednesday, January 13th, 2027 at [TIME TBD]
 (UTC) to learn about the release highlights of this release. For more information and registration,
 visit the event page on the CNCF Online Programs site [LINK TBD].
 
