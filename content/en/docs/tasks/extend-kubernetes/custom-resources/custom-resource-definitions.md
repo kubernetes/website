@@ -1914,16 +1914,12 @@ and create it:
 kubectl apply -f my-crontab.yaml
 ```
 
-Then new namespaced RESTful API endpoints are created at:
+If you created `my-new-cron-object` in the `default` namespace, you can access
+its `status` and `scale` subresources at these paths:
 
 ```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/status
-```
-
-and
-
-```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/scale
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/status
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/scale
 ```
 
 A custom resource can be scaled using the `kubectl scale` command.
