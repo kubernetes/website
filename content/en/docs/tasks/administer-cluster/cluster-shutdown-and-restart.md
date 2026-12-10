@@ -49,7 +49,7 @@ If your Kubernetes cluster uses etcd as its backing store, make sure to create a
 
 You can shut down your cluster in a graceful manner by gracefully shutting down its nodes. This will typically allow you to gracefully restart the cluster for later use. While [node shutdown](/docs/concepts/cluster-administration/node-shutdown/#graceful-node-shutdown) allows you to safely evict the pods of the node to another available node, cluster shutdowns do not need evicted pods to be rescheduled anywhere else until the cluster is restarted. Thus, this procedure suppresses any pod rescheduling from the nodes being shutdown until cluster restart. The procedure involves first shutting down the worker nodes, and then shutting down the control plane.
 
-### Mark worker nodes unschedulable
+### Mark all nodes unschedulable
 
 Make all nodes in the cluster unschedulable using `kubectl cordon`
 
