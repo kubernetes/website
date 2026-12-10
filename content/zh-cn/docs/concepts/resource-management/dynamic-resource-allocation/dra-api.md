@@ -670,12 +670,12 @@ Kubernetes 调度器评估设备分配顺序的依据是 ResourceSlice
 <!--
 This allows the priority of resource allocation to be influenced by the names
 assigned to pools and ResourceSlices. Note that pools without
-[binding conditions](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#device-binding-conditions)
+[binding conditions](/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions)
 are always evaluated before those
 with binding conditions, regardless of their names.
 -->
 这允许通过为池和 ResourceSlice 分配的名称来影响资源分配的优先级。
-请注意，没有[绑定条件](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#device-binding-conditions)
+请注意，没有[绑定条件](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions)
 的池总是比具有绑定条件的池先被评估，无论它们的名称如何。
 
 <!--
