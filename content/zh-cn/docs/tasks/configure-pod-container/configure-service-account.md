@@ -508,11 +508,13 @@ Next, verify it has been created. For example:
 <!--
 ### Add image pull secret to service account
 
-Next, modify the default service account for the namespace to use this Secret as an imagePullSecret.
+The following patch replaces the default ServiceAccount’s entire `imagePullSecrets` list.
+Include any existing entries that you want new Pods to inherit.
 -->
 ### 将镜像拉取 Secret 添加到服务账号   {#add-image-pull-secret-to-service-account}
 
-接下来更改名字空间的默认服务账号，将该 Secret 用作 imagePullSecret。
+以下补丁将替换默认 ServiceAccount 的整个 `imagePullSecrets` 列表。
+如果希望新建的 Pod 继续继承某些现有条目，请在补丁中保留这些条目。
 
 ```shell
 kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "myregistrykey"}]}'
@@ -584,13 +586,13 @@ ServiceAccount, the new Pod has its `spec.imagePullSecrets` field set automatica
 
 ```shell
 kubectl run nginx --image=<registry name>/nginx --restart=Never
-kubectl get pod nginx -o=jsonpath='{.spec.imagePullSecrets[0].name}{"\n"}'
+kubectl get pod nginx -o=jsonpath='{.spec.imagePullSecrets[*].name}{"\n"}'
 ```
 
 <!--
-The output is:
+If `myregistrykey` is the only entry, the output is:
 -->
-输出为：
+如果 `myregistrykey` 是唯一的条目，则输出如下：
 
 ```
 myregistrykey

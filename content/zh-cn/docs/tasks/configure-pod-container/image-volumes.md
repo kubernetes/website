@@ -106,13 +106,15 @@ to a valid reference and consuming it in the `volumeMounts` of the container. Fo
    ```
 
 <!--
-## Further reading
-
-- [`image` volumes](/docs/reference/storage/volume-types/#image)
+1. Exit the container shell with `exit`, then delete the Pod from your terminal.
+   The next example uses the same Pod name with a different volume mount.
 -->
-## 进一步阅读
+1. 使用 `exit` 退出容器的 Shell，然后在终端中删除该 Pod。
+   下一个示例将使用相同的 Pod 名称，但采用不同的卷挂载配置。
 
-- [`image` 卷](/zh-cn/docs/reference/storage/volume-types/#image)
+   ```shell
+   kubectl delete pod image-volume
+   ```
 
 <!--
 ## Use `subPath` (or `subPathExpr`)
