@@ -124,9 +124,10 @@ initializing a new Pod for every task, these workloads could benefit from reusin
 Kubernetes v1.38 introduces two Alpha features that make this possible through the new
 `pods/dynamic` subresource.
 
-The `DynamicContainers` feature gate allows you to add and remove regular containers in eligible
-running Linux Pods. The `DynamicNodeLocalEphemeralVolumes` feature gate extends this functionality
-to node-local ephemeral volumes such as `emptyDir`, `configMap` and `secret`.
+In clusters with the `DynamicContainers` feature gate enabled, Kubernetes allows you to add and
+remove regular containers in eligible running Linux Pods. The `DynamicNodeLocalEphemeralVolumes`
+feature gate extends this functionality to node-local ephemeral volumes such as `emptyDir`,
+`configMap` and `secret`.
 
 This work was done as part of [KEP #5972](https://www.kubernetes.dev/resources/keps/5972/) and
 [KEP #6395](https://www.kubernetes.dev/resources/keps/6395/), led by
@@ -142,10 +143,10 @@ This release includes a total of _12 enhancements_ promoted to Stable. For a ful
 ### Streaming list for informers
 
 Listing a large collection has long been a good way to push kube-apiserver into using a lot of
-memory. In big clusters, a handful of LIST requests is enough to cause trouble. With this feature,
-informers no longer page through the data from etcd. They open a watch against the API server's
-watch cache and receive the existing objects as a stream. The stream ends with a bookmark event,
-which tells the informer it is in sync.
+memory. In big clusters, a handful of **list** requests is enough to cause trouble. With this
+feature, informers no longer page through the data from etcd. They open a **watch** that is
+fulfilled from the API server's watch cache and receive the existing objects as a stream. The stream
+ends with a bookmark event, which tells the informer it is in sync.
 
 Introduced as Alpha in v1.27 and Beta in v1.32, it graduates to Stable in v1.38. The `WatchList` and
 `WatchListClient` feature gates are now locked on. In a 5000-node scale test with compression
@@ -171,7 +172,7 @@ removed.
 This work was done as part of [KEP #4006](https://www.kubernetes.dev/resources/keps/4006) led by
 [SIG API Machinery](https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/).
 
-### Introduce kuberc
+### kuberc is now Stable
 
 Your kubeconfig holds cluster addresses and credentials, which is not the best place for personal
 habits. The optional `kuberc` file keeps user preferences separate. It lets you define your own
@@ -179,23 +180,20 @@ command aliases and default flag values. Flags typed on the command line still t
 the defaults. It also lets you set a policy for which credential plugins kubectl may run, including
 an allowlist. The `kubectl kuberc` command can view and edit the file.
 
-Introduced as Alpha in v1.33 and Beta in v1.34, kuberc graduates to Stable in v1.38.
+Introduced as Alpha in v1.33 and Beta in v1.34, kuberc graduates to Stable in v1.38. Stable kuberc
+files use the `kubectl.config.k8s.io/v1` API version. kubectl still reads files that use `v1alpha1`
+or `v1beta1`, but those versions are deprecated.
 
 This work was done as part of [KEP #3104](https://www.kubernetes.dev/resources/keps/3104) led by
 [SIG CLI](https://www.kubernetes.dev/community/community-groups/sigs/cli/).
 
 ### Pod-level resources and in-place resize
 
-Requests and limits have always been set per container. With pod-level resources you can also set
-CPU, memory and hugepages for the Pod as a whole, so containers share one budget and you don't have
-to size each of them. Container requests can't add up to more than the pod-level request, but the
-sum of container limits may exceed the pod-level limit.
-
-Pod-level resources (Alpha in v1.32, Beta in v1.34) and in-place resizing of those values (Alpha in
-v1.35, Beta in v1.36) both graduate to Stable in v1.38. You can change a Pod's overall resources
-without restarting it. Resizing needs a container runtime that implements
-`UpdatePodSandboxResources`, which containerd and CRI-O do. Stable also brings swap support for Pods
-that use pod-level resources.
+Pod-level resources and in-place resizing of those values, covered in the
+[spotlight](#stable-pod-level-resources-and-in-place-pod-level-resize) above, both graduate to
+Stable in v1.38. Pod-level resources was introduced as Alpha in v1.32 and reached Beta in v1.34, and
+in-place resize was introduced as Alpha in v1.35 and reached Beta in v1.36. Resizing needs a
+container runtime that implements `UpdatePodSandboxResources`, which containerd and CRI-O do.
 
 This work was done as part of [KEP #2837](https://www.kubernetes.dev/resources/keps/2837) and
 [KEP #5419](https://www.kubernetes.dev/resources/keps/5419) led by
@@ -203,21 +201,21 @@ This work was done as part of [KEP #2837](https://www.kubernetes.dev/resources/k
 
 ### DRA features graduating to Stable
 
-#### DRA: Partitionable Devices
+#### DRA: partitionable devices
 
-Partitionable Devices lets a DRA driver advertise a device together with its possible partitions,
-even when those partitions overlap. The scheduler makes sure it never hands out two that conflict.
-Users pick a partition the same way they pick any other device. The KEP's two main use cases are
-creating NVIDIA MIG partitions on demand and scheduling multi-host TPUs.
+_Partitionable devices_, covered in the [spotlight](#stable-dra-partitionable-devices) above, lets a
+DRA driver advertise a device together with its possible partitions, even when those partitions
+overlap, and the scheduler makes sure it never hands out two that conflict. The KEP's two main use
+cases are creating NVIDIA MIG partitions on demand and scheduling multi-host TPUs.
 
 Introduced as Alpha in v1.33 and Beta in v1.36, it graduates to Stable in v1.38.
 
 This work was done as part of [KEP #4815](https://www.kubernetes.dev/resources/keps/4815) led by
 [SIG Scheduling](https://www.kubernetes.dev/community/community-groups/sigs/scheduling/).
 
-#### DRA: Consumable Capacity
+#### DRA: consumable capacity
 
-Consumable Capacity lets independent ResourceClaims, even from unrelated Pods or different
+_Consumable capacity_ lets independent ResourceClaims, even from unrelated Pods or different
 namespaces, each take a share of the same device. Before, sharing meant several Pods referencing one
 claim that already held the allocation. A claim now states how much capacity it needs. The scheduler
 keeps the total across claims within what the device offers and applies any `requestPolicy` the
@@ -229,12 +227,12 @@ Introduced as Alpha in v1.34 and Beta in v1.36, it graduates to Stable in v1.38.
 This work was done as part of [KEP #5075](https://www.kubernetes.dev/resources/keps/5075) led by
 [SIG Scheduling](https://www.kubernetes.dev/community/community-groups/sigs/scheduling/).
 
-#### DRA: Device Binding Conditions
+#### DRA: device binding conditions
 
-Device Binding Conditions lets the scheduler hold off binding a Pod until an external resource
-reports that it is ready. This helps with devices that need time to prepare, such as fabric-attached
-GPUs or FPGAs that must be reprogrammed. Devices declare `BindingConditions` and
-`BindingFailureConditions`, and the scheduler checks them in the PreBind phase. If preparation
+_Device binding conditions_ lets the scheduler hold off binding a Pod until an external
+infrastructure resource reports that it is ready. This helps with devices that need time to prepare,
+such as fabric-attached GPUs or FPGAs that must be reprogrammed. Devices declare `BindingConditions`
+and `BindingFailureConditions`, and the scheduler checks them in the PreBind phase. If preparation
 fails, the allocation can be cleared and the Pod scheduled again.
 
 Introduced as Alpha in v1.34 and Beta in v1.36, it graduates to Stable in v1.38.
@@ -244,7 +242,7 @@ This work was done as part of [KEP #5007](https://www.kubernetes.dev/resources/k
 
 ## Features graduating to Beta
 
-### Support TLS credentials in gRPC probe
+### Support for TLS credentials in gRPC probes
 
 The gRPC health probe in Kubernetes supported sending health probes to gRPC in plaintext. When users
 wanted to use TLS, they needed workarounds. This feature introduces the support for TLS connection
@@ -256,7 +254,7 @@ In v1.38, this feature graduates from Alpha to Beta.
 This work was done as part of [KEP #4939](https://www.kubernetes.dev/resources/keps/4939/), led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
-### CRI List Streaming
+### CRI `List` streaming
 
 CRI's List* RPCs return results in a single response. On nodes running a very large pool of
 containers and pods, responses can exceed the gRPC message limit. This feature adds new streaming
@@ -270,17 +268,17 @@ This work was done as part of [KEP #5825](https://www.kubernetes.dev/resources/k
 
 ### Container Stop Signals
 
-Currently you can define STOPSIGNAL in container image files that will be used by your container
-runtime to stop your container. This comes with a limitation for pre-built images where you can't
-define or introduce a change to it. This feature adds support for setting a custom stop signal for
-containers in the Pod specification.
+Before this feature, you could only define STOPSIGNAL in container image files, which your container
+runtime uses to stop your container. This comes with a limitation for pre-built images where you
+can't define or introduce a change to it. This feature adds support for setting a custom stop signal
+for containers in the Pod specification.
 
 In v1.38, this feature graduates from Alpha to Beta.
 
 This work was done as part of [KEP #4960](https://www.kubernetes.dev/resources/keps/4960/), led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
-### Windows CPU and Memory affinity
+### Windows CPU and memory affinity
 
 Kubernetes v1.38 brings CPU, Memory and Topology Manager support for Windows nodes to Beta. This
 allows Windows workloads to make use of CPU and memory affinity, particularly when multiple
@@ -297,13 +295,13 @@ affinity are applied only when administrators configure the corresponding manage
 This work was done as part of [KEP #4885](https://www.kubernetes.dev/resources/keps/4885/), led by
 [SIG Windows](https://www.kubernetes.dev/community/community-groups/sigs/windows/).
 
-### API Server Write throughput
+### API server write throughput improvements
 
-Kubernetes v1.38 promotes API Server Write Throughput to Beta, with the `ConsistentGetFromCache`
-feature enabled by default.
+Kubernetes v1.38 includes newly Beta changes to improve API server write throughput, with the
+`ConsistentGetFromCache` feature gate enabled by default.
 
 The enhancement reduces memory allocations in kube-apiserver when handling write requests.
-Consistent GET requests and retries after transaction conflicts can now be served from the watch
+Consistent **get** requests and retries after transaction conflicts can be served from the watch
 cache instead of fetching objects directly from etcd. This means kube-apiserver can reuse objects
 that are already decoded in memory, instead of fetching and decoding them again.
 
@@ -331,7 +329,7 @@ container.
 This work was done as part of [KEP #5758](https://www.kubernetes.dev/resources/keps/5758) led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
-### API Server Authentication to Admission Webhooks
+### API server authentication to admission webhooks
 
 By default, kube-apiserver does not authenticate itself to admission webhooks, so any entity with
 service network access can send requests to a webhook endpoint and impersonate kube-apiserver.
@@ -357,7 +355,7 @@ gang-schedule a Deployment was to manually create a PodGroup and inject its name
 template. This approach is fragile: a Pod created before its referenced PodGroup exists hangs
 silently in `Pending` with no event or error.
 
-Kubernetes v1.38 integrates Workload-aware Scheduling into Deployments through a user-facing
+Kubernetes v1.38 integrates _workload-aware scheduling_ into Deployments through a user-facing
 `spec.scheduling` field (gated behind `WorkloadWithDeployment`, which requires `GenericWorkload`),
 allowing users to express scheduling intent such as gang scheduling, topology placement, disruption
 handling, and DRA resource claims. The Deployment and ReplicaSet controllers now manage Workload and
@@ -369,10 +367,10 @@ This work was done as part of [KEP #6276](https://www.kubernetes.dev/resources/k
 
 ### Named rules for Job pod failure policies
 
-Higher-level APIs such as JobSet use Jobs as building blocks and need to distinguish different types
-of Job failures. Today, different pod failure policy rules targeting different failure modes all use
-the same generic `PodFailurePolicy` condition reason, so users cannot identify which rule caused a
-Job failure.
+Higher-level APIs such as [JobSet](https://jobset.sigs.k8s.io/) use Jobs as building blocks and need
+to distinguish different types of Job failures. Before this change, different pod failure policy
+rules targeting different failure modes all used the same generic `PodFailurePolicy` condition
+reason, so users could not identify which rule caused a Job failure.
 
 Kubernetes v1.38 adds an optional `name` field to `PodFailurePolicyRule` in the Job API. When a rule
 with `action: FailJob` matches a failed Pod, the Job controller includes the rule name in the Job
@@ -397,7 +395,7 @@ before the Pod is terminated, such as migrating data or waiting for important co
 complete. The responder with the highest priority is executed first.
 
 If there is no responder, or responders stop making progress, the eviction falls back to the
-existing API-initiated eviction, taking `PodDisruptionBudgets` into consideration.
+existing API-initiated eviction, taking PodDisruptionBudgets into consideration.
 
 This work was done as part of [KEP #4563](https://www.kubernetes.dev/resources/keps/4563) led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
@@ -414,8 +412,8 @@ rejects IPv4 addresses with leading zeros, IPv4-mapped IPv6 addresses such as `:
 ambiguous CIDRs such as `192.12.2.8/24` where a network address is expected.
 
 Introduced as Alpha in v1.33 and Beta in v1.36, it graduates to Stable in v1.38. The
-`StrictIPCIDRValidation` gate has been on by default since Beta, and the API server has warned about
-such values for several releases.
+`StrictIPCIDRValidation` feature gate has been on by default since Beta, and the API server has
+warned about such values for several releases.
 
 Since this can reject values that used to be accepted, check before upgrading:
 - Look for API server warnings saying a value "will be considered invalid in a future Kubernetes
@@ -452,10 +450,10 @@ This work was done as part of [KEP #5999](https://www.kubernetes.dev/resources/k
 
 ### Beta: Workload-aware preemption
 
-With workload-aware preemption, Kubernetes can preempt a whole PodGroup together instead of treating
-each Pod individually. This is useful for workloads like AI training jobs, where Pods need to run
-together. With Pod-based preemption, preempting a single Pod could leave the rest of the workload
-running without making any progress.
+With _workload-aware preemption_, Kubernetes can preempt a whole PodGroup together instead of
+treating each Pod individually. This is useful for workloads like AI training jobs, where Pods need
+to run together. With Pod-based preemption, preempting a single Pod could leave the rest of the
+workload running without making any progress.
 
 Workload-aware preemption lets users set the priority of a PodGroup and define how it can be
 disrupted. Then the scheduler can make room for higher-priority workloads while avoiding unnecessary
