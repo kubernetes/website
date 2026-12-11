@@ -24,7 +24,7 @@ following diagram:
 
 By default, the Kubernetes API server listens on port 6443 on the first non-localhost
 network interface, protected by TLS. In a typical production Kubernetes cluster, the
-API serves on port 443. The port can be changed with the `--secure-port`, and the
+API serves on port 443. You can change the port with the `--secure-port` flag and the
 listening IP address with the `--bind-address` flag.
 
 The API server presents a certificate. This certificate may be signed using
@@ -51,12 +51,12 @@ The input to the authentication step is the entire HTTP request; however, it typ
 examines the headers and/or client certificate.
 
 Authentication modules include client certificates, plain tokens,
-bootstrap tokens, and JSON Web Tokens (used for service accounts).
+bootstrap tokens, and JSON Web Tokens (used for ServiceAccounts).
 
 You can specify multiple authentication modules, and Kubernetes tries each one in sequence
 until one of them succeeds.
 
-If the request cannot be authenticated, it is rejected with HTTP status code 401.
+If Kubernetes cannot authenticate the request, it is rejected with HTTP status code 401.
 Otherwise, the user is authenticated as a specific `username`, and the `username`
 is available to subsequent steps to use in their decisions. Some authenticators
 also provide the group memberships of the user, while other authenticators
@@ -69,13 +69,13 @@ users in its API.
 ## Authorization
 
 After the request is authenticated as coming from a specific user, the request must
-be authorized. This is shown as step **2** in the diagram.
+be authorized. This is shown as step **2** in the diagram.
 
 A request must include the username of the requester, the requested action, and
 the object affected by the action. The request is authorized if an existing policy
 declares that the user has permissions to complete the requested action.
 
-For example, if Bob has the policy below, then he can read pods only in the namespace `projectCaribou`:
+For example, if Bob has the policy below, then he can read Pods only in the namespace `projectCaribou`:
 
 ```json
 {
@@ -95,7 +95,7 @@ allowed to read objects in the `projectCaribou` namespace:
 
 ```json
 {
-  "apiVersion": "authorization.k8s.io/v1beta1",
+  "apiVersion": "authorization.k8s.io/v1",
   "kind": "SubjectAccessReview",
   "spec": {
     "resourceAttributes": {
@@ -140,15 +140,10 @@ When multiple admission controllers are configured, they are called in order.
 
 This is shown as step **3** in the diagram.
 
-Unlike Authentication and Authorization modules, if any admission controller module
-rejects, then the request is immediately rejected.
-
-In addition to rejecting objects, admission controllers can also set complex defaults for
-fields.
-For a list of available admission controllers, see [Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/).
-
-Once a request passes all admission controllers, it is validated using the validation routines
-for the corresponding API object, and then written to the object store (shown as step **4**).
+Once a request passes admission control and object validation, Kubernetes writes
+the object to the object store. This is shown as step **4** in the diagram.
+For details on admission control phases (mutating, object schema validation, and validating), see
+[Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/#what-are-they).
 
 ## Auditing
 
