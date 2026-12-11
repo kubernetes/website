@@ -432,6 +432,6 @@ HorizontalPodAutoscaler, як і кожний ресурс API, підтриму
 Для отримання додаткової інформації про HorizontalPodAutoscaler:
 
 - Прочитайте [покроковий приклад](/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) горизонтального автомасштабування Podʼів.
-- Прочитайте документацію для [`kubectl autoscale`](/docs/reference/generated/kubectl/kubectl-commands/#autoscale).
+- Прочитайте документацію для [`kubectl autoscale`](/docs/reference/kubectl/generated/kubectl_autoscale/).
 - Якщо ви бажаєте написати свій адаптер власних метрик, перегляньте [шаблонний код](https://github.com/kubernetes-sigs/custom-metrics-apiserver), щоб почати.
 - Ознайомтесь з [Довідкою API](/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/) для HorizontalPodAutoscaler.

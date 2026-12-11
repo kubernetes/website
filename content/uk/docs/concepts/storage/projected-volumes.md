@@ -16,9 +16,9 @@ weight: 21 # одразу після постійних томів
 
 Наразі можна проєцювати такі типи джерел томів:
 
-* [`secret`](/docs/concepts/storage/volumes/#secret)
-* [`downwardAPI`](/docs/concepts/storage/volumes/#downwardapi)
-* [`configMap`](/docs/concepts/storage/volumes/#configmap)
+* [`secret`](/docs/reference/storage/volume-types/#secret)
+* [`downwardAPI`](/docs/reference/storage/volume-types/#downwardapi)
+* [`configMap`](/docs/reference/storage/volume-types/#configmap)
 * [`serviceAccountToken`](#serviceaccounttoken)
 * [`clusterTrustBundle`](#clustertrustbundle)
 * [`podCertificate`](#podcertificate)
@@ -62,7 +62,7 @@ ClusterTrustBundles можна вибрати за [назвою](/docs/referenc
 
 Щоб вибрати за назвою, використовуйте поле `name`, щоб вказати один обʼєкт ClusterTrustBundle.
 
-Щоб вибрати за назвою підписувача, використовуйте поле `signerName` (і, за потреби, поле `labelSelector`), щоб вказати набір обʼєктів ClusterTrustBundle, які використовують задану назву підписувача. Якщо `labelSelector` відсутній, вибираються всі ClusterTrustBundles цього підписувача.
+Щоб вибрати за назвою підписувача, використовуйте поле `signerName` (і, за потреби, поле `labelSelector`), щоб вказати набір обʼєктів ClusterTrustBundle, які використовують задану назву підписувача. Якщо `labelSelector` відсутній, жоден ClusterTrustBundle не вибирається. Щоб вибрати всі ClusterTrustBundle цього підписувача, встановіть `labelSelector` у порожній обʼєкт (`{}`).
 
 kubelet вилучає дублікати сертифікатів у вибраних обʼєктах ClusterTrustBundle, нормалізує подання PEM (відкидаючи коментарі та заголовки), змінює порядок сертифікатів і записує їх у файл, вказаний у `path`. Коли змінюється набір вибраних ClusterTrustBundles або їхній вміст, kubelet підтримує файл в актуальному стані.
 
