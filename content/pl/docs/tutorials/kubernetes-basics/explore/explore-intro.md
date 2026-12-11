@@ -74,7 +74,7 @@ Na każdym węźle Kubernetesa działają co najmniej:
 * Kubelet, proces odpowiedzialny za komunikację pomiędzy warstwą sterowania
   Kubernetesa i węzłami; zarządza podami i kontenerami działającymi na maszynie.
 
-* Proces wykonawczy kontenera (np. Docker), który zajmuje się pobraniem obrazu dla
+* Proces wykonawczy kontenera (np. containerd), który zajmuje się pobraniem obrazu dla
   kontenera z repozytorium, rozpakowaniem kontenera i uruchomieniem aplikacji.
 
 ### Schemat węzła {#nodes-overview}
