@@ -153,7 +153,7 @@ Introduced as Alpha in v1.27 and Beta in v1.32, it graduates to Stable in v1.38.
 enabled, the P99 latency of the streamed pod list dropped from 60 seconds (the highest value the
 histogram can record) to about 30 seconds.
 
-This work was done as part of [KEP #3157](https://www.kubernetes.dev/resources/keps/3157) led by
+This work was done as part of [KEP #3157](https://www.kubernetes.dev/resources/keps/3157/) led by
 [SIG API Machinery](https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/).
 
 ### Transition from SPDY to WebSockets
@@ -169,7 +169,7 @@ in v1.31, the feature graduates to Stable in v1.38. The API server and kubelet f
 locked on, and the two `kubectl` environment variables that let users opt out of WebSockets are
 removed.
 
-This work was done as part of [KEP #4006](https://www.kubernetes.dev/resources/keps/4006) led by
+This work was done as part of [KEP #4006](https://www.kubernetes.dev/resources/keps/4006/) led by
 [SIG API Machinery](https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/).
 
 ### kuberc is now Stable
@@ -184,7 +184,7 @@ Introduced as Alpha in v1.33 and Beta in v1.34, kuberc graduates to Stable in v1
 files use the `kubectl.config.k8s.io/v1` API version. kubectl still reads files that use `v1alpha1`
 or `v1beta1`, but those versions are deprecated.
 
-This work was done as part of [KEP #3104](https://www.kubernetes.dev/resources/keps/3104) led by
+This work was done as part of [KEP #3104](https://www.kubernetes.dev/resources/keps/3104/) led by
 [SIG CLI](https://www.kubernetes.dev/community/community-groups/sigs/cli/).
 
 ### Pod-level resources and in-place resize
@@ -195,8 +195,8 @@ Stable in v1.38. Pod-level resources was introduced as Alpha in v1.32 and reache
 in-place resize was introduced as Alpha in v1.35 and reached Beta in v1.36. Resizing needs a
 container runtime that implements `UpdatePodSandboxResources`, which containerd and CRI-O do.
 
-This work was done as part of [KEP #2837](https://www.kubernetes.dev/resources/keps/2837) and
-[KEP #5419](https://www.kubernetes.dev/resources/keps/5419) led by
+This work was done as part of [KEP #2837](https://www.kubernetes.dev/resources/keps/2837/) and
+[KEP #5419](https://www.kubernetes.dev/resources/keps/5419/) led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
 ### DRA features graduating to Stable
@@ -210,7 +210,7 @@ cases are creating NVIDIA MIG partitions on demand and scheduling multi-host TPU
 
 Introduced as Alpha in v1.33 and Beta in v1.36, it graduates to Stable in v1.38.
 
-This work was done as part of [KEP #4815](https://www.kubernetes.dev/resources/keps/4815) led by
+This work was done as part of [KEP #4815](https://www.kubernetes.dev/resources/keps/4815/) led by
 [SIG Scheduling](https://www.kubernetes.dev/community/community-groups/sigs/scheduling/).
 
 #### DRA: consumable capacity
@@ -224,7 +224,7 @@ claim from getting the same shareable device twice when that isn't wanted.
 
 Introduced as Alpha in v1.34 and Beta in v1.36, it graduates to Stable in v1.38.
 
-This work was done as part of [KEP #5075](https://www.kubernetes.dev/resources/keps/5075) led by
+This work was done as part of [KEP #5075](https://www.kubernetes.dev/resources/keps/5075/) led by
 [SIG Scheduling](https://www.kubernetes.dev/community/community-groups/sigs/scheduling/).
 
 #### DRA: device binding conditions
@@ -237,7 +237,7 @@ fails, the allocation can be cleared and the Pod scheduled again.
 
 Introduced as Alpha in v1.34 and Beta in v1.36, it graduates to Stable in v1.38.
 
-This work was done as part of [KEP #5007](https://www.kubernetes.dev/resources/keps/5007) led by
+This work was done as part of [KEP #5007](https://www.kubernetes.dev/resources/keps/5007/) led by
 [SIG Scheduling](https://www.kubernetes.dev/community/community-groups/sigs/scheduling/).
 
 ## Features graduating to Beta
@@ -314,6 +314,7 @@ This work was done as part of [KEP #6404](https://www.kubernetes.dev/resources/k
 ## New features in Alpha
 
 ### Per-container ulimits configuration
+
 Ulimits are inherited from the container runtime, which in turn inherits them from the host
 operating system or systemd configuration, so users cannot configure them for individual containers.
 
@@ -326,14 +327,15 @@ Kubernetes v1.38 adds a `ulimits` field to the Container SecurityContext, lettin
 resource limits (rlimits) such as `nofile` (open files), `nproc` (process count), and `memlock` per
 container.
 
-This work was done as part of [KEP #5758](https://www.kubernetes.dev/resources/keps/5758) led by
+This work was done as part of [KEP #5758](https://www.kubernetes.dev/resources/keps/5758/) led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
 ### API server authentication to admission webhooks
 
 By default, kube-apiserver does not authenticate itself to admission webhooks, so any entity with
 service network access can send requests to a webhook endpoint and impersonate kube-apiserver.
-CVE-2025-1974 demonstrated real-world consequences of this class of vulnerability. Existing options
+[CVE-2025-1974](https://nvd.nist.gov/vuln/detail/cve-2025-1974) in the ingress-nginx admission
+controller demonstrated real-world consequences of this class of vulnerability. Existing options
 such as client certificates or bearer tokens require manual credential management and an API server
 restart to change.
 
@@ -343,7 +345,7 @@ account token bound to the webhook configuration, which webhooks can verify usin
 verification library for client-go and controller-runtime. Existing kubeconfig-based webhook
 authentication setups continue to work without modification.
 
-This work was done as part of [KEP #6060](https://www.kubernetes.dev/resources/keps/6060) led by
+This work was done as part of [KEP #6060](https://www.kubernetes.dev/resources/keps/6060/) led by
 [SIG Auth](https://www.kubernetes.dev/community/community-groups/sigs/auth/).
 
 ### Workload-aware scheduling for Deployments
@@ -362,7 +364,7 @@ handling, and DRA resource claims. The Deployment and ReplicaSet controllers now
 PodGroup lifecycles automatically. In this alpha release, gang scheduling requires the `Recreate`
 strategy (`RollingUpdate` with gang scheduling is rejected at admission).
 
-This work was done as part of [KEP #6276](https://www.kubernetes.dev/resources/keps/6276), led by
+This work was done as part of [KEP #6276](https://www.kubernetes.dev/resources/keps/6276/), led by
 [SIG Apps](https://www.kubernetes.dev/community/community-groups/sigs/apps/).
 
 ### Named rules for Job pod failure policies
@@ -377,7 +379,7 @@ with `action: FailJob` matches a failed Pod, the Job controller includes the rul
 failure condition message. The `PodFailurePolicy` condition reason and the existing matching and
 action semantics are preserved.
 
-This work was done as part of [KEP #4443](https://www.kubernetes.dev/resources/keps/4443) led by
+This work was done as part of [KEP #4443](https://www.kubernetes.dev/resources/keps/4443/) led by
 [SIG Apps](https://www.kubernetes.dev/community/community-groups/sigs/apps/).
 
 ### EvictionRequest API
@@ -397,7 +399,7 @@ complete. The responder with the highest priority is executed first.
 If there is no responder, or responders stop making progress, the eviction falls back to the
 existing API-initiated eviction, taking PodDisruptionBudgets into consideration.
 
-This work was done as part of [KEP #4563](https://www.kubernetes.dev/resources/keps/4563) led by
+This work was done as part of [KEP #4563](https://www.kubernetes.dev/resources/keps/4563/) led by
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/).
 
 ## Other notable changes
@@ -428,7 +430,7 @@ touch them, but new or changed values must be valid. Endpoints and EndpointSlice
 invalid addresses stay only if the whole `subsets` or `endpoints` list is unchanged. To fix a value,
 write it in canonical form, such as `5.6.7.8` instead of `05.06.07.08`.
 
-This work was done as part of [KEP #4858](https://www.kubernetes.dev/resources/keps/4858) led by
+This work was done as part of [KEP #4858](https://www.kubernetes.dev/resources/keps/4858/) led by
 [SIG Network](https://www.kubernetes.dev/community/community-groups/sigs/network/).
 
 ### Beta: HTTP/2 cleartext (h2c) container probes
@@ -448,7 +450,7 @@ This work was done as part of [KEP #5999](https://www.kubernetes.dev/resources/k
 [SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/) and
 [SIG Network](https://www.kubernetes.dev/community/community-groups/sigs/network/).
 
-### Beta: Workload-aware preemption
+### Beta: Workload-aware preemption now uses the `GenericWorkload` feature gate
 
 With _workload-aware preemption_, Kubernetes can preempt a whole PodGroup together instead of
 treating each Pod individually. This is useful for workloads like AI training jobs, where Pods need
