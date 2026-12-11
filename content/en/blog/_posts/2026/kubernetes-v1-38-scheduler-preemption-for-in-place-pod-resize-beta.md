@@ -8,7 +8,7 @@ author: "Natasha Sarkar (Google)"
 
 With Kubernetes v1.38, **scheduler preemption for in-place Pod resize** ([KEP-5836](https://www.kubernetes.dev/resources/keps/5836/)) has graduated to **Beta** and is now **enabled by default**.
 
-First introduced as an Alpha feature in the [Kubernetes v1.37 release](/blog/2026/09/10/kubernetes-v1-37-scheduler-preemption-for-in-place-pod-resize-alpha/), scheduler preemption for in-place Pod resize closes an operational gap left after core [In-Place Pod Resize](/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/) graduated to Stable in v1.35. Previously, when a running Pod requested a CPU or memory scale-up that exceeded the remaining allocatable headroom on its node, the kubelet had to mark the Pod with the `PodResizePending` condition (`reason: Deferred`) and wait indefinitely for capacity to free up naturally.
+First introduced as an Alpha feature in the [Kubernetes v1.37 release](/blog/2026/09/10/kubernetes-v1-37-scheduler-preemption-for-in-place-pod-resize-alpha/), scheduler preemption for in-place Pod resize closes an operational gap left after core [In-Place Pod Resize](/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/) graduated to Stable in v1.35. Previously, when a running Pod requested a CPU or memory scale-up that exceeded the remaining allocatable headroom on its node, the Kubelet had to mark the Pod with the `PodResizePending` condition (`reason: Deferred`) and wait indefinitely for capacity to free up naturally.
 
 With this feature `kube-scheduler` watches for running Pods whose resize requests are `Deferred` and actively preempts lower-priority Pods on the same node to clear the needed capacity.
 
@@ -147,7 +147,7 @@ Inspect the events on `high-priority-pod`:
 kubectl get events --field-selector involvedObject.name=high-priority-pod
 ```
 
-You will see `ResizeDeferred` from the kubelet followed by a `FailedScheduling` warning event from `kube-scheduler` scoped strictly to the assigned node, while `low-priority-pod` remains untouched and `high-priority-pod` stays `PodScheduled=True`:
+You will see `ResizeDeferred` from the Kubelet followed by a `FailedScheduling` warning event from `kube-scheduler` scoped strictly to the assigned node, while `low-priority-pod` remains untouched and `high-priority-pod` stays `PodScheduled=True`:
 
 ```shell
 LAST SEEN   TYPE      REASON             OBJECT                  MESSAGE
@@ -178,7 +178,7 @@ LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
 4s          Normal   Killing     pod/low-priority-pod   Stopping container worker
 ```
 
-Once `low-priority-pod` terminates and frees capacity, the kubelet accepts the resize (setting `PodResizeInProgress` and clearing `PodResizePending`, along with `SchedulerEvaluationCompleted` if set by `kube-scheduler`) and actuates the change. Verify the resize events and the newly allocated CPU on `high-priority-pod`:
+Once `low-priority-pod` terminates and frees capacity, the Kubelet accepts the resize (setting `PodResizeInProgress` and clearing `PodResizePending`, along with `SchedulerEvaluationCompleted` if set by `kube-scheduler`) and actuates the change. Verify the resize events and the newly allocated CPU on `high-priority-pod`:
 
 ```shell
 kubectl get events --field-selector involvedObject.name=high-priority-pod
@@ -205,17 +205,17 @@ Output:
 
 ## What changed from Alpha to Beta
 
-Graduating scheduler preemption for in-place Pod resize to Beta involved hardening the coordination loop between `kube-scheduler` and `kubelet`, tightening preemption accuracy under contention, adding framework extensibility, and introducing production-ready observability.
+Graduating scheduler preemption for in-place Pod resize to Beta involved hardening the coordination loop between `kube-scheduler` and `Kubelet`, tightening preemption accuracy under contention, adding framework extensibility, and introducing production-ready observability.
 
 ### Enabled by default and Beta node-level preemption policy
 
-The `InPlacePodVerticalScalingSchedulerPreemption` feature gate defaults to `true` in Kubernetes v1.38 across the control plane (`kube-apiserver`, `kube-scheduler`) and `kubelet`. Along with the feature gate, the node-level `spec.podPreemptionPolicy.disableResizePreemption` field graduates to Beta, giving cluster operators and autoscalers a supported mechanism to opt individual nodes out of resize-triggered preemption.
+The `InPlacePodVerticalScalingSchedulerPreemption` feature gate defaults to `true` in Kubernetes v1.38 across the control plane (`kube-apiserver`, `kube-scheduler`) and `Kubelet`. Along with the feature gate, the node-level `spec.podPreemptionPolicy.disableResizePreemption` field graduates to Beta, giving cluster operators and autoscalers a supported mechanism to opt individual nodes out of resize-triggered preemption.
 
-Node-local kubelet admission preemption applies only to system-critical Pods. Enabling this feature gate causes the kubelet to bypass node-local admission preemption for critical-Pod resize requests and mark insufficient-capacity resizes as `Deferred`, centralizing and unifying resize preemption logic across all Pods (both critical and non-critical) in `kube-scheduler`. This ensures every resize preemption honors `PriorityClass` rules, `preemptionPolicy`, `PodDisruptionBudget`s, graceful termination periods, and node-level preemption policies.
+Node-local Kubelet admission preemption applies only to system-critical Pods. Enabling this feature gate causes the Kubelet to bypass node-local admission preemption for critical-Pod resize requests and mark insufficient-capacity resizes as `Deferred`, centralizing and unifying resize preemption logic across all Pods (both critical and non-critical) in `kube-scheduler`. This ensures every resize preemption honors `PriorityClass` rules, `preemptionPolicy`, `PodDisruptionBudget`s, graceful termination periods, and node-level preemption policies.
 
 ### Tracking scheduler evaluation completion with `SchedulerEvaluationCompleted`
 
-In Alpha, once `kube-scheduler` determined that a deferred resize fit on its node (either immediately or after preempted victims finished terminating), it intentionally kept the Pod parked in the scheduler's unschedulable queue until the kubelet accepted the resize and cleared `PodResizePending`. Keeping already-evaluated Pods parked required specialized scale-up queueing hints to re-trigger evaluation if another workload claimed headroom in the meantime.
+In Alpha, once `kube-scheduler` determined that a deferred resize fit on its node (either immediately or after preempted victims finished terminating), it intentionally kept the Pod parked in the scheduler's unschedulable queue until the Kubelet accepted the resize and cleared `PodResizePending`. Keeping already-evaluated Pods parked required specialized scale-up queueing hints to re-trigger evaluation if another workload claimed headroom in the meantime.
 
 Kubernetes v1.38 replaces that parking model with an explicit coordination condition: **`SchedulerEvaluationCompleted`** (with `status: "True"`, `reason: "DeferredPodResize"`, and `observedGeneration`).
 
@@ -223,7 +223,7 @@ The Beta lifecycle works as follows:
 
 1. **Scheduler evaluation completes**: When `kube-scheduler` confirms that a deferred resize fits on the Pod's assigned node, it completes the cycle through the `DeferredPodScheduling` bind path, patching `SchedulerEvaluationCompleted=True` (`reason: DeferredPodResize`) onto the Pod's status without re-binding the Pod, and cleanly removes the Pod from the scheduling queue.
 2. **Stale generation protection**: If the Pod's `spec` is modified again (`metadata.generation` advances) while an evaluation is in flight, `kube-scheduler` detects the stale generation and re-evaluates the updated request instead of marking an outdated evaluation complete.
-3. **Kubelet acceptance or retry signal**: The kubelet does not wait for `SchedulerEvaluationCompleted` and can accept the resize as soon as node capacity becomes available. When the kubelet accepts the resize (setting `PodResizeInProgress`) or the resize request is reverted, the kubelet removes both `PodResizePending` and `SchedulerEvaluationCompleted`. If another workload—such as a higher-priority resize or a static Pod—consumed the freed capacity before acceptance, the kubelet keeps `PodResizePending` (`reason: Deferred`) and **removes** `SchedulerEvaluationCompleted` (rather than setting it to `False`). Removing that condition immediately signals `kube-scheduler` to re-enqueue the Pod for another evaluation and preemption cycle.
+3. **Kubelet acceptance or retry signal**: The Kubelet does not wait for `SchedulerEvaluationCompleted` and can accept the resize as soon as node capacity becomes available. When the Kubelet accepts the resize (setting `PodResizeInProgress`) or the resize request is reverted, the Kubelet removes both `PodResizePending` and `SchedulerEvaluationCompleted`. If another workload—such as a higher-priority resize or a static Pod—consumed the freed capacity before acceptance, the Kubelet keeps `PodResizePending` (`reason: Deferred`) and **removes** `SchedulerEvaluationCompleted` (rather than setting it to `False`). Removing that condition immediately signals `kube-scheduler` to re-enqueue the Pod for another evaluation and preemption cycle.
 
 ### Preventing duplicate preemption without `nominatedNodeName`
 
@@ -235,12 +235,12 @@ In Beta, `kube-scheduler` inspects the resizing Pod's `spec.nodeName` directly d
 
 ### Accurate multi-resize resource accounting and victim reprieval
 
-In the scheduler cache, a running Pod with a pending resize is accounted for at `max(desired, allocated, actual)` so newly arriving Pods cannot claim capacity reserved for an ongoing resize. However, when a node has *multiple* Pods in the `Deferred` state at the same time, counting *other* deferred Pods at their unfulfilled `desired` spec during fit checks and candidate victim reprieval overestimates physical node consumption compared to what the kubelet actually enforces—potentially causing `kube-scheduler` to evict more lower-priority Pods than necessary.
+In the scheduler cache, a running Pod with a pending resize is accounted for at `max(desired, allocated, actual)` so newly arriving Pods cannot claim capacity reserved for an ongoing resize. However, when a node has *multiple* Pods in the `Deferred` state at the same time, counting *other* deferred Pods at their unfulfilled `desired` spec during fit checks and candidate victim reprieval overestimates physical node consumption compared to what the Kubelet actually enforces—potentially causing `kube-scheduler` to evict more lower-priority Pods than necessary.
 
 Kubernetes v1.38 refines resource accounting for deferred resizes in three ways:
 
 * **Consistent snapshot evaluation**: At the start of each scheduling cycle, `kube-scheduler` evaluates the resizing Pod using the exact resource state recorded in the node snapshot (without double-counting the Pod against the node's maximum Pod count, since it is already running on that node).
-* **Deferred-resize accounting at `max(allocated, actual)`**: On every resource fit check for a resizing Pod (both initial evaluation and candidate victim reprieval), `kube-scheduler` evaluates the resizing Pod at `max(desired, allocated, actual)` while counting *other* `Deferred` Pods on the same node at `max(allocated, actual)`—ignoring their unactuated desired requests to match kubelet resize admission. For example, consider a node where a mid-priority Pod currently uses 20% CPU with a deferred resize to 60%, a low-priority Pod uses 50% CPU, and a high-priority Pod requests a resize to 60% CPU. Even though the two desired targets sum to 120%, the high-priority target (60%) plus the mid-priority Pod's actual allocation (20%) is only 80%. `kube-scheduler` therefore preempts only the low-priority Pod and reprieves the mid-priority Pod, keeping it running in the `Deferred` state rather than unnecessarily evicting it.
+* **Deferred-resize accounting at `max(allocated, actual)`**: On every resource fit check for a resizing Pod (both initial evaluation and candidate victim reprieval), `kube-scheduler` evaluates the resizing Pod at `max(desired, allocated, actual)` while counting *other* `Deferred` Pods on the same node at `max(allocated, actual)`—ignoring their unactuated desired requests to match Kubelet resize admission. For example, consider a node where a mid-priority Pod currently uses 20% CPU with a deferred resize to 60%, a low-priority Pod uses 50% CPU, and a high-priority Pod requests a resize to 60% CPU. Even though the two desired targets sum to 120%, the high-priority target (60%) plus the mid-priority Pod's actual allocation (20%) is only 80%. `kube-scheduler` therefore preempts only the low-priority Pod and reprieves the mid-priority Pod, keeping it running in the `Deferred` state rather than unnecessarily evicting it.
 * **Kubelet deferred retry ordering**: Kubelet also updates its local retry order for pending deferred resizes. Among Pods of equal priority, Pods eligible to preempt (`PreemptLowerPriority`) are prioritized ahead of `PreemptNever` Pods (after no-increase resizes and `PriorityClass`, and before QoS class and wait duration). This prevents a waiting `PreemptNever` Pod from jumping ahead and claiming capacity that an equal-priority preempting Pod just freed.
 
 ### Framework extensibility, custom profiles, and Workload-Aware Scheduling
@@ -276,7 +276,7 @@ Kubernetes v1.38 adds dedicated Prometheus metrics on `kube-scheduler` for defer
 Because `InPlacePodVerticalScalingSchedulerPreemption` is enabled by default in v1.38, keep the following operational details in mind when upgrading:
 
 * **Default-on preemption for deferred resizes**: Once upgraded to v1.38, a higher-priority Pod whose in-place resize is marked `Deferred` on a full node will automatically trigger preemption of lower-priority Pods on that node unless restricted by `PriorityClass` (`preemptionPolicy: Never`) or a node-level policy.
-* **Upgrade both control plane and worker nodes**: For full Beta coordination—specifically kubelet clearing `SchedulerEvaluationCompleted`, bypassing local critical-Pod admission preemption for resizes, and prioritizing preempting Pods ahead of `PreemptNever` Pods during retries—both the control plane (`kube-apiserver`, `kube-scheduler`) and worker node `kubelet`s need the feature gate enabled. During rolling upgrades, mixed-version nodes running v1.37 without the gate enabled will not participate in the kubelet side of this coordination until upgraded.
+* **Upgrade both control plane and worker nodes**: For full Beta coordination—specifically Kubelet clearing `SchedulerEvaluationCompleted`, bypassing local critical-Pod admission preemption for resizes, and prioritizing preempting Pods ahead of `PreemptNever` Pods during retries—both the control plane (`kube-apiserver`, `kube-scheduler`) and worker node `Kubelet`s need the feature gate enabled. During rolling upgrades, mixed-version nodes running v1.37 without the gate enabled will not participate in the Kubelet side of this coordination until upgraded.
 * **Opting out per node or cluster-wide**:
   * To disable resize preemption on specific nodes (for example, nodes managed by a controller that scales down lower-priority workloads or resizes nodes dynamically before resorting to eviction), set `spec.podPreemptionPolicy.disableResizePreemption` on the `Node`:
 
@@ -293,7 +293,7 @@ Because `InPlacePodVerticalScalingSchedulerPreemption` is enabled by default in 
     ```
 
     As long as `disableResizePreemption` is non-empty, resize-induced preemption is suppressed on that node; once all entries are removed, `kube-scheduler` automatically re-evaluates queued deferred resizes on that node.
-  * To disable the feature cluster-wide during a phased rollout, set `--feature-gates=InPlacePodVerticalScalingSchedulerPreemption=false` on `kube-apiserver`, `kube-scheduler`, and `kubelet`.
+  * To disable the feature cluster-wide during a phased rollout, set `--feature-gates=InPlacePodVerticalScalingSchedulerPreemption=false` on `kube-apiserver`, `kube-scheduler`, and `Kubelet`.
 
 ## What's next and getting involved
 
