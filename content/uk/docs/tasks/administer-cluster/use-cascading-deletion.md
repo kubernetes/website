@@ -18,7 +18,7 @@ weight: 360
 
 Перевірте, що поле `ownerReferences` присутнє у ваших Podʼах:
 
-```shell 
+```shell
 kubectl get pods -l app=nginx --output=yaml
 ```
 
