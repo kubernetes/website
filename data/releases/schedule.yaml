@@ -7,10 +7,13 @@ schedules:
 - endOfLifeDate: "2027-10-28"
   maintenanceModeStartDate: "2027-08-28"
   next:
-    cherryPickDeadline: "2026-12-04"
+    cherryPickDeadline: "2027-01-08"
+    release: 1.37.5
+    targetDate: "2027-01-12"
+  previousPatches:
+  - cherryPickDeadline: "2026-12-04"
     release: 1.37.4
     targetDate: "2026-12-08"
-  previousPatches:
   - cherryPickDeadline: "2026-11-20"
     release: 1.37.3
     targetDate: "2026-11-25"
@@ -25,10 +28,13 @@ schedules:
 - endOfLifeDate: "2027-06-28"
   maintenanceModeStartDate: "2027-04-28"
   next:
-    cherryPickDeadline: "2026-12-04"
+    cherryPickDeadline: "2027-01-08"
+    release: 1.36.9
+    targetDate: "2027-01-12"
+  previousPatches:
+  - cherryPickDeadline: "2026-12-04"
     release: 1.36.8
     targetDate: "2026-12-08"
-  previousPatches:
   - cherryPickDeadline: "2026-11-20"
     release: 1.36.7
     targetDate: "2026-11-25"
@@ -55,10 +61,13 @@ schedules:
 - endOfLifeDate: "2027-02-28"
   maintenanceModeStartDate: "2026-12-28"
   next:
-    cherryPickDeadline: "2026-12-04"
+    cherryPickDeadline: "2027-01-08"
+    release: 1.35.13
+    targetDate: "2027-01-12"
+  previousPatches:
+  - cherryPickDeadline: "2026-12-04"
     release: 1.35.12
     targetDate: "2026-12-08"
-  previousPatches:
   - cherryPickDeadline: "2026-11-20"
     release: 1.35.11
     targetDate: "2026-11-25"
@@ -99,9 +108,9 @@ schedules:
   release: "1.35"
   releaseDate: "2025-12-17"
 upcoming_releases:
-- cherryPickDeadline: "2026-12-04"
-  targetDate: "2026-12-08"
 - cherryPickDeadline: "2027-01-08"
   targetDate: "2027-01-12"
 - cherryPickDeadline: "2027-02-05"
   targetDate: "2027-02-09"
+- cherryPickDeadline: "2027-03-05"
+  targetDate: "2027-03-09"

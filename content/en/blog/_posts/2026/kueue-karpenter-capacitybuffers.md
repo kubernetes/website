@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kueue Now Works with Karpenter: Capacity-Aware Admission with CapacityBuffers"
-draft: true
+date: 2026-12-08T10:00:00-08:00
 slug: kueue-karpenter-capacitybuffers
 author: >
   [Jigisha Patil](https://github.com/jigisha620) (Amazon)
