@@ -467,6 +467,12 @@ The kubelet also sets an `oom_score_adj` value of `-997` for any containers in P
 `system-node-critical` {{<glossary_tooltip text="Priority" term_id="pod-priority">}}.
 {{</note>}}
 
+When a `Burstable` Pod specifies
+[Pod-level memory requests](/docs/concepts/configuration/manage-resources-containers/#pod-level-resource-specification)
+(`spec.resources.requests.memory`), `memoryRequestBytes` for each container includes both the
+container's memory request and an equal share of any unallocated Pod-level memory request
+(`max(podMemoryRequest - aggregateContainerMemoryRequests, 0) / containerCount`).
+
 If the kubelet can't reclaim memory before a node experiences OOM, the
 `oom_killer` calculates an `oom_score` based on the percentage of memory it's
 using on the node, and then adds the `oom_score_adj` to get an effective `oom_score`
@@ -559,6 +565,7 @@ to estimate or measure an optimal memory limit value for that container.
 ## {{% heading "whatsnext" %}}
 
 - Learn about [API-initiated Eviction](/docs/concepts/scheduling-eviction/api-eviction/)
+- Learn about [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/)
 - Learn about [Pod Priority and Preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 - Learn about [PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/)
 - Learn about [Quality of Service](/docs/tasks/configure-pod-container/quality-service-pod/) (QoS)

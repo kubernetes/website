@@ -60,6 +60,11 @@ extension points:
    nodes) where a considered PodGroup could be scheduled. This extension point
    is only applicable to PodGroup scheduling and requires Workload scheduling
    to be enabled.
+1. `placementFeasible`: These plugins evaluate whether a placement is feasible
+   for a PodGroup—whether it is already schedulable, may still become
+   schedulable as more Pods or child groups are evaluated, or is unschedulable
+   so evaluation can stop early. This extension point is only applicable to
+   PodGroup scheduling and requires Workload scheduling to be enabled.
 1. `placementScore`: These plugins score the placements proposed by
    `placementGenerate`, to pick the optimal placement for the considered
     PodGroup.
@@ -74,6 +79,10 @@ extension points:
    feasible nodes were found for the pod. If any `postFilter` plugin marks the
    Pod _schedulable_, the remaining plugins are not called. These plugins are not
    applicable for pods being scheduled as part of PodGroup scheduling.
+   When the `GenericWorkload` feature gate is enabled, `kube-scheduler` logs an
+   error at startup for each plugin enabled at `postFilter` that is not also
+   enabled at `podGroupPostFilter` (for example, because it does not implement
+   `PodGroupPostFilterPlugin`).
 1. `podGroupPostFilter`: These plugins are called in their configured order when no
    feasible placement is found for the pod group. If any `podGroupPostFilter` plugin marks
    the pod group as _schedulable_, the remaining plugins are not called. This extension point
@@ -190,13 +199,33 @@ extension points:
 - `DefaultBinder`: Provides the default binding mechanism.
   Extension points: `bind`.
 - `DefaultPreemption`: Provides the default preemption mechanism.
-  Extension points: `postFilter`, `podGroupPostFilter`.
-- `TopologyPlacement`: Provides the default placement generation mechanism for PodGroup's topology
+  Extension points: `postFilter`, `podGroupPostFilter`, `reserve`.
+  {{< note >}}
+  The `reserve` extension point is enabled when the `GenericWorkload` feature
+  gate is enabled. It tracks victims condemned during workload-aware preemption
+  to guide victim-aware node ranking.
+  {{< /note >}}
+- `DeferredPodScheduling`: Evaluates deferred
+  [in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize)
+  requests on their assigned node, enforces node-level resize preemption
+  policies (`spec.podPreemptionPolicy.disableResizePreemption`), and sets the
+  `SchedulerEvaluationCompleted` Pod condition once evaluation completes without
+  re-binding the Pod. Requires the
+  `InPlacePodVerticalScalingSchedulerPreemption` feature gate (enabled by
+  default). Disabling this plugin in a scheduling profile at `filter` or `bind`
+  opts that profile out of evaluating deferred Pod resizes and logs an
+  informational message at `kube-scheduler` startup.
+  Extension points: `preFilter`, `filter`, `bind`.
+- `TopologyPlacementGenerator`: Provides the default placement generation mechanism for PodGroup's topology
   constraints.
   Extension points: `placementGenerate`.
 - `PodGroupPodsCount`: Provides the placement scoring algorithm based on the number of pods that
   can be scheduled in the given placement.
   Extension points: `placementScore`.
+- `GangScheduling`: Implements
+  [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/).
+  Enabled when the `GenericWorkload` feature gate is enabled.
+  Extension points: `preEnqueue`, `placementFeasible`.
 
 You can also enable the following plugins, through the component config APIs,
 that are not enabled by default:

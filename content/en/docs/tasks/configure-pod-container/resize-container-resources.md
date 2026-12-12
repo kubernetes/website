@@ -8,8 +8,6 @@ min-kubernetes-server-version: 1.33
 
 <!-- overview -->
 
-{{< feature-state feature_gate_name="InPlacePodVerticalScaling" >}}
-
 This page explains how to change the CPU and memory resource requests and limits
 assigned to a container *without recreating the Pod*.
 
@@ -47,14 +45,12 @@ and actual requests from the status when making scheduling decisions.
 
 {{< include "task-tutorial-prereqs.md" >}} {{< version-check >}}
 
-The `InPlacePodVerticalScaling` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-must be enabled
-for your control plane and for all nodes in your cluster.
+In-place pod resize is generally available and enabled by default; it requires no additional configuration.
 
 To enable automatic scheduler preemption for deferred resize requests, the
 `InPlacePodVerticalScalingSchedulerPreemption`
 [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-must also be enabled for your control plane.
+must also be enabled for your control plane and nodes.
 
 To dynamically resize memory-backed (`medium: Memory`) `emptyDir` volumes, the `InPlacePodVerticalScalingMemoryBackedVolumes` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) must also be enabled for your control plane and nodes, and the underlying nodes must be running cgroup v2.
 
@@ -62,7 +58,7 @@ The `kubectl` client version must be at least v1.32 to use the `--subresource=re
 
 ## Pod resize status
 
-The Kubelet updates the Pod's status conditions to indicate the state of a resize request:
+The kubelet and `kube-scheduler` update the Pod's status conditions to indicate the state of a resize request:
 
 * `type: PodResizePending`: The Kubelet cannot immediately grant the request.
   The `message` field provides an explanation of why.
@@ -75,6 +71,14 @@ The Kubelet updates the Pod's status conditions to indicate the state of a resiz
   but the changes are still being applied.
   This is usually brief but might take longer depending on the resource type and runtime behavior.
   Any errors during actuation are reported in the `message` field (along with `reason: Error`).
+* `type: SchedulerEvaluationCompleted` (`reason: DeferredPodResize`): When the
+  `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
+  `kube-scheduler` sets this condition to `True` once it has completed feasibility
+  evaluation (and any required preemption) for a `Deferred` resize. Rather than
+  transitioning to `False`, this condition is removed by the kubelet once it
+  accepts the resize (setting `PodResizeInProgress`), the resize is reverted, or
+  the kubelet re-evaluates the resize and finds that node resources are still
+  insufficient.
 
 ### How deferred resizes are retried and preempted
 
@@ -85,10 +89,19 @@ for example when another pod is removed or scaled down.
 {{< feature-state feature_gate_name="InPlacePodVerticalScalingSchedulerPreemption" >}}
 
 When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
-`kube-scheduler` watches for pods with `Deferred` resize status.
+`kube-scheduler` watches for pods with `Deferred` resize status (that do not yet
+have `SchedulerEvaluationCompleted` set).
 If a node lacks sufficient capacity to fulfill a higher-priority Pod's resize
 request, the scheduler can preempt (evict) lower-priority pods on that node
-to free up the required CPU or memory capacity.
+to free up the required CPU or memory capacity, emitting `FailedScheduling`
+warning events while preemption is in progress or if preemption is disabled on
+the node or cannot free sufficient resources. Once preempted victims finish
+terminating and the resize fits, `kube-scheduler` sets
+`SchedulerEvaluationCompleted` (`reason: DeferredPodResize`); the kubelet can
+accept the resize as soon as node capacity is available without waiting for this
+condition, and if another workload consumes the freed space before acceptance,
+the kubelet clears `SchedulerEvaluationCompleted` so `kube-scheduler` re-evaluates
+the Pod.
 For more details, see
 [Preemption for in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
 {{< /note >}}
@@ -97,7 +110,8 @@ If there are multiple deferred
 resizes, they are retried according to the following priority:
 
 * Pods with a higher Priority (based on PriorityClass) will have their resize request retried first.
-* If two pods have the same Priority, resize of guaranteed pods will be retried before the resize of burstable pods.
+* When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled, if two pods have the same Priority, pods with `preemptionPolicy: PreemptLowerPriority` (the default) will be retried before pods with `preemptionPolicy: PreemptNever`.
+* If two pods have the same Priority (and preemption policy, when applicable), resize of guaranteed pods will be retried before the resize of burstable pods.
 * If all else is the same, pods that have been in the Deferred state longer will be prioritized.
 
 A higher priority resize being marked as pending will not block the remaining pending resizes from being attempted;
@@ -145,28 +159,40 @@ Consider a container configured with `restartPolicy: NotRequired` for CPU and `r
 * If only memory resources are changed, the container is restarted.
 * If *both* CPU and memory resources are changed simultaneously, the container is restarted (due to the memory policy).
 
-## Resizing memory-backed emptyDir volumes
+## Resizing memory-backed emptyDir volumes {#resizing-memory-backed-emptydir-volumes}
 
 {{< feature-state feature_gate_name="InPlacePodVerticalScalingMemoryBackedVolumes" >}}
 
-When the `InPlacePodVerticalScalingMemoryBackedVolumes` feature gate is enabled, the Pod `/resize` subresource supports updating the `sizeLimit` of memory-backed (`medium: Memory`) `emptyDir` volumes on running Pods without restarting containers or recreating the Pod.
+When the `InPlacePodVerticalScalingMemoryBackedVolumes` feature gate is enabled, the Pod `/resize` subresource supports dynamically adding, modifying, or removing the `sizeLimit` of existing memory-backed (`medium: Memory`) `emptyDir` volumes on running Pods without restarting containers or recreating the Pod. Container `resizePolicy` settings do not apply to volume resizes; updating `sizeLimit` alone never restarts containers.
 
-When a volume's `sizeLimit` is updated via the `/resize` subresource, the Kubelet dynamically updates the underlying `tmpfs` mount without container disruption while safely preventing out-of-memory errors or false-positive eviction triggers.
-
-To resize a memory-backed `emptyDir` volume, update `spec.volumes[].emptyDir.sizeLimit` targeting the Pod's `resize` subresource:
+To set or update the `sizeLimit` of a memory-backed `emptyDir` volume, patch `spec.volumes[].emptyDir.sizeLimit` targeting the Pod's `resize` subresource:
 
 ```shell
 kubectl patch pod <pod-name> --subresource resize --patch \
   '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":"200Mi"}}]}}'
 ```
 
-You can monitor the resize progress using the Pod's status conditions (`PodResizePending` and `PodResizeInProgress`). Once completed, you can verify the actual volume capacity inside the running container (for example, using `kubectl exec` to run `df -h`).
+To remove an existing `sizeLimit` so the volume capacity falls back to the Pod's memory limit (or node allocatable memory if Pod limits are unset), set `sizeLimit` to `null`:
+
+```shell
+kubectl patch pod <pod-name> --subresource resize --patch \
+  '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":null}}]}}'
+```
+
+Key behaviors when resizing memory-backed `emptyDir` volumes:
+
+* **Effective capacity:** A memory-backed `emptyDir` volume is capped at the smallest of its `sizeLimit` (if set), the Pod's memory limit (if set), and the node's allocatable memory. If `sizeLimit` is unset or larger than the Pod's memory limit, the volume capacity adjusts automatically when you resize container or Pod memory limits. See [Considerations for memory backed `emptyDir` volumes](/docs/concepts/configuration/manage-resources-containers/#memory-backed-emptydir) for memory accounting details.
+* **Decreasing `sizeLimit`:** If you decrease `sizeLimit` below the amount of data currently stored in the volume, the existing mount and files remain intact without restarting containers. The kubelet keeps the resize in progress with `reason: Error` on the `PodResizeInProgress` condition, emits a `ResizeError` event, and continues to retry until volume usage drops below the requested limit or you specify a new `sizeLimit`.
+
+You can monitor resize progress using the Pod's `PodResizePending` and `PodResizeInProgress` conditions and Pod events, and verify the active volume capacity inside a running container (for example, `kubectl exec <pod-name> -- df -h /cache`).
 
 ## Limitations
 
 For Kubernetes {{< skew currentVersion >}}, resizing pod resources in-place has the following limitations:
 
 * **Resource Types:** Only CPU and memory resources can be resized.
+  If the `WorkloadControlledSwap` feature gate is enabled, you can also resize
+  [swap limits](/docs/concepts/cluster-administration/swap-memory-management/#resize-swap-limits).
 * **Memory Decrease:** If the memory resize restart policy is `NotRequired` (or unspecified), the kubelet will make a
 best-effort attempt to prevent oom-kills when decreasing memory limits, but doesn't provide any guarantees. 
 Before decreasing container memory limits, if memory usage exceeds the requested limit, the resize will be skipped
@@ -187,11 +213,20 @@ to a race condition where memory usage may spike right after the check is perfor
 * **Resource Removal:** Resource requests and limits cannot be entirely removed once set;
   they can only be changed to different values.
 * **Operating System:** Windows pods do not support in-place resize.
-* **Node Policies:** Pods managed by [static CPU or Memory manager policies](/docs/tasks/administer-cluster/cpu-management-policies/)
-  cannot be resized in-place.
+* **Static CPU manager policy:** By default, pods managed by the
+  [static CPU manager policy](/docs/tasks/administer-cluster/cpu-management-policies/)
+  cannot resize CPU in-place. When the `InPlacePodVerticalScalingExclusiveCPUs`
+  [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is enabled,
+  the kubelet can in-place resize the exclusive CPUs of Guaranteed pods. For details, see
+  [Resize CPU Resources of Pods with Exclusive CPUs](/docs/tasks/configure-pod-container/resize-exclusive-cpus/).
+* **Static memory manager policy:** Pods managed by the
+  [static memory manager policy](/docs/tasks/administer-cluster/memory-manager/)
+  cannot resize memory in-place.
 * **Swap:** Pods utilizing [swap memory](/docs/concepts/architecture/nodes/#swap-memory) cannot resize memory requests
   unless the `resizePolicy` for memory is `RestartContainer`.
-* **Memory-Backed Volume Resizing:** Resizing memory-backed (`medium: Memory`) `emptyDir` volumes in-place requires nodes running cgroup v2. On cgroup v1 nodes, in-place volume resize requests are rejected as infeasible. Disk-backed `emptyDir` volumes and persistent volumes cannot be resized via the Pod `/resize` subresource.
+  If the `WorkloadControlledSwap` feature gate is enabled, most of these resizes are allowed; see
+  [resize swap limits in place](/docs/concepts/cluster-administration/swap-memory-management/#resize-swap-limits).
+* **Memory-Backed Volume Resizing:** Resizing memory-backed (`medium: Memory`) `emptyDir` volumes in-place requires nodes running cgroup v2; on cgroup v1 nodes, volume resize requests are rejected with `PodResizePending` (`reason: Infeasible`). Only the `sizeLimit` of existing `medium: Memory` `emptyDir` volumes can be added, modified, or removed via `/resize`; adding, removing, renaming, or reordering volume entries in `spec.volumes`, resizing static Pods, and resizing disk-backed `emptyDir` or persistent volumes via `/resize` are not supported.
 
 These restrictions might be relaxed in future Kubernetes versions.
 
@@ -322,6 +357,7 @@ kubectl delete namespace qos-example
 
 ### For cluster administrators
 
+* [Resize CPU Resources of Pods with Exclusive CPUs](/docs/tasks/configure-pod-container/resize-exclusive-cpus/)
 * [Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)
 
 * [Configure Default CPU Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/)
