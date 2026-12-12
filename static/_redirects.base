@@ -34,8 +34,7 @@
 /zh/docs/     /zh-cn/docs/home/ 301!
 /zh-cn/docs/     /zh-cn/docs/home/ 301!
 
-# Russian docs portal cards whose landing pages are available in English.
-/ru/docs/tasks/     /docs/tasks/ 302
+# The Russian docs portal links to the English training page.
 /ru/training/       /training/ 302
 
 /blog/2018/03/kubernetes-1.10-stabilizing-storage-security-networking/     /blog/2018/03/26/kubernetes-1.10-stabilizing-storage-security-networking/     301!
