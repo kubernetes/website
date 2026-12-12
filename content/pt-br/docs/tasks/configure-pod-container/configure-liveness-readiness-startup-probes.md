@@ -35,7 +35,7 @@ operacionalidade a cada 5 segundos. O campo `initialDelaySeconds` informa ao kub
 deve aguardar 5 segundos antes de executar a primeira verificação. Para executar uma verificação, o
 kubelet executa o comando `cat /tmp/healthy` no contêiner alvo. Se o
 comando for bem-sucedido, ele retorna 0, e o kubelet considera o contêiner vivo e
-saudável. Se o comando retornar um valor diferente de zero, o kubelet encerra o contêiner
+íntegro. Se o comando retornar um valor diferente de zero, o kubelet encerra o contêiner
 e o reinicia.
 
 Quando o contêiner inicia, ele executa este comando:
@@ -121,7 +121,7 @@ deve aguardar 3 segundos antes de executar a primeira verificação. Para execut
 kubelet envia uma requisição HTTP GET para o servidor que está em execução no contêiner
 e escutando na porta 8080. Se o handler do caminho `/healthz` do servidor
 retornar um código de sucesso, o kubelet considera o contêiner vivo e
-saudável. Se o handler retornar um código de falha, o kubelet encerra o contêiner
+íntegro. Se o handler retornar um código de falha, o kubelet encerra o contêiner
 e o reinicia.
 
 Qualquer código maior ou igual a 200 e menor que 400 indica sucesso. Qualquer
@@ -146,9 +146,9 @@ http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 })
 ```
 
-O kubelet começa a executar as verificações de saúde 3 segundos após o contêiner iniciar.
-Portanto, as primeiras verificações de saúde serão bem-sucedidas. Mas, após 10 segundos, as
-verificações de saúde vão falhar, e o kubelet vai encerrar e reiniciar o contêiner.
+O kubelet começa a executar as verificações de integridade 3 segundos após o contêiner iniciar.
+Portanto, as primeiras verificações de integridade serão bem-sucedidas. Mas, após 10 segundos, as
+verificações de integridade vão falhar, e o kubelet vai encerrar e reiniciar o contêiner.
 
 Para testar a verificação de operacionalidade HTTP, crie um Pod:
 
@@ -171,7 +171,7 @@ afetam a verificação de operacionalidade HTTP.
 {{< feature-state feature_gate_name="H2CContainerProbe" >}}
 
 Por padrão, o `kubelet` envia requisições HTTP/1.1 ao executar uma verificação HTTP.
-Se a sua aplicação expõe endpoints de saúde apenas via HTTP/2 sem criptografia (h2c),
+Se a sua aplicação expõe endpoints de integridade apenas via HTTP/2 sem criptografia (h2c),
 você pode adicionar o campo `protocol` ao campo `httpGet` na especificação da verificação e
 definir o valor `HTTP2`. Isso exige que o [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
 `H2CContainerProbe` esteja habilitado tanto no `kube-apiserver` quanto no `kubelet`.
@@ -192,7 +192,7 @@ de Pods novos ou atualizados.
 
 Um terceiro tipo de verificação de operacionalidade usa um socket TCP. Com essa configuração, o
 kubelet tentará abrir um socket para o seu contêiner na porta especificada.
-Se conseguir estabelecer uma conexão, o contêiner é considerado saudável; se não
+Se conseguir estabelecer uma conexão, o contêiner é considerado íntegro; se não
 conseguir, isso é considerado uma falha.
 
 {{% code_sample file="pods/probe/tcp-liveness-readiness.yaml" %}}
@@ -252,19 +252,19 @@ kubectl describe pod etcd-with-grpc
 
 Ao usar uma verificação gRPC, há alguns detalhes técnicos que você precisa conhecer:
 
-- As verificações são executadas contra o endereço IP ou o hostname do Pod.
+- As verificações são executadas no endereço IP ou o hostname do Pod.
   Certifique-se de configurar o seu endpoint gRPC para escutar no endereço IP do Pod.
 - Por padrão, as verificações se conectam sem criptografia. Veja
   [Use TLS com verificações gRPC](#grpc-probe-tls) para saber como habilitar o TLS.
 - Não há códigos de erro para as verificações embutidas. Todos os erros são considerados falhas da verificação.
 - Se o feature gate `ExecProbeTimeout` estiver definido como `false`, o grpc-health-probe **não**
-  respeita a configuração `timeoutSeconds` (cujo padrão é 1s), enquanto a verificação embutida falharia por timeout.
+  respeita a configuração `timeoutSeconds` (cujo padrão é 1s), enquanto a verificação embutida falharia ao atingir o tempo limite.
 
 ### Use TLS com verificações gRPC {#grpc-probe-tls}
 
 {{< feature-state feature_gate_name="GRPCContainerProbeTLS" >}}
 
-Por padrão, o `kubelet` se conecta aos endpoints de saúde gRPC sem criptografia. Se
+Por padrão, o `kubelet` se conecta aos endpoints de integridade gRPC sem criptografia. Se
 a sua aplicação expõe gRPC apenas via TLS, você pode adicionar o campo `mode` ao
 campo `grpc` na especificação da verificação e definir o valor `TLS`. Isso
 exige que o [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
@@ -300,7 +300,7 @@ livenessProbe:
 ## Proteja contêineres de inicialização lenta com verificações de inicialização {#define-startup-probes}
 
 Às vezes, você precisa lidar com aplicações que exigem um tempo adicional de
-inicialização na primeira vez que sobem. Nesses casos, pode ser complicado configurar
+inicialização na primeira execução. Nesses casos, pode ser complicado configurar
 os parâmetros da verificação de operacionalidade sem comprometer a resposta rápida a deadlocks
 que motivou o uso dessa verificação. A solução é configurar uma verificação de inicialização com o
 mesmo comando, verificação HTTP ou TCP, com um `failureThreshold * periodSeconds` longo
