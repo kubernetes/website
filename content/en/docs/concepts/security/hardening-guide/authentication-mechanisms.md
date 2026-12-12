@@ -78,8 +78,9 @@ nodes to clusters and are not recommended for user authentication due to several
 
 [Service account secrets](/docs/reference/access-authn-authz/service-accounts-admin/#manual-secret-management-for-serviceaccounts)
 are available as an option to allow workloads running in the cluster to authenticate to the
-API server. In Kubernetes < 1.23, these were the default option, however, they are being replaced
-with TokenRequest API tokens. While these secrets could be used for user authentication, they are
+API server. Older Kubernetes versions mounted these secrets into Pods by default. Current versions
+use short-lived TokenRequest API tokens instead, and no longer create service account token secrets
+automatically. While these secrets could be used for user authentication, they are
 generally unsuitable for a number of reasons:
 
 - They cannot be set with an expiry and will remain valid until the associated service account is deleted.
