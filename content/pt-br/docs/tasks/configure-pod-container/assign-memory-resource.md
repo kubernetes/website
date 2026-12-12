@@ -6,7 +6,7 @@ weight: 10
 
 <!-- overview -->
 
-Esta página mostra como atribuir uma *requisição* de memória e um *limite* de memória a um
+Esta página mostra como atribuir uma requisição de memória e um limite de memória a um
 contêiner. Um contêiner tem garantida a quantidade de memória que requisita,
 mas não tem permissão para usar mais memória do que o seu limite.
 
