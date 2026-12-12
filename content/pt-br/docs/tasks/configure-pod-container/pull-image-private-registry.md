@@ -225,7 +225,7 @@ Além disso, caso o Pod não consiga iniciar e fique com o status `ImagePullBack
 kubectl describe pod private-reg
 ```
 
-Se você encontrar um evento com o motivo `FailedToRetrieveImagePullSecret`,
+Se, em seguida, você encontrar um evento com o motivo `FailedToRetrieveImagePullSecret`,
 o Kubernetes não consegue encontrar um Secret com o nome informado (`regcred`, neste exemplo).
 
 Verifique se o Secret que você especificou existe e se o nome dele está escrito corretamente.
