@@ -107,7 +107,7 @@ ResourceQuota.
 
 - `examplegpu.deviceclass.resource.k8s.io/devices: 4`
 
-Коли увімкнено [виділення розширених ресурсів за допомогою DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource), той самий клас пристроїв із назвою `examplegpu` можна запитувати через розширений ресурс або явно, коли в полі ExtendedResourceName класу пристроїв задано, скажімо, `example.com/gpu`, тоді ви можете визначити квоту так:
+Коли увімкнено [виділення розширених ресурсів за допомогою DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource), той самий клас пристроїв із назвою `examplegpu` можна запитувати через розширений ресурс або явно, коли в полі ExtendedResourceName класу пристроїв задано, скажімо, `example.com/gpu`, тоді ви можете визначити квоту так:
 
 - `requests.example.com/gpu: 4`
 

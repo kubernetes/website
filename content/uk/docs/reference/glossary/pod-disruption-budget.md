@@ -1,7 +1,7 @@
 ---
 title: Бюджет порушень Podʼів
 id: pod-disruption-budget
-full-link: /docs/concepts/workloads/pods/disruptions/
+full_link: /docs/concepts/workloads/pods/disruptions/
 short_description: >
  Обʼєкт, який обмежує кількість Podʼів реплікованого застосунку, що можуть бути одночасно вимкнені через добровільне порушення.
 
