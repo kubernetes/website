@@ -1,85 +1,71 @@
 ---
-no_issue: true
-title: Setup
+reviewers:
+- brendandburns
+- erictune
+- mikedanese
+title: Primeros pasos
 main_menu: true
-weight: 30
+weight: 20
 content_type: concept
+no_list: true
+card:
+  name: setup
+  weight: 20
+  anchors:
+  - anchor: "#entorno-de-aprendizaje"
+    title: Entorno de aprendizaje
+  - anchor: "#entorno-de-produccion"
+    title: Entorno de producción
 ---
 
 <!-- overview -->
 
-En esta sección encontrarás toda la información necesaria para poder identificar
-**la solución que mejor se adapta a tus necesidades**.
+En esta sección se describen las distintas formas de instalar y ejecutar Kubernetes.
+Para elegir el tipo de instalación, ten en cuenta la facilidad de mantenimiento, la seguridad,
+el control, los recursos disponibles y los conocimientos necesarios para operar y gestionar un clúster.
 
-Decidir dónde ejecutar Kubernetes depende principalmente de los recursos que
-tengas disponibles, de las características del clúster y de cuánta flexibilidad
-necesites.
+Puedes [descargar Kubernetes](/releases/download/) para desplegar un clúster
+en tu máquina local, en la nube o en tu propio centro de datos.
 
-Puedes ejecutar Kubernetes casi en cualquier lugar, desde su ordenador portátil
-a máquinas virtuales en la nube o en un rack de servidores físicos on-premises.
+Varios [componentes de Kubernetes](/docs/concepts/overview/components/), como {{< glossary_tooltip text="kube-apiserver" term_id="kube-apiserver" >}} o {{< glossary_tooltip text="kube-proxy" term_id="kube-proxy" >}}, también se pueden
+desplegar como [imágenes de contenedor](/releases/download/#container-images) dentro del clúster.
 
-Puedes configurar un clúster totalmente gestionado ejecutando un solo comando,
-desplegar una solución parcialmente automatizada que te ofrezca un poco más de
-control o directamente crear tu propio clúster de forma completamente manual
-personalizando y controlando cada componente.
+Se **recomienda** ejecutar los componentes de Kubernetes como imágenes de contenedor siempre
+que sea posible, y dejar que Kubernetes gestione esos componentes.
+Esto no se aplica a los componentes que ejecutan contenedores, como el kubelet.
 
-
+Si prefieres no administrar el clúster tú mismo, puedes optar por un servicio gestionado, por ejemplo una de las
+[plataformas certificadas](/docs/setup/production-environment/turnkey-solutions/).
+También existen otras soluciones, estándar o personalizadas, para todo tipo de entornos en la nube
+y en servidores físicos (bare metal).
 
 <!-- body -->
 
-## Soluciones para la máquina en local
+## Entorno de aprendizaje
 
-Una solución para la máquina en local es la forma más sencilla de empezar a
-utilizar Kubernetes. Puedes crear y probar clústeres de Kubernetes sin tener
-que preocuparte por consumir recursos en el cloud ni disponer de conectividad.
+Si estás aprendiendo Kubernetes, puedes crear un clúster en tu máquina local con las herramientas
+respaldadas por la comunidad de Kubernetes o con otras del ecosistema.
+Consulta [Entorno de aprendizaje](/docs/setup/learning-environment/).
 
-Deberías elegir una solución de este tipo si buscas:
+## Entorno de producción {#entorno-de-produccion}
 
-* Probar o empezar a aprender sobre Kubernetes.
-* Desarrollar y testear clústeres localmente.
+Al elegir una solución para un
+[entorno de producción](/docs/setup/production-environment/), decide qué partes de la
+operación del clúster (o qué _abstracciones_) quieres gestionar tú y cuáles
+prefieres delegar en un proveedor.
 
-## Soluciones gestionadas
+Si vas a administrar el clúster tú mismo, la herramienta con soporte oficial
+para desplegar Kubernetes es [kubeadm](/docs/setup/production-environment/tools/kubeadm/).
 
-Una solución gestionada es la forma más conveniente de crear y gestionar un
-clúster de Kubernetes. El proveedor gestiona y opera los clústeres completamente
-por lo que tú no has de preocuparte de nada.
+## {{% heading "whatsnext" %}}
 
-Deberías elegir una solución de este tipo si:
+- [Descarga Kubernetes](/releases/download/)
+- Descarga e [instala las herramientas](/docs/tasks/tools/), incluido `kubectl`
+- Elige un [motor de ejecución de contenedores](/docs/setup/production-environment/container-runtimes/) para tu nuevo clúster
+- Consulta las [mejores prácticas](/docs/setup/best-practices/) para configurar un clúster
 
-* Quieres una solución totalmente gestionada.
-* Quieres centrarte en desarrollar tus aplicaciones o servicios.
-* No tienes un equipo dedicado de operaciones pero quieres alta disponibilidad.
-* No tienes recursos para alojar y monitorizar sus clústeres.
+Kubernetes está diseñado para que su {{< glossary_tooltip term_id="control-plane" text="plano de control" >}}
+se ejecute en Linux. En el clúster, tus aplicaciones pueden ejecutarse en Linux o en otros sistemas operativos,
+como Windows.
 
-## Soluciones sobre IaaS en la nube
-
-Un solución sobre IaaS en la nube permite crear clústeres Kubernetes con solo
-unos pocos comandos, se encuentran en desarrollo activo, tienen el apoyo de la
-comunidad y algunas de ellas forman parte del proyecto Kubernetes.
-Se pueden desplegar en la infraestructura como servicio (IaaS) proporcionada por
-los proveedores en la nube y ofrecen más flexibilidad que las soluciones
-gestionadas, pero requieren más conocimientos para ponerlos en marcha y más
-esfuerzo para operarlos.
-
-Deberías elegir una solución de este tipo si:
-
-* Necesitas más control que el permitido en las soluciones gestionadas.
-* Quieres responsabilizarte de la operativa de los clústeres.
-
-## Soluciones sobre virtualización On-Premises
-
-Una solución sobre virtualización sobre on-premises permite crear clústeres y
-operarlos de forma segura en tú nube privada con solo unos pocos comandos.
-
-Deberías elegir una solución de este tipo si:
-
-* Quieres desplegar clústeres en su nube privada dentro de tú red.
-* Tienes un equipo de operaciones para desplegar y operar el clúster.
-* Tienes los recursos necesarios para ejecutar y monitorizar el clúster.
-
-## Soluciones personalizadas
-
-Una solución personalizadas proporciona total libertad sobre los clústeres
-pero requiere más conocimiento y experiencia.
-
-
+- Aprende a [configurar clústeres con nodos Windows](/docs/concepts/windows/)
