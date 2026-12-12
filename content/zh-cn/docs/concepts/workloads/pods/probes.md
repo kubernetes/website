@@ -166,7 +166,7 @@ for more information about how the kubelet handles Pod deletion.
 当 Pod 被删除时，EndpointSlice 中对应的端点会更新其[状况](/zh-cn/docs/concepts/services-networking/endpoint-slices/#conditions)：
 端点的 `ready` 状况会被设为 false，从而负载均衡器不会将常规流量发送给该 Pod。
 关于 kubelet 如何处理 Pod 删除的更多信息，
-参阅 [Pod 终止](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)。
+参阅 [Pod 终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/)。
 {{< /note >}}
 
 <!--

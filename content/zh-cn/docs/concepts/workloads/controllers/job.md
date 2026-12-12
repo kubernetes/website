@@ -1630,7 +1630,7 @@ cluster to go offline due to this degradation.
 （是你直接创建的 Job，而不是通过其他工作负载 API（如 CronJob）间接创建的 Job）
 的默认删除策略是 `orphanDependents`，这会导致非托管 Job 创建的 Pod 在该 Job 被完全删除后被保留。
 即使{{< glossary_tooltip text="控制面" term_id="control-plane" >}}最终在 Pod 失效或完成后
-对已删除 Job 中的这些 Pod 执行[垃圾收集](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)操作，
+对已删除 Job 中的这些 Pod 执行[垃圾收集](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)操作，
 这些残留的 Pod 有时可能会导致集群性能下降，或者在最坏的情况下会导致集群因这种性能下降而离线。
 
 <!--
@@ -1820,7 +1820,7 @@ progress for later or undoing changes. Pods terminated this way will not count
 towards the Job's `completions` count.
 -->
 当你挂起一个 Job 时，所有正在运行且状态不是 `Completed` 的 Pod
-将被[终止](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)并附带
+将被[终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/)并附带
 SIGTERM 信号。Pod 的体面终止期限会被考虑，不过 Pod 自身也必须在此期限之内处理完信号。
 处理逻辑可能包括保存进度以便将来恢复，或者取消已经做出的变更等等。
 Pod 以这种形式终止时，不会被记入 Job 的 `completions` 计数。

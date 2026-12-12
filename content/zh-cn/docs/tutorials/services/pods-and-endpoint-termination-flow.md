@@ -57,7 +57,7 @@ Let's say you have a Deployment containing a single `nginx` replica
 -->
 ## 端点终止的示例流程   {#example-flow-with-endpoint-termination}
 
-以下是 [Pod 终止](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)文档中所述的流程示例。
+以下是 [Pod 终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/)文档中所述的流程示例。
 
 假设你有包含单个 nginx 副本（仅用于演示目的）的一个 Deployment 和一个 Service：
 

@@ -93,7 +93,7 @@ A more detailed description of the termination behavior can be found in
 [Termination of Pods](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination).
 -->
 有关终止行为的更详细描述，
-请参见[终止 Pod](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)。
+请参见[终止 Pod](/zh-cn/docs/concepts/workloads/pods/pod-termination/)。
 
 `StopSignal`
 
@@ -108,7 +108,7 @@ StopSignal 生命周期可用于定义停止信号，该信号将在容器停止
 如果设置了该字段，将会覆盖容器镜像中定义的 `STOPSIGNAL` 指令。
 
 关于自定义停止信号的终止行为的更为详细的描述，
-请参阅[停止信号](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-stop-signals)。
+请参阅[停止信号](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-termination-stop-signals)。
 
 <!--
 ### Hook handler implementations
