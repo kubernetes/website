@@ -197,6 +197,10 @@ CSR API를 통해 CSR에 대한 `create` 권한 및 `certificatesigningrequests/
 더 허용적인 정책으로 네임스페이스를 구성할 수 있게 된다.
 네트워크폴리시(NetworkPolicy)를 사용하는 클러스터에서는, 사용자가 레이블을 설정하여 관리자가 의도하지 않은
 서비스에 간접적으로 접근할 수 있게 될 수 있다.
+동적 리소스 할당(Dynamic Resource Allocation)을 사용하는 클러스터에서는,
+네임스페이스에 `resource.kubernetes.io/admin-access: "true"` 레이블을 설정하면
+해당 네임스페이스에서 리소스클레임(ResourceClaim)을 생성할 수 있는 모든 사용자가
+어느 네임스페이스에 있든 다른 클레임에 이미 할당된 장치에 대한 관리자 접근을 요청할 수 있다.
 
 ## 쿠버네티스 RBAC - 서비스 거부 위험 {#denial-of-service-risks}
 
