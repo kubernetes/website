@@ -22,6 +22,6 @@ not allowed to have any leading `0`s, and IPv4-mapped IPv6 values (e.g.
 security problems when different components interpret the same string as
 referring to different IP addresses (as in CVE-2021-29923).
 
-This tightening applies only to fields in build-in API kinds, and not to
+This tightening applies only to fields in built-in API kinds, and not to
 custom resource kinds, values in Kubernetes configuration files, or
 command-line arguments.
