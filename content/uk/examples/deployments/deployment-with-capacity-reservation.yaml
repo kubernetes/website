@@ -25,7 +25,7 @@ spec:
               labelSelector:
                 matchLabels:
                   app.kubernetes.io/name: capacity-placeholder
-              topologyKey: topology.kubernetes.io/hostname
+              topologyKey: kubernetes.io/hostname
       containers:
       - name: pause
         image: registry.k8s.io/pause:3.6
