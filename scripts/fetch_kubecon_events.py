@@ -18,6 +18,8 @@ from typing import Optional
 
 # Configuration
 CALENDAR_URL = "https://events.linuxfoundation.org/about/calendar/?_sf_s=kubecon"
+# Number of upcoming events shown on the homepage. All matched events are kept
+# in the data file so the homepage moves on to the next events once one ends.
 EVENT_LIMIT = 2
 OUTPUT_PATH = "data/events/kubecon.yaml"
 
@@ -33,8 +35,13 @@ REGIONS = {
     "China": "China",
 }
 
+_REGION_PATTERN = '|'.join(re.escape(r) for r in REGIONS)
+
+# Matches "KubeCon + CloudNativeCon <Region> [year]" and co-branded events such as
+# "Open Nexus <Region> Featuring: AGNTSummit + KubeCon + CloudNativeCon + ..."
 KUBECON_TITLE_MATCH_RE = re.compile(
-    r'^KubeCon \+ CloudNativeCon (' + '|'.join(re.escape(r) for r in REGIONS) + r')\s*\d*$'
+    r'^(?:KubeCon \+ CloudNativeCon (?P<region>' + _REGION_PATTERN + r')\s*\d*'
+    r'|Open Nexus (?P<nexus_region>' + _REGION_PATTERN + r') Featuring:.*\bKubeCon \+ CloudNativeCon\b.*)$'
 )
 
 def _is_valid_kubecon_title(title: str) -> bool:
@@ -48,7 +55,7 @@ def _is_valid_kubecon_title(title: str) -> bool:
 def _extract_region(title: str) -> str:
     """Extract region from event title."""
     m = KUBECON_TITLE_MATCH_RE.match(title)
-    return REGIONS[m.group(1)] if m else "Event"
+    return REGIONS[m.group('region') or m.group('nexus_region')] if m else "Event"
 
 
 def _extract_json_ld_event(soup: BeautifulSoup) -> Optional[dict]:
@@ -201,13 +208,16 @@ def fetch_kubecon_events(calendar_url: str = CALENDAR_URL) -> list[dict]:
     return events
 
 
-def generate_yaml_file(events: list[dict], output_path: str = OUTPUT_PATH, limit: int = EVENT_LIMIT) -> None:
-    """Generate Hugo data file."""
-    if limit and limit > 0:
-        events = events[:limit]
-        print(f"\nLimiting to first {limit} events")
+def generate_yaml_file(events: list[dict], output_path: str = OUTPUT_PATH, display_limit: int = EVENT_LIMIT) -> None:
+    """Generate Hugo data file.
+
+    The kubecon-events shortcode shows the first `display_limit` events that
+    have not ended at site build time.
+    """
+    events = sorted(events, key=lambda e: e['start_date'])
 
     data = {
+        'display_limit': display_limit,
         'events': events,
         'last_updated': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         'source': CALENDAR_URL
@@ -225,7 +235,7 @@ def generate_yaml_file(events: list[dict], output_path: str = OUTPUT_PATH, limit
         yaml.dump(data, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
 
     print(f"\nGenerated {output_path}")
-    print(f"  {len(events)} KubeCon events")
+    print(f"  {len(events)} KubeCon events (homepage shows the next {display_limit} that have not ended)")
 
 
 if __name__ == '__main__':
@@ -238,7 +248,7 @@ if __name__ == '__main__':
 
         if not events:
             print("\nNo matching KubeCon events found!")
-            print("  Looking for: 'KubeCon + CloudNativeCon <region>'")
+            print("  Looking for: 'KubeCon + CloudNativeCon <region>' or 'Open Nexus <region> Featuring: ... KubeCon + CloudNativeCon ...'")
             exit(1)
 
         print(f"\n{'=' * 60}")
@@ -251,7 +261,7 @@ if __name__ == '__main__':
         print("Success!")
         print("=" * 60)
         print("\nMatched events:")
-        for i, event in enumerate(events[:EVENT_LIMIT], 1):
+        for i, event in enumerate(events, 1):
             print(f"  {i}. {event['name']}")
             loc = event['location']
             loc_str = f"{loc.get('city', 'TBA')}, {loc.get('country', '')}" if loc.get('announced') else "TBA"

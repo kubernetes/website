@@ -101,7 +101,11 @@ Options:
 
 This script fetches upcoming KubeCon + CloudNativeCon events from the
 Linux Foundation events calendar and regenerates `data/events/kubecon.yaml`,
-which powers the events list on the site homepage.
+which powers the events list on the site homepage. All upcoming events are kept,
+including co-branded events such as "Open Nexus China Featuring: ... KubeCon +
+CloudNativeCon ...". The homepage shows the next `EVENT_LIMIT` (2) events that
+have not ended at site build time, so it moves on to the following events
+automatically once an event is over.
 
     $ python3 scripts/fetch_kubecon_events.py
 
