@@ -40,13 +40,13 @@ Node-pressure eviction is not the same as
 The kubelet does not respect your configured {{<glossary_tooltip term_id="pod-disruption-budget" text="PodDisruptionBudget">}}
 or the pod's
 `terminationGracePeriodSeconds`. If you use [soft eviction thresholds](#soft-eviction-thresholds),
-the kubelet respects your configured `eviction-max-pod-grace-period`. If you use
+the kubelet respects your configured `evictionMaxPodGracePeriod`. If you use
 [hard eviction thresholds](#hard-eviction-thresholds), the kubelet uses a `0s` grace period (immediate shutdown) for termination.
 -->
 kubelet 并不理会你配置的 {{<glossary_tooltip term_id="pod-disruption-budget" text="PodDisruptionBudget">}}
 或者是 Pod 的 `terminationGracePeriodSeconds`。
 如果你使用了[软驱逐条件](#soft-eviction-thresholds)，kubelet 会考虑你所配置的
-`eviction-max-pod-grace-period`。
+`evictionMaxPodGracePeriod`。
 如果你使用了[硬驱逐条件](#hard-eviction-thresholds)，kubelet 使用 `0s`
 宽限期（立即关闭）来终止 Pod。
 
@@ -64,15 +64,16 @@ kubelet 在终止最终用户 Pod 之前会尝试[回收节点级资源](#reclai
 
 <!--
 If the pods are managed by a {{< glossary_tooltip text="workload" term_id="workload" >}}
-resource (such as {{< glossary_tooltip text="StatefulSet" term_id="statefulset" >}}
+management object (such as {{< glossary_tooltip text="StatefulSet" term_id="statefulset" >}}
 or {{< glossary_tooltip text="Deployment" term_id="deployment" >}}) that
-replaces failed pods, the control plane or `kube-controller-manager` creates new
+replaces failed pods, the control plane (`kube-controller-manager`) creates new
 pods in place of the evicted pods.
 -->
-如果 Pod 是由替换失败 Pod 的{{< glossary_tooltip text="工作负载" term_id="workload" >}}资源
+如果 Pod 由某个{{< glossary_tooltip text="工作负载" term_id="workload" >}}管理对象
 （例如 {{< glossary_tooltip text="StatefulSet" term_id="statefulset" >}}
 或者 {{< glossary_tooltip text="Deployment" term_id="deployment" >}}）管理，
-则控制平面或 `kube-controller-manager` 会创建新的 Pod 来代替被驱逐的 Pod。
+且该对象会替换失败的 Pod，则控制平面（`kube-controller-manager`）会创建新的 Pod
+来代替被驱逐的 Pod。
 
 <!--
 ### Self healing for static pods
@@ -160,7 +161,7 @@ kubelet 使用以下驱逐信号：
 
 <!--
 In this table, the **Description** column shows how kubelet gets the value of the
-signal. Each signal supports either a percentage or a literal value. The Kubelet
+signal. Each signal supports either a percentage or a literal value. The kubelet
 calculates the percentage value relative to the total capacity associated with
 the signal.
 -->
@@ -179,7 +180,7 @@ root node. This [script](/examples/admin/resource/memory-available.sh) or
 [cgroupv2 script](/examples/admin/resource/memory-available-cgroupv2.sh)
 reproduces the same set of steps that the kubelet performs to calculate
 `memory.available`. The kubelet excludes inactive_file (the number of bytes of
-file-backed memory on inactive LRU list) from its calculation as it assumes that
+file-backed memory on the inactive LRU list) from its calculation, as it assumes that
 memory is reclaimable under pressure.
 -->
 #### 内存信号 {#memory-signals}
@@ -388,14 +389,10 @@ Eviction thresholds have the form `[eviction-signal][operator][quantity]`, where
 For example, if a node has 10GiB of total memory and you want trigger eviction if
 the available memory falls below 1GiB, you can define the eviction threshold as
 either `memory.available<10%` or `memory.available<1Gi` (you cannot use both).
-
-You can configure soft and hard eviction thresholds.
 -->
 例如，如果一个节点的总内存为 10GiB 并且你希望在可用内存低于 1GiB 时触发驱逐，
 则可以将驱逐条件定义为 `memory.available<10%` 或
 `memory.available<1Gi`（你不能同时使用二者）。
-
-你可以配置软和硬驱逐条件。
 
 <!--
 #### Soft eviction thresholds {#soft-eviction-thresholds}
@@ -424,22 +421,22 @@ graceful termination.
 如果你没有指定宽限期上限，kubelet 会立即杀死被驱逐的 Pod，不允许其体面终止。
 
 <!--
-You can use the following flags to configure soft eviction thresholds:
+You can use the following kubelet configuration file settings:
 
-- `eviction-soft`: A set of eviction thresholds like `memory.available<1.5Gi`
+- `evictionSoft`: A set of eviction thresholds like `memory.available<1.5Gi`
   that can trigger pod eviction if held over the specified grace period.
-- `eviction-soft-grace-period`: A set of eviction grace periods like `memory.available=1m30s`
+- `evictionSoftGracePeriod`: A set of eviction grace periods like `memory.available=1m30s`
   that define how long a soft eviction threshold must hold before triggering a Pod eviction.
-- `eviction-max-pod-grace-period`: The maximum allowed grace period (in seconds)
+- `evictionMaxPodGracePeriod`: The maximum allowed grace period (in seconds)
   to use when terminating pods in response to a soft eviction threshold being met.
 -->
-你可以使用以下标志来配置软驱逐条件：
+你可以在 kubelet 配置文件中使用以下字段来配置软驱逐条件：
 
-- `eviction-soft`：一组驱逐条件，如 `memory.available<1.5Gi`，
+- `evictionSoft`：一组驱逐条件，如 `memory.available<1.5Gi`，
   如果驱逐条件持续时长超过指定的宽限期，可以触发 Pod 驱逐。
-- `eviction-soft-grace-period`：一组驱逐宽限期，
+- `evictionSoftGracePeriod`：一组驱逐宽限期，
   如 `memory.available=1m30s`，定义软驱逐条件在触发 Pod 驱逐之前必须保持多长时间。
-- `eviction-max-pod-grace-period`：在满足软驱逐条件而终止 Pod
+- `evictionMaxPodGracePeriod`：在满足软驱逐条件而终止 Pod
   时使用的最大允许宽限期（以秒为单位）。
 
 <!--
@@ -449,7 +446,7 @@ A hard eviction threshold has no grace period. When a hard eviction threshold is
 met, the kubelet kills pods immediately without graceful termination to reclaim
 the starved resource.
 
-You can use the `eviction-hard` flag to configure a set of hard eviction
+You can use the `evictionHard` field to configure a set of hard eviction
 thresholds like `memory.available<1Gi`.
 -->
 #### 硬驱逐条件 {#hard-eviction-thresholds}
@@ -457,7 +454,7 @@ thresholds like `memory.available<1Gi`.
 硬驱逐条件没有宽限期。当达到硬驱逐条件时，
 kubelet 会立即杀死 Pod，而不会正常终止以回收紧缺的资源。
 
-你可以使用 `eviction-hard` 标志来配置一组硬驱逐条件，
+你可以使用 `evictionHard` 字段来配置一组硬驱逐条件，
 例如 `memory.available<1Gi`。
 
 <!--
@@ -504,9 +501,9 @@ eviction thresholds will be set as follows:
 - If `containerfs` and `imagefs` refer to the same underlying filesystem, then
   `containerfs` thresholds are set the same as `imagefs`.
 
-Setting custom overrides for thresholds related to `containersfs` is
-not supported, and a warning will be issued if an attempt to do so is made; any
-provided custom values will, as such, be ignored.
+Setting custom overrides for thresholds related to `containerfs` is not
+supported, and a warning will be issued if an attempt to do so is made; any
+provided custom values will be ignored.
 -->
 `containerfs.available` 和 `containerfs.inodesFree`（Linux 节点）默认驱逐阈值将被设置如下：
 
@@ -563,11 +560,11 @@ The control plane also [maps](/docs/concepts/scheduling-eviction/taint-and-toler
 these node conditions to taints.
 
 The kubelet updates the node conditions based on the configured
-`--node-status-update-frequency`, which defaults to `10s`.
+`nodeStatusUpdateFrequency`, which defaults to `10s`.
 -->
 控制平面还将这些节点状况[映射](/zh-cn/docs/concepts/scheduling-eviction/taint-and-toleration/#taint-nodes-by-condition)为其污点。
 
-kubelet 根据配置的 `--node-status-update-frequency` 更新节点状况，默认为 `10s`。
+kubelet 根据配置的 `nodeStatusUpdateFrequency` 更新节点状况，默认为 `10s`。
 
 <!--
 ### Node condition oscillation
@@ -717,7 +714,7 @@ QoS 分类不适用于临时存储（EphemeralStorage）请求，
 all the containers and they are equal. These pods will never be evicted because
 of another pod's resource consumption. If a system daemon (such as `kubelet`
 and `journald`) is consuming more resources than were reserved via
-`system-reserved` or `kube-reserved` allocations, and the node only has
+`systemReserved` or `kubeReserved` allocations, and the node only has
 `Guaranteed` or `Burstable` pods using less resources than requests left on it,
 then the kubelet must choose to evict one of these pods to preserve node stability
 and to limit the impact of resource starvation on other pods. In this case, it
@@ -726,7 +723,7 @@ will choose to evict pods of lowest Priority first.
 仅当 `Guaranteed` Pod 中所有容器都被指定了请求和限制并且二者相等时，才保证 Pod 不被驱逐。
 这些 Pod 永远不会因为另一个 Pod 的资源消耗而被驱逐。
 如果系统守护进程（例如 `kubelet` 和 `journald`）
-消耗的资源比通过 `system-reserved` 或 `kube-reserved` 分配保留的资源多，
+消耗的资源比通过 `systemReserved` 或 `kubeReserved` 分配保留的资源多，
 并且该节点只有 `Guaranteed` 或 `Burstable` Pod 使用的资源少于其上剩余的请求，
 那么 kubelet 必须选择驱逐这些 Pod 中的一个以保持节点稳定性并减少资源匮乏对其他 Pod 的影响。
 在这种情况下，它会选择首先驱逐最低优先级的 Pod。
@@ -759,7 +756,7 @@ kubelet 根据节点是否具有专用的 `imagefs` 文件系统或者 `containe
 #### Without `imagefs` or `containerfs` (`nodefs` and `imagefs` use the same filesystem) {#without-imagefs}
 
 - If `nodefs` triggers evictions, the kubelet sorts pods based on their
-  total disk usage (`local volumes + logs **and** a writable layer of all containers`).
+  total disk usage (`local volumes + logs and a writable layer of all containers`).
 
 #### With `imagefs` (`nodefs` and `imagefs` filesystems are separate) {#with-imagefs}
 
@@ -824,15 +821,14 @@ and triggering multiple evictions.
 这可能导致 kubelet 反复达到配置的驱逐条件并触发多次驱逐。
 
 <!--
-You can use the `--eviction-minimum-reclaim` flag or a [kubelet config file](/docs/tasks/administer-cluster/kubelet-config-file/)
-to configure a minimum reclaim amount for each resource. When the kubelet notices
+You can use the `evictionMinimumReclaim` field in a [kubelet config file](/docs/tasks/administer-cluster/kubelet-config-file/) to configure a minimum reclaim amount for each resource. When the kubelet notices
 that a resource is starved, it continues to reclaim that resource until it
 reclaims the quantity you specify.
 
 For example, the following configuration sets minimum reclaim amounts:
 -->
-你可以使用 `--eviction-minimum-reclaim` 标志或
-[kubelet 配置文件](/zh-cn/docs/tasks/administer-cluster/kubelet-config-file/)为每个资源配置最小回收量。
+你可以在 [kubelet 配置文件](/zh-cn/docs/tasks/administer-cluster/kubelet-config-file/)中使用
+`evictionMinimumReclaim` 字段为每个资源配置最小回收量。
 当 kubelet 注意到某个资源耗尽时，它会继续回收该资源，直到回收到你所指定的数量为止。
 
 例如，以下配置设置最小回收量：
@@ -860,7 +856,7 @@ Similarly, the kubelet tries to reclaim the `imagefs` resource until the `imagef
 value reaches `102Gi`, representing 102 GiB of available container image storage. If the amount
 of storage that the kubelet could reclaim is less than 2GiB, the kubelet doesn't reclaim anything.
 
-The default `eviction-minimum-reclaim` is `0` for all resources.
+The default `evictionMinimumReclaim` is `0` for all resources.
 -->
 在这个例子中，如果 `nodefs.available` 信号满足驱逐条件，
 kubelet 会回收资源，直到信号达到 1GiB 的条件，
@@ -870,7 +866,7 @@ kubelet 会回收资源，直到信号达到 1GiB 的条件，
 即 102 GiB 的可用容器镜像存储。如果 kubelet 可以回收的存储量小于 2GiB，
 则 kubelet 不会回收任何内容。
 
-对于所有资源，默认的 `eviction-minimum-reclaim` 为 `0`。
+对于所有资源，默认的 `evictionMinimumReclaim` 为 `0`。
 
 <!--
 ## Node out of memory behavior
@@ -936,7 +932,7 @@ kubelet 可以根据其 `restartPolicy` 重新启动它。
 <!--
 ## Good practices {#node-pressure-eviction-good-practices}
 
-The following sections describe good practices for eviction configuration.
+The following sections describe good practice for eviction configuration.
 -->
 ## 良好实践 {#node-pressure-eviction-good-practices}
 
@@ -968,24 +964,28 @@ Consider the following scenario:
 * 操作员希望在节点内存利用率达到 95% 以上时驱逐 Pod，以减少系统 OOM 的概率。
 
 <!--
-For this to work, the kubelet is launched as follows:
+For this to work, the kubelet configuration file is populated as follows:
 -->
-为此，kubelet 启动设置如下：
+为此，kubelet 配置文件需要这样填写：
 
-```none
---eviction-hard=memory.available<500Mi
---system-reserved=memory=1.5Gi
+```yaml
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+evictionHard:
+  memory.available: "500Mi"
+systemReserved:
+  memory: "1.5Gi"
 ```
 
 <!--
-In this configuration, the `--system-reserved` flag reserves 1.5GiB of memory
+In this configuration, the `systemReserved` reserves 1.5GiB of memory
 for the system, which is `10% of the total memory + the eviction threshold amount`.
 
 The node can reach the eviction threshold if a pod is using more than its request,
 or if the system is using more than 1GiB of memory, which makes the `memory.available`
 signal fall below 500MiB and triggers the threshold.
 -->
-在此配置中，`--system-reserved` 标志为系统预留了 1GiB 的内存，
+在此配置中，`systemReserved` 为系统预留了 1.5GiB 的内存，
 即 `总内存的 10% + 驱逐条件量`。
 
 如果 Pod 使用的内存超过其请求值或者系统使用的内存超过 `1Gi`，
@@ -1032,19 +1032,19 @@ will still be invoked.
 但是 OOM killer 仍将被调用。
 
 <!--
-You can use the `--kernel-memcg-notification` flag to enable the `memcg`
+You can use the `kernelMemcgNotification` configuration field to enable the `memcg`
 notification API on the kubelet to get notified immediately when a threshold
 is crossed.
 
 If you are not trying to achieve extreme utilization, but a sensible measure of
-overcommit, a viable workaround for this issue is to use the `--kube-reserved`
-and `--system-reserved` flags to allocate memory for the system.
+overcommit, a viable workaround for this issue is to use the `kubeReserved`
+and `systemReserved` configuration fields to allocate memory for the system.
 -->
-你可以使用 `--kernel-memcg-notification`
-标志在 kubelet 上启用 `memcg` 通知 API，以便在超过条件时立即收到通知。
+你可以使用 `kernelMemcgNotification`
+配置字段在 kubelet 上启用 `memcg` 通知 API，以便在超过条件时立即收到通知。
 
 如果你不是追求极端利用率，而是要采取合理的过量使用措施，
-则解决此问题的可行方法是使用 `--kube-reserved` 和 `--system-reserved` 标志为系统分配内存。
+则解决此问题的可行方法是使用 `kubeReserved` 和 `systemReserved` 配置字段为系统分配内存。
 
 <!--
 ### active_file memory is not considered as available memory
