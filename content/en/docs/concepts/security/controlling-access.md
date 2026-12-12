@@ -12,7 +12,7 @@ This page provides an overview of controlling access to the Kubernetes API.
 
 <!-- body -->
 Users access the [Kubernetes API](/docs/concepts/overview/kubernetes-api/) using `kubectl`,
-client libraries, or by making REST requests.  Both human users and
+client libraries, or by making REST requests. Both human users and
 [Kubernetes service accounts](/docs/tasks/configure-pod-container/configure-service-account/) can be
 authorized for API access.
 When a request reaches the API, it goes through several stages, illustrated in the
@@ -24,13 +24,13 @@ following diagram:
 
 By default, the Kubernetes API server listens on port 6443 on the first non-localhost
 network interface, protected by TLS. In a typical production Kubernetes cluster, the
-API serves on port 443. The port can be changed with the `--secure-port`, and the
+API serves on port 443. You can change the port with the `--secure-port` flag and the
 listening IP address with the `--bind-address` flag.
 
 The API server presents a certificate. This certificate may be signed using
 a private certificate authority (CA), or based on a public key infrastructure linked
-to a generally recognized CA. The certificate and corresponding private key can be set
-by using the `--tls-cert-file` and `--tls-private-key-file` flags.
+to a generally recognized CA. You can set the certificate and corresponding private key
+using `--tls-cert-file` and `--tls-private-key-file` flags.
 
 If your cluster uses a private certificate authority, you need a copy of that CA
 certificate configured into your `~/.kube/config` on the client, so that you can
@@ -44,21 +44,21 @@ Once TLS is established, the HTTP request moves to the Authentication step.
 This is shown as step **1** in the diagram.
 The cluster creation script or cluster admin configures the API server to run
 one or more Authenticator modules.
-Authenticators are described in more detail in
+For more details, see
 [Authentication](/docs/reference/access-authn-authz/authentication/).
 
 The input to the authentication step is the entire HTTP request; however, it typically
 examines the headers and/or client certificate.
 
-Authentication modules include client certificates, password, and plain tokens,
-bootstrap tokens, and JSON Web Tokens (used for service accounts).
+Authentication modules include client certificates, plain tokens,
+bootstrap tokens, and JSON Web Tokens (used for ServiceAccounts).
 
-Multiple authentication modules can be specified, in which case each one is tried in sequence,
+You can specify multiple authentication modules, and Kubernetes tries each one in sequence
 until one of them succeeds.
 
-If the request cannot be authenticated, it is rejected with HTTP status code 401.
-Otherwise, the user is authenticated as a specific `username`, and the user name
-is available to subsequent steps to use in their decisions.  Some authenticators
+If Kubernetes cannot authenticate the request, it is rejected with HTTP status code 401.
+Otherwise, the user is authenticated as a specific `username`, and the `username`
+is available to subsequent steps to use in their decisions. Some authenticators
 also provide the group memberships of the user, while other authenticators
 do not.
 
@@ -69,13 +69,13 @@ users in its API.
 ## Authorization
 
 After the request is authenticated as coming from a specific user, the request must
-be authorized. This is shown as step **2** in the diagram.
+be authorized. This is shown as step **2** in the diagram.
 
 A request must include the username of the requester, the requested action, and
 the object affected by the action. The request is authorized if an existing policy
 declares that the user has permissions to complete the requested action.
 
-For example, if Bob has the policy below, then he can read pods only in the namespace `projectCaribou`:
+For example, if Bob has the policy below, then he can read Pods only in the namespace `projectCaribou`:
 
 ```json
 {
@@ -95,7 +95,7 @@ allowed to read objects in the `projectCaribou` namespace:
 
 ```json
 {
-  "apiVersion": "authorization.k8s.io/v1beta1",
+  "apiVersion": "authorization.k8s.io/v1",
   "kind": "SubjectAccessReview",
   "spec": {
     "resourceAttributes": {
@@ -117,12 +117,13 @@ with existing organization-wide or cloud-provider-wide access control systems.
 It is important to use REST formatting because these control systems might
 interact with other APIs besides the Kubernetes API.
 
-Kubernetes supports multiple authorization modules, such as ABAC mode, RBAC Mode,
+Kubernetes supports multiple authorization modules, such as ABAC mode, RBAC mode,
 and Webhook mode. When an administrator creates a cluster, they configure the
-authorization modules that should be used in the API server. If more than one
-authorization modules are configured, Kubernetes checks each module, and if
-any module authorizes the request, then the request can proceed. If all of
-the modules deny the request, then the request is denied (HTTP status code 403).
+authorization modules that the API server uses. If more than one
+authorization module is configured, Kubernetes checks each module in sequence.
+If any module allows or denies the request, Kubernetes stops checking and
+immediately applies that decision. If all modules return no opinion on the
+request, then the request is denied (HTTP status code 403).
 
 To learn more about Kubernetes authorization, including details about creating
 policies using the supported authorization modules, see [Authorization](/docs/reference/access-authn-authz/authorization/).
@@ -139,16 +140,10 @@ When multiple admission controllers are configured, they are called in order.
 
 This is shown as step **3** in the diagram.
 
-Unlike Authentication and Authorization modules, if any admission controller module
-rejects, then the request is immediately rejected.
-
-In addition to rejecting objects, admission controllers can also set complex defaults for
-fields.
-
-The available Admission Control modules are described in [Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/).
-
-Once a request passes all admission controllers, it is validated using the validation routines
-for the corresponding API object, and then written to the object store (shown as step **4**).
+Once a request passes admission control and object validation, Kubernetes writes
+the object to the object store. This is shown as step **4** in the diagram.
+For details on admission control phases (mutating, object schema validation, and validating), see
+[Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/#what-are-they).
 
 ## Auditing
 
@@ -176,8 +171,3 @@ Read more documentation on authentication, authorization and API access control:
 - Service accounts
   - [Developer guide](/docs/tasks/configure-pod-container/configure-service-account/)
   - [Administration](/docs/reference/access-authn-authz/service-accounts-admin/)
-
-You can learn about:
-- how Pods can use
-  [Secrets](/docs/concepts/configuration/secret/#service-accounts-automatically-create-and-attach-secrets-with-api-credentials)
-  to obtain API credentials.
