@@ -1,7 +1,7 @@
 ---
 title: Контейнер
 id: container
-full_link: /docs/concepts/overview/what-is-kubernetes/#why-containers
+full_link: /docs/concepts/containers/
 short_description: >
   Легковесный и переносимый исполняемый образ, содержащий программное обеспечение вместе со всеми его зависимостями.
 

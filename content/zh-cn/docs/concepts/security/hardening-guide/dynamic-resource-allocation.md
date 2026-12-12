@@ -182,8 +182,8 @@ To apply these patterns in a running cluster, see
 <!--
 - [Authorization](/docs/reference/access-authn-authz/authorization/)
 - [Set Up DRA in a Cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)
-- [Dynamic Resource Allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)
+- [Dynamic Resource Allocation](/docs/concepts/resource-management/dynamic-resource-allocation/)
 -->
 - [授权](/zh-cn/docs/reference/access-authn-authz/authorization/)
 - [在集群中设置 DRA](/zh-cn/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)
-- [动态资源分配](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)
+- [动态资源分配](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/)

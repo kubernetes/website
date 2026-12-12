@@ -34,7 +34,7 @@ maturity and the feature gate that enables it.
 <!--
 Devices represented in DRA don't necessarily have to be a single unit connected to a single machine,
 but can also be a logical device comprised of multiple devices connected to multiple machines.
-These devices might consume overlapping resources of the underlying phyical devices,
+These devices might consume overlapping resources of the underlying physical devices,
 meaning that when one logical device is allocated other devices will no longer be available.
 -->
 DRA 中表示的设备不一定必须是连接到单台机器的单个单元，也可以是由连接到多台机器的多个设备组成的逻辑设备。
@@ -374,9 +374,14 @@ to allow allocating that device to multiple independent ResourceClaims or to mul
 以允许将该设备分配给多个独立的 ResourceClaim 或一个 ResourceClaim 内的多个请求。
 
 <!--
-Users can set `capacity` field added in `spec.devices.requests` of `ResourceClaim` to specify the device resource requirements for each allocation.
+When requesting exactly one kind of device in a `ResourceClaim`, set
+`spec.devices.requests[].exactly.capacity` to specify the device resource
+requirements for each allocation. For a prioritized list of different alternatives, set `capacity` within
+the relevant `spec.devices.requests[].firstAvailable[]` entries.
 -->
-用户可以设置 `ResourceClaim` 的 `spec.devices.requests` 中新增的 `capacity` 字段，以指定每次分配的设备资源需求。
+在 `ResourceClaim` 中只请求一种设备时，可以设置 `spec.devices.requests[].exactly.capacity`
+来指定每次分配的设备资源需求。对于由不同备选项构成的优先级列表，
+可以在相应的 `spec.devices.requests[].firstAvailable[]` 条目中设置 `capacity`。
 
 <!--
 For the device that allows multiple allocations, the requested capacity is drawn from — or consumed from — its total capacity,
