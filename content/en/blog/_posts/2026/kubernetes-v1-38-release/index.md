@@ -486,6 +486,26 @@ reconciliation simply resumes with the existing caches.
 This work was done as part of [KEP #6361](https://www.kubernetes.dev/resources/keps/6361/) led by
 [SIG API Machinery](https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/).
 
+### Choose the key algorithm for kubelet certificates
+
+The kubelet configuration file has two new fields, `clientCertificateKeyAlgorithm` and
+`serverCertificateKeyAlgorithm`, that set the key algorithm for the kubelet's client and serving
+certificates. You can choose ECDSA P-256 or P-384, RSA, or the post-quantum ML-DSA algorithms. The
+default stays ECDSA P-256. The fields only take effect when `rotateCertificates` and
+`serverTLSBootstrap` are enabled, respectively.
+
+A [December 2026 NSA advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
+lists elliptic curves other than P-384 and P-521 among the cryptography to replace, so consider
+setting both fields to `ECDSA-P384`. ML-DSA needs the API server's `CertificateSigningRequestMLDSA`
+feature gate, which is on by default in v1.38, as well as TLS 1.3 and clients that support it.
+Before you switch, check that any external signer, CSR approver, or proxy in front of the API server
+accepts the new key type.
+
+This work was done as part of
+[kubernetes/kubernetes#142046](https://github.com/kubernetes/kubernetes/pull/142046), led by
+[SIG Node](https://www.kubernetes.dev/community/community-groups/sigs/node/) and
+[SIG Auth](https://www.kubernetes.dev/community/community-groups/sigs/auth/).
+
 ## Graduations, deprecations, and removals in v1.38
 
 ### Graduations to Stable
@@ -639,7 +659,7 @@ contributions to Kubernetes reached a maximum of 328 different companies and 276
 
 Source for this data:
 
-- [Companies contributing to Kubernetes](https://k8s.devstats.cncf.io/d/11/companies-contributing-in-repository-groups?orgId=1&from=1788114600000&to=1797359400000&var-period=m&var-repogroup_name=All&var-repo_name=kubernetes%2Fkubernetes)
+- [Companies contributing to Kubernetes](https://k8s.devstats.cncf.io/d/11/companies-contributing-in-repository-groups?orgId=1&from=1788114600000&to=1797359400000&var-period=m&var-repogroup_name=Kubernetes&var-repo_name=kubernetes%2Fkubernetes)
 - [Overall ecosystem contributions](https://k8s.devstats.cncf.io/d/11/companies-contributing-in-repository-groups?orgId=1&from=1788114600000&to=1797359400000&var-period=m&var-repogroup_name=All&var-repo_name=kubernetes%2Fkubernetes)
 
 By contribution we mean when someone makes a commit, code review, comment, creates an issue or PR,
@@ -677,6 +697,8 @@ Explore the upcoming Kubernetes Community Days (KCDs) taking place in the first 
 
 #### March 2027
 
+- [KCD Beijing](https://ocgroups.dev/cncf/group/kcd-beijing/event/emqx6ph): March 20, 2027, in
+  Beijing, China
 - [KCD Bangkok](https://sessionize.com/kcd-bangkok-2027/): March 25, 2027, in Bangkok, Thailand
 
 #### April 2027
