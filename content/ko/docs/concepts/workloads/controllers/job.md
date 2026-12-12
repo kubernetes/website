@@ -417,7 +417,7 @@ _작업 큐_ 잡은 `.spec.completions` 를 설정하지 않은 상태로 두고
 
 `backoffLimitPerIndex`를 정의하는 Job에 대한 매니페스트의 예는 다음과 같다.
 
-{{< code_sample file="/controllers/job-backoff-limit-per-index-example.yaml" >}}
+{{% code_sample file="/controllers/job-backoff-limit-per-index-example.yaml" %}}
 
 위 예에서 작업 컨트롤러는 각 인덱스에 대해 한 번의 재시작을 허용한다.
 실패한 인덱스의 총 개수가 5개를 초과하면
