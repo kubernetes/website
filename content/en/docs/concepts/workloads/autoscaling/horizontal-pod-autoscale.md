@@ -610,7 +610,7 @@ behavior:
 ## Support for HorizontalPodAutoscaler in kubectl
 
 HorizontalPodAutoscaler, like every API resource, is supported in a standard way by `kubectl`.
-You can create a new autoscaler using `kubectl create` command.
+You can create a new autoscaler from a manifest using `kubectl create -f <filename>`.
 You can list autoscalers by `kubectl get hpa` or get detailed description by `kubectl describe hpa`.
 Finally, you can delete an autoscaler using `kubectl delete hpa`.
 
