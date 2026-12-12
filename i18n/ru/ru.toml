@@ -135,7 +135,7 @@ other = "Последняя версия"
 other = "Предыдущие версии"
 
 [end_of_life]
-other = "Конец жизни:"
+other = "Окончание поддержки:"
 
 [envvars_heading]
 other = "Переменные окружения"
@@ -528,11 +528,29 @@ other = "January 2006"
 [release_cherry_pick_deadline]
 other = "Дедлайн для Cherry Pick"
 
+[release_details]
+other = "Подробнее о релизе"
+
 [release_end_of_life_date]
-other = "Дата конца жизни (EOL)"
+other = "Дата окончания поддержки"
+
+["release_eol_note_1.18"]
+other = "Версию 1.18.20 выпустили, чтобы устранить регрессию в 1.18.19."
+
+["release_eol_note_1.22"]
+other = "Версию 1.22.17 выпустили в декабре 2022 года, после окончания поддержки, чтобы перенести изменения реестра образов и исправить две критические проблемы."
+
+["release_eol_note_1.24"]
+other = "Версию 1.24.17 выпустили в августе 2023 года, после окончания поддержки, чтобы исправить CVE-2023-3676 и CVE-2023-3955."
+
+["release_eol_note_1.25"]
+other = "Версию 1.25.16 выпустили в ноябре 2023 года, после окончания поддержки, чтобы исправить [CVE-2023-5528](https://groups.google.com/g/kubernetes-announce/c/c3py6Fw0DTI/m/cScFSdk1BwAJ)."
+
+["release_eol_note_1.26"]
+other = "Версию 1.26.15 выпустили в марте 2024 года, после окончания поддержки. В ней обновили Go, чтобы [устранить несколько уязвимостей](https://groups.google.com/g/golang-dev/c/o1I1Vv8Rfgs/m/Wr8tD1RlAgAJ)."
 
 [release_full_details_initial_text]
-other = "Полная информация по релизу"
+other = "Для Kubernetes"
 
 [release_information_navbar]
 other = "Информация о релизе"
@@ -558,13 +576,13 @@ other = "**%s** переходит в режим поддержки (maintenance
 other = "Примечание"
 
 [release_schedule]
-other = "План патч-версий"
+other = "см. график патч-релизов"
 
 [release_target_date]
 other = "Планируемая дата"
 
 [release_changelog]
-other = "Changelog"
+other = "список изменений"
 
 [seealso_heading]
 other = "См. также"
