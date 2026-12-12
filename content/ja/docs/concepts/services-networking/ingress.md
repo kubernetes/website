@@ -479,4 +479,3 @@ Ingressリソースを直接含まずにサービスを公開する方法は複�
 ## {{% heading "whatsnext" %}}
 * [Ingress](/docs/reference/kubernetes-api/service-resources/ingress-v1/)APIについて学ぶ
 * [Ingressコントローラー](/ja/docs/concepts/services-networking/ingress-controllers/)について学ぶ
-* [MinikubeにNGINXコントローラーでIngressのセットアップを行う](/ja/docs/tasks/access-application-cluster/ingress-minikube/)
