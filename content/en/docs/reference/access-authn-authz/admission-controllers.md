@@ -810,12 +810,15 @@ This admission controller is disabled by default.
 
 **Type**: Mutating
 
-The PodTopologyLabels admission controller mutates the `pods/binding` subresources
-for all pods bound to a Node, adding topology labels matching those of the bound Node.
-This allows Node topology labels to be available as pod labels,
-which can be surfaced to running containers using the
+The PodTopologyLabels admission controller copies topology labels from the
+target Node when it processes a `pods/binding` request or the creation of a
+Pod with `spec.nodeName` already set. It copies the labels present on the
+Node at admission time. Later changes to the Node's labels affect subsequent
+Pod admissions only.
+
+Containers can read the copied Pod labels using the
 [Downward API](/docs/concepts/workloads/pods/downward-api/).
-The labels available as a result of this controller are the
+The labels copied by this admission controller are the
 [topology.kubernetes.io/region](/docs/reference/labels-annotations-taints/#topologykubernetesioregion) and
 [topology.kubernetes.io/zone](/docs/reference/labels-annotations-taints/#topologykubernetesiozone) labels.
 
