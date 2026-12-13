@@ -293,7 +293,7 @@ components individually with `kubectl`.
    {{% code_sample language="yaml" file="dra/driver-install/deviceclass.yaml" %}}
 
    ```shell
-   kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/deviceclass.yaml
+   kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/deviceclass.yaml
    ```
 
 <!--
@@ -312,7 +312,7 @@ components individually with `kubectl`.
       {{% code_sample language="yaml" file="dra/driver-install/serviceaccount.yaml" %}}
 
       ```shell
-      kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/serviceaccount.yaml
+      kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/serviceaccount.yaml
       ```
 
    <!--
@@ -323,7 +323,7 @@ components individually with `kubectl`.
       {{% code_sample language="yaml" file="dra/driver-install/clusterrole.yaml" %}}
 
       ```shell
-      kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/clusterrole.yaml
+      kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/clusterrole.yaml
       ```
 
    <!--
@@ -334,7 +334,7 @@ components individually with `kubectl`.
       {{% code_sample language="yaml" file="dra/driver-install/clusterrolebinding.yaml" %}}
 
       ```shell
-      kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/clusterrolebinding.yaml
+      kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/clusterrolebinding.yaml
       ```
 
 <!--
@@ -352,7 +352,7 @@ components individually with `kubectl`.
    {{% code_sample language="yaml" file="dra/driver-install/priorityclass.yaml" %}}
 
    ```shell
-   kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/priorityclass.yaml
+   kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/priorityclass.yaml
    ```
 
 <!--
@@ -367,7 +367,7 @@ components individually with `kubectl`.
    {{% code_sample language="yaml" file="dra/driver-install/daemonset.yaml" %}}
 
    ```shell
-   kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/daemonset.yaml
+   kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/daemonset.yaml
    ```
 
    <!--
@@ -496,7 +496,7 @@ the claim is set to `some-gpu`.
 {{% code_sample language="yaml" file="dra/driver-install/example/resourceclaim.yaml" %}}
 
 ```shell
-kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/example/resourceclaim.yaml
+kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/example/resourceclaim.yaml
 ```
 
 <!--
@@ -518,7 +518,7 @@ underlying container.
 {{% code_sample language="yaml" file="dra/driver-install/example/pod.yaml" %}}
 
 ```shell
-kubectl apply --server-side -f http://k8s.io/examples/dra/driver-install/example/pod.yaml
+kubectl apply --server-side -f https://k8s.io/examples/dra/driver-install/example/pod.yaml
 ```
 
 <!--
