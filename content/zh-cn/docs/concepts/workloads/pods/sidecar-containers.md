@@ -146,7 +146,7 @@ The sidecar containers are then shut down in the opposite order of their appeara
 This approach ensures that the sidecars remain operational, supporting other containers within the Pod,
 until their service is no longer required.
 -->
-在 Pod [终止](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#termination-with-sidecars)时，
+在 Pod [终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/#termination-with-sidecars)时，
 kubelet 会推迟终止边车容器，直到主应用容器已完全停止。边车容器随后将按照它们在 Pod 规约中出现的相反顺序被关闭。
 这种方法确保了在不再需要边车服务之前这些边车继续发挥作用，以支持 Pod 内的其他容器。
 
