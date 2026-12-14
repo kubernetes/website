@@ -115,13 +115,13 @@ If a `readinessProbe` is specified for this init container, its result will be u
 to determine the `ready` state of the Pod.
 
 Since these containers are defined as init containers, they benefit from the same
-ordering and sequential guarantees as other init containers, allowing them to mix
+ordering and sequential guarantees as regular init containers, allowing you to mix
 sidecar containers with regular init containers for complex Pod initialization flows.
 -->
 如果为此 Init 容器指定了 `readinessProbe`，其结果将用于确定 Pod 的 `ready` 状态。
 
-由于这些容器被定义为 Init 容器，所以它们享有与其他 Init 容器相同的顺序和按序执行保证，
-从而允许将边车容器与常规 Init 容器混合使用，支持复杂的 Pod 初始化流程。
+由于这些容器被定义为 Init 容器，所以它们享有与常规 Init 容器相同的顺序和按序执行保证，
+因此你可以将边车容器与常规 Init 容器混合使用，实现复杂的 Pod 初始化流程。
 
 <!--
 Compared to regular init containers, sidecars defined within `initContainers` continue to
@@ -140,7 +140,7 @@ kubelet 启动 `.spec.initContainers` 这一有序列表中的下一个 Init 容
 要么是其 `startupProbe` 成功而返回的结果。
 
 <!--
-Upon Pod [termination](/docs/concepts/workloads/pods/pod-lifecycle/#termination-with-sidecars),
+Upon Pod [termination](/docs/concepts/workloads/pods/pod-termination/#termination-with-sidecars),
 the kubelet postpones terminating sidecar containers until the main application container has fully stopped.
 The sidecar containers are then shut down in the opposite order of their appearance in the Pod specification.
 This approach ensures that the sidecars remain operational, supporting other containers within the Pod,
@@ -219,11 +219,11 @@ providing additional services.
 Sidecar containers run concurrently with the main application container. They are active
 throughout the lifecycle of the pod and can be started and stopped independently of the
 main container. Unlike [init containers](/docs/concepts/workloads/pods/init-containers/),
-sidecar containers support [probes](/docs/concepts/workloads/pods/pod-lifecycle/#types-of-probe) to control their lifecycle.
+sidecar containers support [probes](/docs/concepts/workloads/pods/probes/#types-of-probe) to control their lifecycle.
 -->
 边车容器与主应用容器同时运行。它们在整个 Pod 的生命周期中都处于活动状态，并且可以独立于主容器启动和停止。
 与 [Init 容器](/zh-cn/docs/concepts/workloads/pods/init-containers/)不同，
-边车容器支持[探针](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#types-of-probe)来控制其生命周期。
+边车容器支持[探针](/zh-cn/docs/concepts/workloads/pods/probes/#types-of-probe)来控制其生命周期。
 
 <!--
 Sidecar containers can interact directly with the main application containers, because
@@ -236,8 +236,6 @@ exchange messages with the app container in a Pod. Any data passing is one-way
 
 Changing the image of a sidecar container will not cause the Pod to restart, but will
 trigger a container restart.
-
-## Resource sharing within containers
 -->
 边车容器可以直接与主应用容器交互，因为与 Init 容器一样，
 它们总是与应用容器共享相同的网络，并且还可以选择共享卷（文件系统）。
@@ -247,63 +245,38 @@ Init 容器在主容器启动之前停止，因此 Init 容器无法与 Pod 中�
 
 变更边车容器的镜像不会导致 Pod 重启，但会触发容器重启。
 
-## 容器内的资源共享   {#resource-sharing-within-containers}
-
-{{< comment >}}
 <!--
-This section is also present in the [init containers](/docs/concepts/workloads/pods/init-containers/) page.
-If you're editing this section, change both places.
--->
-这部分内容也出现在 [Init 容器](/zh-cn/docs/concepts/workloads/pods/init-containers/)页面上。
-如果你正在编辑这部分内容，请同时修改两处。
-{{< /comment >}}
+## Resource requests and limits {#resource-sharing-within-containers}
 
-<!--
-Given the order of execution for init, sidecar and app containers, the following rules
-for resource usage apply:
+The scheduler places a Pod on a node based on how much of each resource the Pod
+requests as a whole, so the requests that you set on sidecar containers can affect
+whether and where the Pod can be scheduled.
 -->
-假如执行顺序为 Init 容器、边车容器和应用容器，则关于资源用量适用以下规则：
+## 资源请求和限制   {#resource-sharing-within-containers}
+
+调度器根据 Pod 整体请求的每种资源的数量来决定把 Pod 放置到哪个节点上，
+因此你在边车容器上设置的请求会影响到 Pod 能否被调度以及被调度到何处。
 
 <!--
-* The highest of any particular resource request or limit defined on all init
-  containers is the *effective init request/limit*. If any resource has no
-  resource limit specified this is considered as the highest limit.
-* The Pod's *effective request/limit* for a resource is the sum of
-[pod overhead](/docs/concepts/scheduling-eviction/pod-overhead/) and the higher of:
-  * the sum of all non-init containers(app and sidecar containers) request/limit for a
-  resource
-  * the effective init request/limit for a resource
-* Scheduling is done based on effective requests/limits, which means
-  init containers can reserve resources for initialization that are not used
-  during the life of the Pod.
-* The QoS (quality of service) tier of the Pod's *effective QoS tier* is the
-  QoS tier for all init, sidecar and app containers alike.
+Sidecar containers keep running alongside the app containers, so Kubernetes adds
+their requests to those of the app containers.
+When an init container starts, the sidecar containers listed before it in the
+`initContainers` field are already running, so Kubernetes counts their requests
+together with the request of that init container.
+As a result, the order of sidecar containers and init containers in the
+`initContainers` field can change the request of the Pod.
 -->
-* 所有 Init 容器上定义的任何特定资源的 limit 或 request 的最大值，作为
-  Pod **有效初始 request/limit**。
-  如果任何资源没有指定资源限制，则被视为最高限制。
-* Pod 对资源的 **有效 limit/request** 是如下两者中的较大者：
-  * 所有应用容器对某个资源的 limit/request 之和
-  * Init 容器中对某个资源的有效 limit/request
-* 系统基于有效的 limit/request 完成调度，这意味着 Init 容器能够为初始化过程预留资源，
-  而这些资源在 Pod 的生命周期中不再被使用。
-* Pod 的 **有效 QoS 级别**，对于 Init 容器和应用容器而言是相同的。
+边车容器会和应用容器一直同时运行，因此 Kubernetes 会把边车容器的请求累加到应用容器的请求上。
+某个 Init 容器启动时，`initContainers` 字段中排在它前面的边车容器已经在运行了，
+所以 Kubernetes 会把这些边车容器的请求和这个 Init 容器的请求加在一起计算。
+也就是说，边车容器和 Init 容器在 `initContainers` 字段中的先后顺序会影响 Pod 的请求量。
 
 <!--
-Quota and limits are applied based on the effective Pod request and
-limit.
+See [Effective Pod requests and limits](/docs/concepts/resource-management/effective-pod-requests-limits/)
+to learn how Kubernetes calculates the requests and limits of a Pod, with examples.
 -->
-配额和限制适用于 Pod 的有效请求和限制值。
-
-<!--
-### Sidecar containers and Linux cgroups {#cgroups}
-
-On Linux, resource allocations for Pod level control groups (cgroups) are based on the effective Pod
-request and limit, the same as the scheduler.
--->
-### 边车容器和 Linux Cgroup   {#cgroups}
-
-在 Linux 上，Pod Cgroup 的资源分配基于 Pod 级别的有效资源请求和限制，这一点与调度器相同。
+参阅[有效的 Pod 请求和限制](/zh-cn/docs/concepts/resource-management/effective-pod-requests-limits/)，
+了解 Kubernetes 如何计算 Pod 的请求和限制，其中附有示例。
 
 ## {{% heading "whatsnext" %}}
 
@@ -311,12 +284,12 @@ request and limit, the same as the scheduler.
 * Learn how to [Adopt Sidecar Containers](/docs/tutorials/configuration/pod-sidecar-containers/)
 * Read a blog post on [native sidecar containers](/blog/2023/08/25/native-sidecar-containers/).
 * Read about [creating a Pod that has an init container](/docs/tasks/configure-pod-container/configure-pod-initialization/#create-a-pod-that-has-an-init-container).
-* Learn about the [types of probes](/docs/concepts/workloads/pods/pod-lifecycle/#types-of-probe): liveness, readiness, startup probe.
+* Learn about the [types of probes](/docs/concepts/workloads/pods/probes/#types-of-probe): liveness, readiness, startup probe.
 * Learn about [pod overhead](/docs/concepts/scheduling-eviction/pod-overhead/).
 -->
 * 了解如何[采用边车容器](/zh-cn/docs/tutorials/configuration/pod-sidecar-containers/)。
 * 阅读关于[原生边车容器](/zh-cn/blog/2023/08/25/native-sidecar-containers/)的博文。
 * 阅读[如何创建具有 Init 容器的 Pod](/zh-cn/docs/tasks/configure-pod-container/configure-pod-initialization/#create-a-pod-that-has-an-init-container)。
-* 了解[探针类型](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#types-of-probe)：
+* 了解[探针类型](/zh-cn/docs/concepts/workloads/pods/probes/#types-of-probe)：
   存活态探针、就绪态探针、启动探针。
 * 了解 [Pod 开销](/zh-cn/docs/concepts/scheduling-eviction/pod-overhead/)。
