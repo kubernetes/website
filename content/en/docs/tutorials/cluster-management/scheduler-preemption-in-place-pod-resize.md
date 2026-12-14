@@ -71,15 +71,19 @@ NAME                 ALLOCATABLE_CPU
 kind-control-plane   8
 ```
 
-If your local machine exposes a different number of CPU cores, adjust the CPU
-requests in the manifest below so the two Pods together leave roughly 1 CPU of
-headroom.
+On a `kind` node, `kube-system` Pods already request roughly `1` CPU (`950m`).
+Setting the two demo Pods to `7` of `8` allocatable CPUs leaves about `1` CPU of
+raw node capacity, which is just enough headroom after system Pods to schedule
+both Pods while deferring a `+2` CPU resize. If your local machine exposes a
+different number of CPU cores, adjust the CPU requests in the manifest below so
+the two demo Pods leave roughly `1` CPU of raw allocatable capacity.
 
 ## 2. Deploy PriorityClasses and workloads
 
 Save the following manifest as `preemption-demo.yaml`. It creates
 `high-priority` and `low-priority` PriorityClasses and deploys two Pods
-consuming `7` of `8` allocatable CPUs, leaving `1` CPU free:
+requesting `7` of `8` allocatable CPUs (leaving roughly `1` CPU of raw node
+capacity for `kube-system` Pods, with no room for a `+2` CPU resize):
 
 ```yaml
 # preemption-demo.yaml
@@ -160,7 +164,7 @@ kubectl patch node kind-control-plane --patch \
 ```
 
 Now request an in-place CPU scale-up on `high-priority-pod` from `4` to `6` CPU
-(+2 CPU delta, exceeding the `1` CPU of free headroom):
+(+2 CPU delta, exceeding the remaining allocatable CPU headroom):
 
 ```shell
 kubectl patch pod high-priority-pod --subresource resize --patch \
@@ -218,11 +222,14 @@ the change. Verify the resize events and the newly allocated CPU on
 kubectl get events --field-selector involvedObject.name=high-priority-pod
 ```
 
+Output (initial scheduling and earlier events omitted for brevity):
+
 ```shell
-LAST SEEN   TYPE      REASON            OBJECT                  MESSAGE
-25s         Warning   ResizeDeferred    pod/high-priority-pod   Pod resize OutOfcpu: ...
-3s          Normal    ResizeStarted     pod/high-priority-pod   Pod resize started: ...
-3s          Normal    ResizeCompleted   pod/high-priority-pod   Pod resize completed: ...
+LAST SEEN   TYPE      REASON             OBJECT                  MESSAGE
+25s         Warning   ResizeDeferred     pod/high-priority-pod   Pod resize OutOfcpu: ...
+4s          Warning   FailedScheduling   pod/high-priority-pod   0/1 nodes are available: ... preempting 1 victims
+3s          Normal    ResizeStarted      pod/high-priority-pod   Pod resize started: ...
+3s          Normal    ResizeCompleted    pod/high-priority-pod   Pod resize completed: ...
 ```
 
 Confirm the updated CPU allocation without any container restarts:
@@ -239,10 +246,11 @@ Output:
 
 ## {{% heading "cleanup" %}}
 
-Remove the demo Pods and PriorityClasses:
+Remove the remaining demo Pod and PriorityClasses (using `--ignore-not-found`
+because `low-priority-pod` was already preempted in Step 4):
 
 ```shell
-kubectl delete -f preemption-demo.yaml
+kubectl delete -f preemption-demo.yaml --ignore-not-found
 ```
 
 If you created a temporary `kind` cluster for this tutorial, delete it as well:
