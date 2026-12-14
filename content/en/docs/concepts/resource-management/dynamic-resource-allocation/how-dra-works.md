@@ -127,11 +127,11 @@ must enable the `DRADeviceBindingConditions` and `DRAResourceClaimDeviceStatus` 
 gates for the scheduler to honor these fields.
 
 `bindingConditions`
-: A list of _condition types_ that must be set to True (in the `.status.conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
+: A list of _condition types_ that must be set to True (in the `.status.devices[].conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
 
 `bindingFailureConditions`
 : A list of condition types that, if set to True in
-  status.conditions field of the associated ResourceClaim, indicate a failure state.
+  the `status.devices[].conditions` field of the associated ResourceClaim, indicate a failure state.
   If any of these conditions are True, the scheduler will abort binding and reschedule the Pod.
 
 `bindsToNode`
@@ -142,7 +142,7 @@ gates for the scheduler to honor these fields.
   operations such as device attachment or preparation.
 
 All condition types listed in bindingConditions and bindingFailureConditions are evaluated
-from the `status.conditions` field of the ResourceClaim.
+from the `status.devices[].conditions` field of the ResourceClaim.
 External controllers are responsible for updating these conditions using standard Kubernetes
 condition semantics (`type`, `status`, `reason`, `message`, `lastTransitionTime`).
 
