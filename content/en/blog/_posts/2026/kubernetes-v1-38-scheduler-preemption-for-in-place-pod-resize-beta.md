@@ -6,7 +6,7 @@ draft: true
 author: "Natasha Sarkar (Google)"
 ---
 
-With Kubernetes v1.38, **scheduler preemption for in-place Pod resize** ([KEP-5836](https://www.kubernetes.dev/resources/keps/5836/)) has graduated to **Beta** and is now **enabled by default**.
+With Kubernetes v1.38, *scheduler preemption for in-place Pod resize* ([KEP-5836](https://www.kubernetes.dev/resources/keps/5836/)) has graduated to **Beta** and is now **enabled by default**.
 
 First introduced as an Alpha feature in the [Kubernetes v1.37 release](/blog/2026/09/10/kubernetes-v1-37-scheduler-preemption-for-in-place-pod-resize-alpha/), scheduler preemption for in-place Pod resize closes an operational gap left after core [In-Place Pod Resize](/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/) graduated to Stable in v1.35. Previously, when a running Pod requested a CPU or memory scale-up that exceeded the remaining allocatable headroom on its node, the Kubelet had to mark the Pod with the `PodResizePending` condition (`reason: Deferred`) and wait indefinitely for capacity to free up naturally.
 
@@ -28,14 +28,14 @@ Because the feature gate is enabled by default in Kubernetes v1.38, you no longe
 
 ### 1. Create a v1.38 `kind` cluster
 
-Create a single-node `kind` cluster using a Kubernetes v1.38 node image:
+Create a single-node [`kind`](https://kind.sigs.k8s.io/) cluster using a Kubernetes v1.38 node image:
 
 ```shell
 kind create cluster --image kindest/node:v1.38.0
 ```
 
 {{< note >}}
-Make sure the node image corresponds to Kubernetes **v1.38** or later (such as `kindest/node:v1.38.0`), where `InPlacePodVerticalScalingSchedulerPreemption` is enabled by default.
+Make sure the node image corresponds to Kubernetes **v1.38** or later (such as `kindest/node:v1.38.0`), which runs both the control plane and Kubelet at v1.38 where `InPlacePodVerticalScalingSchedulerPreemption` is enabled by default. (If you are using another cluster setup, both the control plane and worker nodes should be on v1.38 or later.)
 {{< /note >}}
 
 Verify the node's allocatable CPU:
@@ -55,7 +55,7 @@ kind-control-plane   8
 
 ### 2. Deploy PriorityClasses and workloads
 
-Save the following manifest as `preemption-demo.yaml`. It creates `high-priority` and `low-priority` `PriorityClass`es and deploys two Pods consuming `7` of `8` allocatable CPUs, leaving `1` CPU free:
+Save the following manifest as `preemption-demo.yaml`. It creates `high-priority` and `low-priority` PriorityClasses and deploys two Pods consuming `7` of `8` allocatable CPUs, leaving `1` CPU free:
 
 ```yaml
 # preemption-demo.yaml
