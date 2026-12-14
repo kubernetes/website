@@ -12,7 +12,7 @@ First introduced as an Alpha feature in the [Kubernetes v1.37 release](/blog/202
 
 With this feature `kube-scheduler` watches for running Pods whose resize requests are `Deferred` and actively preempts lower-priority Pods on the same node to clear the needed capacity.
 
-This post explains why scheduler preemption for in-place resize matters for production clusters, how to try the feature out on a v1.38 cluster, what changed between Alpha and Beta, the new observability tools available to cluster operators, and what being enabled by default means for upgrades.
+This post explains why scheduler preemption for in-place resize matters for production clusters, how to try it hands-on with our new tutorial, what changed between Alpha and Beta, the new observability tools available to cluster operators, and what being enabled by default means for upgrades.
 
 ## Why this matters
 
@@ -24,184 +24,11 @@ In production clusters, operators constantly balance high resource utilization a
 
 ## Try it out in Kubernetes v1.38
 
-Because the feature gate is enabled by default in Kubernetes v1.38, you no longer need a custom feature-gate configuration to test resize preemption locally.
+Because `InPlacePodVerticalScalingSchedulerPreemption` is enabled by default in Kubernetes v1.38, you no longer need custom feature-gate flags to test resize preemption locally. Follow the [Scheduler Preemption for In-Place Pod Resize](/docs/tutorials/cluster-management/scheduler-preemption-in-place-pod-resize/) tutorial for a complete hands-on walkthrough where you will:
 
-### 1. Create a v1.38 `kind` cluster
-
-Create a single-node [`kind`](https://kind.sigs.k8s.io/) cluster using a Kubernetes v1.38 node image:
-
-```shell
-kind create cluster --image kindest/node:v1.38.0
-```
-
-{{< note >}}
-Make sure the node image corresponds to Kubernetes **v1.38** or later (such as `kindest/node:v1.38.0`), which runs both the control plane and Kubelet at v1.38 where `InPlacePodVerticalScalingSchedulerPreemption` is enabled by default. (If you are using another cluster setup, both the control plane and worker nodes should be on v1.38 or later.)
-{{< /note >}}
-
-Verify the node's allocatable CPU:
-
-```shell
-kubectl get nodes -o custom-columns=NAME:.metadata.name,ALLOCATABLE_CPU:.status.allocatable.cpu
-```
-
-In an 8-core local environment, the output looks like:
-
-```shell
-NAME                 ALLOCATABLE_CPU
-kind-control-plane   8
-```
-
-(If your local machine exposes a different number of CPU cores, adjust the CPU requests in the manifest below so the two Pods together leave roughly 1 CPU of headroom.)
-
-### 2. Deploy PriorityClasses and workloads
-
-Save the following manifest as `preemption-demo.yaml`. It creates `high-priority` and `low-priority` PriorityClasses and deploys two Pods consuming `7` of `8` allocatable CPUs, leaving `1` CPU free:
-
-```yaml
-# preemption-demo.yaml
-apiVersion: scheduling.k8s.io/v1
-kind: PriorityClass
-metadata:
-  name: high-priority
-value: 1000000
-globalDefault: false
-description: "High priority workload"
----
-apiVersion: scheduling.k8s.io/v1
-kind: PriorityClass
-metadata:
-  name: low-priority
-value: 1000
-globalDefault: false
-description: "Low priority workload"
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: low-priority-pod
-spec:
-  priorityClassName: low-priority
-  containers:
-  - name: worker
-    image: nginx
-    resources:
-      requests:
-        cpu: "3"
-        memory: "500Mi"
-      limits:
-        cpu: "3"
-        memory: "500Mi"
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: high-priority-pod
-spec:
-  priorityClassName: high-priority
-  containers:
-  - name: app
-    image: nginx
-    resources:
-      requests:
-        cpu: "4"
-        memory: "1Gi"
-      limits:
-        cpu: "4"
-        memory: "1Gi"
-```
-
-Apply the manifest and wait until both Pods are `Running`:
-
-```shell
-kubectl apply -f preemption-demo.yaml
-kubectl get pods
-```
-
-Output:
-
-```shell
-NAME                READY   STATUS    RESTARTS   AGE
-high-priority-pod   1/1     Running   0          10s
-low-priority-pod    1/1     Running   0          10s
-```
-
-### 3. Test node-level policy and `FailedScheduling` warning events
-
-Before allowing preemption, temporarily disable resize preemption on the node to observe the Beta `FailedScheduling` warning event:
-
-```shell
-kubectl patch node kind-control-plane --patch \
-  '{"spec":{"podPreemptionPolicy":{"disableResizePreemption":["demo-override"]}}}'
-```
-
-Now request an in-place CPU scale-up on `high-priority-pod` from `4` to `6` CPU (+2 CPU delta, exceeding the `1` CPU of free headroom):
-
-```shell
-kubectl patch pod high-priority-pod --subresource resize --patch \
-  '{"spec":{"containers":[{"name":"app","resources":{"requests":{"cpu":"6"},"limits":{"cpu":"6"}}}]}}'
-```
-
-Inspect the events on `high-priority-pod`:
-
-```shell
-kubectl get events --field-selector involvedObject.name=high-priority-pod
-```
-
-You will see `ResizeDeferred` from the Kubelet followed by a `FailedScheduling` warning event from `kube-scheduler` scoped strictly to the assigned node, while `low-priority-pod` remains untouched and `high-priority-pod` stays `PodScheduled=True`:
-
-```shell
-LAST SEEN   TYPE      REASON             OBJECT                  MESSAGE
-5s          Warning   ResizeDeferred     pod/high-priority-pod   Pod resize OutOfcpu: ...
-4s          Warning   FailedScheduling   pod/high-priority-pod   0/1 nodes are available: 1 node had resize preemption disabled. preemption: 0/1 nodes are available: 1 Preemption is not helpful for pod resize.
-```
-
-### 4. Re-enable resize preemption and observe automatic actuation
-
-Remove the node-level override so `kube-scheduler` automatically re-evaluates the queued deferred resize:
-
-```shell
-kubectl patch node kind-control-plane --type=merge --patch \
-  '{"spec":{"podPreemptionPolicy":null}}'
-```
-
-Inspect the events on `low-priority-pod` to confirm preemption:
-
-```shell
-kubectl get events --field-selector involvedObject.name=low-priority-pod
-```
-
-Output:
-
-```shell
-LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
-4s          Normal   Preempted   pod/low-priority-pod   Preempted by pod <high-priority-pod-uid> on node kind-control-plane
-4s          Normal   Killing     pod/low-priority-pod   Stopping container worker
-```
-
-Once `low-priority-pod` terminates and frees capacity, the Kubelet accepts the resize (setting `PodResizeInProgress` and clearing `PodResizePending`, along with `SchedulerEvaluationCompleted` if set by `kube-scheduler`) and actuates the change. Verify the resize events and the newly allocated CPU on `high-priority-pod`:
-
-```shell
-kubectl get events --field-selector involvedObject.name=high-priority-pod
-```
-
-```shell
-LAST SEEN   TYPE      REASON            OBJECT                  MESSAGE
-25s         Warning   ResizeDeferred    pod/high-priority-pod   Pod resize OutOfcpu: ...
-3s          Normal    ResizeStarted     pod/high-priority-pod   Pod resize started: ...
-3s          Normal    ResizeCompleted   pod/high-priority-pod   Pod resize completed: ...
-```
-
-Confirm the updated CPU allocation without any container restarts:
-
-```shell
-kubectl get pod high-priority-pod -o jsonpath='{.status.containerStatuses[0].allocatedResources.cpu}{"\n"}'
-```
-
-Output:
-
-```shell
-6
-```
+* Spin up a single-node Kubernetes v1.38 [`kind`](https://kind.sigs.k8s.io/) cluster (or use any v1.38+ cluster) and deploy high- and low-priority Pods that fill almost all allocatable CPU.
+* Temporarily opt the node out via `spec.podPreemptionPolicy.disableResizePreemption` and request an in-place CPU scale-up on the high-priority Pod to observe `ResizeDeferred` and the Beta `FailedScheduling` warning event.
+* Remove the node-level override and watch `kube-scheduler` preempt the low-priority Pod so the Kubelet actuates the CPU increase in place with zero container restarts.
 
 ## What changed from Alpha to Beta
 
@@ -301,6 +128,7 @@ With Beta graduation and default-on enablement in Kubernetes v1.38, scheduler pr
 
 To learn more:
 
+* Walk through the [Scheduler Preemption for In-Place Pod Resize](/docs/tutorials/cluster-management/scheduler-preemption-in-place-pod-resize/) tutorial.
 * Read the [Preemption for in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize) documentation.
 * Review [Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/) and [Pod resize conditions](/docs/concepts/workloads/pods/pod-condition/#pod-resize-conditions).
 * Read the design in [KEP-5836](https://www.kubernetes.dev/resources/keps/5836/).
