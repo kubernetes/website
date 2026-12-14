@@ -184,7 +184,7 @@ that's been stable since Kubernetes v1.25 and all supported Kubernetes releases 
   - containerd v1.4 or later supports cgroup v2; use containerd v2.0 or later for automatic
     cgroup-driver discovery
   - CRI-O v1.20 or later
-- The kubelet and the container runtime must both be configured to use the correct cgroup driver. See [Configure the kubelet's cgroup driver to match the container runtime cgroup driver](/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/).
+- The kubelet and the container runtime must both be configured to use the correct cgroup driver. See [Configure the kubelet's cgroup driver to match the container runtime cgroup driver](/docs/setup/production-environment/container-runtimes/#cgroup-drivers).
 
 For now, you can opt back in to use cgroup v1; the Kubernetes project recommends using cgroup v2, but in Kubernetes 1.36 (the current release) the cgroup v1 option remains
 supported as a fallback.
@@ -211,7 +211,7 @@ Version 2 cgroup management first appeared in Linux kernel 4.5, released in 2016
 
 ### cgroup driver configuration
 
-[Configure the kubelet's cgroup driver to match the container runtime cgroup driver](/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/).
+[Configure the kubelet's cgroup driver to match the container runtime cgroup driver](/docs/setup/production-environment/container-runtimes/#cgroup-drivers).
 
 If you use `kubeadm` to manage your cluster, Kubernetes recommends that you use the `systemd` cgroup driver,
 because `kubeadm` manages the kubelet as a systemd service. For other management tooling,
