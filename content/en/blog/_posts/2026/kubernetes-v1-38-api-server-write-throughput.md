@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38: Scaling API Server Write Throughput by Cutting Allocations"
-date: 2026-12-15T10:30:00-08:00
+draft: true
 slug: kubernetes-v1-38-api-server-write-throughput
 author: >
   [Marek Siarkowicz](https://github.com/serathius) (Google),
@@ -63,7 +63,7 @@ Contributors: [Jeffrey Ying], [Jordan Liggitt], [Yongrui Lin].
 
 ### Declarative validation and CEL admission
 
-Validation and admission run on every mutating request. Switching declarative validation to zero-copy unsafe struct conversions cut `PUT` and `PATCH` bytes by 10%, removing scalar boxing allocations cut `PUT` `allocs/op` by 10%, and deprecating unnecessary `resource.Quantity.DeepCopy` calls removed redundant value copies. For CEL-based admission and selectors, fixing CEL `ObjectVal` cut `ValidatingAdmissionPolicy` allocated bytes by 20% and `LIST` filtering bytes by 10%.
+Validation and admission run on every mutating request. Switching declarative validation to zero-copy unsafe struct conversions cut `PUT` and `PATCH` bytes by 10%, removing scalar boxing allocations cut `PUT` `allocs/op` by 10%, and deprecating unnecessary `resource.Quantity.DeepCopy` calls removed redundant value copies. For CEL-based admission, fixing CEL `ObjectVal` cut `ValidatingAdmissionPolicy` allocated bytes by 20%.
 
 Contributors: [Cici Huang], [Jeffrey Ying], [Joe Betz], [Patrick Ohly], [Triston Swadell].
 
@@ -107,7 +107,7 @@ To verify how per-request savings translate into sustained cluster QPS, the Clus
 
 ## Eliminating degradations
 
-All the performance improvements would not be worth it, if we also didn't ensure that `kube-apiserver` cannot reliably sustain the QPS. Even a short trafic burst could push us over GC threshold into fallback degradation halfing out performance. Here are the 2 efforts that are critical that apiserver degrades gracefully and maintains QPS:
+All the performance improvements would not be worth it, if we also didn't ensure that `kube-apiserver` can reliably sustain the QPS. Even a short traffic burst could push us over GC threshold into fallback degradation halving our performance. Here are the 2 efforts that are critical that apiserver degrades gracefully and maintains QPS:
 
 ### Serving conflict retries from cache
 
