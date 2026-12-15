@@ -251,23 +251,24 @@ gates for the scheduler to honor these fields.
 
 <!--
 `bindingConditions`
-: A list of _condition types_ that must be set to True (in the `.status.conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
+: A list of _condition types_ that must be set to True (in the `.status.devices[].conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
 -->
 `bindingConditions`
-: 在 Pod 可以被绑定之前必须被设置为 True
-  （位于关联 ResourceClaim 的 `.status.conditions` 字段中）的**条件类型**列表。
-  这些条件通常表示就绪信号，例如 DeviceAttached（设备已挂接）或
+: 列出绑定 Pod 前必须满足的**状况类型**。在关联 ResourceClaim 的
+  `.status.devices[].conditions` 字段中，这些类型的状况必须全部为 `True`。
+  这些状况通常表示设备已就绪，例如 DeviceAttached（设备已挂接）或
   DeviceInitialized（设备已初始化）。
 
 <!--
 `bindingFailureConditions`
 : A list of condition types that, if set to True in
-  status.conditions field of the associated ResourceClaim, indicate a failure state.
+  the `status.devices[].conditions` field of the associated ResourceClaim, indicate a failure state.
   If any of these conditions are True, the scheduler will abort binding and reschedule the Pod.
 -->
 `bindingFailureConditions`
-: 条件类型列表，若在关联 ResourceClaim 的 `status.conditions` 字段中被设置为 True，
-  则表示失败状态。如果其中任意条件为 True，调度器将中止绑定并重新调度该 Pod。
+: 列出表示失败的状况类型。如果关联 ResourceClaim 的
+  `status.devices[].conditions` 字段中任一所列类型的状况为 `True`，
+  调度器就会中止绑定并重新调度该 Pod。
 
 <!--
 `bindsToNode`
@@ -286,14 +287,14 @@ gates for the scheduler to honor these fields.
 
 <!--
 All condition types listed in bindingConditions and bindingFailureConditions are evaluated
-from the `status.conditions` field of the ResourceClaim.
+from the `status.devices[].conditions` field of the ResourceClaim.
 External controllers are responsible for updating these conditions using standard Kubernetes
 condition semantics (`type`, `status`, `reason`, `message`, `lastTransitionTime`).
 -->
-bindingConditions 和 bindingFailureConditions 中列出的所有条件类型
-都根据 ResourceClaim 的 `status.conditions` 字段进行评估。
-外部控制器负责使用标准 Kubernetes
-条件语义（`type`、`status`、`reason`、`message`、`lastTransitionTime`）更新这些条件。
+调度器根据 ResourceClaim 的 `status.devices[].conditions` 字段评估
+`bindingConditions` 和 `bindingFailureConditions` 中列出的所有状况类型。
+外部控制器负责使用 Kubernetes 的标准状况语义
+（`type`、`status`、`reason`、`message`、`lastTransitionTime`）更新这些状况。
 
 <!--
 The scheduler waits up to **600 seconds** (default) for all `bindingConditions` to become `True`.
