@@ -12,7 +12,7 @@ weight: 130
 [ResourceQuota](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#resourcequota-v1-core)を使用してクォータを設定できます。
 
 
-## {{% heading "prerequisites" %}} {#before-you-begin}
+## {{% heading "prerequisites" %}}
 
 {{< include "task-tutorial-prereqs.md" >}} {{< version-check >}}
 
