@@ -105,22 +105,27 @@ are available for debugging.
 
 #### My pod is running but not doing what I told it to do
 
-If your pod is not behaving as you expected, it may be that there was an error in your
-pod description (e.g. `mypod.yaml` file on your local machine), and that the error
-was silently ignored when you created the pod.  Often a section of the pod description
-is nested incorrectly, or a key name is typed incorrectly, and so the key is ignored.
-For example, if you misspelled `command` as `commnd` then the pod will be created but
-will not use the command line you intended it to use.
+If your pod is not behaving as you expected, there may be an error in your
+pod description (for example, the `mypod.yaml` file on your local machine).
+Often a section of the pod description is nested incorrectly, or a field name
+is misspelled.
 
-The first thing to do is to delete your pod and try creating it again with the `--validate` option.
-For example, run `kubectl apply --validate -f mypod.yaml`.
-If you misspelled `command` as `commnd` then will give an error like this:
+By default, `kubectl` uses strict
+[field validation](/docs/reference/using-api/api-concepts/#field-validation),
+so a manifest that contains an unknown field is rejected and the pod is not created.
+For example, if you misspelled `command` as `commnd`, then running
+`kubectl apply -f mypod.yaml` gives an error like this:
 
-```shell
-I0805 10:43:25.129850   46757 schema.go:126] unknown field: commnd
-I0805 10:43:25.129973   46757 schema.go:129] this may be a false alarm, see https://github.com/kubernetes/kubernetes/issues/6842
-pods/mypod
+```none
+Error from server (BadRequest): error when creating "mypod.yaml": Pod in version "v1" cannot be handled as a Pod: strict decoding error: unknown field "spec.containers[0].commnd"
 ```
+
+However, if the pod was created with validation turned off (for example, using
+`--validate=false`), or by a client that does not request strict validation, the
+unknown field may have been dropped without an error. In that case, the pod runs but
+does not use the command line you intended it to use. To check for this, delete the
+pod and try creating it again with `kubectl apply --validate=strict -f mypod.yaml`.
+
 
 <!-- TODO: Now that #11914 is merged, this advice may need to be updated -->
 
