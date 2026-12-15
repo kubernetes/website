@@ -234,7 +234,7 @@ Gateway APIは[Ingress](/docs/concepts/services-networking/ingress/) APIの後�
 
 IngressリソースからGateway APIリソースへの移行の詳細に関するガイドは、[Ingressの移行](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress)を参照してください。
 
-## {{% heading "whatsnext" %}} {#what-s-next}
+## {{% heading "whatsnext" %}}
 
 Gateway APIリソースをKubernetesでネイティブに実装する代わりに、幅広い[実装](https://gateway-api.sigs.k8s.io/implementations/)によってサポートされた[カスタムリソース](/docs/concepts/extend-kubernetes/api-extension/custom-resources/)として仕様が定義されています。
 Gateway API CRDを[インストール](https://gateway-api.sigs.k8s.io/guides/#installing-gateway-api)するか、選んだ実装のインストール手順に従ってください。
