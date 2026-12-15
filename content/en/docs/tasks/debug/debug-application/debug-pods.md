@@ -112,22 +112,24 @@ is misspelled.
 
 By default, `kubectl` uses strict
 [field validation](/docs/reference/using-api/api-concepts/#field-validation),
-so a manifest that contains an unknown field is rejected and the pod is not created.
-For example, if you misspelled `command` as `commnd`, then running
-`kubectl apply -f mypod.yaml` gives an error like this:
+so `kubectl` rejects a manifest that contains an unknown field, and the pod is not created.
+For example, if you misspelled `command` as `commnd`, then running:
+
+```shell
+kubectl apply -f mypod.yaml
+```
+
+outputs an error similar to this:
 
 ```none
 Error from server (BadRequest): error when creating "mypod.yaml": Pod in version "v1" cannot be handled as a Pod: strict decoding error: unknown field "spec.containers[0].commnd"
 ```
 
-However, if the pod was created with validation turned off (for example, using
-`--validate=false`), or by a client that does not request strict validation, the
-unknown field may have been dropped without an error. In that case, the pod runs but
-does not use the command line you intended it to use. To check for this, delete the
-pod and try creating it again with `kubectl apply --validate=strict -f mypod.yaml`.
-
-
-<!-- TODO: Now that #11914 is merged, this advice may need to be updated -->
+However, if you created the pod with validation turned off (for example, using
+`--validate=false`), or with a client that does not request strict validation, the
+API server might have dropped the unknown field without an error. In that case, the
+pod runs but does not use the command line you intended it to use. To check for this,
+delete the pod and try creating it again with `kubectl apply --validate=strict -f mypod.yaml`.
 
 The next thing to check is whether the pod on the apiserver
 matches the pod you meant to create (e.g. in a yaml file on your local machine).
