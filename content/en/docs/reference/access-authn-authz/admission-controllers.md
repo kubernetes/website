@@ -754,6 +754,32 @@ PodNodeSelector allows forcing pods to run on specifically labeled nodes. Also s
 admission plugin, which allows preventing pods from running on specifically tainted nodes.
 {{< /note >}}
 
+### PodResizeValidator {#podresizevalidator}
+
+{{< feature-state for_k8s_version="v1.36" state="stable" >}}
+
+**Type**: Validating.
+
+The PodResizeValidator admission controller validates in-place Pod resize requests
+based on the allocatable capacity and operating system of the node to which the Pod
+is assigned. It rejects resize requests for the following reasons:
+
+* `NodeCapacity`: The Pod's total CPU or memory requests exceed the node's
+  allocatable capacity. The resize request cannot be satisfied even if other
+  Pods are removed to free up resources.
+* `UnsupportedPlatform`: The node is not running Linux. In-place Pod resize is
+  currently supported only on Linux nodes.
+
+This admission controller is enabled by default.
+
+If this admission controller is disabled, the kubelet does not compare the Pod's new
+resource requests with the node's allocatable capacity. As a result, resize requests
+that exceed the node's allocatable capacity are not rejected by the API server and
+can remain in the `Deferred` state indefinitely.
+
+For more information about in-place Pod resize, see
+[Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/).
+
 ### PodSecurity {#podsecurity}
 
 {{< feature-state for_k8s_version="v1.25" state="stable" >}}

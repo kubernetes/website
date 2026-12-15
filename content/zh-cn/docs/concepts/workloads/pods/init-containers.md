@@ -582,7 +582,7 @@ Init 容器逐个运行，并在应用容器启动之前结束，
 See [Effective Pod requests and limits](/docs/concepts/resource-management/effective-pod-requests-limits/)
 to learn how Kubernetes calculates the requests and limits of a Pod, with examples.
 -->
-参阅[有效的 Pod 请求和限制](/docs/concepts/resource-management/effective-pod-requests-limits/)，
+参阅[有效的 Pod 请求和限制](/zh-cn/docs/concepts/resource-management/effective-pod-requests-limits/)，
 了解 Kubernetes 如何计算 Pod 的请求和限制，其中附有示例。
 
 <!--
