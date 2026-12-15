@@ -131,7 +131,7 @@ kubectl delete namespace quota-object-example
 ```
 
 
-## {{% heading "whatsnext" %}} {#what-s-next}
+## {{% heading "whatsnext" %}}
 
 
 ### クラスター管理者向け {#for-cluster-administrators}
