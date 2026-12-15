@@ -23,7 +23,8 @@ with [volumes](/docs/concepts/storage/volumes/) is suggested, in
 particular PersistentVolumeClaim and PersistentVolume.
 -->
 本文档描述 Kubernetes 中的 **临时卷（Ephemeral Volume）**。
-建议先了解[卷](/zh-cn/docs/concepts/storage/volumes/)，特别是 PersistentVolumeClaim 和 PersistentVolume。
+建议先了解[卷](/zh-cn/docs/concepts/storage/volumes/)，特别是
+PersistentVolumeClaim 和 PersistentVolume。
 
 <!-- body -->
 <!--
@@ -34,7 +35,8 @@ used data into storage that is slower than memory with little impact
 on overall performance.
 -->
 有些应用程序需要额外的存储，但并不关心数据在重启后是否仍然可用。
-例如，缓存服务经常受限于内存大小，而且可以将不常用的数据转移到比内存慢的存储中，对总体性能的影响并不大。
+例如，缓存服务经常受限于内存大小，而且可以将不常用的数据转移到比内存慢的存储中，
+对总体性能的影响并不大。
 
 <!--
 Other applications expect some read-only input data to be present in
@@ -48,14 +50,14 @@ follow the Pod's lifetime and get created and deleted along with the
 Pod, Pods can be stopped and restarted without being limited to where
 some persistent volume is available.
 -->
-**临时卷** 就是为此类用例设计的。因为卷会遵从 Pod 的生命周期，与 Pod 一起创建和删除，
+**临时卷**就是为此类用例设计的。因为卷会遵从 Pod 的生命周期，与 Pod 一起创建和删除，
 所以停止和重新启动 Pod 时，不会受持久卷在何处可用的限制。
 
 <!--
 Ephemeral volumes are specified _inline_ in the Pod spec, which
 simplifies application deployment and management.
 -->
-临时卷在 Pod 规约中以 **内联** 方式定义，这简化了应用程序的部署和管理。
+临时卷在 Pod 规约中以**内联**方式定义，这简化了应用程序的部署和管理。
 
 <!--
 ### Types of ephemeral volumes
@@ -65,14 +67,14 @@ simplifies application deployment and management.
 <!--
 Kubernetes supports several different kinds of ephemeral volumes for
 different purposes:
-- [emptyDir](/docs/concepts/storage/volumes/#emptydir): empty at Pod startup,
+- [emptyDir](/docs/reference/storage/volume-types/#emptydir): empty at Pod startup,
   with storage coming locally from the kubelet base directory (usually
   the root disk) or RAM
-- [configMap](/docs/concepts/storage/volumes/#configmap),
-  [downwardAPI](/docs/concepts/storage/volumes/#downwardapi),
-  [secret](/docs/concepts/storage/volumes/#secret): inject different
+- [configMap](/docs/reference/storage/volume-types/#configmap),
+  [downwardAPI](/docs/reference/storage/volume-types/#downwardapi),
+  [secret](/docs/reference/storage/volume-types/#secret): inject different
   kinds of Kubernetes data into a Pod
-- [image](/docs/concepts/storage/volumes/#image): allows mounting container image files or artifacts,
+- [image](/docs/reference/storage/volume-types/#image): allows mounting container image files or artifacts,
   directly to a Pod.
 - [CSI ephemeral volumes](#csi-ephemeral-volumes):
   similar to the previous volume kinds, but provided by special {{< glossary_tooltip text="CSI" term_id="csi" >}} drivers
@@ -81,13 +83,13 @@ different purposes:
   can be provided by all storage drivers that also support persistent volumes
 -->
 Kubernetes 为了不同的用途，支持几种不同类型的临时卷：
-- [emptyDir](/zh-cn/docs/concepts/storage/volumes/#emptydir)：
+- [emptyDir](/zh-cn/docs/reference/storage/volume-types/#emptydir)：
   Pod 启动时为空，存储空间来自本地的 kubelet 根目录（通常是根磁盘）或内存
-- [configMap](/zh-cn/docs/concepts/storage/volumes/#configmap)、
-  [downwardAPI](/zh-cn/docs/concepts/storage/volumes/#downwardapi)、
-  [secret](/zh-cn/docs/concepts/storage/volumes/#secret)：
+- [configMap](/zh-cn/docs/reference/storage/volume-types/#configmap)、
+  [downwardAPI](/zh-cn/docs/reference/storage/volume-types/#downwardapi)、
+  [secret](/zh-cn/docs/reference/storage/volume-types/#secret)：
   将不同类型的 Kubernetes 数据注入到 Pod 中
-- [镜像](/zh-cn/docs/concepts/storage/volumes/#image)：
+- [镜像](/zh-cn/docs/reference/storage/volume-types/#image)：
   允许将容器镜像文件或制品直接挂载到 Pod。
 - [CSI 临时卷](#csi-ephemeral-volumes)：
   类似于前面的卷类型，但由专门[支持此特性](https://kubernetes-csi.github.io/docs/ephemeral-local-volumes.html)
@@ -107,7 +109,7 @@ drivers.
 [本地临时存储](/zh-cn/docs/concepts/storage/ephemeral-storage/)
 提供的。它们由各个节点上的 kubelet 管理。
 
-CSI 临时卷 **必须** 由第三方 CSI 存储驱动程序提供。
+CSI 临时卷**必须**由第三方 CSI 存储驱动程序提供。
 
 <!--
 Generic ephemeral volumes *can* be provided by third-party CSI storage
@@ -116,7 +118,7 @@ provisioning. Some CSI drivers are written specifically for CSI
 ephemeral volumes and do not support dynamic provisioning: those then
 cannot be used for generic ephemeral volumes.
 -->
-通用临时卷 **可以** 由第三方 CSI 存储驱动程序提供，也可以由支持动态制备的任何其他存储驱动程序提供。
+通用临时卷**可以**由第三方 CSI 存储驱动程序提供，也可以由支持动态制备的任何其他存储驱动程序提供。
 一些专门为 CSI 临时卷编写的 CSI 驱动程序，不支持动态制备：因此这些驱动程序不能用于通用临时卷。
 
 <!--
@@ -164,7 +166,7 @@ Here's an example manifest for a Pod that uses CSI ephemeral storage:
 从概念上讲，CSI 临时卷类似于 `configMap`、`downwardAPI` 和 `secret` 类型的卷：
 在各个本地节点管理卷的存储，并在 Pod 调度到节点后与其他本地资源一起创建。
 在这个阶段，Kubernetes 没有重新调度 Pod 的概念。卷创建不太可能失败，否则 Pod 启动将会受阻。
-特别是，这些卷 **不** 支持[感知存储容量的 Pod 调度](/zh-cn/docs/concepts/storage/storage-capacity/)。
+特别是，这些卷**不**支持[感知存储容量的 Pod 调度](/zh-cn/docs/concepts/storage/storage-capacity/)。
 它们目前也没包括在 Pod 的存储资源使用限制中，因为 kubelet 只能对它自己管理的存储强制执行。
 
 下面是使用 CSI 临时存储的 Pod 的示例清单：
@@ -195,9 +197,7 @@ The `volumeAttributes` determine what volume is prepared by the
 driver. These attributes are specific to each driver and not
 standardized. See the documentation of each CSI driver for further
 instructions.
-
 -->
-
 `volumeAttributes` 决定驱动程序准备什么样的卷。每个驱动程序的属性不尽相同，没有实现标准化。
 有关进一步的说明，请参阅每个 CSI 驱动程序的文档。
 
@@ -215,7 +215,8 @@ should not be exposed to users through the use of inline ephemeral volumes.
 ### CSI 驱动程序限制 {#csi-driver-restrictions}
 
 CSI 临时卷允许用户直接向 CSI 驱动程序提供 `volumeAttributes`，它会作为 Pod 规约的一部分。
-有些 `volumeAttributes` 通常仅限于管理员使用，允许这一类 `volumeAttributes` 的 CSI 驱动程序不适合在内联临时卷中使用。
+有些 `volumeAttributes` 通常仅限于管理员使用，允许这一类 `volumeAttributes`
+的 CSI 驱动程序不适合在内联临时卷中使用。
 例如，通常在 StorageClass 中定义的参数不应通过使用内联临时卷向用户公开。
 
 <!--
@@ -307,10 +308,7 @@ spec:
 
 <!--
 ### Lifecycle and PersistentVolumeClaim
--->
-### 生命周期和 PersistentVolumeClaim {#lifecycle-and-persistentvolumeclaim}
 
-<!--
 The key design idea is that the
 [parameters for a volume claim](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#ephemeralvolumesource-v1-core)
 are allowed inside a volume source of the Pod. Labels, annotations and
@@ -319,6 +317,8 @@ created, the ephemeral volume controller then creates an actual PersistentVolume
 object in the same namespace as the Pod and ensures that the PersistentVolumeClaim
 gets deleted when the Pod gets deleted.
 -->
+### 生命周期和 PersistentVolumeClaim {#lifecycle-and-persistentvolumeclaim}
+
 关键的设计思想是在 Pod 的卷来源中允许使用
 [卷申领的参数](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#ephemeralvolumesource-v1-core)。
 PersistentVolumeClaim 的标签、注解和整套字段集均被支持。
@@ -336,7 +336,7 @@ access to the volume once it is available.
 -->
 如上设置将触发卷的绑定与/或制备，相应动作或者在
 {{< glossary_tooltip text="StorageClass" term_id="storage-class" >}}
-使用即时卷绑定时立即执行，或者当 Pod 被暂时性调度到某节点时执行 (`WaitForFirstConsumer` 卷绑定模式)。
+使用即时卷绑定时立即执行，或者当 Pod 被暂时性调度到某节点时执行（`WaitForFirstConsumer` 卷绑定模式）。
 对于通用的临时卷，建议采用后者，这样调度器就可以自由地为 Pod 选择合适的节点。
 对于即时绑定，调度器则必须选出一个节点，使得在卷可用时，能立即访问该卷。
 
@@ -351,10 +351,10 @@ using a StorageClass with a reclaim policy of `retain`: the storage outlives the
 and in this case you need to ensure that volume clean up happens separately.
 -->
 就[资源所有权](/zh-cn/docs/concepts/architecture/garbage-collection/#owners-dependents)而言，
-拥有通用临时存储的 Pod 是提供临时存储 (ephemeral storage) 的 PersistentVolumeClaim 的所有者。
+拥有通用临时存储的 Pod 是提供临时存储（ephemeral storage）的 PersistentVolumeClaim 的所有者。
 当 Pod 被删除时，Kubernetes 垃圾收集器会删除 PVC，
 然后 PVC 通常会触发卷的删除，因为存储类的默认回收策略是删除卷。
-你可以使用带有 `retain` 回收策略的 StorageClass 创建准临时 (Quasi-Ephemeral) 本地存储：
+你可以使用带有 `retain` 回收策略的 StorageClass 创建准临时（Quasi-Ephemeral）本地存储：
 该存储比 Pod 寿命长，所以在这种情况下，你需要确保单独进行卷清理。
 
 <!--
@@ -369,10 +369,7 @@ PVC 对象还保持着卷的当前状态。
 
 <!--
 ### PersistentVolumeClaim naming
--->
-### PersistentVolumeClaim 的命名 {#persistentvolumeclaim-naming}
 
-<!--
 Naming of the automatically created PVCs is deterministic: the name is
 a combination of the Pod name and volume name, with a hyphen (`-`) in the
 middle. In the example above, the PVC name will be
@@ -380,7 +377,9 @@ middle. In the example above, the PVC name will be
 interact with the PVC because one does not have to search for it once
 the Pod name and volume name are known.
 -->
-自动创建的 PVC 采取确定性的命名机制：名称是 Pod 名称和卷名称的组合，中间由连字符(`-`)连接。
+### PersistentVolumeClaim 的命名 {#persistentvolumeclaim-naming}
+
+自动创建的 PVC 采取确定性的命名机制：名称是 Pod 名称和卷名称的组合，中间由连字符（`-`）连接。
 在上面的示例中，PVC 将被命名为 `my-app-scratch-volume` 。
 这种确定性的命名机制使得与 PVC 交互变得更容易，因为一旦知道 Pod 名称和卷名，就不必搜索它。
 
@@ -390,8 +389,8 @@ Pods (a Pod "pod-a" with volume "scratch" and another Pod with name
 "pod" and volume "a-scratch" both end up with the same PVC name
 "pod-a-scratch") and between Pods and manually created PVCs.
 -->
-这种命名机制也引入了潜在的冲突，不同的 Pod 之间（名为 “Pod-a” 的
-Pod 挂载名为 "scratch" 的卷，和名为 "pod" 的 Pod 挂载名为 “a-scratch” 的卷，
+这种命名机制也引入了潜在的冲突，不同的 Pod 之间（名为 "pod-a" 的
+Pod 挂载名为 "scratch" 的卷，和名为 "pod" 的 Pod 挂载名为 "a-scratch" 的卷，
 这两者均会生成名为 "pod-a-scratch" 的 PVC），或者在 Pod 和手工创建的
 PVC 之间可能出现冲突。
 
@@ -416,18 +415,17 @@ same namespace, so that these conflicts can't occur.
 
 <!--
 ### Security
--->
-### 安全 {#security}
 
-<!--
 Using generic ephemeral volumes allows users to create PVCs indirectly
 if they can create Pods, even if they do not have permission to create PVCs directly.
 Cluster administrators must be aware of this. If this does not fit their security model,
 they should use an [admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)
 that rejects objects like Pods that have a generic ephemeral volume.
 -->
-只要用户有权限创建 Pod，就可以使用通用的临时卷间接地创建持久卷申领（PVCs），
-即使他们没有权限直接创建 PVCs。集群管理员必须注意这一点。如果这与他们的安全模型相悖，
+### 安全 {#security}
+
+只要用户有权限创建 Pod，就可以使用通用的临时卷间接地创建持久卷申领（PVC），
+即使他们没有权限直接创建 PVC。集群管理员必须注意这一点。如果这与他们的安全模型相悖，
 他们应该使用[准入 Webhook](/zh-cn/docs/reference/access-authn-authz/extensible-admission-controllers/)
 来拒绝那些包含通用临时卷的对象（例如 Pod）。
 
@@ -436,8 +434,8 @@ The normal [namespace quota for PVCs](/docs/concepts/policy/resource-quotas/#sto
 still applies, so even if users are allowed to use this new mechanism, they cannot use
 it to circumvent other policies.
 -->
-正常的 [PVC 的名字空间配额](/zh-cn/docs/concepts/policy/resource-quotas/#storage-resource-quota)
-仍然有效，因此即使允许用户使用这种新机制，他们也不能使用它来规避其他策略。
+正常的 [PVC 的名字空间配额](/zh-cn/docs/concepts/policy/resource-quotas/#storage-resource-quota)仍然有效，
+因此即使允许用户使用这种新机制，他们也不能使用它来规避其他策略。
 
 ## {{% heading "whatsnext" %}}
 

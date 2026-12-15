@@ -74,21 +74,21 @@ same namespace, except for core objects other than PVCs. For clusters that have 
 gate enabled, use of the `dataSourceRef` is preferred over `dataSource`.
 -->
 卷填充器利用 PVC 规约中的 `dataSourceRef` 字段。与 `dataSource` 字段（只能包含对另一个
-PersistentVolumeClaim 或 VolumeSnapshot 的引用）不同，`dataSourceRef` 字段可以包含对同一命名空间中任何对象的引用，
-除了 PVC 之外的核心对象。对于启用了特性门控的集群，建议使用 `dataSourceRef` 而不是 `dataSource`。
+PersistentVolumeClaim 或 VolumeSnapshot 的引用）不同，`dataSourceRef`
+字段可以包含对同一命名空间中任何对象的引用，除了 PVC 之外的核心对象。
+对于启用了特性门控的集群，建议使用 `dataSourceRef` 而不是 `dataSource`。
 
 <!--
 ## Data source references
--->
-## 数据源引用
 
-<!--
 The `dataSourceRef` field behaves almost the same as the `dataSource` field. If one is
 specified while the other is not, the API server will give both fields the same value. Neither
 field can be changed after creation, and attempting to specify different values for the two
 fields will result in a validation error. Therefore the two fields will always have the same
 contents.
 -->
+## 数据源引用
+
 `dataSourceRef` 字段的行为几乎与 `dataSource` 字段相同。如果指定了其中一个而未指定另一个，
 API 服务器会为两个字段赋予相同的值。两个字段在创建后都不能更改，尝试为两个字段指定不同的值将导致验证错误。
 因此，这两个字段的内容始终相同。
@@ -107,7 +107,8 @@ users should be aware of:
 
 * `dataSource` 字段会忽略无效值（就像字段为空一样），而 `dataSourceRef` 字段从不忽略值，
   如果使用无效值将导致错误。无效值是除 PVC 之外的任何核心对象（没有 `apiGroup` 的对象）。
-* `dataSourceRef` 字段可以包含不同类型的对象，而 `dataSource` 字段只允许 PVC 和 VolumeSnapshot。
+* `dataSourceRef` 字段可以包含不同类型的对象，而 `dataSource` 字段只允许
+  PVC 和 VolumeSnapshot。
 
 <!--
 When the `CrossNamespaceVolumeDataSource` feature is enabled, there are additional differences:
@@ -134,14 +135,13 @@ interoperate because the fields are the same.
 
 <!--
 ### Using volume populators
--->
-### 使用卷填充器
 
-<!--
 Volume populators are {{< glossary_tooltip text="controllers" term_id="controller" >}} that can
 create non-empty volumes, where the contents of the volume are determined by a Custom Resource.
 Users create a populated volume by referring to a Custom Resource using the `dataSourceRef` field:
 -->
+### 使用卷填充器
+
 卷填充器是可以创建非空卷的{{< glossary_tooltip text="控制器" term_id="controller" >}}，
 卷的内容由自定义资源决定。用户通过使用 `dataSourceRef` 字段引用自定义资源来创建填充卷：
 
@@ -206,21 +206,22 @@ kube-controller-manager 启用 `AnyVolumeDataSource` 和 `CrossNamespaceVolumeDa
 Enabling the `CrossNamespaceVolumeDataSource` feature gate allows you to specify
 a namespace in the dataSourceRef field.
 -->
-启用 `CrossNamespaceVolumeDataSource` 特性门控允许你在 `dataSourceRef` 字段中指定命名空间。
+启用 `CrossNamespaceVolumeDataSource` 特性门控允许你在 `dataSourceRef`
+字段中指定命名空间。
 
 {{< note >}}
 <!--
 When you specify a namespace for a volume data source, Kubernetes checks for a
 ReferenceGrant in the other namespace before accepting the reference.
 ReferenceGrant is part of the `gateway.networking.k8s.io` extension APIs.
-See [ReferenceGrant](https://gateway-api.sigs.k8s.io/api-types/referencegrant/)
+See [ReferenceGrant](https://gateway-api.sigs.k8s.io/reference/api-types/referencegrant/)
 in the Gateway API documentation for details.
 This means that you must extend your Kubernetes cluster with at least ReferenceGrant from the
 Gateway API before you can use this mechanism.
 -->
 当你为卷数据源指定命名空间时，Kubernetes 在接受引用之前会检查另一个命名空间中的
 ReferenceGrant。ReferenceGrant 是 `gateway.networking.k8s.io` 扩展 API 的一部分。
-有关详情，请参阅 Gateway API 文档中的 [ReferenceGrant](https://gateway-api.sigs.k8s.io/api-types/referencegrant/)。
+有关详情，请参阅 Gateway API 文档中的 [ReferenceGrant](https://gateway-api.sigs.k8s.io/reference/api-types/referencegrant/)。
 这意味着，在使用该机制之前，你必须使用 Gateway API 中的
 ReferenceGrant（至少包含此资源）来扩展你的 Kubernetes 集群。
 {{< /note >}}
