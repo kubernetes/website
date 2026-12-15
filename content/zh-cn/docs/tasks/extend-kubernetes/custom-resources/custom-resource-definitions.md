@@ -2479,7 +2479,7 @@ default.
 
 CustomResourceDefinition [OpenAPI v3 validation schemas](#validation) which are
 [structural](#specifying-a-structural-schema) and [enable pruning](#field-pruning) are published
-as [OpenAPI v3](/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions) and
+as [OpenAPI v3](/docs/concepts/overview/kubernetes-api/#openapi-v3) and
 OpenAPI v2 from Kubernetes API server. It is recommended to use the OpenAPI v3 document
 as it is a lossless representation of the CustomResourceDefinition OpenAPI v3 validation schema
 while OpenAPI v2 represents a lossy conversion.
@@ -2493,7 +2493,7 @@ on custom resources. The published schema can be consumed for other purposes as 
 CustomResourceDefinition 的[结构化的](#specifying-a-structural-schema)、
 [启用了剪裁的](#field-pruning) [OpenAPI v3 合法性检查模式](#validation)会在
 Kubernetes API 服务器上作为
-[OpenAPI 3](/zh-cn/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions)
+[OpenAPI v3](/zh-cn/docs/concepts/overview/kubernetes-api/#openapi-v3)
 和 OpenAPI v2 发布出来。建议使用 OpenAPI v3 文档，因为它是 CustomResourceDefinition OpenAPI v3
 验证模式的无损表示，而 OpenAPI v2 表示有损转换。
 
@@ -2506,7 +2506,7 @@ Kubernetes API 服务器上作为
 
 For compatibility with OpenAPI V2, the OpenAPI v3 validation schema performs a lossy conversion
 to the OpenAPI v2 schema. The schema show up in `definitions` and `paths` fields in the
-[OpenAPI v2 spec](/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions).
+[OpenAPI v2 spec](/docs/concepts/overview/kubernetes-api/#openapi-v2).
 
 The following modifications are applied during the conversion to keep backwards compatibility with
 kubectl in previous 1.13 version. These modifications prevent kubectl from being over-strict and rejecting
@@ -2515,11 +2515,9 @@ and therefore won't affect [validation](#validation) in the API server.
 -->
 #### 与 OpenAPI V2 兼容   {#openapi-v2-compatibility}
 
-为了与 OpenAPI V2 兼容，OpenAPI v3 验证模式会对 OpenAPI v2 模式进行有损转换。
-该模式显示在 [OpenAPI v2 规范](/zh-cn/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions)中的
-`definitions` 和` paths` 字段中。
-OpenAPI v3 合法性检查模式定义会被转换为 OpenAPI v2 模式定义，并出现在
-[OpenAPI v2 规范](/zh-cn/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions)的
+为了与 OpenAPI v2 兼容，OpenAPI v3 合法性检查模式会转换为 OpenAPI v2 模式。
+这一转换会丢失部分信息。
+转换后的模式出现在 [OpenAPI v2 规范](/zh-cn/docs/concepts/overview/kubernetes-api/#openapi-v2)的
 `definitions` 和 `paths` 字段中。
 
 在转换过程中会发生以下修改，目的是保持与 1.13 版本以前的 kubectl 工具兼容。
@@ -3140,21 +3138,15 @@ kubectl apply -f my-crontab.yaml
 ```
 
 <!--
-Then new namespaced RESTful API endpoints are created at:
+If you created `my-new-cron-object` in the `default` namespace, you can access
+its `status` and `scale` subresources at these paths:
 -->
-那么会创建新的、命名空间作用域的 RESTful API 端点：
+如果你在 `default` 名字空间中创建了 `my-new-cron-object`，
+可以通过以下路径访问它的 `status` 和 `scale` 子资源：
 
 ```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/status
-```
-
-<!--
-and
--->
-和
-
-```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/scale
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/status
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/scale
 ```
 
 <!--
