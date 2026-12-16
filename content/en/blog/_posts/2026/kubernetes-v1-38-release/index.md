@@ -10,7 +10,7 @@ author: >
 release_announcement:
   minor_version: "1.38"
   themes:
-    - "Release CodeName 1"
+    - "The Lotus of the Heart"
 ---
 **Editors:** Aaron Braundmeier, Arsh Sharma, Kirti Goyal, Omar Nasser, Sayan Chowdhury, Urvashi
 Choubey
