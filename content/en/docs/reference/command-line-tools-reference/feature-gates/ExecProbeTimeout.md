@@ -13,4 +13,4 @@ stages:
 Ensure kubelet respects exec probe timeouts.
 This feature gate exists in case any of your existing workloads depend on a
 now-corrected fault where Kubernetes ignored exec probe timeouts. See
-[readiness probes](/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes).
+[readiness probes](/docs/concepts/workloads/pods/probes/#configure-probes).

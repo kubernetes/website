@@ -21,7 +21,7 @@ stages:
     defaultValue: true
     fromVersion: "1.37"
 ---
-Enable the kubelet to mark the [PodReadyToStartContainers](/docs/concepts/workloads/pods/pod-lifecycle/#pod-has-network) condition on pods.
+Enable the kubelet to mark the [PodReadyToStartContainers](/docs/concepts/workloads/pods/pod-lifecycle/#pod-ready-to-start-containers) condition on pods.
 
 This feature gate was previously known as `PodHasNetworkCondition`, and the associated condition was
 named `PodHasNetwork`.
