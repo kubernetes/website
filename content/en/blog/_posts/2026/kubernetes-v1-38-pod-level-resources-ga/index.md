@@ -82,18 +82,18 @@ every sidecar individually.
 ## Using Pod-level resources in practice
 
 To use Pod-level resources, add `spec.resources` to your Pod manifest. You can
-combine Pod-level requests and limits with container-level requests for
-containers that need a dedicated guarantee, and leave helper or sidecar
-containers unset so they share the remaining capacity.
+combine Pod-level requests and limits with optional container-level settings,
+or omit per-container limits so containers dynamically share the Pod's headroom.
 
 For example, consider a web IDE Pod with native sidecar tools. The Pod reserves
 2 CPUs and 1 GiB of memory and caps combined usage at 4 CPUs and 2 GiB. The
 main `ide` container sets its own request (1 CPU and 512 MiB) without a
 container-level limit — guaranteeing a responsive floor under contention while
 still letting it burst up to the Pod's ceiling — while the `shell` and
-`build-helper` sidecars omit container resources and dynamically share whatever
-headroom remains inside the Pod's limits. Both `ide` and `build-helper` also
-configure CPU `resizePolicy` rules, which we will use in the next section:
+`build-helper` sidecars set small CPU requests (250m each) with no container
+limits so they dynamically share whatever headroom remains inside the Pod's
+limits. Both `ide` and `build-helper` also configure CPU `resizePolicy` rules,
+which we will use in the next section:
 
 ```yaml
 apiVersion: v1
@@ -113,10 +113,16 @@ spec:
     image: my-shell:v1
     restartPolicy: Always
     command: ["/usr/local/bin/shell-daemon"]
+    resources:
+      requests:
+        cpu: "250m"
   - name: build-helper
     image: my-build-helper:v1
     restartPolicy: Always
     command: ["/usr/local/bin/build-helper"]
+    resources:
+      requests:
+        cpu: "250m"
     resizePolicy:
     - resourceName: cpu
       restartPolicy: RestartContainer
@@ -135,9 +141,17 @@ spec:
 Here, Kubernetes schedules the Pod using its Pod-level requests (2 CPUs and
 1 GiB of memory) and enforces the Pod-level limits (4 CPUs and 2 GiB of memory)
 as a hard ceiling across all containers combined. Under CPU contention, `ide`
-is guaranteed its 1 CPU share, while its 512 MiB memory request is factored into
-its out-of-memory protection; meanwhile, `shell` and `build-helper` can burst
-into unused Pod headroom without hitting rigid per-container caps.
+receives 4x the CPU weight of each sidecar, while its 512 MiB memory request is
+factored into its out-of-memory protection; meanwhile, all three containers can
+burst into unused Pod headroom without hitting rigid per-container caps.
+
+Note why `shell` and `build-helper` specify small CPU requests here: in a Pod
+with a Pod-level CPU limit, any container that omits `requests.cpu` gets its
+CPU weight derived from the Pod-level CPU limit (4 CPUs here). Leaving CPU
+requests unset on the sidecars while setting a smaller 1 CPU request on `ide`
+would cause the unset sidecars to outweigh `ide` under CPU contention — so set
+CPU requests on all containers when you want explicit CPU prioritization, or
+omit container CPU requests on all of them to share equally.
 
 ## Resizing Pod-level resources in place
 
@@ -200,6 +214,9 @@ This ensures that containers without explicit memory requests still benefit
 from the Pod-level memory request rather than being targeted like `BestEffort`
 workloads under node memory pressure, while regular containers with explicit
 memory requests keep stronger protection than regular containers without them.
+For native sidecar containers (`initContainers` with `restartPolicy: Always`),
+the `kubelet` also caps `oom_score_adj` so it never exceeds the score of the
+regular container with the smallest memory request.
 
 ## What's new since Beta?
 
@@ -237,8 +254,11 @@ or guest boundary rather than purely through Linux cgroups.
 
 ## What cluster operators and tooling maintainers should know
 
-* **No impact unless you opt in:** Upgrading to v1.38 does not change behavior
-  for existing Pods that only specify container-level resources.
+* **Upgrade impact:** Upgrading to v1.38 does not change behavior for Pods that
+  only specify container-level resources. Workloads already using Pod-level
+  resources in Beta (default-on since v1.34) pick up the v1.38 defaulting,
+  init-container limit validation (ratcheted for existing Pods), and
+  `LimitedSwap` updates.
 * **Update custom tooling that reads Pod specs:** Third-party schedulers,
   admission webhooks, or monitoring tools that previously summed
   `spec.containers[].resources` should account for `spec.resources` (Go tools
