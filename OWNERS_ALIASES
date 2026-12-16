@@ -287,13 +287,14 @@ aliases:
   # authoritative source: https://github.com/kubernetes/committee-security-response/blob/main/OWNERS_ALIASES
   committee-security-response:
     - cjcullen
-    - cji
     - enj
     - joelsmith
     - micahhausler
-    - ritazh
-    - SaranBalaji90
+    - natherz97
+    - stlaz
     - tabbysable
+    - vinayakankugoyal
+    - Vyom-Yadav
   # authoritative source: https://github.com/kubernetes/sig-security/blob/main/OWNERS_ALIASES
   sig-security-leads:
     - IanColdwater
