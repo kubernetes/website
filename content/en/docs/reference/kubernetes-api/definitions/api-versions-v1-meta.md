@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "APIVersions lists the versions that are available, to allow clients to discover the API at /api, which is the root path of the legacy v1 API."
 title: "APIVersions"
-weight: 40
+weight: 70
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -53,6 +54,11 @@ APIVersions lists the versions that are available, to allow clients to discover 
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

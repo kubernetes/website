@@ -1,7 +1,7 @@
 ---
 content_type: "api_reference"
 title: "Core"
-weight: 130
+weight: 120
 auto_generated: true
 ---
 
