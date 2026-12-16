@@ -42,6 +42,7 @@ are incompatible and disallowed for ephemeral containers.
 - Ephemeral containers may not have ports, so fields such as `ports`,
   `livenessProbe`, `readinessProbe` are disallowed.
 - Pod resource allocations are immutable, so setting `resources` is disallowed.
+- Setting container-level namespace options such as `hostCgroupNamespace` is also disallowed.
 - For a complete list of allowed fields, see the [EphemeralContainer reference
   documentation](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#ephemeralcontainer-v1-core).
 
@@ -51,6 +52,9 @@ possible to add an ephemeral container using `kubectl edit`.
 
 Like regular containers, you may not change or remove an ephemeral container
 after you have added it to a Pod.
+
+To add or remove app containers in a running Pod, see
+[Dynamic Containers](/docs/concepts/workloads/pods/dynamic-containers/).
 
 {{< note >}}
 Ephemeral containers are not supported by [static pods](/docs/tasks/configure-pod-container/static-pod/).
