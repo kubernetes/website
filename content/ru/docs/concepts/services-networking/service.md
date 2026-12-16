@@ -75,7 +75,7 @@ Kubernetes. Он позволяет объединить правила марш
 и открыть доступ к нескольким компонентам, работающим в кластере отдельно,
 через одну точку приёма соединений.
 
-API [Gateway](https://gateway-api.sigs.k8s.io/#what-is-the-gateway-api) для
+API [Gateway](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/) для
 Kubernetes расширяет возможности Ingress и Service. Gateway можно добавить
 в кластер. Это семейство расширений API, реализованных с помощью
 [объектов CustomResourceDefinition](/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/).
@@ -346,7 +346,7 @@ Endpoints и добавляет в него {{< glossary_tooltip text="анно�
 Это поле следует стандартному синтаксису меток Kubernetes и допускает
 следующие значения:
 
-* [Стандартные имена сервисов IANA](https://www.iana.org/assignments/service-names).
+* [Стандартные имена сервисов IANA](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml).
 * Имена с префиксом, заданные реализацией, например `mycompany.com/my-custom-protocol`.
 * Имена с префиксом, которые определяет Kubernetes:
 
@@ -622,7 +622,7 @@ status:
 
 Если вы разрабатываете интеграцию балансировщика с Kubernetes, избегайте
 этого поля. Вы можете интегрировать балансировщик с
-[Gateway](https://gateway-api.sigs.k8s.io/) вместо Service или определить
+[Gateway](https://gateway-api.sigs.k8s.io/docs/introduction/) вместо Service или определить
 собственные аннотации сервиса, передающие те же сведения.
 {{< /note >}}
 
@@ -938,7 +938,7 @@ REDIS_PRIMARY_PORT_6379_TCP_ADDR=10.0.0.11
 {{< /note >}}
 
 Kubernetes также предоставляет переменные, совместимые с механизмом
-«[устаревшие связи между контейнерами](https://docs.docker.com/network/links/)»
+«[устаревшие связи между контейнерами](https://docs.docker.com/engine/network/links/)»
 в Docker Engine. Реализацию в Kubernetes см. в функции
 [`makeLinkVariables`](https://github.com/kubernetes/kubernetes/blob/dd2d12f6dc0e654c15d5db57a5f9f6ba61192726/pkg/kubelet/envvars/envvars.go#L72).
 
