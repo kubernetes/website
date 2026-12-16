@@ -35,20 +35,20 @@ Early Kubernetes modeled resource requests and limits exclusively at the
 container level because the project grew up around Docker and single-container
 isolation. In Docker, Linux cgroup controls mapped one-to-one onto individual
 containers, so Kubernetes 1.0 naturally placed CPU and memory `requests` and
-`limits` on each container spec — even though Kubernetes introduced the Pod as
-the fundamental unit of scheduling and co-located execution. That mismatch was
-easy to live with for single-container Pods, but over time Pods evolved into
-composite execution units bundling sidecars (service mesh proxies, log shippers,
-credential helpers) and multi-stage pipelines inside a shared lifecycle.
-Forcing users to size every container individually in those Pods creates two
-recurring problems:
+`limits` on each container spec — aligning with the container as the unit of
+execution, while the Pod served as the unit of scheduling. That model works
+well for single-container Pods, but as multi-container Pods grew more common
+(bundling sidecars such as service mesh proxies, log shippers, and credential
+helpers, or multi-stage pipelines inside a shared lifecycle), sizing every
+container individually created two recurring problems:
 
-* **Multi-sidecar workloads are hard to size up front.** Think of a web IDE
-  running alongside helper tool sidecars, or an application paired with a
-  service mesh proxy and log shipper. Predicting exact per-container CPU and
-  memory for every sidecar often forces teams into a bad tradeoff:
-  over-provision every sidecar and waste capacity, or cap them tightly and
-  suffer avoidable throttling during brief spikes.
+* **Sidecars are hard to size independently.** Think of an application paired
+  with standard infrastructure sidecars — such as a service mesh proxy, log
+  shipper, or metrics agent — whose CPU and memory usage is tightly coupled to
+  the application's traffic. Sizing each sidecar in isolation often forces
+  teams into a bad tradeoff: over-provision every sidecar and waste capacity,
+  or cap them tightly and suffer avoidable throttling during spikes. Looking at
+  whole-Pod usage is far more natural than tuning each sidecar separately.
 * **Uncoordinated peaks waste cluster capacity.** In multi-stage batch or
   AI/ML processing Pods, different containers tend to peak at different times
   (for example, data loading versus transformation). Sizing each container's
@@ -82,18 +82,18 @@ every sidecar individually.
 ## Using Pod-level resources in practice
 
 To use Pod-level resources, add `spec.resources` to your Pod manifest. You can
-combine Pod-level requests and limits with container-level requests for
-containers that need a dedicated guarantee, and leave helper or sidecar
-containers unset so they share the remaining capacity.
+combine Pod-level requests and limits with optional container-level settings,
+or omit per-container limits so containers dynamically share the Pod's headroom.
 
 For example, consider a web IDE Pod with native sidecar tools. The Pod reserves
 2 CPUs and 1 GiB of memory and caps combined usage at 4 CPUs and 2 GiB. The
 main `ide` container sets its own request (1 CPU and 512 MiB) without a
 container-level limit — guaranteeing a responsive floor under contention while
 still letting it burst up to the Pod's ceiling — while the `shell` and
-`build-helper` sidecars omit container resources and dynamically share whatever
-headroom remains inside the Pod's limits. Both `ide` and `build-helper` also
-configure CPU `resizePolicy` rules, which we will use in the next section:
+`build-helper` sidecars set small CPU requests (250m each) with no container
+limits so they dynamically share whatever headroom remains inside the Pod's
+limits. Both `ide` and `build-helper` also configure CPU `resizePolicy` rules,
+which we will use in the next section:
 
 ```yaml
 apiVersion: v1
@@ -112,11 +112,15 @@ spec:
   - name: shell
     image: my-shell:v1
     restartPolicy: Always
-    command: ["/usr/local/bin/shell-daemon"]
+    resources:
+      requests:
+        cpu: "250m"
   - name: build-helper
     image: my-build-helper:v1
     restartPolicy: Always
-    command: ["/usr/local/bin/build-helper"]
+    resources:
+      requests:
+        cpu: "250m"
     resizePolicy:
     - resourceName: cpu
       restartPolicy: RestartContainer
@@ -135,9 +139,17 @@ spec:
 Here, Kubernetes schedules the Pod using its Pod-level requests (2 CPUs and
 1 GiB of memory) and enforces the Pod-level limits (4 CPUs and 2 GiB of memory)
 as a hard ceiling across all containers combined. Under CPU contention, `ide`
-is guaranteed its 1 CPU share, while its 512 MiB memory request is factored into
-its out-of-memory protection; meanwhile, `shell` and `build-helper` can burst
-into unused Pod headroom without hitting rigid per-container caps.
+receives 4x the CPU weight of each sidecar, while its 512 MiB memory request is
+factored into its out-of-memory protection; meanwhile, all three containers can
+burst into unused Pod headroom without hitting rigid per-container caps.
+
+Note why `shell` and `build-helper` specify small CPU requests here: in a Pod
+with a Pod-level CPU limit, any container that omits `requests.cpu` gets its
+CPU weight derived from the Pod-level CPU limit (4 CPUs here). Leaving CPU
+requests unset on the sidecars while setting a smaller 1 CPU request on `ide`
+would cause the unset sidecars to outweigh `ide` under CPU contention — so set
+CPU requests on all containers when you want explicit CPU prioritization, or
+omit container CPU requests on all of them to share equally.
 
 ## Resizing Pod-level resources in place
 
@@ -200,6 +212,9 @@ This ensures that containers without explicit memory requests still benefit
 from the Pod-level memory request rather than being targeted like `BestEffort`
 workloads under node memory pressure, while regular containers with explicit
 memory requests keep stronger protection than regular containers without them.
+For native sidecar containers (`initContainers` with `restartPolicy: Always`),
+the `kubelet` also caps `oom_score_adj` so it never exceeds the score of the
+regular container with the smallest memory request.
 
 ## What's new since Beta?
 
@@ -229,16 +244,13 @@ integrations across the stack:
 * **Linux conformance test coverage:** Kubernetes Linux conformance tests now
   verify core Pod-level resource specification and QoS behavior.
 
-Although this post focuses on Linux cgroup enforcement, Pod-level resource
-envelopes and in-place Pod-level resize are also a natural fit for virtual
-kubelets and hypervisor-based container runtimes (for example, microVMs using
-memory ballooning or vCPU hot-plug), where resources are managed at the sandbox
-or guest boundary rather than purely through Linux cgroups.
-
 ## What cluster operators and tooling maintainers should know
 
-* **No impact unless you opt in:** Upgrading to v1.38 does not change behavior
-  for existing Pods that only specify container-level resources.
+* **Upgrade impact:** Upgrading to v1.38 does not change behavior for Pods that
+  only specify container-level resources. Workloads already using Pod-level
+  resources in Beta (default-on since v1.34) pick up the v1.38 defaulting,
+  init-container limit validation (ratcheted for existing Pods), and
+  `LimitedSwap` updates.
 * **Update custom tooling that reads Pod specs:** Third-party schedulers,
   admission webhooks, or monitoring tools that previously summed
   `spec.containers[].resources` should account for `spec.resources` (Go tools
@@ -251,13 +263,14 @@ or guest boundary rather than purely through Linux cgroups.
   and adds `container_resources` and `pod_resources` labels to
   `kubelet_pod_infeasible_resizes_total` and
   `kubelet_pod_resize_duration_milliseconds`.
-* **Platform scope and admission rules:** Pod-level resources and in-place
-  Pod-level resize are Linux-only features. The API server rejects Pods that
-  specify `spec.resources` during admission when `spec.os.name` is set to
-  `windows`; if a Pod omits `spec.os` and schedules onto a Windows node, the
-  `kubelet` on that Windows node rejects it at admission. Cluster policies that
-  enforce platform constraints may therefore want to require or automatically
-  infer `spec.os` at admission time.
+* **Platform scope:** Pod-level resources and in-place Pod-level resize are
+  Linux-only features and are not supported on Windows Pods — see the
+  [Pod-level resources limitations](/docs/tasks/configure-pod-container/assign-pod-level-resources/#limitations)
+  for details.
+* **Beyond Linux cgroups:** While standard Linux nodes enforce Pod-level
+  resources with cgroups, Pod-level envelopes and in-place Pod-level resize
+  also map naturally to virtual kubelets and hypervisor-based container
+  runtimes (for example, microVMs using memory ballooning or vCPU hot-plug).
 
 ## The growing Pod-level ecosystem
 
