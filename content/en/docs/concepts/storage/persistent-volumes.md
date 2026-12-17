@@ -499,52 +499,53 @@ Kubernetes does not support shrinking a PVC to less than its current size.
 PersistentVolume types are implemented as plugins. Kubernetes currently supports the following plugins:
 
 * [`csi`](/docs/concepts/storage/volumes/#csi) - Container Storage Interface (CSI)
-* [`fc`](/docs/concepts/storage/volumes/#fc) - Fibre Channel (FC) storage
-* [`hostPath`](/docs/concepts/storage/volumes/#hostpath) - HostPath volume
+* [`fc`](/docs/reference/storage/volume-types/#fc) - Fibre Channel (FC) storage
+* [`hostPath`](/docs/reference/storage/volume-types/#hostpath) - HostPath volume
   (for single node testing only; WILL NOT WORK in a multi-node cluster;
   consider using `local` volume instead)
-* [`iscsi`](/docs/concepts/storage/volumes/#iscsi) - iSCSI (SCSI over IP) storage
-* [`local`](/docs/concepts/storage/volumes/#local) - local storage devices
+* [`iscsi`](/docs/reference/storage/volume-types/#iscsi) - iSCSI (SCSI over IP) storage
+* [`local`](/docs/reference/storage/volume-types/#local) - local storage devices
   mounted on nodes.
-* [`nfs`](/docs/concepts/storage/volumes/#nfs) - Network File System (NFS) storage
+* [`nfs`](/docs/reference/storage/volume-types/#nfs) - Network File System (NFS) storage
 
-The following types of PersistentVolume are deprecated but still available.
-If you are using these volume types except for `flexVolume`, `cephfs` and `rbd`,
-please install corresponding CSI drivers.
+The in-tree drivers for the following PersistentVolume types have been **removed** as of the versions listed below.  Kubernetes now redirects their operations to the matching CSI driver.  Please install the corresponding [CSI driver](/docs/concepts/storage/volumes/#migrating-to-csi-drivers-from-in-tree-plugins).
 
-* [`awsElasticBlockStore`](/docs/concepts/storage/volumes/#awselasticblockstore) - AWS Elastic Block Store (EBS)
-  (**migration on by default** starting v1.23)
-* [`azureDisk`](/docs/concepts/storage/volumes/#azuredisk) - Azure Disk
-  (**migration on by default** starting v1.23)
-* [`azureFile`](/docs/concepts/storage/volumes/#azurefile) - Azure File
-  (**migration on by default** starting v1.24)
-* [`cinder`](/docs/concepts/storage/volumes/#cinder) - Cinder (OpenStack block storage)
-  (**migration on by default** starting v1.21)
+* [`awsElasticBlockStore`](/docs/reference/storage/volume-types/#awselasticblockstore) - AWS Elastic Block Store (EBS)
+  (**removed** in v1.27)
+* [`azureDisk`](/docs/reference/storage/volume-types/#azuredisk) - Azure Disk
+  (**removed** in v1.27)
+* [`azureFile`](/docs/reference/storage/volume-types/#azurefile) - Azure File
+  (**removed** in v1.30)
+* [`cinder`](/docs/reference/storage/volume-types/#cinder) - Cinder (OpenStack block storage)
+  (**removed** in v1.26)
+* [`gcePersistentDisk`](/docs/reference/storage/volume-types/#gcepersistentdisk) - GCE Persistent Disk
+  (**removed** in v1.28)
+* [`portworxVolume`](/docs/reference/storage/volume-types/#portworxvolume) - Portworx volume
+  (**removed** in v1.36)
+* [`vsphereVolume`](/docs/reference/storage/volume-types/#vspherevolume) - vSphere VMDK volume
+  (**removed** in v1.30)
+
+The `flexVolume` PersistentVolume type is deprecated, but remains supported without CSI migration.
+
 * [`flexVolume`](/docs/concepts/storage/volumes/#flexvolume) - FlexVolume
   (**deprecated** starting v1.23, no migration plan and no plan to remove support)
-* [`gcePersistentDisk`](/docs/concepts/storage/volumes/#gcePersistentDisk) - GCE Persistent Disk
-  (**migration on by default** starting v1.23)
-* [`portworxVolume`](/docs/concepts/storage/volumes/#portworxvolume) - Portworx volume
-  (**migration on by default** starting v1.31)
-* [`vsphereVolume`](/docs/concepts/storage/volumes/#vspherevolume) - vSphere VMDK volume
-  (**migration on by default** starting v1.25)
 
 Older versions of Kubernetes also supported the following in-tree PersistentVolume types:
 
-* [`cephfs`](/docs/concepts/storage/volumes/#cephfs)
+* [`cephfs`](/docs/reference/storage/volume-types/#cephfs)
   (**not available** starting v1.31)
 * `flocker` - Flocker storage.
   (**not available** starting v1.25)
 * `glusterfs` - GlusterFS storage.
   (**not available** starting v1.26)
 * `photonPersistentDisk` - Photon controller persistent disk.
-  (**not available** starting v1.15)
+  (**not available** starting v1.16)
 * `quobyte` - Quobyte volume.
   (**not available** starting v1.25)
-* [`rbd`](/docs/concepts/storage/volumes/#rbd) - Rados Block Device (RBD) volume 
+* [`rbd`](/docs/reference/storage/volume-types/#rbd) - Rados Block Device (RBD) volume 
   (**not available** starting v1.31)
 * `scaleIO` - ScaleIO volume.
-  (**not available** starting v1.21)
+  (**not available** starting v1.22)
 * `storageos` - StorageOS volume.
   (**not available** starting v1.25)
 
@@ -733,14 +734,14 @@ it will become fully deprecated in a future Kubernetes release.
 
 {{< note >}}
 For most volume types, you do not need to set this field.
-You need to explicitly set this for [local](/docs/concepts/storage/volumes/#local) volumes.
+You need to explicitly set this for [local](/docs/reference/storage/volume-types/#local) volumes.
 {{< /note >}}
 
 A PV can specify node affinity to define constraints that limit what nodes this
 volume can be accessed from. Pods that use a PV will only be scheduled to nodes
 that are selected by the node affinity. To specify node affinity, set
 `nodeAffinity` in the `.spec` of a PV. The
-[PersistentVolume](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1/#PersistentVolumeSpec)
+[PersistentVolume](/docs/reference/kubernetes-api/core/persistent-volume-v1/#PersistentVolumeSpec)
 API reference has more details on this field.
 
 #### Updates to node affinity
@@ -1230,5 +1231,5 @@ and need persistent storage, it is recommended that you use the following patter
 
 Read about the APIs described in this page:
 
-* [`PersistentVolume`](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1/)
-* [`PersistentVolumeClaim`](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/)
+* [`PersistentVolume`](/docs/reference/kubernetes-api/core/persistent-volume-v1/)
+* [`PersistentVolumeClaim`](/docs/reference/kubernetes-api/core/persistent-volume-claim-v1/)

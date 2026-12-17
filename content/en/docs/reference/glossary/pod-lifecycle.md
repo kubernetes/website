@@ -1,7 +1,7 @@
 ---
 title: Pod Lifecycle
 id: pod-lifecycle
-full-link: /docs/concepts/workloads/pods/pod-lifecycle/
+full_link: /docs/concepts/workloads/pods/pod-lifecycle/
 related:
  - pod
  - container

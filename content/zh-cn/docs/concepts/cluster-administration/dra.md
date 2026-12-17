@@ -161,7 +161,7 @@ anticipate the increased load.
 集群管理员应当预先为相关组件配置合理参数以应对增加的负载。
 
 <!--
-The effects of mistuned components can have direct or snowballing affects
+The effects of mistuned components can have direct or snowballing effects
 causing different symptoms during the Pod lifecycle. If the `kube-scheduler`
 component's QPS and burst configurations are too low, the scheduler might
 quickly identify a suitable node for a Pod but take longer to bind the Pod to
@@ -234,7 +234,7 @@ high Workqueue Work Duration, this suggests the controller isn't performing
 optimally. Consider tuning parameters like QPS, burst, and CPU/memory
 configurations.
 
-If you are experiencing high Workequeue Add Rate, high Workqueue Depth, but
+If you are experiencing high Workqueue Add Rate, high Workqueue Depth, but
 reasonable Workqueue Work Duration, this indicates the controller is processing
 work, but concurrency might be insufficient. Concurrency is hardcoded in the
 controller, so as a cluster administrator, you can tune for this by reducing the
@@ -255,7 +255,7 @@ The following scheduler metrics are high level metrics aggregating performance
 across all Pods scheduled, not just those using DRA. It is important to note
 that the end-to-end metrics are ultimately influenced by the
 `kube-controller-manager`'s performance in creating ResourceClaims from
-ResourceClainTemplates in deployments that heavily use ResourceClainTemplates.
+ResourceClaimTemplates in deployments that heavily use ResourceClaimTemplates.
 -->
 ### `kube-scheduler` 指标 {#kube-scheduler-metrics}
 
@@ -334,9 +334,9 @@ DRA 驱动实现 [`kubeletplugin` 包接口](https://pkg.go.dev/k8s.io/dynamic-r
 
 <!--
 * [Learn more about
-  DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)
+  DRA](/docs/concepts/resource-management/dynamic-resource-allocation/)
 * Read the [Kubernetes Metrics
   Reference](/docs/reference/instrumentation/metrics/)
 -->
-* [进一步了解 DRA](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation)
+* [进一步了解 DRA](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/)
 * 阅读 [Kubernetes 指标参考](/zh-cn/docs/reference/instrumentation/metrics/)
