@@ -18,7 +18,7 @@ content_type: concept
 본 섹션은 한글화팀의 팀 마일스톤 관리에 특화된 내용을 다룬다.
 
 {{< note >}}
-과거에는 [현지화 가이드의 브랜치 전략](/docs/contribute/localization/#branching-strategy)에 따라 한글화를
+과거에는 [현지화 가이드의 브랜치 전략](/docs/contribute/localization/#브랜치-전략)에 따라 한글화를
 위한 팀 마일스톤과 별도의 전용 개발 브랜치를 운영했으나, 현재는 이 정책을 더 이상 사용하지 않는다.
 
 지금은 메인테이너와 컨트리뷰터 모두 [`main`](https://github.com/kubernetes/website/tree/main) 브랜치를 기준으로 한글화 작업을 진행한다.
