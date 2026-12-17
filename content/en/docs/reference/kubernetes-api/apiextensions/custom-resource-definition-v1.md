@@ -4,7 +4,7 @@ api_metadata:
   import: "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
   kind: "CustomResourceDefinition"
 content_type: "api_reference"
-description: "CustomResourceDefinition represents a resource that should be exposed on the API server.  Its name MUST be in the format &lt;.spec.name&gt;.&lt;.spec.group&gt;."
+description: "CustomResourceDefinition represents a resource that should be exposed on the API server.  Its name MUST be in the format <.spec.name>.<.spec.group>."
 title: "CustomResourceDefinition"
 weight: 10
 auto_generated: true
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: apiextensions.k8s.io/v1`
 
 `import "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## CustomResourceDefinition {#CustomResourceDefinition}
 
-CustomResourceDefinition represents a resource that should be exposed on the API server.  Its name MUST be in the format &lt;.spec.name&gt;.&lt;.spec.group&gt;.
+CustomResourceDefinition represents a resource that should be exposed on the API server.  Its name MUST be in the format \<.spec.name>.\<.spec.group>.
 
 <hr>
 
@@ -57,7 +58,6 @@ CustomResourceDefinition represents a resource that should be exposed on the API
     </tr>
   </tbody>
 </table>
-
 
 ## CustomResourceDefinitionSpec {#CustomResourceDefinitionSpec}
 
@@ -95,7 +95,6 @@ CustomResourceDefinitionSpec describes how a user wants their resource to appear
   </tbody>
 </table>
 
-
 ## CustomResourceDefinitionStatus {#CustomResourceDefinitionStatus}
 
 CustomResourceDefinitionStatus indicates the state of the CustomResourceDefinition
@@ -124,7 +123,6 @@ CustomResourceDefinitionStatus indicates the state of the CustomResourceDefiniti
   </tbody>
 </table>
 
-
 ## CustomResourceDefinitionList {#CustomResourceDefinitionList}
 
 CustomResourceDefinitionList is a list of CustomResourceDefinition objects.
@@ -152,7 +150,6 @@ CustomResourceDefinitionList is a list of CustomResourceDefinition objects.
     </tr>
   </tbody>
 </table>
-
 
 ## CustomResourceColumnDefinition {#CustomResourceColumnDefinition}
 
@@ -190,7 +187,6 @@ CustomResourceColumnDefinition specifies a column for server side printing.
   </tbody>
 </table>
 
-
 ## CustomResourceConversion {#CustomResourceConversion}
 
 CustomResourceConversion describes how to convert different versions of a CR.
@@ -210,7 +206,6 @@ CustomResourceConversion describes how to convert different versions of a CR.
     </tr>
   </tbody>
 </table>
-
 
 ## CustomResourceDefinitionCondition {#CustomResourceDefinitionCondition}
 
@@ -248,7 +243,6 @@ CustomResourceDefinitionCondition contains details for the current condition of 
   </tbody>
 </table>
 
-
 ## CustomResourceDefinitionNames {#CustomResourceDefinitionNames}
 
 CustomResourceDefinitionNames indicates the names to serve this CustomResourceDefinition
@@ -284,7 +278,6 @@ CustomResourceDefinitionNames indicates the names to serve this CustomResourceDe
     </tr>
   </tbody>
 </table>
-
 
 ## CustomResourceDefinitionVersion {#CustomResourceDefinitionVersion}
 
@@ -334,7 +327,6 @@ CustomResourceDefinitionVersion describes a version for CRD.
   </tbody>
 </table>
 
-
 ## CustomResourceSubresourceScale {#CustomResourceSubresourceScale}
 
 CustomResourceSubresourceScale defines how to serve the scale subresource for CustomResources.
@@ -358,7 +350,6 @@ CustomResourceSubresourceScale defines how to serve the scale subresource for Cu
     </tr>
   </tbody>
 </table>
-
 
 ## CustomResourceSubresourceStatus {#CustomResourceSubresourceStatus}
 
@@ -388,7 +379,6 @@ CustomResourceSubresources defines the status and scale subresources for CustomR
   </tbody>
 </table>
 
-
 ## CustomResourceValidation {#CustomResourceValidation}
 
 CustomResourceValidation is a list of validation methods for CustomResources.
@@ -404,7 +394,6 @@ CustomResourceValidation is a list of validation methods for CustomResources.
     </tr>
   </tbody>
 </table>
-
 
 ## ExternalDocumentation {#ExternalDocumentation}
 
@@ -425,7 +414,6 @@ ExternalDocumentation allows referencing an external resource for extended docum
     </tr>
   </tbody>
 </table>
-
 
 ## JSON {#JSON}
 
@@ -623,7 +611,6 @@ JSONSchemaProps is a JSON-Schema following Specification Draft 4 (http://json-sc
   </tbody>
 </table>
 
-
 ## JSONSchemaPropsOrArray {#JSONSchemaPropsOrArray}
 
 JSONSchemaPropsOrArray represents a value that can either be a JSONSchemaProps or an array of JSONSchemaProps. Mainly here for serialization purposes.
@@ -656,7 +643,6 @@ SelectableField specifies the JSON path of a field that may be used with field s
   </tbody>
 </table>
 
-
 ## ServiceReference {#ServiceReference}
 
 ServiceReference holds a reference to Service.legacy.k8s.io
@@ -684,7 +670,6 @@ ServiceReference holds a reference to Service.legacy.k8s.io
     </tr>
   </tbody>
 </table>
-
 
 ## ValidationRule {#ValidationRule}
 
@@ -722,7 +707,6 @@ ValidationRule describes a validation rule written in the CEL expression languag
   </tbody>
 </table>
 
-
 ## WebhookClientConfig {#WebhookClientConfig}
 
 WebhookClientConfig contains the information to make a TLS connection with the webhook.
@@ -747,7 +731,6 @@ WebhookClientConfig contains the information to make a TLS connection with the w
   </tbody>
 </table>
 
-
 ## WebhookConversion {#WebhookConversion}
 
 WebhookConversion describes how to call a conversion webhook
@@ -767,7 +750,6 @@ WebhookConversion describes how to call a conversion webhook
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -1195,7 +1177,7 @@ DELETE /apis/apiextensions.k8s.io/v1/customresourcedefinitions
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1345,7 +1327,7 @@ GET /apis/apiextensions.k8s.io/v1/customresourcedefinitions
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1450,7 +1432,7 @@ GET /apis/apiextensions.k8s.io/v1/watch/customresourcedefinitions/{name}
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1542,7 +1524,7 @@ GET /apis/apiextensions.k8s.io/v1/watch/customresourcedefinitions
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1792,6 +1774,12 @@ PUT /apis/apiextensions.k8s.io/v1/customresourcedefinitions/{name}/status
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

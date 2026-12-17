@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all objects. A null label selector matches no objects."
 title: "LabelSelector"
-weight: 160
+weight: 190
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -45,6 +46,11 @@ A label selector is a label query over a set of resources. The result of matchLa
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

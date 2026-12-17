@@ -4,7 +4,7 @@ api_metadata:
   import: "k8s.io/api/resource/v1alpha3"
   kind: "ResourcePoolStatusRequest"
 content_type: "api_reference"
-description: "ResourcePoolStatusRequest triggers a one-time calculation of resource pool status based on the provided filters. Once status is set, the request is considered complete and will not be reprocessed. Users should delete and recreate requests to get updated information."
+description: "ResourcePoolStatusRequest triggers a one-time calculation of resource pool status based on the provided filters. Once status has a Complete or Failed condition, the request will not be reprocessed. Users should delete and recreate requests to get updated information."
 title: "ResourcePoolStatusRequest"
 weight: 50
 auto_generated: true
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: resource.k8s.io/v1alpha3`
 
 `import "k8s.io/api/resource/v1alpha3"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## ResourcePoolStatusRequest {#ResourcePoolStatusRequest}
 
-ResourcePoolStatusRequest triggers a one-time calculation of resource pool status based on the provided filters. Once status is set, the request is considered complete and will not be reprocessed. Users should delete and recreate requests to get updated information.
+ResourcePoolStatusRequest triggers a one-time calculation of resource pool status based on the provided filters. Once status has a Complete or Failed condition, the request will not be reprocessed. Users should delete and recreate requests to get updated information.
 
 <hr>
 
@@ -45,19 +46,18 @@ ResourcePoolStatusRequest triggers a one-time calculation of resource pool statu
     </tr>
     <tr>
       <td><code>metadata</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../definitions/object-meta-v1-meta#ObjectMeta" >}}">ObjectMeta</a></em></td>
-      <td>Standard object metadata</td>
+      <td>metadata is the standard object metadata.</td>
     </tr>
     <tr>
       <td><code>spec</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#ResourcePoolStatusRequestSpec" >}}">ResourcePoolStatusRequestSpec</a></em></td>
-      <td>Spec defines the filters for which pools to include in the status. The spec is immutable once created.</td>
+      <td>spec defines the filters for which pools to include in the status. The spec is immutable once created.</td>
     </tr>
     <tr>
       <td><code>status</code><br/><em><a href="{{< ref "#ResourcePoolStatusRequestStatus" >}}">ResourcePoolStatusRequestStatus</a></em></td>
-      <td>Status is populated by the controller with the calculated pool status. When status is non-nil, the request is considered complete and the entire object becomes immutable.</td>
+      <td>status is populated by the controller with the calculated pool status. While pools are still being published, the controller may first set a status with only a WaitingForPools condition. Once status has a Complete or Failed condition, the entire object becomes immutable.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ResourcePoolStatusRequestSpec {#ResourcePoolStatusRequestSpec}
 
@@ -70,23 +70,22 @@ ResourcePoolStatusRequestSpec defines the filters for the pool status request.
   <tbody>
     <tr>
       <td><code>defaultPartitionTypeAttribute</code><br/><em>string</em></td>
-      <td>DefaultPartitionTypeAttribute optionally names a device attribute (by its fully qualified name, e.g. "gpu.example.com/profile") to use as the default grouping attribute for partitionable devices whose slice has not declared one themselves.  A slice's own PartitionTypeAttribute always takes precedence. This default applies only to devices whose slice does not declare one, so that a request can still get an accurate partitionSummary from a driver that has not been updated to declare it. When neither the slice nor this default names an attribute, a partitionable pool reports no partitionSummary.  Must include the domain qualifier.</td>
+      <td>defaultPartitionTypeAttribute optionally names a device attribute (by its fully qualified name, e.g. "gpu.example.com/profile") to use as the default grouping attribute for partitionable devices whose slice has not declared one themselves.  A slice's own PartitionTypeAttribute always takes precedence. This default applies only to devices whose slice does not declare one, so that a request can still get an accurate partitionSummary from a driver that has not been updated to declare it. When neither the slice nor this default names an attribute, a partitionable pool reports no partitionSummary.  Must include the domain qualifier.</td>
     </tr>
     <tr>
       <td><code>driver</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Driver specifies the DRA driver name to filter pools. Only pools from ResourceSlices with this driver will be included. Must be a DNS subdomain (e.g., "gpu.example.com").</td>
+      <td>driver specifies the DRA driver name to filter pools. Only pools from ResourceSlices with this driver will be included. Must be a DNS subdomain (e.g., "gpu.example.com").</td>
     </tr>
     <tr>
       <td><code>limit</code><br/><em>integer</em></td>
-      <td>Limit optionally specifies the maximum number of pools to return in the status. If more pools match the filter criteria, the response will be truncated (i.e., len(status.pools) \< status.poolCount).  Default: 100 Minimum: 1 Maximum: 1000</td>
+      <td>limit optionally specifies the maximum number of pools to return in the status. If more pools match the filter criteria, the response will be truncated (i.e., len(status.pools) \< status.poolCount).  Default: 100 Minimum: 1 Maximum: 1000</td>
     </tr>
     <tr>
       <td><code>poolName</code><br/><em>string</em></td>
-      <td>PoolName optionally filters to a specific pool name. If not specified, all pools from the specified driver are included. When specified, must be a non-empty valid resource pool name (DNS subdomains separated by "/").</td>
+      <td>poolName optionally filters to a specific pool name. If not specified, all pools from the specified driver are included. When specified, must be a non-empty valid resource pool name (DNS subdomains separated by "/").</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ResourcePoolStatusRequestStatus {#ResourcePoolStatusRequestStatus}
 
@@ -98,20 +97,19 @@ ResourcePoolStatusRequestStatus contains the calculated pool status information.
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-meta#Condition" >}}">Condition array</a></em><br/><em>patch strategy: merge on key <code>type</code></em></td>
-      <td>Conditions provide information about the state of the request. A condition with type=Complete or type=Failed will always be set when the status is populated.  Known condition types: - "Complete": True when the request has been processed successfully - "Failed": True when the request could not be processed</td>
+      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-authorization#Condition" >}}">Condition array</a></em><br/><em>patch strategy: merge on key <code>type</code></em></td>
+      <td>conditions provide information about the state of the request. The final status always has a condition with type=Complete or type=Failed. Before that, a status with only WaitingForPools=True may be set; its poolCount is 0 and pools is empty.  Known condition types: - "Complete": True when the request has been processed successfully - "Failed": True when the request could not be processed - "WaitingForPools": True while the controller waits for incomplete pools</td>
     </tr>
     <tr>
       <td><code>poolCount</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
-      <td>PoolCount is the total number of pools that matched the filter criteria, regardless of truncation. This helps users understand how many pools exist even when the response is truncated. A value of 0 means no pools matched the filter criteria.</td>
+      <td>poolCount is the total number of pools that matched the filter criteria, regardless of truncation. This helps users understand how many pools exist even when the response is truncated. A value of 0 means no pools matched the filter criteria.</td>
     </tr>
     <tr>
       <td><code>pools</code><br/><em><a href="{{< ref "#PoolStatus" >}}">PoolStatus array</a></em></td>
-      <td>Pools contains the first `spec.limit` matching pools, sorted by driver then pool name. If `len(pools) \< poolCount`, the list was truncated. When omitted, no pools matched the request filters.</td>
+      <td>pools contains the first `spec.limit` matching pools, sorted by driver then pool name. If `len(pools) \< poolCount`, the list was truncated. When omitted, no pools matched the request filters.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ResourcePoolStatusRequestList {#ResourcePoolStatusRequestList}
 
@@ -141,7 +139,6 @@ ResourcePoolStatusRequestList is a collection of ResourcePoolStatusRequests.
   </tbody>
 </table>
 
-
 ## PartitionTypeStatus {#PartitionTypeStatus}
 
 PartitionTypeStatus reports allocatability for a single partition type, identified by the value of a grouping attribute.
@@ -153,23 +150,22 @@ PartitionTypeStatus reports allocatability for a single partition type, identifi
   <tbody>
     <tr>
       <td><code>allocatable</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
-      <td>Allocatable is the number of additional devices of this partition type that could still be allocated given current shared-counter consumption.</td>
+      <td>allocatable is the number of additional devices of this partition type that could still be allocated given current shared-counter consumption.</td>
     </tr>
     <tr>
       <td><code>attribute</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Attribute is the fully qualified name of the device attribute whose value groups this entry. It is the PartitionTypeAttribute declared by the devices' own slice, or the default named in the request when their slice declares none.</td>
+      <td>attribute is the fully qualified name of the device attribute whose value groups this entry. It is the PartitionTypeAttribute declared by the devices' own slice, or the default named in the request when their slice declares none.</td>
     </tr>
     <tr>
       <td><code>total</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
-      <td>Total is the number of devices of this partition type in the pool.</td>
+      <td>total is the number of devices of this partition type in the pool.</td>
     </tr>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Type is the partition type value (e.g. "Full" or "Half").</td>
+      <td>type is the partition type value (e.g. "Full" or "Half").</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PoolStatus {#PoolStatus}
 
@@ -182,55 +178,54 @@ PoolStatus contains status information for a single resource pool.
   <tbody>
     <tr>
       <td><code>allocatedDevices</code><br/><em>integer</em></td>
-      <td>AllocatedDevices is the number of devices currently allocated to claims. A value of 0 means no devices are allocated. May be unset when validationError is set.</td>
+      <td>allocatedDevices is the number of devices currently allocated to claims. A value of 0 means no devices are allocated. May be unset when validationError is set.</td>
     </tr>
     <tr>
       <td><code>availableDevices</code><br/><em>integer</em></td>
-      <td>AvailableDevices is the number of devices available for allocation. This equals TotalDevices - AllocatedDevices - UnavailableDevices. A value of 0 means no devices are currently available. May be unset when validationError is set.</td>
+      <td>availableDevices is the number of devices available for allocation. This equals TotalDevices - AllocatedDevices - UnavailableDevices. A value of 0 means no devices are currently available. May be unset when validationError is set.</td>
     </tr>
     <tr>
       <td><code>driver</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Driver is the DRA driver name for this pool. Must be a DNS subdomain (e.g., "gpu.example.com").</td>
+      <td>driver is the DRA driver name for this pool. Must be a DNS subdomain (e.g., "gpu.example.com").</td>
     </tr>
     <tr>
       <td><code>generation</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
-      <td>Generation is the pool generation observed across all ResourceSlices in this pool. Only the latest generation is reported. During a generation rollout, if not all slices at the latest generation have been published, the pool is included with a validationError and device counts unset.</td>
+      <td>generation is the pool generation observed across all ResourceSlices in this pool. Only the latest generation is reported. During a generation rollout, if not all slices at the latest generation have been published, the pool is included with a validationError and device counts unset.</td>
     </tr>
     <tr>
       <td><code>nodeName</code><br/><em>string</em></td>
-      <td>NodeName is the node this pool is associated with. When omitted, the pool is not associated with a specific node. Must be a valid DNS subdomain name (RFC1123).</td>
+      <td>nodeName is the node this pool is associated with. When omitted, the pool is not associated with a specific node. Must be a valid DNS subdomain name (RFC1123).</td>
     </tr>
     <tr>
       <td><code>partitionSummary</code><br/><em><a href="{{< ref "#PartitionTypeStatus" >}}">PartitionTypeStatus array</a></em></td>
-      <td>PartitionSummary reports allocatability per (attribute, partition type) for a partitionable pool that publishes SharedCounters. Each entry names the grouping attribute it was resolved from: the PartitionTypeAttribute declared by a device's own slice, or for devices whose slice declares none, the default named in the request. A pool that mixes partitions declared under different attributes reports each independently. When no slice declares an attribute and the request names no default, the pool reports no partition summary.</td>
+      <td>partitionSummary reports allocatability per (attribute, partition type) for a partitionable pool that publishes SharedCounters. Each entry names the grouping attribute it was resolved from: the PartitionTypeAttribute declared by a device's own slice, or for devices whose slice declares none, the default named in the request. A pool that mixes partitions declared under different attributes reports each independently. When no slice declares an attribute and the request names no default, the pool reports no partition summary.</td>
     </tr>
     <tr>
       <td><code>poolName</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>PoolName is the name of the pool. Must be a valid resource pool name (DNS subdomains separated by "/").</td>
+      <td>poolName is the name of the pool. Must be a valid resource pool name (DNS subdomains separated by "/").</td>
     </tr>
     <tr>
       <td><code>resourceSliceCount</code><br/><em>integer</em></td>
-      <td>ResourceSliceCount is the number of ResourceSlices that make up this pool. May be unset when validationError is set.</td>
+      <td>resourceSliceCount is the number of ResourceSlices that make up this pool. May be unset when validationError is set.</td>
     </tr>
     <tr>
       <td><code>shareableSummary</code><br/><em><a href="{{< ref "#ShareableSummaryStatus" >}}">ShareableSummaryStatus</a></em></td>
-      <td>ShareableSummary reports aggregate capacity for a pool that contains devices with AllowMultipleAllocations. It is populated only when at least one device in the pool is shareable.</td>
+      <td>shareableSummary reports aggregate capacity for a pool that contains devices with AllowMultipleAllocations. It is populated only when at least one device in the pool is shareable.</td>
     </tr>
     <tr>
       <td><code>totalDevices</code><br/><em>integer</em></td>
-      <td>TotalDevices is the total number of devices in the pool across all slices. A value of 0 means the pool has no devices. May be unset when validationError is set.</td>
+      <td>totalDevices is the total number of devices in the pool across all slices. A value of 0 means the pool has no devices. May be unset when validationError is set.</td>
     </tr>
     <tr>
       <td><code>unavailableDevices</code><br/><em>integer</em></td>
-      <td>UnavailableDevices is the number of devices that are not available due to taints or other conditions, but are not allocated. A value of 0 means all unallocated devices are available. May be unset when validationError is set.</td>
+      <td>unavailableDevices is the number of devices that are not available due to taints or other conditions, but are not allocated. A value of 0 means all unallocated devices are available. May be unset when validationError is set.</td>
     </tr>
     <tr>
       <td><code>validationError</code><br/><em>string</em></td>
-      <td>ValidationError is set when the pool's data could not be fully validated (e.g., incomplete slice publication). When set, device count fields and ResourceSliceCount may be unset.</td>
+      <td>validationError is set when the pool's data could not be fully validated (e.g., incomplete slice publication). When set, device count fields and ResourceSliceCount may be unset.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ShareableCapacityStatus {#ShareableCapacityStatus}
 
@@ -243,23 +238,22 @@ ShareableCapacityStatus reports aggregate amounts for a single shareable capacit
   <tbody>
     <tr>
       <td><code>available</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../definitions/quantity-resource#Quantity" >}}">Quantity</a></em></td>
-      <td>Available is Total minus Consumed, never negative.</td>
+      <td>available is Total minus Consumed, never negative.</td>
     </tr>
     <tr>
       <td><code>consumed</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../definitions/quantity-resource#Quantity" >}}">Quantity</a></em></td>
-      <td>Consumed is the amount drawn by current allocations.</td>
+      <td>consumed is the amount drawn by current allocations.</td>
     </tr>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Name is the capacity name.</td>
+      <td>name is the capacity name.</td>
     </tr>
     <tr>
       <td><code>total</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../definitions/quantity-resource#Quantity" >}}">Quantity</a></em></td>
-      <td>Total is the sum of this capacity across shareable devices in the pool.</td>
+      <td>total is the sum of this capacity across shareable devices in the pool.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ShareableSummaryStatus {#ShareableSummaryStatus}
 
@@ -272,19 +266,18 @@ ShareableSummaryStatus reports aggregate capacity for a pool that contains devic
   <tbody>
     <tr>
       <td><code>capacity</code><br/><em><a href="{{< ref "#ShareableCapacityStatus" >}}">ShareableCapacityStatus array</a></em></td>
-      <td>Capacity reports aggregate total, consumed, and available amounts per shareable capacity key across the pool.</td>
+      <td>capacity reports aggregate total, consumed, and available amounts per shareable capacity key across the pool.</td>
     </tr>
     <tr>
       <td><code>fullyAvailableDevices</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
-      <td>FullyAvailableDevices is the number of shareable devices with no capacity consumed.</td>
+      <td>fullyAvailableDevices is the number of shareable devices with no allocation other than for admin access.</td>
     </tr>
     <tr>
       <td><code>partiallyAvailableDevices</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
-      <td>PartiallyAvailableDevices is the number of shareable devices with some but not all capacity consumed.</td>
+      <td>partiallyAvailableDevices is the number of shareable devices with at least one allocation other than for admin access, regardless of remaining capacity.</td>
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -712,7 +705,7 @@ DELETE /apis/resource.k8s.io/v1alpha3/resourcepoolstatusrequests
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -862,7 +855,7 @@ GET /apis/resource.k8s.io/v1alpha3/resourcepoolstatusrequests
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -967,7 +960,7 @@ GET /apis/resource.k8s.io/v1alpha3/watch/resourcepoolstatusrequests/{name}
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1059,7 +1052,7 @@ GET /apis/resource.k8s.io/v1alpha3/watch/resourcepoolstatusrequests
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1309,6 +1302,12 @@ PUT /apis/resource.k8s.io/v1alpha3/resourcepoolstatusrequests/{name}/status
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

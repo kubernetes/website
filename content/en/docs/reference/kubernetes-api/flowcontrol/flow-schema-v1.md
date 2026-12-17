@@ -4,7 +4,7 @@ api_metadata:
   import: "k8s.io/api/flowcontrol/v1"
   kind: "FlowSchema"
 content_type: "api_reference"
-description: "FlowSchema defines the schema of a group of flows. Note that a flow is made up of a set of inbound API requests with similar attributes and is identified by a pair of strings: the name of the FlowSchema and a &#34;flow distinguisher&#34;."
+description: "FlowSchema defines the schema of a group of flows. Note that a flow is made up of a set of inbound API requests with similar attributes and is identified by a pair of strings: the name of the FlowSchema and a \"flow distinguisher\"."
 title: "FlowSchema"
 weight: 10
 auto_generated: true
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: flowcontrol.apiserver.k8s.io/v1`
 
 `import "k8s.io/api/flowcontrol/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## FlowSchema {#FlowSchema}
 
-FlowSchema defines the schema of a group of flows. Note that a flow is made up of a set of inbound API requests with similar attributes and is identified by a pair of strings: the name of the FlowSchema and a &#34;flow distinguisher&#34;.
+FlowSchema defines the schema of a group of flows. Note that a flow is made up of a set of inbound API requests with similar attributes and is identified by a pair of strings: the name of the FlowSchema and a "flow distinguisher".
 
 <hr>
 
@@ -45,23 +46,22 @@ FlowSchema defines the schema of a group of flows. Note that a flow is made up o
     </tr>
     <tr>
       <td><code>metadata</code><br/><em><a href="{{< ref "../definitions/object-meta-v1-meta#ObjectMeta" >}}">ObjectMeta</a></em></td>
-      <td>`metadata` is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
+      <td>metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
     </tr>
     <tr>
       <td><code>spec</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#FlowSchemaSpec" >}}">FlowSchemaSpec</a></em></td>
-      <td>`spec` is the specification of the desired behavior of a FlowSchema. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
+      <td>spec is the specification of the desired behavior of a FlowSchema. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
     </tr>
     <tr>
       <td><code>status</code><br/><em><a href="{{< ref "#FlowSchemaStatus" >}}">FlowSchemaStatus</a></em></td>
-      <td>`status` is the current status of a FlowSchema. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
+      <td>status is the current status of a FlowSchema. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
     </tr>
   </tbody>
 </table>
 
-
 ## FlowSchemaSpec {#FlowSchemaSpec}
 
-FlowSchemaSpec describes how the FlowSchema&#39;s specification looks like.
+FlowSchemaSpec describes how the FlowSchema's specification looks like.
 
 <hr>
 
@@ -70,23 +70,22 @@ FlowSchemaSpec describes how the FlowSchema&#39;s specification looks like.
   <tbody>
     <tr>
       <td><code>distinguisherMethod</code><br/><em><a href="{{< ref "#FlowDistinguisherMethod" >}}">FlowDistinguisherMethod</a></em></td>
-      <td>`distinguisherMethod` defines how to compute the flow distinguisher for requests that match this schema. `nil` specifies that the distinguisher is disabled and thus will always be the empty string.</td>
+      <td>distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema. `nil` specifies that the distinguisher is disabled and thus will always be the empty string.</td>
     </tr>
     <tr>
       <td><code>matchingPrecedence</code><br/><em>integer</em></td>
-      <td>`matchingPrecedence` is used to choose among the FlowSchemas that match a given request. The chosen FlowSchema is among those with the numerically lowest (which we take to be logically highest) MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000]. Note that if the precedence is not specified, it will be set to 1000 as default.</td>
+      <td>matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen FlowSchema is among those with the numerically lowest (which we take to be logically highest) MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000]. Note that if the precedence is not specified, it will be set to 1000 as default.</td>
     </tr>
     <tr>
       <td><code>priorityLevelConfiguration</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#PriorityLevelConfigurationReference" >}}">PriorityLevelConfigurationReference</a></em></td>
-      <td>`priorityLevelConfiguration` should reference a PriorityLevelConfiguration in the cluster. If the reference cannot be resolved, the FlowSchema will be ignored and marked as invalid in its status. Required.</td>
+      <td>priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot be resolved, the FlowSchema will be ignored and marked as invalid in its status. Required.</td>
     </tr>
     <tr>
       <td><code>rules</code><br/><em><a href="{{< ref "#PolicyRulesWithSubjects" >}}">PolicyRulesWithSubjects array</a></em></td>
-      <td>`rules` describes which requests will match this flow schema. This FlowSchema matches a request if and only if at least one member of rules matches the request. if it is an empty slice, there will be no requests matching the FlowSchema.</td>
+      <td>rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if at least one member of rules matches the request. if it is an empty slice, there will be no requests matching the FlowSchema.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## FlowSchemaStatus {#FlowSchemaStatus}
 
@@ -103,7 +102,6 @@ FlowSchemaStatus represents the current state of a FlowSchema.
     </tr>
   </tbody>
 </table>
-
 
 ## FlowSchemaList {#FlowSchemaList}
 
@@ -133,7 +131,6 @@ FlowSchemaList is a list of FlowSchema objects.
   </tbody>
 </table>
 
-
 ## FlowDistinguisherMethod {#FlowDistinguisherMethod}
 
 FlowDistinguisherMethod specifies the method of a flow distinguisher.
@@ -145,11 +142,10 @@ FlowDistinguisherMethod specifies the method of a flow distinguisher.
   <tbody>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`type` is the type of flow distinguisher method The supported types are "ByUser" and "ByNamespace". Required.</td>
+      <td>type is the type of flow distinguisher method The supported types are "ByUser" and "ByNamespace". Required.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## FlowSchemaCondition {#FlowSchemaCondition}
 
@@ -162,27 +158,26 @@ FlowSchemaCondition describes conditions for a FlowSchema.
   <tbody>
     <tr>
       <td><code>lastTransitionTime</code><br/><em><a href="{{< ref "../definitions/time-v1-meta#Time" >}}">Time</a></em></td>
-      <td>`lastTransitionTime` is the last time the condition transitioned from one status to another.</td>
+      <td>lastTransitionTime is the last time the condition transitioned from one status to another.</td>
     </tr>
     <tr>
       <td><code>message</code><br/><em>string</em></td>
-      <td>`message` is a human-readable message indicating details about last transition.</td>
+      <td>message is a human-readable message indicating details about last transition.</td>
     </tr>
     <tr>
       <td><code>reason</code><br/><em>string</em></td>
-      <td>`reason` is a unique, one-word, CamelCase reason for the condition's last transition.</td>
+      <td>reason is a unique, one-word, CamelCase reason for the condition's last transition.</td>
     </tr>
     <tr>
       <td><code>status</code><br/><em>string</em></td>
-      <td>`status` is the status of the condition. Should be specified and set to one of True, False, Unknown.</td>
+      <td>status is the status of the condition. Should be specified and set to one of True, False, Unknown.</td>
     </tr>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`type` is the type of the condition. Required.</td>
+      <td>type is the type of the condition. Required.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## GroupSubject {#GroupSubject}
 
@@ -200,7 +195,6 @@ GroupSubject holds detailed information for group-kind subject.
   </tbody>
 </table>
 
-
 ## NonResourcePolicyRule {#NonResourcePolicyRule}
 
 NonResourcePolicyRule is a predicate that matches non-resource requests according to their verb and the target non-resource URL. A NonResourcePolicyRule matches a request if and only if both (a) at least one member of verbs matches the request and (b) at least one member of nonResourceURLs matches the request.
@@ -212,15 +206,14 @@ NonResourcePolicyRule is a predicate that matches non-resource requests accordin
   <tbody>
     <tr>
       <td><code>nonResourceURLs</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
-      <td>`nonResourceURLs` is a set of url prefixes that a user should have access to and may not be empty. For example:   - "/healthz" is legal   - "/hea*" is illegal   - "/hea" is legal but matches nothing   - "/hea/*" also matches nothing   - "/healthz/*" matches all per-component health checks. "*" matches all non-resource urls. if it is present, it must be the only entry. Required.</td>
+      <td>nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty. For example:   - "/healthz" is legal   - "/hea*" is illegal   - "/hea" is legal but matches nothing   - "/hea/*" also matches nothing   - "/healthz/*" matches all per-component health checks. "*" matches all non-resource urls. if it is present, it must be the only entry. Required.</td>
     </tr>
     <tr>
       <td><code>verbs</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
-      <td>`verbs` is a list of matching verbs and may not be empty. "*" matches all verbs. If it is present, it must be the only entry. Required.</td>
+      <td>verbs is a list of matching verbs and may not be empty. "*" matches all verbs. If it is present, it must be the only entry. Required.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PolicyRulesWithSubjects {#PolicyRulesWithSubjects}
 
@@ -233,11 +226,11 @@ PolicyRulesWithSubjects prescribes a test that applies to a request to an apiser
   <tbody>
     <tr>
       <td><code>nonResourceRules</code><br/><em><a href="{{< ref "#NonResourcePolicyRule" >}}">NonResourcePolicyRule array</a></em></td>
-      <td>`nonResourceRules` is a list of NonResourcePolicyRules that identify matching requests according to their verb and the target non-resource URL.</td>
+      <td>nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb and the target non-resource URL.</td>
     </tr>
     <tr>
       <td><code>resourceRules</code><br/><em><a href="{{< ref "#ResourcePolicyRule" >}}">ResourcePolicyRule array</a></em></td>
-      <td>`resourceRules` is a slice of ResourcePolicyRules that identify matching requests according to their verb and the target resource. At least one of `resourceRules` and `nonResourceRules` has to be non-empty.</td>
+      <td>resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the target resource. At least one of `resourceRules` and `nonResourceRules` has to be non-empty.</td>
     </tr>
     <tr>
       <td><code>subjects</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#Subject" >}}">Subject array</a></em></td>
@@ -246,10 +239,9 @@ PolicyRulesWithSubjects prescribes a test that applies to a request to an apiser
   </tbody>
 </table>
 
-
 ## PriorityLevelConfigurationReference {#PriorityLevelConfigurationReference}
 
-PriorityLevelConfigurationReference contains information that points to the &#34;request-priority&#34; being used.
+PriorityLevelConfigurationReference contains information that points to the "request-priority" being used.
 
 <hr>
 
@@ -258,15 +250,14 @@ PriorityLevelConfigurationReference contains information that points to the &#34
   <tbody>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`name` is the name of the priority level configuration being referenced Required.</td>
+      <td>name is the name of the priority level configuration being referenced Required.</td>
     </tr>
   </tbody>
 </table>
 
-
 ## ResourcePolicyRule {#ResourcePolicyRule}
 
-ResourcePolicyRule is a predicate that matches some resource requests, testing the request&#39;s verb and the target resource. A ResourcePolicyRule matches a resource request if and only if: (a) at least one member of verbs matches the request, (b) at least one member of apiGroups matches the request, (c) at least one member of resources matches the request, and (d) either (d1) the request does not specify a namespace (i.e., `Namespace==&#34;&#34;`) and clusterScope is true or (d2) the request specifies a namespace and least one member of namespaces matches the request&#39;s namespace.
+ResourcePolicyRule is a predicate that matches some resource requests, testing the request's verb and the target resource. A ResourcePolicyRule matches a resource request if and only if: (a) at least one member of verbs matches the request, (b) at least one member of apiGroups matches the request, (c) at least one member of resources matches the request, and (d) either (d1) the request does not specify a namespace (i.e., `Namespace==""`) and clusterScope is true or (d2) the request specifies a namespace and least one member of namespaces matches the request's namespace.
 
 <hr>
 
@@ -275,27 +266,26 @@ ResourcePolicyRule is a predicate that matches some resource requests, testing t
   <tbody>
     <tr>
       <td><code>apiGroups</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
-      <td>`apiGroups` is a list of matching API groups and may not be empty. "*" matches all API groups and, if present, must be the only entry. Required.</td>
+      <td>apiGroups is a list of matching API groups and may not be empty. "*" matches all API groups and, if present, must be the only entry. Required.</td>
     </tr>
     <tr>
       <td><code>clusterScope</code><br/><em>boolean</em></td>
-      <td>`clusterScope` indicates whether to match requests that do not specify a namespace (which happens either because the resource is not namespaced or the request targets all namespaces). If this field is omitted or false then the `namespaces` field must contain a non-empty list.</td>
+      <td>clusterScope indicates whether to match requests that do not specify a namespace (which happens either because the resource is not namespaced or the request targets all namespaces). If this field is omitted or false then the `namespaces` field must contain a non-empty list.</td>
     </tr>
     <tr>
       <td><code>namespaces</code><br/><em>string array</em></td>
-      <td>`namespaces` is a list of target namespaces that restricts matches.  A request that specifies a target namespace matches only if either (a) this list contains that target namespace or (b) this list contains "*".  Note that "*" matches any specified namespace but does not match a request that _does not specify_ a namespace (see the `clusterScope` field for that). This list may be empty, but only if `clusterScope` is true.</td>
+      <td>namespaces is a list of target namespaces that restricts matches.  A request that specifies a target namespace matches only if either (a) this list contains that target namespace or (b) this list contains "*".  Note that "*" matches any specified namespace but does not match a request that _does not specify_ a namespace (see the `clusterScope` field for that). This list may be empty, but only if `clusterScope` is true.</td>
     </tr>
     <tr>
       <td><code>resources</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
-      <td>`resources` is a list of matching resources (i.e., lowercase and plural) with, if desired, subresource.  For example, [ "services", "nodes/status" ].  This list may not be empty. "*" matches all resources and, if present, must be the only entry. Required.</td>
+      <td>resources is a list of matching resources (i.e., lowercase and plural) with, if desired, subresource.  For example, [ "services", "nodes/status" ].  This list may not be empty. "*" matches all resources and, if present, must be the only entry. Required.</td>
     </tr>
     <tr>
       <td><code>verbs</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
-      <td>`verbs` is a list of matching verbs and may not be empty. "*" matches all verbs and, if present, must be the only entry. Required.</td>
+      <td>verbs is a list of matching verbs and may not be empty. "*" matches all verbs and, if present, must be the only entry. Required.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ServiceAccountSubject {#ServiceAccountSubject}
 
@@ -308,15 +298,14 @@ ServiceAccountSubject holds detailed information for service-account-kind subjec
   <tbody>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`name` is the name of matching ServiceAccount objects, or "*" to match regardless of name. Required.</td>
+      <td>name is the name of matching ServiceAccount objects, or "*" to match regardless of name. Required.</td>
     </tr>
     <tr>
       <td><code>namespace</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`namespace` is the namespace of matching ServiceAccount objects. Required.</td>
+      <td>namespace is the namespace of matching ServiceAccount objects. Required.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## Subject {#Subject}
 
@@ -329,23 +318,22 @@ Subject matches the originator of a request, as identified by the request authen
   <tbody>
     <tr>
       <td><code>group</code><br/><em><a href="{{< ref "#GroupSubject" >}}">GroupSubject</a></em></td>
-      <td>`group` matches based on user group name.</td>
+      <td>group matches based on user group name.</td>
     </tr>
     <tr>
       <td><code>kind</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`kind` indicates which one of the other fields is non-empty. Required</td>
+      <td>kind indicates which one of the other fields is non-empty. Required</td>
     </tr>
     <tr>
       <td><code>serviceAccount</code><br/><em><a href="{{< ref "#ServiceAccountSubject" >}}">ServiceAccountSubject</a></em></td>
-      <td>`serviceAccount` matches ServiceAccounts.</td>
+      <td>serviceAccount matches ServiceAccounts.</td>
     </tr>
     <tr>
       <td><code>user</code><br/><em><a href="{{< ref "#UserSubject" >}}">UserSubject</a></em></td>
-      <td>`user` matches based on username.</td>
+      <td>user matches based on username.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## UserSubject {#UserSubject}
 
@@ -358,11 +346,10 @@ UserSubject holds detailed information for user-kind subject.
   <tbody>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>`name` is the username that matches, or "*" to match all usernames. Required.</td>
+      <td>name is the username that matches, or "*" to match all usernames. Required.</td>
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -790,7 +777,7 @@ DELETE /apis/flowcontrol.apiserver.k8s.io/v1/flowschemas
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -940,7 +927,7 @@ GET /apis/flowcontrol.apiserver.k8s.io/v1/flowschemas
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1045,7 +1032,7 @@ GET /apis/flowcontrol.apiserver.k8s.io/v1/watch/flowschemas/{name}
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1137,7 +1124,7 @@ GET /apis/flowcontrol.apiserver.k8s.io/v1/watch/flowschemas
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1387,6 +1374,12 @@ PUT /apis/flowcontrol.apiserver.k8s.io/v1/flowschemas/{name}/status
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

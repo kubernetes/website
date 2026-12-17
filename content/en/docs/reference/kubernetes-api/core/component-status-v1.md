@@ -4,7 +4,7 @@ api_metadata:
   import: "k8s.io/api/core/v1"
   kind: "ComponentStatus"
 content_type: "api_reference"
-description: "ComponentStatus (and ComponentStatusList) holds the cluster validation info. Deprecated: This API is deprecated in v1.19+"
+description: "ComponentStatus (and ComponentStatusList) holds the cluster validation info."
 title: "ComponentStatus"
 weight: 10
 auto_generated: true
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: v1`
 
 `import "k8s.io/api/core/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## ComponentStatus {#ComponentStatus}
 
-ComponentStatus (and ComponentStatusList) holds the cluster validation info. Deprecated: This API is deprecated in v1.19+
+ComponentStatus (and ComponentStatusList) holds the cluster validation info.
 
 <hr>
 
@@ -54,10 +55,9 @@ ComponentStatus (and ComponentStatusList) holds the cluster validation info. Dep
   </tbody>
 </table>
 
-
 ## ComponentStatusList {#ComponentStatusList}
 
-Status of all the conditions for the component as a list of ComponentStatus objects. Deprecated: This API is deprecated in v1.19+
+Status of all the conditions for the component as a list of ComponentStatus objects.
 
 <hr>
 
@@ -83,7 +83,6 @@ Status of all the conditions for the component as a list of ComponentStatus obje
   </tbody>
 </table>
 
-
 ## ComponentCondition {#ComponentCondition}
 
 Information about the condition of a component.
@@ -95,23 +94,22 @@ Information about the condition of a component.
   <tbody>
     <tr>
       <td><code>error</code><br/><em>string</em></td>
-      <td>Condition error code for a component. For example, a health check error code.</td>
+      <td>error is the condition error code for a component. For example, a health check error code.</td>
     </tr>
     <tr>
       <td><code>message</code><br/><em>string</em></td>
-      <td>Message about the condition for a component. For example, information about a health check.</td>
+      <td>message about the condition for a component. For example, information about a health check.</td>
     </tr>
     <tr>
       <td><code>status</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Status of the condition for a component. Valid values for "Healthy": "True", "False", or "Unknown".</td>
+      <td>status of the condition for a component. Valid values for "Healthy": "True", "False", or "Unknown".</td>
     </tr>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Type of condition for a component. Valid value: "Healthy"</td>
+      <td>type of condition for a component. Valid value: "Healthy"</td>
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -230,7 +228,7 @@ GET /api/v1/componentstatuses
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -259,6 +257,12 @@ GET /api/v1/componentstatuses
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

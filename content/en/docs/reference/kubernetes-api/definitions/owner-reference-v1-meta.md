@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "OwnerReference contains enough information to let you identify an owning object. An owning object must be in the same namespace as the dependent, or be cluster-scoped, so there is no namespace field."
 title: "OwnerReference"
-weight: 330
+weight: 370
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -61,6 +62,11 @@ OwnerReference contains enough information to let you identify an owning object.
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

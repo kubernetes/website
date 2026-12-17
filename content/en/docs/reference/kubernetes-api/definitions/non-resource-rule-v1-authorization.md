@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "NonResourceRule holds information that describes a rule for the non-resource"
 title: "NonResourceRule"
-weight: 300
+weight: 340
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: authorization.k8s.io/v1`
 
@@ -40,11 +41,16 @@ NonResourceRule holds information that describes a rule for the non-resource
       <td>nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path.  "*" means all.</td>
     </tr>
     <tr>
-      <td><code>verbs</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
+      <td><code>verbs</code><br/><em>string array</em></td>
       <td>verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 
