@@ -290,7 +290,6 @@ You can view these resource with:
 
 ```shell
 kubectl get endpointslices -l kubernetes.io/service-name=${SERVICE_NAME}
-
 ```
 
 <!--
@@ -305,20 +304,19 @@ IP addresses in the Service's endpoints slices.
 <!--
 #### My service is missing endpoints
 
-If you are missing endpoints, try listing pods using the labels that Service uses.
-Imagine that you have a Service where the labels are:
+If you are missing endpoints, try listing Pods using the labels in the Service selector.
+For example, that you have a Service with the following selector:
 -->
-#### 服务缺少 Endpoints   {#my-service-is-missing-endpoints}
+#### Service 缺少 Endpoints   {#my-service-is-missing-endpoints}
 
-如果没有 Endpoints，请尝试使用 Service 所使用的标签列出 Pod。
-假定你的服务包含如下标签选择算符：
+如果发现缺少端点 Endpoints，请尝试使用 Service 选择算符中的标签来列出 Pod。
+例如，假设你有一个包含以下选择算符的 Service：
 
 ```yaml
 ...
-spec:
-  - selector:
-     name: nginx
-     type: frontend
+  selector:
+    name: nginx
+    type: frontend
 ```
 
 <!--
@@ -336,9 +334,9 @@ kubectl get pods --selector=name=nginx,type=frontend
 ```
 
 <!--
-Verify that the pod's `containerPort` matches up with the Service's `targetPort`
+Verify that the pod's `containerPort` matches the Service's `targetPort`
 -->
-验证 Pod 的 `containerPort` 与服务的 `targetPort` 是否匹配。
+验证 Pod 的 `containerPort` 与 Service 的 `targetPort` 是否匹配。
 
 <!--
 #### Network traffic is not forwarded
@@ -347,7 +345,8 @@ Please see [debugging service](/docs/tasks/debug/debug-application/debug-service
 -->
 #### 网络流量未被转发  {#network-traffic-is-not-forwarded}
 
-请参阅[调试 Service](/zh-cn/docs/tasks/debug/debug-application/debug-service/) 了解更多信息。
+请参阅[调试 Service](/zh-cn/docs/tasks/debug/debug-application/debug-service/)
+了解更多信息。
 
 ## {{% heading "whatsnext" %}}
 

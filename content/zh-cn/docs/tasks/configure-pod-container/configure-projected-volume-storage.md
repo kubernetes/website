@@ -15,12 +15,12 @@ weight: 100
 
 <!-- overview -->
 <!--
-This page shows how to use a [`projected`](/docs/concepts/storage/volumes/#projected) Volume to mount
+This page shows how to use a [`projected`](/docs/reference/storage/volume-types/#projected) Volume to mount
 several existing volume sources into the same directory. Currently, `secret`, `configMap`, `downwardAPI`,
 and `serviceAccountToken` volumes can be projected.
 -->
 
-本文介绍怎样通过 [`projected`](/zh-cn/docs/concepts/storage/volumes/#projected) 卷将现有的多个卷资源挂载到相同的目录。
+本文介绍怎样通过 [`projected`](/zh-cn/docs/reference/storage/volume-types/#projected) 卷将现有的多个卷资源挂载到相同的目录。
 当前，`secret`、`configMap`、`downwardAPI` 和 `serviceAccountToken` 卷可以被投射。
 
 <!--
@@ -39,7 +39,7 @@ and `serviceAccountToken` volumes can be projected.
 <!--
 ## Configure a projected volume for a pod
 
-In this exercise, you create username and password {{< glossary_tooltip text="Secrets" term_id="secret" >}} from local files. You then create a Pod that runs one container, using a [`projected`](/docs/concepts/storage/volumes/#projected) Volume to mount the Secrets into the same shared directory.
+In this exercise, you create username and password {{< glossary_tooltip text="Secrets" term_id="secret" >}} from local files. You then create a Pod that runs one container, using a [`projected`](/docs/reference/storage/volume-types/#projected) Volume to mount the Secrets into the same shared directory.
 
 Here is the configuration file for the Pod:
 -->
@@ -48,7 +48,7 @@ Here is the configuration file for the Pod:
 
 本练习中，你将使用本地文件来创建用户名和密码 {{< glossary_tooltip text="Secret" term_id="secret" >}}，
 然后创建运行一个容器的 Pod，
-该 Pod 使用[`projected`](/zh-cn/docs/concepts/storage/volumes/#projected) 卷将 Secret 挂载到相同的路径下。
+该 Pod 使用[`projected`](/zh-cn/docs/reference/storage/volume-types/#projected) 卷将 Secret 挂载到相同的路径下。
 
 下面是 Pod 的配置文件：
 
@@ -123,9 +123,9 @@ kubectl delete secret user pass
 ## {{% heading "whatsnext" %}}
 
 <!--
-* Learn more about [`projected`](/docs/concepts/storage/volumes/#projected) volumes.
+* Learn more about [`projected`](/docs/reference/storage/volume-types/#projected) volumes.
 * Read the [all-in-one volume](https://git.k8s.io/design-proposals-archive/node/all-in-one-volume.md) design document.
 -->
 
-* 进一步了解 [`projected`](/zh-cn/docs/concepts/storage/volumes/#projected) 卷。
+* 进一步了解 [`projected`](/zh-cn/docs/reference/storage/volume-types/#projected) 卷。
 * 阅读[一体卷](https://git.k8s.io/design-proposals-archive/node/all-in-one-volume.md)设计文档。

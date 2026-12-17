@@ -275,10 +275,10 @@ annotations for the Pods in a StatefulSet. There are three possible values:
 `Recreate`
 : {{< feature-state feature_gate_name="StatefulSetRecreateStrategy" >}}
   The `Recreate` update strategy deletes all of the StatefulSet's Pods before creating new
-  Pods that reflect modifications made to a StatefulSet's `.spec.template`. Using this
-  strategy requires the `StatefulSetRecreateStrategy`
-  [feature gate](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy)
-  to be enabled. See [Recreate](#recreate) for details.
+  Pods that reflect modifications made to a StatefulSet's `.spec.template`. This
+  strategy is controlled by the `StatefulSetRecreateStrategy`
+  [feature gate](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy),
+  which is enabled by default. See [Recreate](#recreate) for details.
 
 ## Rolling Updates
 
@@ -306,7 +306,7 @@ update, roll out a canary, or perform a phased roll out.
 
 ### Maximum unavailable Pods
 
-{{< feature-state for_k8s_version="v1.35" state="beta" >}}
+{{< feature-state feature_gate_name="MaxUnavailableStatefulSet" >}}
 
 You can control the maximum number of Pods that can be unavailable during an update
 by specifying the `.spec.updateStrategy.rollingUpdate.maxUnavailable` field.
@@ -317,10 +317,6 @@ by rounding it up. This field cannot be 0. The default setting is 1.
 This field applies to all Pods in the range `0` to `replicas - 1`. If there is any
 unavailable Pod in the range `0` to `replicas - 1`, it will be counted towards
 `maxUnavailable`.
-
-{{< note >}}
-The `maxUnavailable` field is in Beta stage and it is enabled by default.
-{{< /note >}}
 
 ### Forced rollback
 
@@ -361,9 +357,10 @@ Pods are created according to that policy: with `OrderedReady` (the default) the
 recreated one at a time, in ascending ordinal order, waiting for each to become Running and
 Ready before creating the next; with `Parallel` all of the Pods are recreated at once.
 
-Because this is an alpha feature, you must enable the `StatefulSetRecreateStrategy`
+This feature is in beta, and the `StatefulSetRecreateStrategy`
 [feature gate](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy)
-on the kube-controller-manager and the kube-apiserver to use this strategy.
+is enabled by default. To turn off this strategy, disable the feature gate on both the
+kube-controller-manager and the kube-apiserver.
 
 ## Revision history
 
@@ -381,7 +378,7 @@ When you update a StatefulSet's Pod template (`spec.template`), the StatefulSet 
 
 #### Key Properties
 
-See [ControllerRevision](/docs/reference/kubernetes-api/workload-resources/controller-revision-v1/) to learn more about key properties and other details. 
+See [ControllerRevision](/docs/reference/kubernetes-api/apps/controller-revision-v1/) to learn more about key properties and other details. 
 
 ---
 

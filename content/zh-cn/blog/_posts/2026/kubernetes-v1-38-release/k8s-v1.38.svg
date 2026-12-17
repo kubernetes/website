@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="590"
+   height="590"
+   viewBox="-301.35 -301.35 602.70 602.70"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="the-lotus-of-the-heart-animated-loop.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs
+     id="defs1" />
+  <circle
+     id="loop-timer"
+     r="0"
+     visibility="hidden">
+    <animate id="cycle" attributeName="cx" from="0" to="0" begin="0s;cycle.end" dur="18.55s"/>
+  </circle>
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.071512"
+     inkscape:cx="170.32006"
+     inkscape:cy="323.84144"
+     inkscape:window-width="1920"
+     inkscape:window-height="943"
+     inkscape:window-x="1728"
+     inkscape:window-y="30"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <polygon
+     id="background"
+     points="0.00,-298.85 233.65,-186.33 291.35,66.50 129.67,269.25 -129.67,269.25 -291.35,66.50 -233.65,-186.33"
+     fill="#ffffff" />
+  <polygon
+     id="border"
+     points="0.00,-273.04 213.47,-170.24 266.19,60.76 118.47,246.00 -118.47,246.00 -266.19,60.76 -213.47,-170.24"
+     fill="none"
+     stroke="#009e61"
+     stroke-width="3.5"
+     stroke-linejoin="miter"
+     pathLength="1000">
+    <set attributeName="stroke-dasharray" to="1000" begin="cycle.begin+5.000s" end="cycle.begin+13.550s"/>
+    <set attributeName="stroke-dashoffset" to="1000" begin="cycle.begin+5.000s" end="cycle.begin+12.850s"/>
+    <animate attributeName="stroke-dashoffset" from="1000" to="0" begin="cycle.begin+12.850s" dur="0.700s" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 0.58 1" fill="freeze"/>
+  </polygon>
+  <g id="pulli">
+    <circle cx="0.00" cy="-46.00" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+6.600s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="107.89" cy="-86.04" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+6.725s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="224.23" cy="51.18" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+6.921s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="39.92" cy="82.89" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+7.125s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-79.83" cy="165.78" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+7.284s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-44.85" cy="10.24" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+7.457s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-107.89" cy="-86.04" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+7.582s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="0.00" cy="-230.00" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+7.778s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="71.93" cy="-57.36" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+7.982s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="179.39" cy="40.94" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+8.141s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="19.96" cy="41.44" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+8.314s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-59.88" cy="124.33" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+8.440s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-224.23" cy="51.18" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+8.636s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-71.93" cy="-57.36" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+8.839s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="0.00" cy="-184.00" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+8.998s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="35.96" cy="-28.68" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+9.171s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="134.54" cy="30.71" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+9.297s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="99.79" cy="207.22" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+9.493s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-39.92" cy="82.89" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+9.696s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-179.39" cy="40.94" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+9.855s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-35.96" cy="-28.68" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+10.029s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="0.00" cy="-138.00" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+10.154s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="179.82" cy="-143.40" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+10.350s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="89.69" cy="20.47" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+10.553s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="79.83" cy="165.78" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+10.712s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-19.96" cy="41.44" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+10.886s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-134.54" cy="30.71" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+11.011s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-179.82" cy="-143.40" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+11.207s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="0.00" cy="-92.00" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+11.411s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="143.86" cy="-114.72" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+11.569s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="44.85" cy="10.24" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.200s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+11.743s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="59.88" cy="124.33" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.600s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+11.868s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-99.79" cy="207.22" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+6.000s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+12.064s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-89.69" cy="20.47" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.400s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+12.268s" dur="0.3s" fill="freeze"/>
+    </circle>
+    <circle cx="-143.86" cy="-114.72" r="0" fill="#FF579D">
+      <animate attributeName="r" values="5.5" begin="cycle.begin+5.800s" dur="0.001s" fill="freeze"/>
+      <animate attributeName="r" values="5.5;0" begin="cycle.begin+12.426s" dur="0.3s" fill="freeze"/>
+    </circle>
+  </g>
+  <path
+     id="kolam"
+     d="M0.00 -46.00 C26.89 -83.80 62.85 -97.15 107.89 -86.04 C177.78 -66.67 216.56 -20.93 224.23 51.18 C169.98 103.53 108.54 114.10 39.92 82.89 C18.79 137.66 -21.13 165.29 -79.83 165.78 C-103.43 106.00 -91.77 54.15 -44.85 10.24 C-87.68 -7.57 -108.70 -39.66 -107.89 -86.04 C-104.56 -158.48 -68.59 -206.47 0.00 -230.00 C63.11 -188.76 87.08 -131.21 71.93 -57.36 C130.03 -48.95 165.85 -16.18 179.39 40.94 C126.36 77.25 73.21 77.41 19.96 41.44 C12.14 87.17 -14.48 114.80 -59.88 124.33 C-131.24 137.20 -186.03 112.82 -224.23 51.18 C-198.07 -19.52 -147.30 -55.70 -71.93 -57.36 C-76.66 -115.88 -52.68 -158.09 0.00 -184.00 C47.19 -140.38 59.18 -88.61 35.96 -28.68 C82.28 -31.23 115.14 -11.43 134.54 30.71 C162.97 97.42 151.39 156.26 99.79 207.22 C25.04 197.45 -21.53 156.00 -39.92 82.89 C-95.91 100.52 -142.40 86.54 -179.39 40.94 C-147.36 -14.77 -99.55 -37.98 -35.96 -28.68 C-48.76 -73.27 -36.77 -109.71 0.00 -138.00 C58.72 -180.56 118.66 -182.36 179.82 -143.40 C186.92 -68.35 156.88 -13.72 89.69 20.47 C119.34 71.14 116.06 119.58 79.83 165.78 C18.39 146.95 -14.88 105.51 -19.96 41.44 C-60.59 63.84 -98.78 60.26 -134.54 30.71 C-189.10 -17.07 -204.19 -75.10 -179.82 -143.40 C-108.23 -167.03 -48.29 -149.89 0.00 -92.00 C42.80 -132.18 90.75 -139.76 143.86 -114.72 C139.18 -50.63 106.17 -8.97 44.85 10.24 C75.72 44.86 80.73 82.89 59.88 124.33 C25.44 188.16 -27.78 215.78 -99.79 207.22 C-138.76 142.68 -135.39 80.43 -89.69 20.47 C-138.39 -12.32 -156.45 -57.38 -143.86 -114.72 C-80.33 -124.42 -32.38 -101.51 0.00 -46.00Z"
+     fill="none"
+     stroke="#FF579D"
+     stroke-width="3.8"
+     stroke-linejoin="miter"
+     stroke-miterlimit="10"
+     pathLength="1000">
+    <set attributeName="stroke-dasharray" to="1000" begin="cycle.begin+5.000s" end="cycle.begin+12.700s"/>
+    <set attributeName="stroke-dashoffset" to="1000" begin="cycle.begin+5.000s" end="cycle.begin+6.700s"/>
+    <animate attributeName="stroke-dashoffset" from="1000" to="0" begin="cycle.begin+6.700s" dur="6.000s" fill="freeze"/>
+  </path>
+  <circle
+     id="bindu"
+     cx="0"
+     cy="0"
+     r="14"
+     fill="#FFB70F">
+    <set attributeName="r" to="0" begin="cycle.begin+5.000s" end="cycle.begin+12.850s"/>
+    <animate attributeName="r" values="0;16.5;14" keyTimes="0;0.65;1" begin="cycle.begin+12.850s" dur="0.700s" fill="freeze"/>
+  </circle>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4M2Y5YWQ5MC1lNDljLTQ2NzctYTIwNC1hZWI5MjkyMjM4NjQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGbfmBsUmv+Mqj80mTs2mvgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowNDQ4ZmRmNS00ZDU0LTQ2M2MtYmRiYi1kN2Q5OTQ4NzE2YTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNof6HgLN2w7grz40vGYJXFzwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggmojqfhijnrk8Li3aC3tDqqmf6VTHf4+zCBVaQBndGF6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKcNTPeS1Bc1Fgnfa7RlhK4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDJwFGtXMlu45od/Ll++6psKJJZlYCPT+XwdjcNNdl5xZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTdGZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjgzZjlhZDkwLWU0OWMtNDY3Ny1hMjA0LWFlYjkyOTIyMzg2NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmVhMDdlZmM0LTRmODgtNDViMC1iODgyLTNmMjFkOTkwODE0ZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCaiOp+GKOeuTwuLdoLe0OqqZ/pVMd/j7MIFVpAGd0YXqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggx7jPEO4wmSJQTRlsUaUZuLm01lDlYxPR3SAyNLd+VL6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggtREi2rucf2IGlvgYghjleLDX2uO8IFD+ODSKRCA3XPt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDhQPiJ2Yd+DPlxTq7f4eDF1S7oZJ8CPbGqLxGVK4YPgJH+OL4hRKWg8wmaQjMZsV+vzBgt8G/FQvWDelfDkyV4=</c2pa:manifest></metadata></svg>

@@ -134,7 +134,7 @@ This support is very useful for egress use cases (which are most commonly used f
 
 **The XBackend API is experimental and its behavior can change, do not assume it is ready for production**
 
-An example of a Gateway with an ExternalName backend that can be used for egress to a cloud AI API is as follows:
+An example of a Gateway with an ExternalHostname backend that can be used for egress to a cloud AI API is as follows:
 
 ```yaml
 
@@ -202,7 +202,7 @@ You can start using Gateway API v1.6.0 today with your favorite Gateway controll
 
 Gateway API relies on an extensive conformance test suite to ensure consistent,
 portable behavior across all implementations.
-Here is a list of the implementations that are conforment with v1.6 on the day we published the article:
+Here is a list of the implementations that are conformant with v1.6 on the day we published the article:
 
 - [Agentgateway](https://github.com/kubernetes-sigs/gateway-api/tree/main/conformance/reports/v1.6/agentgateway-agentgateway)
 - [Airlock Microgateway](https://github.com/kubernetes-sigs/gateway-api/tree/main/conformance/reports/v1.6/airlock-microgateway)

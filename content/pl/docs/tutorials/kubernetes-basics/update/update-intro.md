@@ -173,10 +173,11 @@ kubectl get pods
 
 Zauważ, że niektóre z podów mają status `ImagePullBackOff`.
 
-Aby uzyskać więcej informacji na temat problemu, uruchom komendę `describe pods`:
+Aby uzyskać więcej informacji na temat problemu,
+uruchom komendę `describe pods` z flagą `--show-events`:
 
 ```shell
-kubectl describe pods
+kubectl describe pods --show-events=true
 ```
 
 W sekcji `Events` dla podów, zauważ, że

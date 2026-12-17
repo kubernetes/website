@@ -42,6 +42,24 @@ that are available for pods. The scheduler does not over-subscribe
 Node Allocatable is exposed as part of `v1.Node` object in the API and as part
 of `kubectl describe node` in the CLI.
 
+The `kubelet` calculates 'Allocatable' by subtracting `kubeReserved`,
+`systemReserved`, and the eviction thresholds from the node's `Capacity`. For
+`memory`, the `kubelet` also subtracts any pre-allocated hugepages, which the
+`kubelet` reports as separate `hugepages-<size>` resources.
+
+{{< note >}}
+For `memory`, the node's `Capacity` is the `MemTotal` value from
+`/proc/meminfo`, not the physical memory installed in the machine. The kernel
+excludes memory that it reserves at boot, such as the kernel image and
+`crashkernel`, and memory that firmware or hardware claims.
+
+The node's `Capacity` can change when the boot-time reservation changes, which
+also changes 'Allocatable' without any change to `kubeReserved` or
+`systemReserved`. A kernel update can cause a large change. Even a plain reboot
+of the same kernel can change the node's `Capacity` slightly, typically by a few
+kilobytes.
+{{< /note >}}
+
 Resources can be reserved for two categories of system daemons in the `kubelet`.
 
 ### Enabling QoS and Pod level cgroups
@@ -71,7 +89,7 @@ be configured to use the `systemd` cgroup driver.
 
 ### Kube Reserved
 
-- **KubeletConfiguration Setting**: `kubeReserved: {}`. Example value `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, pid=1000}`
+- **KubeletConfiguration Setting**: `kubeReserved: {}`. Example value `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, hugepages-2Mi: 512Mi, pid: "1000"}`
 - **KubeletConfiguration Setting**: `kubeReservedCgroup: ""`
 
 `kubeReserved` is meant to capture resource reservation for kubernetes system
@@ -79,8 +97,8 @@ daemons like the `kubelet`, `container runtime`, etc.
 It is not meant to reserve resources for system daemons that are run as pods.
 `kubeReserved` is typically a function of `pod density` on the nodes.
 
-In addition to `cpu`, `memory`, and `ephemeral-storage`, `pid` may be
-specified to reserve the specified number of process IDs for
+In addition to `cpu`, `memory`, `ephemeral-storage`, and `hugepages-<size>`,
+`pid` may be specified to reserve the specified number of process IDs for
 kubernetes system daemons.
 
 To optionally enforce `kubeReserved` on kubernetes system daemons, specify the parent
@@ -101,7 +119,7 @@ with `.slice` appended.
 
 ### System Reserved
 
-- **KubeletConfiguration Setting**: `systemReserved: {}`. Example value `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, pid=1000}`
+- **KubeletConfiguration Setting**: `systemReserved: {}`. Example value `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, hugepages-2Mi: 512Mi, pid: "1000"}`
 - **KubeletConfiguration Setting**: `systemReservedCgroup: ""`
 
 `systemReserved` is meant to capture resource reservation for OS system daemons
@@ -110,9 +128,9 @@ like `sshd`, `udev`, etc. `systemReserved` should reserve `memory` for the
 Reserving resources for user login sessions is also recommended (`user.slice` in
 systemd world).
 
-In addition to `cpu`, `memory`, and `ephemeral-storage`, `pid` may be
-specified to reserve the specified number of process IDs for OS system
-daemons.
+In addition to `cpu`, `memory`, `ephemeral-storage`, and `hugepages-<size>`,
+`pid` may be specified to reserve the specified number of process IDs for OS
+system daemons.
 
 To optionally enforce `systemReserved` on system daemons, specify the parent
 control group for OS system daemons as the value for `systemReservedCgroup` setting,
@@ -137,12 +155,13 @@ with `.slice` appended.
 kubernetes system daemons. `reservedSystemCPUs` is for systems that do not intend to
 define separate top level cgroups for OS system daemons and kubernetes system daemons
 with regard to cpuset resource.
-If the Kubelet **does not** have `kubeReservedCgroup` and `systemReservedCgroup`,
-the explicit cpuset provided by `reservedSystemCPUs` will take precedence over the CPUs
-defined by `kubeReservedCgroup` and `systemReservedCgroup` options.
+You cannot use `reservedSystemCPUs` with `kubeReservedCgroup` or
+`systemReservedCgroup`. When you set `reservedSystemCPUs`, its number of CPUs
+replaces the CPU quantities specified by `kubeReserved` and `systemReserved`
+for the kubelet's resource reservation.
 
 This option is specifically designed for Telco/NFV use cases where uncontrolled
-interrupts/timers may impact the workload performance. you can use this option
+interrupts/timers may impact the workload performance. You can use this option
 to define the explicit cpuset for the system/kubernetes daemons as well as the
 interrupts/timers, so the rest CPUs on the system can be used exclusively for
 workloads, with less impact from uncontrolled interrupts/timers. To move the
@@ -172,9 +191,9 @@ available for pods.
 
 The scheduler treats 'Allocatable' as the available `capacity` for pods.
 
-`kubelet` enforce 'Allocatable' across pods by default. Enforcement is performed
-by evicting pods whenever the overall usage across all pods exceeds
-'Allocatable'. More details on eviction policy can be found
+The kubelet enforces 'Allocatable' across pods by default. For memory and
+ephemeral storage, the kubelet evicts pods when total usage across all pods
+exceeds 'Allocatable' for that resource. More details on eviction policy can be found
 on the [node pressure eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/)
 page. This enforcement is controlled by
 specifying `pods` value to the KubeletConfiguration setting `enforceNodeAllocatable`.
@@ -186,6 +205,14 @@ specifying `kube-reserved-compressible` and `system-reserved-compressible`.
 Note that to enforce `kubeReserved` or `systemReserved`,
 `kubeReservedCgroup` or `systemReservedCgroup` needs to be specified
 respectively.
+
+For `hugepages-<size>` resources, the kubelet enforces reservations through cgroup
+limits without evicting pods. With `pods` enforcement, the kubelet limits the
+total usage across all pods to the allocatable amount for each reserved page size.
+With `kube-reserved` or `system-reserved` enforcement, the kubelet limits the
+corresponding cgroup to the reserved amount for that page size. The
+`kube-reserved-compressible` and `system-reserved-compressible` options do not
+enforce hugepage limits.
 
 ## General Guidelines
 

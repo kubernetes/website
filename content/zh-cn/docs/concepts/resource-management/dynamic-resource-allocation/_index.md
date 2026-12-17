@@ -2,6 +2,7 @@
 title: 动态资源分配
 content_type: concept
 weight: 20
+no_list: true
 aliases:
 - /zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/
 ---
@@ -12,6 +13,7 @@ reviewers:
 title: Dynamic Resource Allocation
 content_type: concept
 weight: 20
+no_list: true
 aliases:
 - /docs/concepts/scheduling-eviction/dynamic-resource-allocation/
 -->

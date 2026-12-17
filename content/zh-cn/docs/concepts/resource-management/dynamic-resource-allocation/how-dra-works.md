@@ -208,9 +208,9 @@ the `.spec.nodeName` field and to use a node selector instead.
 改为使用节点选择算符。
 
 <!--
-## Device binding conditions
+## Device binding conditions {#device-binding-conditions}
 -->
-## 设备绑定条件
+## 设备绑定条件 {#device-binding-conditions}
 
 {{< feature-state feature_gate_name="DRADeviceBindingConditions" >}}
 
@@ -546,11 +546,11 @@ The `nodeAllocatableResources` field supports two different use cases:
 
 <!--
 Here is an example where a CPU DRA driver exposes a CPU socket as a pool of 128
-CPUs using [DRA consumable capacity](#consumable-capacity). The `capacityKey` links the consumed
+CPUs using [DRA consumable capacity](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity). The `capacityKey` links the consumed
 `cpu.example.com/cpu` capacity directly to the node's standard `cpu`
 allocatable resource:
 -->
-以下示例中，CPU DRA 驱动使用 [DRA 可消耗容量](#consumable-capacity)将一个
+以下示例中，CPU DRA 驱动使用 [DRA 可消耗容量](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity)将一个
 CPU 插槽作为 128 个 CPU 的池暴露出来。`capacityKey` 将消耗的
 `cpu.example.com/cpu` 容量直接链接到节点的标准 `cpu` 可分配资源：
 

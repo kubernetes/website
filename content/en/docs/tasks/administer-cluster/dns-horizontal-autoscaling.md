@@ -79,7 +79,7 @@ CoreDNS is the default DNS service for Kubernetes. CoreDNS sets the label
 kube-dns.
 {{< /note >}}
 
-## Enable DNS horizontal autoscaling {#enablng-dns-horizontal-autoscaling}
+## Enable DNS horizontal autoscaling {#enabling-dns-horizontal-autoscaling}
 
 In this section, you create a new Deployment. The Pods in the Deployment run a
 container based on the `cluster-proportional-autoscaler-amd64` image.
@@ -148,7 +148,7 @@ There are other supported scaling patterns. For details, see
 
 ## Disable DNS horizontal autoscaling
 
-There are a few options for tuning DNS horizontal autoscaling. Which option to
+There are a few options for disabling DNS horizontal autoscaling. Which option to
 use depends on different conditions.
 
 ### Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas
