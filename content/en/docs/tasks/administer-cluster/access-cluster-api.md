@@ -88,16 +88,17 @@ The output is similar to this:
 It is possible to avoid using kubectl proxy by passing an authentication token
 directly to the API server, like this:
 
-Using `grep/cut` approach:
+Use [JSONPath](/docs/reference/kubectl/jsonpath/) with `kubectl config view` to find
+the API server URL for a cluster in your kubeconfig.
 
 ```shell
-# Check all possible clusters, as your .KUBECONFIG may have multiple contexts:
+# List cluster names and their API server URLs.
 kubectl config view -o jsonpath='{"Cluster name\tServer\n"}{range .clusters[*]}{.name}{"\t"}{.cluster.server}{"\n"}{end}'
 
-# Select name of cluster you want to interact with from above output:
-export CLUSTER_NAME="some_server_name"
+# Replace <cluster-name> with a name from the first column.
+export CLUSTER_NAME="<cluster-name>"
 
-# Point to the API server referring the cluster name
+# Get the API server URL for the selected cluster.
 APISERVER=$(kubectl config view -o jsonpath="{.clusters[?(@.name==\"$CLUSTER_NAME\")].cluster.server}")
 
 # Create a secret to hold a token for the default service account
