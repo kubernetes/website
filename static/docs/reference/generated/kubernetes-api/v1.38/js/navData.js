@@ -2619,6 +2619,115 @@ window.navData = [
   },
   {
     "Level": 1,
+    "Title": "Events",
+    "Link": "events",
+    "File": "_events.html",
+    "SubSections": [
+      {
+        "Level": 2,
+        "Title": "\u003cspan class=\"gvk\"\u003e\u003cspan class=\"k\"\u003eEvent\u003c/span\u003e \u003cspan class=\"v\"\u003ev1\u003c/span\u003e \u003cspan class=\"g\"\u003eevents.k8s.io\u003c/span\u003e\u003c/span\u003e",
+        "Link": "event-v1-events-k8s-io",
+        "File": "_generated_event_v1_events_concept.html",
+        "SubSections": [
+          {
+            "Level": 3,
+            "Title": "Write Operations",
+            "Link": "write-operations-event-v1-events-k8s-io",
+            "File": "",
+            "SubSections": [
+              {
+                "Level": 4,
+                "Title": "Create",
+                "Link": "create-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Patch",
+                "Link": "patch-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Replace",
+                "Link": "replace-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Delete",
+                "Link": "delete-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Delete Collection",
+                "Link": "delete-collection-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              }
+            ]
+          },
+          {
+            "Level": 3,
+            "Title": "Read Operations",
+            "Link": "read-operations-event-v1-events-k8s-io",
+            "File": "",
+            "SubSections": [
+              {
+                "Level": 4,
+                "Title": "Read",
+                "Link": "read-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "List",
+                "Link": "list-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "List All Namespaces",
+                "Link": "list-all-namespaces-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Watch",
+                "Link": "watch-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Watch List",
+                "Link": "watch-list-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Watch List All Namespaces",
+                "Link": "watch-list-all-namespaces-event-v1-events-k8s-io",
+                "File": "",
+                "SubSections": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Level": 1,
     "Title": "Core",
     "Link": "core",
     "File": "_core.html",
@@ -3801,6 +3910,35 @@ window.navData = [
           },
           {
             "Level": 3,
+            "Title": "Dynamic Operations",
+            "Link": "dynamic-operations-pod-v1-core",
+            "File": "",
+            "SubSections": [
+              {
+                "Level": 4,
+                "Title": "Read Dynamic",
+                "Link": "read-dynamic-pod-v1-core",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Patch Dynamic",
+                "Link": "patch-dynamic-pod-v1-core",
+                "File": "",
+                "SubSections": null
+              },
+              {
+                "Level": 4,
+                "Title": "Replace Dynamic",
+                "Link": "replace-dynamic-pod-v1-core",
+                "File": "",
+                "SubSections": null
+              }
+            ]
+          },
+          {
+            "Level": 3,
             "Title": "Proxy Operations",
             "Link": "proxy-operations-pod-v1-core",
             "File": "",
@@ -4838,115 +4976,6 @@ window.navData = [
                 "Level": 4,
                 "Title": "Watch List All Namespaces",
                 "Link": "watch-list-all-namespaces-endpointslice-v1-discovery-k8s-io",
-                "File": "",
-                "SubSections": null
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Level": 1,
-    "Title": "Events",
-    "Link": "events",
-    "File": "_events.html",
-    "SubSections": [
-      {
-        "Level": 2,
-        "Title": "\u003cspan class=\"gvk\"\u003e\u003cspan class=\"k\"\u003eEvent\u003c/span\u003e \u003cspan class=\"v\"\u003ev1\u003c/span\u003e \u003cspan class=\"g\"\u003eevents.k8s.io\u003c/span\u003e\u003c/span\u003e",
-        "Link": "event-v1-events-k8s-io",
-        "File": "_generated_event_v1_events_concept.html",
-        "SubSections": [
-          {
-            "Level": 3,
-            "Title": "Write Operations",
-            "Link": "write-operations-event-v1-events-k8s-io",
-            "File": "",
-            "SubSections": [
-              {
-                "Level": 4,
-                "Title": "Create",
-                "Link": "create-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Patch",
-                "Link": "patch-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Replace",
-                "Link": "replace-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Delete",
-                "Link": "delete-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Delete Collection",
-                "Link": "delete-collection-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              }
-            ]
-          },
-          {
-            "Level": 3,
-            "Title": "Read Operations",
-            "Link": "read-operations-event-v1-events-k8s-io",
-            "File": "",
-            "SubSections": [
-              {
-                "Level": 4,
-                "Title": "Read",
-                "Link": "read-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "List",
-                "Link": "list-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "List All Namespaces",
-                "Link": "list-all-namespaces-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Watch",
-                "Link": "watch-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Watch List",
-                "Link": "watch-list-event-v1-events-k8s-io",
-                "File": "",
-                "SubSections": null
-              },
-              {
-                "Level": 4,
-                "Title": "Watch List All Namespaces",
-                "Link": "watch-list-all-namespaces-event-v1-events-k8s-io",
                 "File": "",
                 "SubSections": null
               }
@@ -8434,35 +8463,6 @@ window.navData = [
             ]
           }
         ]
-      }
-    ]
-  },
-  {
-    "Level": 1,
-    "Title": "OPERATIONS",
-    "Link": "operations",
-    "File": "_operations.html",
-    "SubSections": [
-      {
-        "Level": 2,
-        "Title": "patchCoreV1NamespacedPodDynamic",
-        "Link": "patchcorev1namespacedpoddynamic",
-        "File": "_generated_patchcorev1namespacedpoddynamic_operation.html",
-        "SubSections": null
-      },
-      {
-        "Level": 2,
-        "Title": "readCoreV1NamespacedPodDynamic",
-        "Link": "readcorev1namespacedpoddynamic",
-        "File": "_generated_readcorev1namespacedpoddynamic_operation.html",
-        "SubSections": null
-      },
-      {
-        "Level": 2,
-        "Title": "replaceCoreV1NamespacedPodDynamic",
-        "Link": "replacecorev1namespacedpoddynamic",
-        "File": "_generated_replacecorev1namespacedpoddynamic_operation.html",
-        "SubSections": null
       }
     ]
   },
