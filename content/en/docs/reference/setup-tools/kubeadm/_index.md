@@ -19,6 +19,25 @@ Instead, we expect higher-level and more tailored tooling to be built on top of 
 
 To install kubeadm, see the [installation guide](/docs/setup/production-environment/tools/kubeadm/install-kubeadm).
 
+## Global flags
+
+These flags are available for `kubeadm` as a whole, and therefore for every
+`kubeadm` subcommand:
+
+* `-v, --v Level`: number for the log level verbosity
+* `--rootfs string`: the path to the 'real' host root filesystem; this causes
+  kubeadm to chroot into the provided path
+* `--add-dir-header`: if true, adds the file directory to the header of the log
+  messages
+* `--skip-headers`: if true, avoids header prefixes in the log messages
+
+For example, you can increase logging verbosity while initializing a control
+plane node:
+
+```shell
+kubeadm init -v=5
+```
+
 ## {{% heading "whatsnext" %}}
 
 * [kubeadm init](/docs/reference/setup-tools/kubeadm/kubeadm-init) to bootstrap a Kubernetes control-plane node
