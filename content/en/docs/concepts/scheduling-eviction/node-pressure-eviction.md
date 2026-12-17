@@ -567,3 +567,4 @@ to estimate or measure an optimal memory limit value for that container.
 - Learn about [PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/)
 - Learn about [Quality of Service](/docs/tasks/configure-pod-container/quality-service-pod/) (QoS)
 - Check out the [Eviction API](/docs/reference/generated/kubernetes-api/{{<param "version">}}/#create-eviction-pod-v1-core)
+- Learn about the [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/)
