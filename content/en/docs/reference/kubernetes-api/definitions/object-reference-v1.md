@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ObjectReference contains enough information to let you inspect or modify the referred object."
 title: "ObjectReference"
-weight: 390
+weight: 360
 auto_generated: true
 ---
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "UserInfo holds the information about the user needed to implement the user.Info interface."
 title: "UserInfo"
-weight: 710
+weight: 680
 auto_generated: true
 ---
 

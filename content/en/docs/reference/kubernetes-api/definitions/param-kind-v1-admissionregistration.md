@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ParamKind is a tuple of Group Kind and Version."
 title: "ParamKind"
-weight: 410
+weight: 380
 auto_generated: true
 ---
 

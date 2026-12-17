@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A null or empty node selector term matches no objects. The requirements of them are ANDed. The TopologySelectorTerm type implements a subset of the NodeSelectorTerm."
 title: "NodeSelectorTerm"
-weight: 350
+weight: 320
 auto_generated: true
 ---
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "TypedLocalObjectReference allows to reference typed object inside the same namespace."
 title: "TypedLocalObjectReference"
-weight: 690
+weight: 660
 auto_generated: true
 ---
 

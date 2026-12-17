@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupSchedulingPolicy defines the scheduling policy for a group of pods managed by a workload controller. Exactly one policy must be set."
 title: "WorkloadPodGroupSchedulingPolicy"
-weight: 810
+weight: 780
 auto_generated: true
 ---
 

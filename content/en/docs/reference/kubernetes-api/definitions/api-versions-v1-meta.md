@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "APIVersions lists the versions that are available, to allow clients to discover the API at /api, which is the root path of the legacy v1 API."
 title: "APIVersions"
-weight: 70
+weight: 40
 auto_generated: true
 ---
 

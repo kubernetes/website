@@ -85,7 +85,7 @@ ServiceCIDRStatus describes the current state of the ServiceCIDR.
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-meta#Condition" >}}">Condition array</a></em><br/><em>patch strategy: merge on key <code>type</code></em></td>
+      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-authorization#Condition" >}}">Condition array</a></em><br/><em>patch strategy: merge on key <code>type</code></em></td>
       <td>conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR. Current service state</td>
     </tr>
   </tbody>

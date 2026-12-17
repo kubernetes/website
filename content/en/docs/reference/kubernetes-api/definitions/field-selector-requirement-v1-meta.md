@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "FieldSelectorRequirement is a selector that contains values, a key, and an operator that relates the key and values."
 title: "FieldSelectorRequirement"
-weight: 180
+weight: 150
 auto_generated: true
 ---
 

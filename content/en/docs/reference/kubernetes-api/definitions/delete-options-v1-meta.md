@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "DeleteOptions may be provided when deleting an API object."
 title: "DeleteOptions"
-weight: 140
+weight: 110
 auto_generated: true
 ---
 

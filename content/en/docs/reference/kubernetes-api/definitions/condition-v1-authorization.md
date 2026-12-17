@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Condition represents a single authorization condition to be evaluated against data available later in the request chain, e.g. objects available in admission."
 title: "Condition"
-weight: 100
+weight: 70
 auto_generated: true
 ---
 

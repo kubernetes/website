@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "OwnerReference contains enough information to let you identify an owning object. An owning object must be in the same namespace as the dependent, or be cluster-scoped, so there is no namespace field."
 title: "OwnerReference"
-weight: 400
+weight: 370
 auto_generated: true
 ---
 

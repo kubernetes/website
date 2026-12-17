@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WebhookClientConfig contains the information to make a TLS connection with the webhook"
 title: "WebhookClientConfig"
-weight: 740
+weight: 710
 auto_generated: true
 ---
 

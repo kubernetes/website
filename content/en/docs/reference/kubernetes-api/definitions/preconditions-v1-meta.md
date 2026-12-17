@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Preconditions must be fulfilled before an operation (update, delete, etc.) is carried out."
 title: "Preconditions"
-weight: 450
+weight: 420
 auto_generated: true
 ---
 

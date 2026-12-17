@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Event represents a single event to a watched resource."
 title: "WatchEvent"
-weight: 730
+weight: 700
 auto_generated: true
 ---
 

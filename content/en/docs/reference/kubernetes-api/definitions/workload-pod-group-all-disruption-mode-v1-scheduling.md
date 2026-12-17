@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupAllDisruptionMode indicates that all pods in the group must be disrupted together."
 title: "WorkloadPodGroupAllDisruptionMode"
-weight: 750
+weight: 720
 auto_generated: true
 ---
 

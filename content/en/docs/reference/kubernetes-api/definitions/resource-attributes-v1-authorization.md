@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ResourceAttributes includes the authorization attributes available for resource requests to the Authorizer interface"
 title: "ResourceAttributes"
-weight: 470
+weight: 440
 auto_generated: true
 ---
 

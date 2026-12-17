@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ServiceReference holds a reference to Service.legacy.k8s.io"
 title: "ServiceReference"
-weight: 560
+weight: 530
 auto_generated: true
 ---
 

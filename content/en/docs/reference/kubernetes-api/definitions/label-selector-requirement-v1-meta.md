@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values."
 title: "LabelSelectorRequirement"
-weight: 240
+weight: 210
 auto_generated: true
 ---
 

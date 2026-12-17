@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupSchedulingConstraints defines leaf-level scheduling constraints, such as topology."
 title: "WorkloadPodGroupSchedulingConstraints"
-weight: 800
+weight: 770
 auto_generated: true
 ---
 

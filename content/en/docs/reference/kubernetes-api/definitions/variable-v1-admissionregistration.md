@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Variable is the definition of a variable that is used for composition. A variable is defined as a named expression."
 title: "Variable"
-weight: 720
+weight: 690
 auto_generated: true
 ---
 

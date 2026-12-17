@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Eviction evicts a pod from its node subject to certain policies and safety constraints. This is a subresource of Pod.  A request to cause such an eviction is created by POSTing to .../pods/<pod name>/evictions."
 title: "Eviction"
-weight: 160
+weight: 130
 auto_generated: true
 ---
 

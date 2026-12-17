@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Binding assigns a pod to a node."
 title: "Binding"
-weight: 90
+weight: 60
 auto_generated: true
 ---
 

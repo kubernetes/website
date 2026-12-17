@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Scale represents a scaling request for a resource."
 title: "Scale"
-weight: 510
+weight: 480
 auto_generated: true
 ---
 

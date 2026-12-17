@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "EventSource contains information for an event."
 title: "EventSource"
-weight: 150
+weight: 120
 auto_generated: true
 ---
 

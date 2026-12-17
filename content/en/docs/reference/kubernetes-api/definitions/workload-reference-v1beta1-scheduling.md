@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadReference references the Workload object together with the template that was used to create a particular PodGroup."
 title: "WorkloadReference"
-weight: 830
+weight: 800
 auto_generated: true
 ---
 

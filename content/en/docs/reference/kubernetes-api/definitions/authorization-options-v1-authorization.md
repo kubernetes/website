@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "AuthorizationOptions contains options for specifying the client's authorization abilities."
 title: "AuthorizationOptions"
-weight: 80
+weight: 50
 auto_generated: true
 ---
 

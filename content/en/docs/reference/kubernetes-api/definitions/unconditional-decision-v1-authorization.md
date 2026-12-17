@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "UnconditionalDecision represents the data associated with an unconditional decision."
 title: "UnconditionalDecision"
-weight: 700
+weight: 670
 auto_generated: true
 ---
 

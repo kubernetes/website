@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "SubjectAccessReview checks whether or not a user or group can perform an action."
 title: "SubjectAccessReview"
-weight: 620
+weight: 590
 auto_generated: true
 ---
 

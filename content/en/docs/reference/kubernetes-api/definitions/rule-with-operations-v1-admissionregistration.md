@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "RuleWithOperations is a tuple of Operations and Resources. It is recommended to make sure that all the tuple expansions are valid."
 title: "RuleWithOperations"
-weight: 500
+weight: 470
 auto_generated: true
 ---
 

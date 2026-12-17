@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ServerAddressByClientCIDR helps the client to determine the server address that they should use, depending on the clientCIDR that they match."
 title: "ServerAddressByClientCIDR"
-weight: 550
+weight: 520
 auto_generated: true
 ---
 

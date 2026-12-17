@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "MatchCondition represents a condition which must by fulfilled for a request to be sent to a webhook."
 title: "MatchCondition"
-weight: 290
+weight: 260
 auto_generated: true
 ---
 

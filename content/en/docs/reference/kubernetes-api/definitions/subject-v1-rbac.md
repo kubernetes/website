@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Subject contains a reference to the object or user identities a role binding applies to.  This can either hold a direct API object reference, or a value for non-objects such as user and group names."
 title: "Subject"
-weight: 610
+weight: 580
 auto_generated: true
 ---
 

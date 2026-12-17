@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupGangSchedulingPolicy defines the parameters for gang (all-or-nothing) scheduling."
 title: "WorkloadPodGroupGangSchedulingPolicy"
-weight: 780
+weight: 750
 auto_generated: true
 ---
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ParamRef describes how to locate the params to be used as input to expressions of rules applied by a policy binding."
 title: "ParamRef"
-weight: 420
+weight: 390
 auto_generated: true
 ---
 

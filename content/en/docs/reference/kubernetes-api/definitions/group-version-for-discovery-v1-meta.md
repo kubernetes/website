@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "GroupVersion contains the \"group/version\" and \"version\" string of a version. It is made a struct to keep extensibility."
 title: "GroupVersionForDiscovery"
-weight: 210
+weight: 180
 auto_generated: true
 ---
 

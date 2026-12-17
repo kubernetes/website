@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Status is a return value for calls that don't return other objects."
 title: "Status"
-weight: 580
+weight: 550
 auto_generated: true
 ---
 

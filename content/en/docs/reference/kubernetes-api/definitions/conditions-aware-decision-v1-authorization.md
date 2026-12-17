@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ConditionsAwareDecision represents one authorizer's decision. It is an enum type, with variants described in ConditionsAwareDecisionType, plus a reason and error."
 title: "ConditionsAwareDecision"
-weight: 120
+weight: 90
 auto_generated: true
 ---
 

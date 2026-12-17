@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ManagedFieldsEntry is a workflow-id, a FieldSet and the group version of the resource that the fieldset applies to."
 title: "ManagedFieldsEntry"
-weight: 280
+weight: 250
 auto_generated: true
 ---
 

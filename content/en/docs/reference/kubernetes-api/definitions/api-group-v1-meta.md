@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "APIGroup contains the name, the supported versions, and the preferred version of a group."
 title: "APIGroup"
-weight: 50
+weight: 20
 auto_generated: true
 ---
 

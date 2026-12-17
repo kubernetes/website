@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ObjectMeta is metadata that all persisted resources must have, which includes all objects users must create."
 title: "ObjectMeta"
-weight: 380
+weight: 350
 auto_generated: true
 ---
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "NamedConditionsAwareDecision is a named ConditionsAwareDecision, returned by a unioned authorizer."
 title: "NamedConditionsAwareDecision"
-weight: 320
+weight: 290
 auto_generated: true
 ---
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A node selector represents the union of the results of one or more label queries over a set of nodes; that is, it represents the OR of the selectors represented by the node selector terms."
 title: "NodeSelector"
-weight: 340
+weight: 310
 auto_generated: true
 ---
 

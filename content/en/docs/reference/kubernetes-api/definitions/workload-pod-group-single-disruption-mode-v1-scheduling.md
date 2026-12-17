@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupSingleDisruptionMode indicates that individual pods can be disrupted independently."
 title: "WorkloadPodGroupSingleDisruptionMode"
-weight: 820
+weight: 790
 auto_generated: true
 ---
 

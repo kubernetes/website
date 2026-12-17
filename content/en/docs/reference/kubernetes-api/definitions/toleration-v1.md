@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "The pod this Toleration is attached to tolerates any taint that matches the triple <key,value,effect> using the matching operator <operator>."
 title: "Toleration"
-weight: 660
+weight: 630
 auto_generated: true
 ---
 

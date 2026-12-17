@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "LocalSubjectAccessReview checks whether or not a user or group can perform an action in a given namespace. Having a namespace scoped resource makes it much easier to grant namespace scoped policy that includes permissions checking."
 title: "LocalSubjectAccessReview"
-weight: 270
+weight: 240
 auto_generated: true
 ---
 

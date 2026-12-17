@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Time is a wrapper around time.Time which supports correct marshaling to YAML and JSON.  Wrappers are provided for many of the factory methods that the time package offers."
 title: "Time"
-weight: 640
+weight: 610
 auto_generated: true
 ---
 

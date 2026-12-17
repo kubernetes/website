@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "NonResourceRule holds information that describes a rule for the non-resource"
 title: "NonResourceRule"
-weight: 370
+weight: 340
 auto_generated: true
 ---
 

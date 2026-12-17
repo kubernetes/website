@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ResourceRule is the list of actions the subject is allowed to perform on resources. The list ordering isn't significant, may contain duplicates, and possibly be incomplete."
 title: "ResourceRule"
-weight: 480
+weight: 450
 auto_generated: true
 ---
 

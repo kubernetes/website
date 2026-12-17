@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "MicroTime is version of Time with microsecond level precision."
 title: "MicroTime"
-weight: 310
+weight: 280
 auto_generated: true
 ---
 

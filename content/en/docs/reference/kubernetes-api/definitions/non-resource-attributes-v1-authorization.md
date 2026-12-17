@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "NonResourceAttributes includes the authorization attributes available for non-resource requests to the Authorizer interface"
 title: "NonResourceAttributes"
-weight: 360
+weight: 330
 auto_generated: true
 ---
 

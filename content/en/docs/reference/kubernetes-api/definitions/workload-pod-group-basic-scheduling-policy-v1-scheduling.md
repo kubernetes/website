@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupBasicSchedulingPolicy indicates standard Kubernetes scheduling behavior."
 title: "WorkloadPodGroupBasicSchedulingPolicy"
-weight: 760
+weight: 730
 auto_generated: true
 ---
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "APIResource specifies the name of a resource and whether it is namespaced."
 title: "APIResource"
-weight: 60
+weight: 30
 auto_generated: true
 ---
 

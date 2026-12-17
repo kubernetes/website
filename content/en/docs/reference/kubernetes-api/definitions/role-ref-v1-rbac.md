@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "RoleRef contains information that points to the role being used"
 title: "RoleRef"
-weight: 490
+weight: 460
 auto_generated: true
 ---
 

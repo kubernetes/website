@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Condition contains details for one aspect of the current state of this API Resource."
 title: "Condition"
-weight: 110
+weight: 80
 auto_generated: true
 ---
 

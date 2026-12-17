@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WorkloadPodGroupResourceClaim references a dynamic resource claim that is shared across pods in the group."
 title: "WorkloadPodGroupResourceClaim"
-weight: 790
+weight: 760
 auto_generated: true
 ---
 

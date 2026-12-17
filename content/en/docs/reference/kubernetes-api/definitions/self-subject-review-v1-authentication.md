@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "SelfSubjectReview contains the user information that the kube-apiserver has about the user making this request. When using impersonation, users will receive the user info of the user being impersonated.  If impersonation or request header authentication is used, any extra keys will have their case ignored and returned as lowercase."
 title: "SelfSubjectReview"
-weight: 530
+weight: 500
 auto_generated: true
 ---
 

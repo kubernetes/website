@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "NamedRuleWithOperations is a tuple of Operations and Resources with ResourceNames."
 title: "NamedRuleWithOperations"
-weight: 330
+weight: 300
 auto_generated: true
 ---
 

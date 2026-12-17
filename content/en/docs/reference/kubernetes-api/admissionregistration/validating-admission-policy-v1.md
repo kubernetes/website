@@ -109,7 +109,7 @@ ValidatingAdmissionPolicyStatus represents the status of an admission validation
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-meta#Condition" >}}">Condition array</a></em></td>
+      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-authorization#Condition" >}}">Condition array</a></em></td>
       <td>conditions represent the latest available observations of a policy's current state.</td>
     </tr>
     <tr>

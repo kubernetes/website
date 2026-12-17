@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ConditionsMap represents a map of conditions, keyed by ID across all conditions, across all effects. The ConditionsMap must have at least one Allow condition or at least one Deny condition. It cannot contain more than 128 conditions in total. The conditions are evaluated against data available later, to determine whether the authorizer that authored the conditions allows or denies the request. If all conditions in the map evaluate to false, the final decision must be NoOpinion."
 title: "ConditionsMap"
-weight: 130
+weight: 100
 auto_generated: true
 ---
 
@@ -37,15 +37,15 @@ ConditionsMap represents a map of conditions, keyed by ID across all conditions,
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>allowConditions</code><br/><em><a href="{{< ref "condition-v1-meta#Condition" >}}">Condition array</a></em></td>
+      <td><code>allowConditions</code><br/><em><a href="{{< ref "condition-v1-authorization#Condition" >}}">Condition array</a></em></td>
       <td>allowConditions contains the conditions with Allow effect. If any such condition evaluates to true, the ConditionsMap as a whole must evaluate to Allow.</td>
     </tr>
     <tr>
-      <td><code>denyConditions</code><br/><em><a href="{{< ref "condition-v1-meta#Condition" >}}">Condition array</a></em></td>
+      <td><code>denyConditions</code><br/><em><a href="{{< ref "condition-v1-authorization#Condition" >}}">Condition array</a></em></td>
       <td>denyConditions contains the conditions with Deny effect. If any such condition evaluates to true or error, the ConditionsMap as a whole must evaluate to Deny.</td>
     </tr>
     <tr>
-      <td><code>noOpinionConditions</code><br/><em><a href="{{< ref "condition-v1-meta#Condition" >}}">Condition array</a></em></td>
+      <td><code>noOpinionConditions</code><br/><em><a href="{{< ref "condition-v1-authorization#Condition" >}}">Condition array</a></em></td>
       <td>noOpinionConditions contains the conditions with NoOpinion effect. If any such condition evaluates to true or error, the ConditionsMap as a whole must evaluate to NoOpinion.</td>
     </tr>
   </tbody>
