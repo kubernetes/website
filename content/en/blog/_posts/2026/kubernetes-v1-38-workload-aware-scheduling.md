@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta"
-draft: true
+date: 2026-12-17T10:30:00-08:00
 slug: kubernetes-v1-38-workload-aware-scheduling
 author: >
   Antoni Zawodny (Google),
@@ -10,22 +10,6 @@ author: >
   Maciej Wyrzuc (Google),
   Matt Matejczyk (Google)
 ---
-
-<!--
-  Notes for reviewers (remove before publication):
-  * Shared sections: the introduction, "Workload-aware scheduling in v1.38 at a glance",
-    "What's next?", "Getting started" and "Learn more".
-  * Area sections are self-contained and owned by the respective KEP owners:
-    gang scheduling (KEP-4671), workload-aware preemption (KEP-5710),
-    topology-aware scheduling (KEP-5732), the CompositePodGroup API (KEP-6012)
-    and the controller integration APIs (KEP-6089, KEP-5547, KEP-6276).
-    Please propose changes to your area in dedicated commits.
-  * Shared sections link to the area sections only through the explicit heading IDs
-    {#gang-scheduling}, {#workload-aware-preemption}, {#topology-aware-scheduling},
-    {#compositepodgroup-api}, {#controller-integration-apis}, {#job-integration}
-    and {#deployment-integration}.
-    Keep those IDs if you rename a heading.
--->
 
 AI/ML training, batch processing and other distributed workloads need the scheduler
 to treat a group of Pods as one unit:
