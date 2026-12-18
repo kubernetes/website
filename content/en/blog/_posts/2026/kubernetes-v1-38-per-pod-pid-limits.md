@@ -2,7 +2,7 @@
 layout: blog
 title: "Kubernetes v1.38: Per-Pod PID Limits in Alpha"
 slug: kubernetes-v1-38-per-pod-pid-limits
-draft: true
+date: 2026-12-23T10:30:00-08:00
 author: >
   [Bhargavi Gudi](https://github.com/BhargaviGudi) (Red Hat)
 ---
