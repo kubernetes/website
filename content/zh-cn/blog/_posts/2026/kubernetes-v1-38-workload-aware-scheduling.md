@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38：工作负载感知调度核心现已进阶到 Beta"
-draft: true
+date: 2026-12-17T10:30:00-08:00
 slug: kubernetes-v1-38-workload-aware-scheduling
 author: >
   Antoni Zawodny (Google),
@@ -15,7 +15,7 @@ translator: >
 <!--
 layout: blog
 title: "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta"
-draft: true
+date: 2026-12-17T10:30:00-08:00
 slug: kubernetes-v1-38-workload-aware-scheduling
 author: >
   Antoni Zawodny (Google),
