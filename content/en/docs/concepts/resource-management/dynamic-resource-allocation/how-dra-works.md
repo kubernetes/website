@@ -122,9 +122,7 @@ This improves scheduling reliability by avoiding premature binding and enables c
 with external device controllers.
 
 To use this feature, device drivers (typically managed by driver owners) must publish the
-following fields in the `Device` section of a `ResourceSlice`. Cluster administrators
-must enable the `DRADeviceBindingConditions` and `DRAResourceClaimDeviceStatus` feature
-gates for the scheduler to honor these fields.
+following fields in the `Device` section of a `ResourceSlice`.
 
 `bindingConditions`
 : A list of _condition types_ that must be set to True (in the `.status.devices[].conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
@@ -214,9 +212,8 @@ must be prepared (the `is-prepared` condition has a status of `True`) before bin
 - External controllers can use the node selector in the ResourceClaim to perform
 node-specific setup on the selected node.
 
-Device binding conditions is controlled by the
-[`DRADeviceBindingConditions` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceBindingConditions)
-in the `kube-apiserver` and `kube-scheduler`.
+In Kubernetes v1.38, the `DRADeviceBindingConditions` and `DRAResourceClaimDeviceStatus`
+feature gates are locked to `true`.
 
 
 ## Node allocatable resources {#node-allocatable-resources}
