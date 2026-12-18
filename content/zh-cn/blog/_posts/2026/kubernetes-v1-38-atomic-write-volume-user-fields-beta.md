@@ -2,7 +2,7 @@
 layout: blog
 title: "Kubernetes v1.38：为卷文件配置属主的一种更好方式"
 slug: kubernetes-v1-38-atomic-write-volume-user-fields-beta
-draft: true
+date: 2026-12-18T10:30:00-08:00
 author: >
   [Gavin Lam](https://github.com/gavinkflam)
 translator: >
@@ -13,7 +13,7 @@ translator: >
 layout: blog
 title: "Kubernetes v1.38: A Better Way to Configure File Owner of Volume Files"
 slug: kubernetes-v1-38-atomic-write-volume-user-fields-beta
-draft: true
+date: 2026-12-18T10:30:00-08:00
 author: >
   [Gavin Lam](https://github.com/gavinkflam)
 -->
