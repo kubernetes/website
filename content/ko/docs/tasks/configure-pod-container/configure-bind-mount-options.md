@@ -73,4 +73,4 @@ API 서버와 kubelet **모두**에서 `VolumeBindMountOptions`
 
 ## {{% heading "whatsnext" %}}
 
-- 볼륨의 [바인드 마운트 옵션](/docs/concepts/storage/volumes/#바인드-마운트-옵션)에 대해 더 알아본다.
+- 볼륨의 [바인드 마운트 옵션](/docs/concepts/storage/volumes/)에 대해 더 알아본다.
