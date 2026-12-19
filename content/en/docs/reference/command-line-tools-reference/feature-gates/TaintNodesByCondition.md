@@ -24,4 +24,4 @@ stages:
 removed: true  
 ---
 Enable automatic tainting nodes based on
-[node conditions](/docs/concepts/architecture/nodes/#condition).
+[node conditions](/docs/reference/node/node-status/#condition).
