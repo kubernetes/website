@@ -291,7 +291,7 @@ There are two types of provisioners for vSphere storage classes:
 
 In-tree provisioners are [deprecated](/blog/2019/12/09/kubernetes-1-17-feature-csi-migration-beta/#why-are-we-migrating-in-tree-plugins-to-csi).
 For more information on the CSI provisioner, see
-[Kubernetes vSphere CSI Driver](https://vsphere-csi-driver.sigs.k8s.io/) and
+[Kubernetes vSphere CSI Driver](https://sigs.k8s.io/vsphere-csi-driver) and
 [migrating from in-tree plugins to CSI drivers](/docs/concepts/storage/volumes/#migrating-to-csi-drivers-from-in-tree-plugins).
 
 #### CSI Provisioner {#vsphere-provisioner-csi}
