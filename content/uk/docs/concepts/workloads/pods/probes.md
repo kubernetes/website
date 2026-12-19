@@ -48,7 +48,7 @@ Kubelet може за потреби виконувати три види про
 Проби готовності виконуються в контейнері протягом всього його життєвого циклу.
 
 {{< note >}}
-Якщо ви хочете мати можливість завершувати обробку запитів під час видалення Podʼа, вам не обовʼязково потрібна проба готовності; коли Pod видаляється, відповідна точка доступу в EndpointSlice оновить свої [стани](/docs/concepts/services-networking/endpoint-slices/#conditions): стан готовності точки доступу буде встановлено на false, тому балансувальники навантаження не використовуватимуть Pod для звичайного трафіку. Дивіться [Завершення роботи Podʼа](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) для отримання додаткової інформації про те, як kubelet обробляє видалення Podʼа.
+Якщо ви хочете мати можливість завершувати обробку запитів під час видалення Podʼа, вам не обовʼязково потрібна проба готовності; коли Pod видаляється, відповідна точка доступу в EndpointSlice оновить свої [стани](/docs/concepts/services-networking/endpoint-slices/#conditions): стан готовності точки доступу буде встановлено на false, тому балансувальники навантаження не використовуватимуть Pod для звичайного трафіку. Дивіться [Завершення роботи Podʼа](/docs/concepts/workloads/pods/pod-termination/) для отримання додаткової інформації про те, як kubelet обробляє видалення Podʼа.
 {{< /note >}}
 
 ## Коли використовувати кожну пробу {#when-to-use-each-probe}
@@ -125,7 +125,8 @@ metadata:
 spec:
   containers:
   - name: app
-    image: registry.k8s.io/e2e-test-images/agnhost:2.40
+    image: registry.k8s.io/e2e-test-images/agnhost:2.66.1
+    args: ["netexec", "--http-port=8080"]
     ports:
     - containerPort: 8080
     startupProbe:
@@ -144,7 +145,7 @@ spec:
       failureThreshold: 3
     readinessProbe:
       httpGet:
-        path: /ready
+        path: /readyz
         port: 8080
       periodSeconds: 5
 ```
