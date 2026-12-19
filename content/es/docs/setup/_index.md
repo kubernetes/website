@@ -25,16 +25,16 @@ Para elegir el tipo de instalación, ten en cuenta la facilidad de mantenimiento
 el control, los recursos disponibles y los conocimientos necesarios para operar y gestionar un clúster.
 
 Puedes [descargar Kubernetes](/releases/download/) para desplegar un clúster
-en tu máquina local, en la nube o en tu propio centro de datos.
+en tu máquina local, la nube o tu propio centro de datos.
 
 Varios [componentes de Kubernetes](/docs/concepts/overview/components/), como {{< glossary_tooltip text="kube-apiserver" term_id="kube-apiserver" >}} o {{< glossary_tooltip text="kube-proxy" term_id="kube-proxy" >}}, también se pueden
 desplegar como [imágenes de contenedor](/releases/download/#container-images) dentro del clúster.
 
 Se **recomienda** ejecutar los componentes de Kubernetes como imágenes de contenedor siempre
 que sea posible, y dejar que Kubernetes gestione esos componentes.
-Esto no se aplica a los componentes que ejecutan contenedores, como el kubelet.
+Los componentes que ejecutan contenedores, en particular el kubelet, no se incluyen en esta categoría.
 
-Si prefieres no administrar el clúster tú mismo, puedes optar por un servicio gestionado, por ejemplo una de las
+Si prefieres no gestionar el clúster tú mismo, puedes optar por un servicio gestionado, por ejemplo, una de las
 [plataformas certificadas](/docs/setup/production-environment/turnkey-solutions/).
 También existen otras soluciones, estándar o personalizadas, para todo tipo de entornos en la nube
 y en servidores físicos (bare metal).
@@ -64,7 +64,7 @@ para desplegar Kubernetes es [kubeadm](/docs/setup/production-environment/tools/
 - Elige un [motor de ejecución de contenedores](/docs/setup/production-environment/container-runtimes/) para tu nuevo clúster
 - Consulta las [mejores prácticas](/docs/setup/best-practices/) para configurar un clúster
 
-Kubernetes está diseñado para que su {{< glossary_tooltip term_id="control-plane" text="plano de control" >}}
+Kubernetes está diseñado para que tu {{< glossary_tooltip term_id="control-plane" text="plano de control" >}}
 se ejecute en Linux. En el clúster, tus aplicaciones pueden ejecutarse en Linux o en otros sistemas operativos,
 como Windows.
 
