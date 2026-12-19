@@ -155,9 +155,10 @@ describes how you can configure this as a cluster administrator.
 
 ### Programmatic access to the API
 
-Kubernetes officially supports client libraries for [Go](#go-client), [Python](#python-client),
-[Java](#java-client), [dotnet](#dotnet-client), [JavaScript](#javascript-client), and
-[Haskell](#haskell-client). There are other client libraries that are provided and maintained by
+Kubernetes officially supports client libraries for C, [C# (.NET)](#dotnet-client),
+[Go](#go-client), [Haskell](#haskell-client), [Java](#java-client),
+[JavaScript](#javascript-client), Perl, [Python](#python-client), and Ruby.
+There are other client libraries that are provided and maintained by
 their authors, not the Kubernetes team. See [client libraries](/docs/reference/using-api/client-libraries/)
 for accessing the API from other languages and how they authenticate.
 
