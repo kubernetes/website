@@ -232,7 +232,7 @@ to a race condition where memory usage may spike right after the check is perfor
 * **Static memory manager policy:** Pods managed by the
   [static memory manager policy](/docs/tasks/administer-cluster/memory-manager/)
   cannot resize memory in-place.
-* **Swap:** Pods utilizing [swap memory](/docs/concepts/architecture/nodes/#swap-memory) cannot resize memory requests
+* **Swap:** Pods utilizing [swap memory](/docs/concepts/cluster-administration/swap-memory-management/) cannot resize memory requests
   unless the `resizePolicy` for memory is `RestartContainer`.
   If the `WorkloadControlledSwap` feature gate is enabled, most of these resizes are allowed; see
   [resize swap limits in place](/docs/concepts/cluster-administration/swap-memory-management/#resize-swap-limits).
