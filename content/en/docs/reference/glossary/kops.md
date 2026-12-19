@@ -1,7 +1,7 @@
 ---
 title: kOps (Kubernetes Operations)
 id: kops
-full_link: /docs/setup/production-environment/kops/
+full_link: https://kops.sigs.k8s.io/
 short_description: >
   kOps will not only help you create, destroy, upgrade and maintain production-grade, highly available, Kubernetes cluster, but it will also provision the necessary cloud infrastructure.
 
