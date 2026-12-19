@@ -52,7 +52,7 @@ The [components](/docs/concepts/architecture/#node-components) on a node include
 {{< glossary_tooltip text="kube-proxy" term_id="kube-proxy" >}}。
 
 <!-- body -->
-  
+
 <!--
 ## Management
 
@@ -187,7 +187,8 @@ For self-registration, the kubelet is started with the following options:
 -->
 - `--node-ip` - 可选的以英文逗号隔开的节点 IP 地址列表。你只能为每个地址簇指定一个地址。
   例如在单协议栈 IPv4 集群中，需要将此值设置为 kubelet 应使用的节点 IPv4 地址。
-  参阅[配置 IPv4/IPv6 双协议栈](/zh-cn/docs/concepts/services-networking/dual-stack/#configure-ipv4-ipv6-dual-stack)了解运行双协议栈集群的详情。
+  参阅[配置 IPv4/IPv6 双协议栈](/zh-cn/docs/concepts/services-networking/dual-stack/#configure-ipv4-ipv6-dual-stack)
+  了解运行双协议栈集群的详情。
 
   如果你未提供这个参数，kubelet 将使用节点默认的 IPv4 地址（如果有）；
   如果节点没有 IPv4 地址，则 kubelet 使用节点的默认 IPv6 地址。
@@ -198,7 +199,8 @@ For self-registration, the kubelet is started with the following options:
 - `--node-status-update-frequency` - Specifies how often kubelet posts its node status to the API server.
 -->
 - `--node-labels` - 在集群中注册节点时要添加的{{< glossary_tooltip text="标签" term_id="label" >}}。
-  （参见 [NodeRestriction 准入控制插件](/zh-cn/docs/reference/access-authn-authz/admission-controllers/#noderestriction)所实施的标签限制）。
+  （参见 [NodeRestriction 准入控制插件](/zh-cn/docs/reference/access-authn-authz/admission-controllers/#noderestriction)
+  所实施的标签限制）。
 - `--node-status-update-frequency` - 指定 kubelet 向 API 服务器发送其节点状态的频率。
 
 <!--
@@ -580,7 +582,7 @@ Learn more about the following:
 * [Node autoscaling](/docs/concepts/cluster-administration/node-autoscaling/) to
   manage the number and size of nodes in your cluster.
 * [Taints and Tolerations](/docs/concepts/scheduling-eviction/taint-and-toleration/).
-* [Node Resource Managers](/docs/concepts/policy/node-resource-managers/).
+* [Node Resource Managers](/docs/concepts/resource-management/resource-managers/).
 * [Resource Management for Windows nodes](/docs/concepts/configuration/windows-resource-management/).
 -->
 进一步了解以下资料：
@@ -593,5 +595,5 @@ Learn more about the following:
 * [节点自动扩缩](/zh-cn/docs/concepts/cluster-administration/node-autoscaling/)
   以管理集群中节点的数量和规模。
 * [污点和容忍度](/zh-cn/docs/concepts/scheduling-eviction/taint-and-toleration/)。
-* [节点资源管理器](/zh-cn/docs/concepts/policy/node-resource-managers/)。
+* [节点资源管理器](/zh-cn/docs/concepts/resource-management/resource-managers/)。
 * [Windows 节点的资源管理](/zh-cn/docs/concepts/configuration/windows-resource-management/)。

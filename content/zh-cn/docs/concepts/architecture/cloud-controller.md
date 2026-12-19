@@ -35,6 +35,7 @@ mechanism that allows different cloud providers to integrate their platforms wit
 这种机制使得不同的云厂商都能将其平台与 Kubernetes 集成。
 
 <!-- body -->
+  
 <!--
 ## Design
 
@@ -68,7 +69,7 @@ of the control plane.
 
 The controllers inside the cloud controller manager include:
 -->
-## 云控制器管理器的功能 {#functions-of-the-ccm}
+## 云控制器管理器的功能  {#functions-of-the-ccm}
 
 云控制器管理器中的控制器包括：
 
@@ -109,6 +110,78 @@ lifecycle controller.
 某些云驱动实现中，这些任务被划分到一个节点控制器和一个节点生命周期控制器中。
 
 <!--
+#### Additional node label reconciliation {#reconcile-additional-node-labels}
+-->
+#### 额外节点标签  {#reconcile-additional-node-labels}
+
+{{< feature-state feature_gate_name="CloudNodeAdditionalLabelsReconciliation" >}}
+
+<!--
+This section describes the shared node controller provided by the Kubernetes
+`k8s.io/cloud-provider` library.
+
+Cloud providers can return additional node labels through
+`InstanceMetadata.AdditionalLabels`. By default, the cloud node controller
+applies these labels during node initialization.
+-->
+本节介绍 Kubernetes `k8s.io/cloud-provider` 库提供的共享节点控制器。
+
+云服务供应商可以通过 `InstanceMetadata.AdditionalLabels`
+返回额外的节点标签。默认情况下，云节点控制器会在节点初始化期间应用这些标签。
+
+<!--
+To also reconcile additional labels on already initialized nodes, enable the
+`CloudNodeAdditionalLabelsReconciliation` feature gate in a cloud-controller-manager
+implementation that supports it:
+-->
+若还要在已初始化的节点上协调这些额外标签，请在支持该特性的
+cloud-controller-manager 实现中启用 `CloudNodeAdditionalLabelsReconciliation`
+特性门控：
+
+```text
+--feature-gates=CloudNodeAdditionalLabelsReconciliation=true
+```
+
+<!--
+When enabled, the controller adds missing labels and updates values that differ
+from the current cloud provider metadata. Reconciliation runs when the controller
+starts and then at the interval configured by `--node-status-update-frequency`,
+which defaults to five minutes.
+-->
+启用后，控制器会补充缺失的标签，并更新与当前云服务供应商元数据不一致的值。
+协调在控制器启动时执行一次，之后按 `--node-status-update-frequency`
+配置的间隔运行，该间隔默认为五分钟。
+
+<!--
+The controller preserves unrelated node labels and does not remove labels that
+the cloud provider stops returning. Kubernetes-reserved label namespaces remain
+excluded from additional labels. Initial node labeling and node-address updates
+are unchanged.
+-->
+控制器会保留与云服务供应商无关的节点标签，也不会移除云服务供应商不再返回的标签。
+Kubernetes 保留的标签命名空间仍然不纳入额外标签的范围。
+节点的初始标签标记与节点地址更新逻辑保持不变。
+
+{{< note >}}
+<!--
+With this feature enabled, provider values overwrite conflicting changes to the
+same label keys made by users or other controllers during reconciliation.
+Coordinate ownership of these labels before enabling the feature.
+-->
+启用此特性后，在协调过程中，云服务供应商的值会覆盖用户或其他控制器对相同标签键所做的冲突修改。
+启用该特性前，请先明确这些标签的所有权归属。
+{{< /note >}}
+
+<!--
+For example, a cloud provider may return an updated compute-host label after an
+instance migration. Reconciling that label makes the current topology available
+for subsequent scheduling decisions. This change does not automatically
+reschedule existing Pods.
+-->
+例如，实例迁移之后，云服务供应商可能会返回一个更新后的 compute-host
+标签。协调该标签可以让当前拓扑用于后续的调度决策。此变更不会自动重新调度已有的 Pod。
+
+<!--
 ### Route controller
 
 The route controller is responsible for configuring routes in the cloud
@@ -120,7 +193,8 @@ of IP addresses for the Pod network.
 -->
 ### 路由控制器   {#route-controller}
 
-Route 控制器负责适当地配置云平台中的路由，以便 Kubernetes 集群中不同节点上的容器之间可以相互通信。
+Route 控制器负责适当地配置云平台中的路由，以便 Kubernetes
+集群中不同节点上的容器之间可以相互通信。
 
 取决于云驱动本身，路由控制器可能也会为 Pod 网络分配 IP 地址块。
 
@@ -221,7 +295,7 @@ objects, and to ensure secure operation, it requires access to create ServiceAcc
 在云控制器管理器的实现中，其核心部分需要创建 Event 对象的访问权限，
 并创建 ServiceAccount 资源以保证操作安全性的权限。
 
-`v1/Event`:
+`v1/Event`：
 
 - create
 - patch
@@ -298,7 +372,7 @@ rules:
 ## {{% heading "whatsnext" %}}
 
 <!--
-* [Cloud Controller Manager Administration](/docs/tasks/administer-cluster/running-cloud-controller/#cloud-controller-manager)
+* [Cloud Controller Manager Administration](/docs/tasks/administer-cluster/running-cloud-controller/#running-cloud-controller-manager)
   has instructions on running and managing the cloud controller manager.
 
 * To upgrade a HA control plane to use the cloud controller manager, see
@@ -306,11 +380,11 @@ rules:
 
 * Want to know how to implement your own cloud controller manager, or extend an existing project?
 -->
-* [云控制器管理器的管理](/zh-cn/docs/tasks/administer-cluster/running-cloud-controller/#cloud-controller-manager)
-给出了运行和管理云控制器管理器的指南。
+* [云控制器管理器的管理](/zh-cn/docs/tasks/administer-cluster/running-cloud-controller/#running-cloud-controller-manager)
+  给出了运行和管理云控制器管理器的指南。
 
 * 要升级 HA 控制平面以使用云控制器管理器，
-请参见[将复制的控制平面迁移以使用云控制器管理器](/zh-cn/docs/tasks/administer-cluster/controller-manager-leader-migration/)。
+  请参见[将复制的控制平面迁移以使用云控制器管理器](/zh-cn/docs/tasks/administer-cluster/controller-manager-leader-migration/)。
 
 * 想要了解如何实现自己的云控制器管理器，或者对现有项目进行扩展么？
 
