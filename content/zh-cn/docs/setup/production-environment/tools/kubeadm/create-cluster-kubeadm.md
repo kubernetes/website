@@ -76,7 +76,7 @@ of Kubernetes that you want to use in your new cluster.
 你还需要使用可以在新集群中部署特定 Kubernetes 版本对应的 `kubeadm`。
 
 <!--
-[Kubernetes' version and version skew support policy](/docs/setup/release/version-skew-policy/#supported-versions)
+[Kubernetes' version and version skew support policy](/releases/version-skew-policy/#supported-versions)
 applies to `kubeadm` as well as to Kubernetes overall.
 Check that policy to learn about what versions of Kubernetes and `kubeadm`
 are supported. This page is written for Kubernetes {{< param "version" >}}.
@@ -638,10 +638,10 @@ kubectl apply -f <add-on.yaml>
 {{< note >}}
 <!--
 Only a few CNI plugins support Windows. More details and setup instructions can be found
-in [Adding Windows worker nodes](/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/#network-config).
+in [Adding Windows worker nodes](/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/#network-configuration).
 -->
 只有少数 CNI 插件支持 Windows，
-更多详细信息和设置说明请参阅[添加 Windows 工作节点](/zh-cn/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/#network-config)。
+更多详细信息和设置说明请参阅[添加 Windows 工作节点](/zh-cn/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/#network-configuration)。
 {{< /note >}}
 
 <!--
@@ -777,15 +777,6 @@ the `kubeadm join` command:
 -->
 ### 添加工作节点 {#join-nodes}
 
-<!--
-The worker nodes are where your workloads run.
-
-The following pages show how to add Linux and Windows worker nodes to the cluster by using
-the `kubeadm join` command:
-
-* [Adding Linux worker nodes](/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes/)
-* [Adding Windows worker nodes](/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/)
--->
 工作节点是工作负载运行的地方。
 
 以下页面展示如何使用 `kubeadm join` 命令将 Linux 和 Windows 工作节点添加到集群：
@@ -819,7 +810,7 @@ and `scp` using that other user instead.
 
 The `admin.conf` file gives the user _superuser_ privileges over the cluster.
 This file should be used sparingly. For normal users, it's recommended to
-generate an unique credential to which you grant privileges. You can do
+generate a unique credential to which you grant privileges. You can do
 this with the `kubeadm kubeconfig user --client-name <CN>`
 command. That command will print out a KubeConfig file to STDOUT which you
 should save to a file and distribute to your user. After that, grant
@@ -858,15 +849,14 @@ You can now access the API Server locally at `http://localhost:8001/api/v1`
 
 <!--
 ## Clean up {#tear-down}
--->
-## 清理 {#tear-down}
 
-<!--
 If you used disposable servers for your cluster, for testing, you can
 switch those off and do no further clean up. You can use
 `kubectl config delete-cluster` to delete your local references to the
 cluster.
 -->
+## 清理 {#tear-down}
+
 如果你在集群中使用了一次性服务器进行测试，则可以关闭这些服务器，而无需进一步清理。
 你可以使用 `kubectl config delete-cluster` 删除对集群的本地引用。
 
@@ -881,16 +871,15 @@ and make sure that the node is empty, then deconfigure the node.
 
 <!--
 ### Remove the node
--->
-### 移除节点   {#remove-the-node}
 
-<!--
 Talking to the control-plane node with the appropriate credentials, run:
 
 ```bash
 kubectl drain <node name> --delete-emptydir-data --force --ignore-daemonsets
 ```
 -->
+### 移除节点   {#remove-the-node}
+
 使用适当的凭据与控制平面节点通信，运行：
 
 ```bash
@@ -910,7 +899,8 @@ kubeadm reset
 The reset process does not reset or clean up iptables rules or IPVS tables.
 If you wish to reset iptables, you must do so manually:
 -->
-重置过程不会重置或清除 iptables 规则或 IPVS 表。如果你希望重置 iptables，则必须手动进行：
+重置过程不会重置或清除 iptables 规则或 IPVS 表。如果你希望重置
+iptables，则必须手动进行：
 
 ```bash
 iptables -F && iptables -t nat -F && iptables -t mangle -F && iptables -X
@@ -946,13 +936,12 @@ appropriate arguments.
 
 <!--
 ### Clean up the control plane
--->
-### 清理控制平面 {#clean-up-the-control-plane}
 
-<!--
 You can use `kubeadm reset` on the control plane host to trigger a best-effort
 clean up.
 -->
+### 清理控制平面 {#clean-up-the-control-plane}
+
 你可以在控制平面主机上使用 `kubeadm reset` 来触发尽力而为的清理。
 
 <!--
@@ -965,22 +954,18 @@ options.
 
 <!--
 ## Version skew policy {#version-skew-policy}
--->
-## 版本偏差策略 {#version-skew-policy}
 
-<!--
 While kubeadm allows version skew against some components that it manages, it is recommended that you
 match the kubeadm version with the versions of the control plane components, kube-proxy and kubelet.
 -->
+## 版本偏差策略 {#version-skew-policy}
+
 虽然 kubeadm 允许所管理的组件有一定程度的版本偏差，
 但是建议你将 kubeadm 的版本与控制平面组件、kube-proxy 和 kubelet 的版本相匹配。
 
 <!--
 ### kubeadm's skew against the Kubernetes version
--->
-### kubeadm 中的 Kubernetes 版本偏差 {#kubeadm-s-skew-against-the-kubernetes-version}
 
-<!--
 kubeadm can be used with Kubernetes components that are the same version as kubeadm
 or one version older. The Kubernetes version can be specified to kubeadm by using the
 `--kubernetes-version` flag of `kubeadm init` or the
@@ -988,6 +973,8 @@ or one version older. The Kubernetes version can be specified to kubeadm by usin
 field when using `--config`. This option will control the versions
 of kube-apiserver, kube-controller-manager, kube-scheduler and kube-proxy.
 -->
+### kubeadm 中的 Kubernetes 版本偏差 {#kubeadm-s-skew-against-the-kubernetes-version}
+
 kubeadm 可以与 Kubernetes 组件一起使用，这些组件的版本与 kubeadm 相同，或者比它大一个版本。
 Kubernetes 版本可以通过使用 `--kubeadm init` 的 `--kubernetes-version` 标志或使用 `--config` 时的
 [`ClusterConfiguration.kubernetesVersion`](/zh-cn/docs/reference/config-api/kubeadm-config.v1beta4/)
@@ -1006,13 +993,12 @@ Example:
 
 <!--
 ### kubeadm's skew against the kubelet
--->
-### kubeadm 中 kubelet 的版本偏差 {#kubeadm-s-skew-against-the-kubelet}
 
-<!--
 Similarly to the Kubernetes version, kubeadm can be used with a kubelet version that is
 the same version as kubeadm or three version older.
 -->
+### kubeadm 中 kubelet 的版本偏差 {#kubeadm-s-skew-against-the-kubelet}
+
 与 Kubernetes 版本类似，kubeadm 可以使用与 kubeadm 相同版本的 kubelet，
 或者比 kubeadm 老三个版本的 kubelet。
 
@@ -1031,13 +1017,12 @@ Example:
 
 <!--
 ### kubeadm's skew against kubeadm
--->
-### kubeadm 支持的 kubeadm 的版本偏差 {#kubeadm-s-skew-against-kubeadm}
 
-<!--
 There are certain limitations on how kubeadm commands can operate on existing nodes or whole clusters
 managed by kubeadm.
 -->
+### kubeadm 支持的 kubeadm 的版本偏差 {#kubeadm-s-skew-against-kubeadm}
+
 kubeadm 命令在现有节点或由 kubeadm 管理的整个集群上的操作有一定限制。
 
 <!--
@@ -1078,7 +1063,8 @@ Example for `kubeadm upgrade`:
 `kubeadm upgrade` 的例子：
 
 * 用于创建或升级节点的 kubeadm 版本为 {{< skew currentVersionAddMinor -1 >}}。
-* 用于升级节点的 kubeadm 版本必须为 {{< skew currentVersionAddMinor -1 >}} 或 {{< skew currentVersion >}}。
+* 用于升级节点的 kubeadm 版本必须为 {{< skew currentVersionAddMinor -1 >}}
+  或 {{< skew currentVersion >}}。
 
 <!--
 To learn more about the version skew between the different Kubernetes component see
