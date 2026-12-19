@@ -597,13 +597,10 @@ can only track (and limit) the following resources:
 * `pods`
 * `cpu`
 * `memory`
-* `ephemeral-storage`
 * `limits.cpu`
 * `limits.memory`
-* `limits.ephemeral-storage`
 * `requests.cpu`
 * `requests.memory`
-* `requests.ephemeral-storage`
 
 #### Example {#quota-scope-priorityclass-example}
 
