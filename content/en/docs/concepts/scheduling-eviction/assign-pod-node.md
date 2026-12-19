@@ -680,9 +680,18 @@ to learn more about how these work.
 
 {{< feature-state feature_gate_name="PodTopologyLabelsAdmission" >}}
 
-Pods inherit the topology labels (`topology.kubernetes.io/zone` and `topology.kubernetes.io/region`) from their assigned Node if those labels are present. These labels can then be utilized via the Downward API to provide the workload with node topology awareness.
+The [PodTopologyLabels admission controller](/docs/reference/access-authn-authz/admission-controllers/#podtopologylabels)
+copies the topology labels (`topology.kubernetes.io/zone` and
+`topology.kubernetes.io/region`) from the assigned Node when a Pod is bound
+or created with `spec.nodeName` already set. The Node must already have the
+labels at that point. For example, a DaemonSet Pod can bind to a new cloud
+Node before its cloud controller adds the topology labels. The admission
+controller copies labels only during binding or creation, so existing Pods
+miss any labels added to the Node later.
 
-Here is an example of a Pod using downward API for it's zone and region:
+This example exposes the Pod's zone and region labels through the
+[Downward API](/docs/concepts/workloads/pods/downward-api/). Each variable
+is empty if its corresponding Pod label is absent when the container starts.
 ```yaml
 apiVersion: v1
 kind: Pod
