@@ -268,7 +268,7 @@ For example, [network plugins](/docs/concepts/extend-kubernetes/compute-storage-
     (for example, if a roll out didn't work how you expected).
 * Understand [how Kubernetes assigns Pods to Nodes](/docs/concepts/scheduling-eviction/assign-pod-node/).
 * Learn about [device plugins](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) and
-  [add ons](/docs/concepts/cluster-administration/addons/), which often run as DaemonSets.
+  [add-ons](/docs/concepts/cluster-administration/addons/), which often run as DaemonSets.
 * `DaemonSet` is a top-level resource in the Kubernetes REST API.
   Read the {{< api-reference page="apps/daemon-set-v1" >}}
   object definition to understand the API for daemon sets.
