@@ -69,6 +69,36 @@ If available, a certificate bundle is placed into the filesystem tree of each
 container at `/var/run/secrets/kubernetes.io/serviceaccount/ca.crt`, and should be
 used to verify the serving certificate of the API server.
 
+If this file is missing, first check whether `automountServiceAccountToken` is
+set to `false` on the Pod or its ServiceAccount, or whether a custom volume
+mount replaces `/var/run/secrets/kubernetes.io/serviceaccount`. The admission
+controller adds the projected ServiceAccount volume only when token automount
+is enabled, and skips a container that already mounts a volume at that path.
+See [ServiceAccount volumes](/docs/reference/access-authn-authz/service-accounts-admin/#tokenrequest-api)
+for details.
+
+For the usual trust source, check whether the Pod's namespace has the
+`kube-root-ca.crt` ConfigMap and that it contains a `ca.crt` key:
+
+```shell
+kubectl -n <namespace> get configmap kube-root-ca.crt -o yaml
+```
+
+The `kube-controller-manager` publishes this ConfigMap for each namespace. If
+it or its `ca.crt` key is missing, ask your cluster administrator to check the
+root CA certificate publisher and the cluster's API server CA configuration.
+On clusters where the `KubeAPIServerWorkloadsTrust` feature is enabled, the
+projected volume can use a ClusterTrustBundle for the
+`kubernetes.io/kube-apiserver-serving` signer instead; inspect the Pod's
+projected volume sources and see [ClusterTrustBundle projections](/docs/reference/access-authn-authz/certificate-signing-requests/#ctb-projection).
+
+If you intentionally disable automatic ServiceAccount mounting, explicitly
+project the trust bundle provided by your cluster; include a projected
+ServiceAccount token as well if the Pod needs to authenticate to the API.
+Keep TLS certificate verification enabled. A CA bundle does not correct a
+hostname mismatch, so use an API server hostname or IP address that its serving
+certificate covers.
+
 Finally, the default namespace to be used for namespaced API operations is placed in a file
 at `/var/run/secrets/kubernetes.io/serviceaccount/namespace` in each container.
 

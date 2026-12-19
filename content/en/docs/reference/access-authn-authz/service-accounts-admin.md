@@ -518,9 +518,11 @@ That manifest snippet defines a projected volume that combines information from 
    The kubelet fetches time-bound tokens using the TokenRequest API. A token served for a TokenRequest expires
    either when the pod is deleted or after a defined lifespan (by default, that is 1 hour).
    The token is bound to the specific Pod and has the kube-apiserver as its audience.
-1. A `configMap` source. The ConfigMap contains a bundle of certificate authority data. Pods can use these
-   certificates to make sure that they are connecting to your cluster's kube-apiserver (and not to a middlebox
-   or an accidentally misconfigured peer).
+1. A trust bundle source. By default, this is the `kube-root-ca.crt` ConfigMap in the Pod's namespace; it contains
+   certificate authority data that clients can use to verify the kube-apiserver's serving certificate. If the
+   `KubeAPIServerWorkloadsTrust` feature is enabled, the projected volume can instead use a ClusterTrustBundle
+   for the `kubernetes.io/kube-apiserver-serving` signer. The [ClusterTrustBundle KEP](https://www.kubernetes.dev/resources/keps/6283/)
+   describes this behavior.
 1. A `downwardAPI` source. This `downwardAPI` volume makes the name of the namespace containing the Pod available
    to application code running inside the Pod.
 
