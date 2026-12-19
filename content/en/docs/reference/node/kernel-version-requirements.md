@@ -81,7 +81,7 @@ Code(user namespace and swap): https://github.com/kubernetes/kubernetes/blob/002
     using `mount_setattr`(2) added in Linux kernel v5.12.
 2. Pod user namespace support requires minimal kernel version 6.5+, according to
    [KEP-127](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/127-user-namespaces/README.md).
-3. For [node system swap](/docs/concepts/architecture/nodes/#swap-memory), tmpfs set to `noswap`
+3. For [node system swap](/docs/concepts/cluster-administration/swap-memory-management/), tmpfs set to `noswap`
    is not supported until kernel 6.3.
 
 ## Linux kernel long term maintenance
