@@ -537,14 +537,25 @@ client-side apply, then this field is not owned by client-side apply and
 creates conflicts on `kubectl apply --server-side`.
 {{< /caution >}}
 
-This behavior applies to server-side apply with the `kubectl` field manager.
-As an exception, you can opt-out of this behavior by specifying a different,
-non-default field manager, as seen in the following example. The default field
-manager for kubectl server-side apply is `kubectl`.
+When using a different field manager, kubectl still transfers ownership of
+all fields managed by client-side apply to the specified field manager.
+However, only the default `kubectl` field manager can take over fields recorded
+in the `last-applied-configuration` annotation without conflicts. With a
+different field manager, conflicts can occur when changing these fields.
+
+Specifying a different field manager does not prevent fields from being
+transferred. Fields previously managed by client-side apply but omitted from
+the new manifest can be removed during this process.
+
+If another tool needs to manage part of an object originally managed by
+client-side apply, first migrate the object to server-side apply using its
+complete configuration. For example:
 
 ```shell
-kubectl apply --server-side --field-manager=my-manager [--dry-run=server]
+kubectl apply view-last-applied <resource> <name> -o yaml | kubectl apply --server-side -f -
 ```
+
+The other tool can then use server-side apply with its own field manager.
 
 ### Downgrading from server-side apply to client-side apply
 
