@@ -181,6 +181,12 @@ This is permitted as per the semantics of `PodDisruptionBudget`.
 If you want to move such Pods without downtime instead of blocking the drain, see the
 [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/).
 
+If you set `minAvailable` to 0 or `"0%"`, the PodDisruptionBudget does not block voluntary
+evictions of the selected Pods. Evictions are allowed even when that would leave zero healthy
+Pods. Workload owners sometimes choose this when availability is not required during voluntary
+disruptions—for example, so cluster autoscaling or other automation can drain Nodes, consolidate
+capacity, and schedule replacement Pods elsewhere.
+
 You can find examples of pod disruption budgets defined below. They match pods with the label
 `app: zookeeper`.
 
