@@ -134,6 +134,9 @@ other = "Последняя версия"
 [docs_version_other_heading]
 other = "Предыдущие версии"
 
+[docs_version_release_information]
+other = "сведения о выпуске"
+
 [end_of_life]
 other = "Конец жизни:"
 

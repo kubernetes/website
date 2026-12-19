@@ -2,10 +2,6 @@
 title: Установка и настройка kubectl
 content_type: task
 weight: 10
-card:
-  name: tasks
-  weight: 20
-  title: Установка kubectl
 ---
 
 <!-- overview -->
