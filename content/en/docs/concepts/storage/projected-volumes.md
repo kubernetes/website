@@ -174,14 +174,14 @@ introduced the projected files having the correct owner permissions set.
 ### Linux
 
 In Linux pods that have a projected volume and `RunAsUser` set in the Pod
-[`SecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context),
+[`SecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#SecurityContext),
 the projected files have the correct ownership set including container user
 ownership.
 
 When all containers in a pod have the same `runAsUser` set in their
-[`PodSecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context)
+[`PodSecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSecurityContext)
 or container
-[`SecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context-1),
+[`SecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#SecurityContext),
 then the kubelet ensures that the contents of the `serviceAccountToken` volume are owned by that user,
 and the token file has its permission mode set to `0600`.
 
