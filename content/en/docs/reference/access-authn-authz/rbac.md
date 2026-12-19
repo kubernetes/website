@@ -194,6 +194,22 @@ rules:
   verbs: ["get", "list"]
 ```
 
+For the Pod streaming subresources (`pods/exec`, `pods/attach`, and
+`pods/portforward`), the verb that RBAC checks depends on the transport.
+A request over SPDY uses HTTP `POST` and is authorized as **create**.
+A WebSocket connection starts with an HTTP `GET` handshake and is authorized
+as **get**; since Kubernetes v1.35, the
+[`AuthorizePodWebsocketUpgradeCreatePermission`](/docs/reference/command-line-tools-reference/feature-gates/#AuthorizePodWebsocketUpgradeCreatePermission)
+feature gate is enabled by default and adds a further **create** check for
+WebSocket upgrades. A subject that connects over WebSocket therefore needs
+both **get** and **create** on the subresource, whereas a subject with only
+**create** can be refused on the WebSocket attempt before a client such as
+`kubectl` falls back to SPDY. Granting only **get** is not sufficient when
+that feature gate is enabled, but you should still treat **get** on these
+subresources as sensitive: with the gate disabled, or on an older API server,
+**get** alone can allow a subject to exec into, attach to, or forward ports
+to a Pod over WebSocket.
+
 You can also refer to resources by name for certain requests through the `resourceNames` list.
 When specified, requests can be restricted to individual instances of a resource.
 Here is an example that restricts its subject to only `get` or `update` a
