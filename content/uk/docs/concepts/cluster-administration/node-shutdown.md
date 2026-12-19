@@ -22,7 +22,7 @@ weight: 10
 
 kubelet намагається виявити вимкнення системи вузла та завершує Podʼи, що працюють на вузлі.
 
-kubelet забезпечує, щоб під час вимкнення вузла Podʼи проходили звичайний [процес завершення Podʼа](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination). Під час вимкнення вузла kubelet не приймає нові Podʼи (навіть якщо ці Podʼи вже привʼязані до вузла).
+kubelet забезпечує, щоб під час вимкнення вузла Podʼи проходили звичайний [процес завершення Podʼа](/docs/concepts/workloads/pods/pod-termination/). Під час вимкнення вузла kubelet не приймає нові Podʼи (навіть якщо ці Podʼи вже привʼязані до вузла).
 
 ### Увімкнення коректного вимкнення вузла {#enabling-graceful-node-shutdown}
 
@@ -50,7 +50,7 @@ kubelet забезпечує, щоб під час вимкнення вузла
 
 Коректне вимкнення вузла у Windows неможливо скасувати.
 
-Якщо kubelet не працює як служба Windows, він не зможе встановити та відстежувати подію [Preshutdown](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_preshutdown_info), і вузлу доведеться пройти процедуру [некоректного вимкнення вузла](#non-graceful-node-shutdown), згадану вище.
+Якщо kubelet не працює як служба Windows, він не зможе встановити та відстежувати подію [Preshutdown](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_preshutdown_info), і вузлу доведеться пройти процедуру [некоректного вимкнення вузла](#non-graceful-node-shutdown), описану нижче.
 
 Якщо коректне вимкнення вузла у Windows ввімкнено, але kubelet не працює як служба Windows, kubelet продовжить працювати, а не завершиться збоєм. Однак він запише в лог помилку про те, що його потрібно запускати як службу Windows.
 {{% /tab %}}
@@ -209,3 +209,5 @@ shutdownGracePeriodByPodPriority:
 
 - Блог: [Non-Graceful Node Shutdown](/blog/2023/08/16/kubernetes-1-28-non-graceful-node-shutdown-ga/).
 - Архітектура кластера: [Вузли](/docs/concepts/architecture/nodes/).
+
+Щоб завершити роботу всього кластера, дивіться інструкції з [завершення роботи та перезапуску кластера](/docs/tasks/administer-cluster/cluster-shutdown-and-restart/).

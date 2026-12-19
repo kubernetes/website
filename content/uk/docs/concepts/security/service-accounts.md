@@ -87,10 +87,6 @@ ServiceAccount відрізняються від облікових записі
 
 Щоб Kubernetes не додавав автоматично облікові дані вказаного ServiceAccount або ServiceAccount `default`, встановіть поле `automountServiceAccountToken` у специфікації Podʼа в `false`.
 
-<!-- OK to remove this historical detail after Kubernetes 1.31 is released -->
-
-У версіях до 1.22 Kubernetes надає Podʼу довгостроковий статичний токен як Secret.
-
 #### Отримання облікових даних ServiceAccount вручну {#get-a-token}
 
 Якщо облікові дані ServiceAccount потрібно змонтувати в нестандартне місце або вони потрібні для аудиторії, відмінної від API-сервера, скористайтеся одним із таких методів:
