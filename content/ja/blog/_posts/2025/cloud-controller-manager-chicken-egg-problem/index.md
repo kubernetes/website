@@ -175,7 +175,7 @@ spec:
 [kep2133]: https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2133-kubelet-credential-providers
 [csi]: https://github.com/container-storage-interface/spec?tab=readme-ov-file#container-storage-interface-csi-specification-
 [kep625]: https://github.com/kubernetes/enhancements/blob/master/keps/sig-storage/625-csi-migration/README.md
-[ccm]: /ja/docs/concepts/architecture/cloud-controller/
-[chicken-and-egg]: /ja/docs/tasks/administer-cluster/running-cloud-controller/#chicken-and-egg
-[kubedocs0]: /ja/docs/tasks/administer-cluster/running-cloud-controller/#running-cloud-controller-manager
+[ccm]: /docs/concepts/architecture/cloud-controller/
+[chicken-and-egg]: /docs/tasks/administer-cluster/running-cloud-controller/#chicken-and-egg
+[kubedocs0]: /docs/tasks/administer-cluster/running-cloud-controller/#running-cloud-controller-manager
 [kubedocs1]: /docs/reference/labels-annotations-taints/#node-kubernetes-io-not-ready

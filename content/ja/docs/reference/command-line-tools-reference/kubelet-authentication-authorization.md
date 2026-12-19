@@ -24,7 +24,7 @@ kubeletのHTTPSエンドポイントに対するX509クライアント証明書�
 
 * `--client-ca-file`フラグでkubeletを起動し、クライアント証明書を確認するためのCAバンドルを提供します。
 * `--kubelet-client-certificate`および`--kubelet-client-key`フラグを使用してapiserverを起動します。
-* 詳細については、[apiserver認証ドキュメント](/ja/docs/reference/access-authn-authz/authentication/#x509-client-certs)を参照してください。
+* 詳細については、[apiserver認証ドキュメント](/docs/reference/access-authn-authz/authentication/#x509-client-certs)を参照してください。
 
 APIベアラートークン(サービスアカウントトークンを含む)を使用して、kubeletのHTTPSエンドポイントへの認証を行うには：
 

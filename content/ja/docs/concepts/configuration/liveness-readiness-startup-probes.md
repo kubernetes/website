@@ -41,4 +41,4 @@ Startup Probeが設定された場合、成功するまでLiveness ProbeとReadi
 
 定期的に実行されるReadiness Probeとは異なり、Startup Probeは起動時のみ実行されます。
 
-* 詳細については[Liveness Probe、Readiness ProbeおよびStartup Probeの設定](/ja/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes)をご覧ください.
+* 詳細については[Liveness Probe、Readiness ProbeおよびStartup Probeの設定](/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes)をご覧ください.
