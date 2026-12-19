@@ -5,6 +5,7 @@ weight: 110
 no_list: true
 card:
   name: reference
+  title: kubectl 명령줄 도구
   weight: 20
 ---
 
@@ -13,18 +14,20 @@ card:
 
 이 툴의 이름은 `kubectl`이다.
 
-구성을 위해, `kubectl` 은 config 파일을 $HOME/.kube 에서 찾는다.
-KUBECONFIG 환경 변수를 설정하거나 [`--kubeconfig`](/ko/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
-플래그를 설정하여 다른 [kubeconfig](/ko/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
+구성을 위해, `kubectl`은 `$HOME/.kube` 디렉터리에서 `config`라는 이름의 파일을 찾는다.
+`KUBECONFIG` 환경 변수를 설정하거나 [`--kubeconfig`](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
+플래그를 설정하여 다른 [kubeconfig](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)
 파일을 지정할 수 있다.
 
 이 개요는 `kubectl` 구문을 다루고, 커맨드 동작을 설명하며, 일반적인 예제를 제공한다.
 지원되는 모든 플래그 및 하위 명령을 포함한 각 명령에 대한 자세한 내용은
-[kubectl](/docs/reference/generated/kubectl/kubectl-commands/) 참조 문서를 참고한다.
+[kubectl](/docs/reference/kubectl/generated/kubectl/) 참조 문서를 참고한다.
 
-설치 방법에 대해서는 [kubectl 설치](/ko/docs/tasks/tools/)를 참고하고, 
-빠른 가이드는 [치트 시트](/ko/docs/reference/kubectl/cheatsheet/)를 참고한다. `docker` 명령줄 도구에 익숙하다면, 
-[도커 사용자를 위한 `kubectl`](/ko/docs/reference/kubectl/docker-cli-to-kubectl/)에서 대응되는 쿠버네티스 명령어를 볼 수 있다.
+전체적인 개요는 [kubectl 커맨드라인 도구](/docs/concepts/overview/kubectl/)를 참고하고,
+설치 방법에 대해서는 [kubectl 설치](/docs/tasks/tools/#kubectl)를 참고하고, 
+빠른 가이드는 [치트 시트](/docs/reference/kubectl/quick-reference/)를 참고한다.
+`docker` 명령줄 도구에 익숙하다면, 
+[도커 사용자를 위한 `kubectl`](/docs/reference/kubectl/docker-cli-to-kubectl/)에서 대응되는 쿠버네티스 명령어를 볼 수 있다.
 
 <!-- body -->
 
@@ -39,36 +42,40 @@ kubectl [command] [TYPE] [NAME] [flags]
 다음은 `command`, `TYPE`, `NAME` 과 `flags` 에 대한 설명이다.
 
 * `command`: 하나 이상의 리소스에서 수행하려는 동작을 지정한다.
-예: `create`, `get`, `describe`, `delete`
+  예: `create`, `get`, `describe`, `delete`
 
 * `TYPE`: [리소스 타입](#리소스-타입)을 지정한다. 리소스 타입은 대소문자를 구분하지 않으며
   단수형, 복수형 또는 약어 형식을 지정할 수 있다.
   예를 들어, 다음의 명령은 동일한 출력 결과를 생성한다.
 
-   ```shell
-   kubectl get pod pod1
-   kubectl get pods pod1
-   kubectl get po pod1
-   ```
+  ```shell
+  kubectl get pod pod1
+  kubectl get pods pod1
+  kubectl get po pod1
+  ```
 
-* `NAME`: 리소스 이름을 지정한다. 이름은 대소문자를 구분한다. 이름을 생략하면, 모든 리소스에 대한 세부 사항이 표시된다. 예: `kubectl get pods`
+* `NAME`: 리소스 이름을 지정한다. 이름은 대소문자를 구분한다. 이름을 생략하면,
+  모든 리소스에 대한 세부 사항이 표시된다. 예: `kubectl get pods`
 
-   여러 리소스에 대한 작업을 수행할 때, 타입 및 이름별로 각 리소스를 지정하거나 하나 이상의 파일을 지정할 수 있다.
+  여러 리소스에 대한 작업을 수행할 때, 타입 및 이름별로 각 리소스를 지정하거나
+  하나 이상의 파일을 지정할 수 있다.
 
-   * 타입 및 이름으로 리소스를 지정하려면 다음을 참고한다.
+  * 타입 및 이름으로 리소스를 지정하려면 다음을 참고한다.
 
-      * 리소스가 모두 동일한 타입인 경우 리소스를 그룹화하려면 다음을 사용한다. `TYPE1 name1 name2 name<#>`<br/>
+    * 리소스가 모두 동일한 타입인 경우 리소스를 그룹화하려면 다음을 사용한다. `TYPE1 name1 name2 name<#>`<br/>
       예: `kubectl get pod example-pod1 example-pod2`
 
-      * 여러 리소스 타입을 개별적으로 지정하려면 다음을 사용한다. `TYPE1/name1 TYPE1/name2 TYPE2/name3 TYPE<#>/name<#>`<br/>
+    * 여러 리소스 타입을 개별적으로 지정하려면 다음을 사용한다. `TYPE1/name1 TYPE1/name2 TYPE2/name3 TYPE<#>/name<#>`<br/>
       예: `kubectl get pod/example-pod1 replicationcontroller/example-rc1`
 
-   * 하나 이상의 파일로 리소스를 지정하려면 다음을 사용한다. `-f file1 -f file2 -f file<#>`
+  * 하나 이상의 파일로 리소스를 지정하려면 다음을 사용한다. `-f file1 -f file2 -f file<#>`
 
-      * YAML이 특히 구성 파일에 대해 더 사용자 친화적이므로, [JSON 대신 YAML을 사용한다](/ko/docs/concepts/configuration/overview/#일반적인-구성-팁).<br/>
-     예: `kubectl get -f ./pod.yaml`
+    * YAML이 특히 구성 파일에 대해
+      더 사용자 친화적이므로, JSON 대신 YAML을 사용한다.<br/>
+      예: `kubectl get -f ./pod.yaml`
 
-* `flags`: 선택적 플래그를 지정한다. 예를 들어, `-s` 또는 `--server` 플래그를 사용하여 쿠버네티스 API 서버의 주소와 포트를 지정할 수 있다.<br/>
+* `flags`: 선택적 플래그를 지정한다. 예를 들어, `-s` 또는 `--server` 플래그를 사용하여
+  쿠버네티스 API 서버의 주소와 포트를 지정할 수 있다.<br/>
 
 {{< caution >}}
 커맨드 라인에서 지정하는 플래그는 기본값과 해당 환경 변수를 무시한다.
@@ -78,19 +85,29 @@ kubectl [command] [TYPE] [NAME] [flags]
 
 ## 클러스터 내 인증과 네임스페이스 오버라이드
 
-기본적으로 `kubectl`은 먼저 자신이 파드 안에서 실행되고 있는지, 즉 클러스터 안에 있는지를 판별한다. 이를 위해 `KUBERNETES_SERVICE_HOST`와 `KUBERNETES_SERVICE_PORT` 환경 변수, 그리고 서비스 어카운트 토큰 파일이 `/var/run/secrets/kubernetes.io/serviceaccount/token` 경로에 있는지를 확인한다. 세 가지가 모두 감지되면, 클러스터 내 인증이 적용된다.
+기본적으로 `kubectl`은 먼저 자신이 파드 안에서 실행되고 있는지, 즉 클러스터 안에 있는지를 판별한다.
+이를 위해 `KUBERNETES_SERVICE_HOST`와 `KUBERNETES_SERVICE_PORT` 환경 변수, 
+그리고 서비스 어카운트 토큰 파일이 `/var/run/secrets/kubernetes.io/serviceaccount/token` 경로에 있는지를 확인한다.
+세 가지가 모두 감지되면, 클러스터 내 인증이 적용된다.
 
-하위 호환성을 위해, 클러스터 내 인증 시에 `POD_NAMESPACE` 환경 변수가 설정되어 있으면, 서비스 어카운트 토큰의 기본 네임스페이스 설정을 오버라이드한다. 기본 네임스페이스 설정에 의존하는 모든 매니페스트와 도구가 영향을 받을 것이다.
+하위 호환성을 위해, 클러스터 내 인증 시에 `POD_NAMESPACE` 환경 변수가 설정되어 있으면,
+서비스 어카운트 토큰의 기본 네임스페이스 설정을 오버라이드한다. 
+기본 네임스페이스 설정에 의존하는 모든 매니페스트와 도구가 영향을 받을 것이다.
 
 **`POD_NAMESPACE` 환경 변수**
 
-`POD_NAMESPACE` 환경 변수가 설정되어 있으면, 네임스페이스에 속하는 자원에 대한 CLI 작업은 환경 변수에 설정된 네임스페이스를 기본값으로 사용한다. 예를 들어, 환경 변수가 `seattle`로 설정되어 있으면, `kubectl get pods` 명령은 `seattle` 네임스페이스에 있는 파드 목록을 반환한다. 이는 파드가 네임스페이스에 속하는 자원이며, 명령어에 네임스페이스를 특정하지 않았기 때문이다. `kubectl api-resources` 명령을 실행하고 결과를 확인하여 특정 자원이 네임스페이스에 속하는 자원인지 판별한다.
+`POD_NAMESPACE` 환경 변수가 설정되어 있으면, 네임스페이스에 속하는 자원에 대한
+CLI 작업은 환경 변수에 설정된 네임스페이스를 기본값으로 사용한다. 예를 들어, 환경 변수가 `seattle`로 설정되어 있으면,
+`kubectl get pods` 명령은 `seattle` 네임스페이스에 있는 파드 목록을 반환한다. 이는 파드가
+네임스페이스에 속하는 자원이며, 명령어에 네임스페이스를 지정하지 않았기 때문이다.
+`kubectl api-resources` 명령을 실행하고 결과를 확인하여 특정 자원이 네임스페이스에 속하는 자원인지 판별한다.
 
 명시적으로 `--namespace <value>` 인자를 사용하면 위와 같은 동작을 오버라이드한다.
 
 **kubectl이 서비스어카운트 토큰을 관리하는 방법**
 
 만약
+
 * 쿠버네티스 서비스 어카운트 토큰 파일이 
   `/var/run/secrets/kubernetes.io/serviceaccount/token` 경로에 마운트되어 있고,
 * `KUBERNETES_SERVICE_HOST` 환경 변수가 설정되어 있고,
@@ -122,7 +139,7 @@ kubectl config set-context --current --namespace=<namespace-name>
 `apply`            | `kubectl apply -f FILENAME [flags]`| 파일이나 표준입력(stdin)으로부터 리소스에 구성 변경 사항을 적용한다.
 `attach`        | `kubectl attach POD -c CONTAINER [-i] [-t] [flags]` | 실행 중인 컨테이너에 연결하여 출력 스트림을 보거나 표준입력을 통해 컨테이너와 상호 작용한다.
 `auth`    | `kubectl auth [flags] [options]` | 승인을 검사한다.
-`autoscale`    | <code>kubectl autoscale (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) [--min=MINPODS] --max=MAXPODS [--cpu-percent=CPU] [flags]</code> | 레플리케이션 컨트롤러에서 관리하는 파드 집합을 자동으로 조정한다.
+`autoscale`    | <code>kubectl autoscale (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) [--min=MINPODS] --max=MAXPODS [--cpu=CPU] [flags]</code> | 레플리케이션 컨트롤러에서 관리하는 파드 집합을 자동으로 조정한다.
 `certificate`    | `kubectl certificate SUBCOMMAND [options]` | 인증서 리소스를 수정한다.
 `cluster-info`    | `kubectl cluster-info [flags]` | 클러스터의 마스터와 서비스에 대한 엔드포인트 정보를 표시한다.
 `completion`    | `kubectl completion SHELL [options]` | 지정된 셸(bash 또는 zsh)에 대한 셸 완성 코드를 출력한다.
@@ -138,7 +155,7 @@ kubectl config set-context --current --namespace=<namespace-name>
 `edit`        | <code>kubectl edit (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) [flags]</code> | 기본 편집기를 사용하여 서버에서 하나 이상의 리소스 정의를 편집하고 업데이트한다.
 `events`      | `kubectl events` | List events
 `exec`        | `kubectl exec POD [-c CONTAINER] [-i] [-t] [flags] [-- COMMAND [args...]]` | 파드의 컨테이너에 대해 명령을 실행한다.
-`explain`    | `kubectl explain  [--recursive=false] [flags]` | 파드, 노드, 서비스 등의 다양한 리소스에 대한 문서를 출력한다.
+`explain`    | `kubectl explain TYPE [--recursive=false] [flags]` | 파드, 노드, 서비스 등의 다양한 리소스에 대한 문서를 출력한다.
 `expose`        | <code>kubectl expose (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) [--port=port] [--protocol=TCP&#124;UDP] [--target-port=number-or-name] [--name=name] [--external-ip=external-ip-of-service] [--type=type] [flags]</code> | 레플리케이션 컨트롤러, 서비스 또는 파드를 새로운 쿠버네티스 서비스로 노출한다.
 `get`        | <code>kubectl get (-f FILENAME &#124; TYPE [NAME &#124; /NAME &#124; -l label]) [--watch] [--sort-by=FIELD] [[-o &#124; --output]=OUTPUT_FORMAT] [flags]</code> | 하나 이상의 리소스를 나열한다.
 `kustomize`    | `kubectl kustomize <dir> [flags] [options]` | kustomization.yaml 파일의 지시 사항에서 생성된 API 리소스 집합을 나열한다. 인수는 파일을 포함하는 디렉터리의 경로이거나, 리포지터리 루트와 관련하여 경로 접미사가 동일한 git 리포지터리 URL이어야 한다.
@@ -155,7 +172,7 @@ kubectl config set-context --current --namespace=<namespace-name>
 `scale`        | <code>kubectl scale (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) --replicas=COUNT [--resource-version=version] [--current-replicas=count] [flags]</code> | 지정된 레플리케이션 컨트롤러의 크기를 업데이트한다.
 `set`    | `kubectl set SUBCOMMAND [options]` | 애플리케이션 리소스를 구성한다.
 `taint`    | `kubectl taint NODE NAME KEY_1=VAL_1:TAINT_EFFECT_1 ... KEY_N=VAL_N:TAINT_EFFECT_N [options]` | 하나 이상의 노드에서 테인트(taint)를 업데이트한다.
-`top`    | `kubectl top [flags] [options]` | 리소스(CPU/메모리/스토리지) 사용량을 표시한다.
+`top`    | <code>kubectl top (POD &#124; NODE) [flags] [options]</code> | 파드나 노드의 리소스(CPU/메모리/스토리지) 사용량을 표시한다.
 `uncordon`    | `kubectl uncordon NODE [options]` | 노드를 스케줄 가능(schedulable)으로 표시한다.
 `version`        | `kubectl version [--client] [flags]` | 클라이언트와 서버에서 실행 중인 쿠버네티스 버전을 표시한다.
 `wait`    | <code>kubectl wait ([-f FILENAME] &#124; resource.group/resource.name &#124; resource.group [(-l label &#124; --all)]) [--for=delete&#124;--for condition=available] [options]</code> | 실험(experimental) 기능: 하나 이상의 리소스에서 특정 조건을 기다린다.
@@ -229,11 +246,15 @@ kubectl config set-context --current --namespace=<namespace-name>
 
 ## 출력 옵션
 
-특정 명령의 출력을 서식화하거나 정렬하는 방법에 대한 정보는 다음 섹션을 참고한다. 다양한 출력 옵션을 지원하는 명령에 대한 자세한 내용은 [kubectl](/ko/docs/reference/kubectl/kubectl/) 참조 문서를 참고한다.
+특정 명령의 출력을 서식화하거나 정렬하는 방법에 대한 정보는 다음 섹션을
+참고한다. 다양한 출력 옵션을 지원하는 명령에 대한 자세한 내용은
+[kubectl](/docs/reference/kubectl/kubectl/) 참조 문서를 참고한다.
 
 ### 출력 서식화
 
-모든 `kubectl` 명령의 기본 출력 형식은 사람이 읽을 수 있는 일반 텍스트 형식이다. 특정 형식으로 터미널 창에 세부 정보를 출력하려면, 지원되는 `kubectl` 명령에 `-o` 또는 `--output` 플래그를 추가할 수 있다.
+모든 `kubectl` 명령의 기본 출력 형식은 사람이 읽을 수 있는 일반 텍스트 형식이다.
+특정 형식으로 터미널 창에 세부 정보를 출력하려면, 지원되는 `kubectl` 명령에 `-o`
+또는 `--output` 플래그를 추가할 수 있다.
 
 #### 구문
 
@@ -248,11 +269,12 @@ kubectl [command] [TYPE] [NAME] -o <output_format>
 `-o custom-columns=<spec>` | 쉼표로 구분된 [사용자 정의 열](#custom-columns) 목록을 사용하여 테이블을 출력한다.
 `-o custom-columns-file=<filename>` | `<filename>` 파일에서 [사용자 정의 열](#custom-columns) 템플릿을 사용하여 테이블을 출력한다.
 `-o json`     | JSON 형식의 API 오브젝트를 출력한다.
-`-o jsonpath=<template>` | [jsonpath](/ko/docs/reference/kubectl/jsonpath/) 표현식에 정의된 필드를 출력한다.
-`-o jsonpath-file=<filename>` | `<filename>` 파일에서 [jsonpath](/ko/docs/reference/kubectl/jsonpath/) 표현식으로 정의된 필드를 출력한다.
+`-o jsonpath=<template>` | [jsonpath](/docs/reference/kubectl/jsonpath/) 표현식에 정의된 필드를 출력한다.
+`-o jsonpath-file=<filename>` | `<filename>` 파일에서 [jsonpath](/docs/reference/kubectl/jsonpath/) 표현식으로 정의된 필드를 출력한다.
+`-o kyaml`    | [KYAML](/docs/reference/encodings/kyaml/) 형식의 API 오브젝트를 출력한다.
 `-o name`     | 리소스 이름만 출력한다.
 `-o wide`     | 추가 정보가 포함된 일반 텍스트 형식으로 출력된다. 파드의 경우, 노드 이름이 포함된다.
-`-o yaml`     | YAML 형식의 API 오브젝트를 출력한다.
+`-o yaml`     | YAML 형식의 API 오브젝트를 출력한다. KYAML은 쿠버네티스 전용 YAML 방언이며, YAML로 파싱할 수 있다.
 
 ##### 예제
 
@@ -323,7 +345,9 @@ pod-name   1m
 
 ### 오브젝트 목록 정렬
 
-터미널 창에서 정렬된 목록으로 오브젝트를 출력하기 위해, 지원되는 `kubectl` 명령에 `--sort-by` 플래그를 추가할 수 있다. `--sort-by` 플래그와 함께 숫자나 문자열 필드를 지정하여 오브젝트를 정렬한다. 필드를 지정하려면, [jsonpath](/ko/docs/reference/kubectl/jsonpath/) 표현식을 사용한다.
+터미널 창에서 정렬된 목록으로 오브젝트를 출력하기 위해, 지원되는 `kubectl` 명령에 `--sort-by`
+플래그를 추가할 수 있다. `--sort-by` 플래그와 함께 숫자나 문자열 필드를 지정하여
+오브젝트를 정렬한다. 필드를 지정하려면, [jsonpath](/docs/reference/kubectl/jsonpath/) 표현식을 사용한다.
 
 #### 구문
 
@@ -507,10 +531,12 @@ The following kubectl-compatible plugins are available:
 
 `kubectl plugin list` 는 또한 실행 가능하지 않거나,
 다른 플러그인에 의해 차단된 플러그인에 대해 경고한다. 예를 들면 다음과 같다.
+
 ```shell
 sudo chmod -x /usr/local/bin/kubectl-foo # 실행 권한 제거
 kubectl plugin list
 ```
+
 ```
 The following kubectl-compatible plugins are available:
 
@@ -528,8 +554,10 @@ error: one plugin warning was found
 ```shell
 cat ./kubectl-whoami
 ```
+
 다음 몇 가지 예는 이미 `kubectl-whoami` 에
 다음 내용이 있다고 가정한다.
+
 ```shell
 #!/bin/bash
 
@@ -555,9 +583,9 @@ Current user: plugins-user
 ## {{% heading "whatsnext" %}}
 
 * `kubectl` 레퍼런스 문서를 읽는다.
-  * kubectl [명령어 레퍼런스](/ko/docs/reference/kubectl/kubectl/)
-  * [명령줄 인자](/docs/reference/generated/kubectl/kubectl-commands/) 레퍼런스
-* [`kubectl` 사용 규칙](/ko/docs/reference/kubectl/conventions/)에 대해 알아본다.
-* kubectl의 [JSONPath 지원](/ko/docs/reference/kubectl/jsonpath/)에 대해 알아본다.
-* [플러그인으로 kubectl 확장](/ko/docs/tasks/extend-kubectl/kubectl-plugins/)에 대해 알아본다.
+  * kubectl [명령어 레퍼런스](/docs/reference/kubectl/kubectl/)
+  * [명령줄 인자](/docs/reference/kubectl/generated/kubectl/) 레퍼런스
+* [`kubectl` 사용 규칙](/docs/reference/kubectl/conventions/)에 대해 알아본다.
+* kubectl의 [JSONPath 지원](/docs/reference/kubectl/jsonpath/)에 대해 알아본다.
+* [플러그인으로 kubectl 확장](/docs/tasks/extend-kubectl/kubectl-plugins/)에 대해 알아본다.
   * 플러그인에 대해 좀 더 알아보려면, [예시 CLI 플러그인](https://github.com/kubernetes/sample-cli-plugin)을 살펴본다.
