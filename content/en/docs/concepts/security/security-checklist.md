@@ -136,8 +136,8 @@ should be separately investigated to limit the privileges and access pods may
 have on top of the predefined security standards, for specific use cases.
 
 For a hands-on tutorial on [Pod Security](/docs/concepts/security/pod-security-admission/),
-see the blog post
-[Kubernetes 1.23: Pod Security Graduates to Beta](/blog/2021/12/09/pod-security-admission-beta/).
+see
+[Apply Pod Security Standards at the Namespace Level](/docs/tutorials/security/ns-level-pss/).
 
 [Memory and CPU limits](/docs/concepts/configuration/manage-resources-containers/)
 should be set in order to restrict the memory and CPU resources a pod can
@@ -148,7 +148,8 @@ effects on auto-scaling features or efficiency i.e. running the process in best
 effort with the CPU resource available.
 
 {{< caution >}}
-Memory limit superior to request can expose the whole node to OOM issues.
+Setting a memory limit higher than the memory request can expose the whole node to
+out-of-memory (OOM) issues.
 {{< /caution >}}
 
 ### Enabling Seccomp
@@ -270,7 +271,7 @@ permission mechanism on files.
 Service account tokens should not be mounted into pods that do not require them. This can be configured by setting
 [`automountServiceAccountToken`](/docs/tasks/configure-pod-container/configure-service-account/#use-the-default-service-account-to-access-the-api-server)
 to `false` either within the service account to apply throughout the namespace
-or specifically for a pod. For Kubernetes v1.22 and above, use
+or specifically for a pod. Use
 [Bound Service Accounts](/docs/reference/access-authn-authz/service-accounts-admin/#bound-service-account-token-volume)
 for time-bound service account credentials.
 
