@@ -49,6 +49,8 @@ Kubernetesの一部であるService APIは、Podのグループをネットワ�
 
 Serviceという抽象化により、この分離が可能になります。
 
+カナリアデプロイメントはServiceの一般的なユースケースです。詳細については、[カナリアデプロイメントによるリリース](/docs/tutorials/stateless-application/canary-deployment/)チュートリアルを参照してください。
+
 Serviceが対象とするPodは、通常、ユーザーが定義する{{< glossary_tooltip text="セレクター" term_id="selector" >}}によって決定されます。
 Serviceのエンドポイントを定義する他の方法については、[セレクター _なし_ のService](#services-without-selectors)を参照してください。
 
@@ -88,19 +90,12 @@ KubernetesはこのServiceに対してIPアドレス(_ClusterIP_)を割り当て
 
 このServiceのコントローラーは、セレクターに一致するPodを継続的にスキャンし、ServiceのEndpointSliceの集合に対して必要に応じて更新を行います。
 
-Serviceオブジェクト名は、有効な[RFC 1035ラベル名](/docs/concepts/overview/working-with-objects/names#rfc-1035-label-names)である必要があります。
+Serviceオブジェクト名は、有効な[RFC 1123ラベル名](/docs/concepts/overview/working-with-objects/names#rfc-1123-label-names)である必要があります。
 
 {{< note >}}
 Serviceは _任意の_ 受信`port`を`targetPort`にマッピングできます。
 ただし、デフォルトでは、利便性のために`targetPort`は`port`フィールドと同じ値に設定されます。
 {{< /note >}}
-
-### Serviceオブジェクトの緩和された命名要件 {#relaxed-naming-requirements-for-service-objects}
-
-{{< feature-state feature_gate_name="RelaxedServiceNameValidation" >}}
-
-`RelaxedServiceNameValidation`フィーチャーゲートは、Serviceオブジェクト名が数字で始まることを許可します。
-このフィーチャーゲートが有効化されている場合、Serviceオブジェクト名は有効な[RFC 1123ラベル名](/docs/concepts/overview/working-with-objects/names/#dns-label-names)である必要があります。
 
 ### ポート定義 {#field-spec-ports}
 
@@ -293,7 +288,7 @@ Serviceは複数のEndpointSliceにリンクできるため、1000個という�
 
 | プロトコル | 説明 |
 |----------|-------------|
-| `kubernetes.io/h2c` | [RFC 7540](https://www.rfc-editor.org/rfc/rfc7540)で説明されている平文のHTTP/2 |
+| `kubernetes.io/h2c` | [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113)で説明されている平文のHTTP/2 |
 | `kubernetes.io/ws`  | [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455)で説明されている平文のWebSocket |
 | `kubernetes.io/wss` | [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455)で説明されているTLS上のWebSocket |
 
@@ -438,22 +433,38 @@ NodePortサービスへのポート割り当てのポリシーは、自動割り
 
 静的帯域と動的帯域がどのように計算されるかの詳細は、[NodePort Serviceへのポート割り当てにおける衝突の回避](/blog/2023/05/11/nodeport-dynamic-and-static-allocation/)を参照してください。
 
-#### `type: NodePort` ServiceのカスタムIPアドレス設定 {#service-nodeport-custom-listen-address}
+#### `type: NodePort` ServiceのIPアドレス設定 {#service-nodeport-custom-listen-address}
 
-NodePortサービスを提供するために特定のIPアドレスを使用するよう、クラスター内のノードを設定できます。
-各ノードが複数のネットワークに接続されている場合(例: アプリケーショントラフィック用のネットワークと、ノード間およびコントロールプレーン間のトラフィック用の別のネットワーク)に、この設定が必要になることがあります。
+kube-proxyを[`iptables`モード](/docs/reference/networking/virtual-ips/#proxy-mode-iptables)で使用している場合、NodePort ServiceはデフォルトですべてのノードIPで利用できます。
+[`nftables`モード](/docs/reference/networking/virtual-ips/#proxy-mode-nftables)で使用している場合、デフォルトではノードのプライマリIP（またはデュアルスタックのプライマリIP）でのみ利用できます。
 
-ポートをプロキシする特定のIPアドレスを指定する場合は、kube-proxyの`--nodeport-addresses`フラグ、または[kube-proxy設定ファイル](/docs/reference/config-api/kube-proxy-config.v1alpha1/)の同等の`nodePortAddresses`フィールドを特定のIPブロックに設定できます。
+NodePort Serviceが利用できるノードIPの集合は、kube-proxyの`--nodeport-addresses`フラグ、または[kube-proxy設定ファイル](/docs/reference/config-api/kube-proxy-config.v1alpha1/)の同等の`nodePortAddresses`フィールドで変更できます。
+このフラグは、カンマ区切りのIPブロックリスト（例: `10.0.0.0/8`、`192.0.2.0/25`）、または以下のキーワードのうち1つ以上を受け取ります。
 
-このフラグは、カンマ区切りのIPブロックリスト(例: `10.0.0.0/8`、`192.0.2.0/25`)を受け取り、kube-proxyがこのノードのローカルとみなすIPアドレス範囲を指定します。
+- `primary` - Nodeオブジェクトに基づく、ノードのプライマリIPv4アドレスおよび/またはIPv6アドレス（これは`nftables`モードのデフォルト値です）
+- `localhost` - ノードのループバックアドレス（`127.0.0.0/8`、`::1/128`）
+- `all` - すべてのアドレス（これは`iptables`モードと`ipvs`モードのデフォルト値です）
 
-例えば、`--nodeport-addresses=127.0.0.0/8`フラグでkube-proxyを起動すると、kube-proxyはNodePortサービスに対してループバックインターフェースのみを選択します。
-`--nodeport-addresses`のデフォルトは空のリストです。
-これは、kube-proxyがNodePortに対して利用可能なすべてのネットワークインターフェースを考慮する必要があることを意味します。(これは以前のKubernetesリリースとも互換性があります。)
-{{< note >}}
-このServiceは`<NodeIP>:spec.ports[*].nodePort`および`.spec.clusterIP:spec.ports[*].port`として表示されます。
-kube-proxyの`--nodeport-addresses`フラグまたはkube-proxy設定ファイルの同等のフィールドが設定されている場合、`<NodeIP>`はフィルタリングされたノードのIPアドレス(または複数のIPアドレスの可能性)になります。
-{{< /note >}}
+例えば、`--nodeport-addresses=192.168.0.0/24`フラグでkube-proxyを起動すると、kube-proxyは各ノードでそのサブネット上のローカルIPアドレスを見つけようとし、そのIP経由でのみNodePort Serviceを提供します。
+
+#### localhost経由の`type: NodePort` Service {#localhost-nodeports}
+
+NodePort Serviceを実装するためにサービスプロキシが使用する仕組みは、localhost上でNodePort Serviceを提供することを常にサポートしているわけではありません。kube-proxyの場合：
+
+  - `iptables`モードを使用し、`--nodeport-addresses`の値に`127.0.0.1`が含まれている場合、NodePort Serviceは`127.0.0.1`で利用できます。
+    ただし、これにはカーネルのsysctl（`route_localnet`）の有効化が必要であり、一部のクラスターでは安全でない副作用をもたらす可能性があります。
+    iptablesのlocalhost NodePortは、kube-proxyに`--iptables-localhost-nodeports false`を渡すか、`--nodeport-addresses`を`127.0.0.1`を含まない範囲に設定することで無効化できます。
+
+  - `ipvs`モード、またはシングルスタックIPv6クラスターで`iptables`モードを使用している場合、NodePort Serviceはlocalhostでは利用できません。
+
+{{< feature-state feature_gate_name="KubeProxyNFTablesLocalhostNodePorts" >}}
+
+  - `nftables`モードを使用している場合、`KubeProxyNFTablesLocalhostNodePorts`フィーチャーゲートが有効化され、`--nodeport-addresses`に`localhost`を明示的に含む値が設定されているときに、NodePort Serviceはlocalhostで利用できます。
+    （`all`だけを設定しても、localhostのNodePort Serviceは有効化 _されません_ 。）
+    これは、localhostのNodePort接続をユーザースペースプロキシ経由でリダイレクトすることで実装されているため、通常のサービスプロキシほど効率的ではありません。
+
+独自のサービスプロキシ実装を持つサードパーティのネットワークプラグインは、localhostのNodePortをサポートしている場合とそうでない場合があります。
+それらのプラグインのドキュメントを参照してください。
 
 ### `type: LoadBalancer` {#loadbalancer}
 
@@ -554,8 +565,6 @@ NodePortの割り当てを解除するには、すべてのServiceポートの`n
 プレフィックスのない名前はエンドユーザー向けに予約されています。
 
 #### ロードバランサーのIPアドレスモード {#load-balancer-ip-mode}
-
-{{< feature-state feature_gate_name="LoadBalancerIPMode" >}}
 
 `type: LoadBalancer`のServiceの場合、コントローラーは`.status.loadBalancer.ingress.ipMode`を設定できます。
 `.status.loadBalancer.ingress.ipMode`は、ロードバランサーIPの動作方法を指定します。
@@ -841,6 +850,11 @@ Kubernetes {{< skew currentVersion >}}では、次のフィールド値がサポ
 詳細については、[セッションアフィニティ](/docs/reference/networking/virtual-ips/#session-affinity)を参照してください。
 
 ## 外部IP {#external-ips}
+
+{{< feature-state for_k8s_version="v1.36" state="deprecated" >}}
+
+すべてのユーザーは、`externalIPs`からの移行を開始すべきです。
+代わりに、外部ロードバランサーコントローラーまたはGateway APIの使用を検討してください。
 
 もし、1つ以上のクラスターノードに転送する外部IPが複数ある場合、Kubernetes Serviceはそれらを`externalIPs`で公開できます。
 外部IP(宛先IPとして)とServiceに一致するポートでネットワークトラフィックがクラスターに到達すると、Kubernetesが設定したルールとルートにより、トラフィックがそのServiceのエンドポイントの1つにルーティングされることが保証されます。
