@@ -8,17 +8,20 @@ notoc: true
 
 <!-- overview -->
 
-Проект Kubernetes поддерживает ветки с релизами для трёх последних минорных версий
+Проект Kubernetes поддерживает ветки трёх последних минорных версий
 ({{< skew latestVersion >}}, {{< skew prevMinorVersion >}}, {{< skew oldestMinorVersion >}}).
-Kubernetes 1.19 и более новые версии поддерживаются патч-релизами на протяжении
-[примерно одного года](/releases/patch-releases/#support-period).
-Kubernetes 1.18 и более старые версии поддерживаются патч-релизами около 9 месяцев.
+Начиная с Kubernetes 1.19, [поддержка каждой минорной версии](/releases/patch-releases/#support-period)
+длится около 14 месяцев. За 12 месяцами обычной поддержки следуют два месяца
+ограниченной поддержки. В этот период могут выходить исправления уязвимостей,
+проблем с зависимостями и критических ошибок в основных компонентах.
+Для Kubernetes 1.18 и более ранних версий этот срок составлял около девяти месяцев.
 
-Версии Kubernetes обозначаются как **x.y.z**,
-где **x** — это мажорная (major) версия, **y** — минорная (minor), а **z** — патч-версия 
-(patch), в соответствии с терминологией [семантического версионирования](https://semver.org/lang/ru/).
+Версии Kubernetes обозначаются как **x.y.z**, где **x** — мажорная версия,
+**y** — минорная версия, а **z** — патч-версия. Эти термины соответствуют
+[спецификации семантического версионирования](https://semver.org/lang/ru/).
 
-Больше информации можно найти в документе [Version Skew Policy](/releases/version-skew-policy/).
+Подробнее о том, какие версии компонентов могут работать вместе,
+читайте в [политике совместимости версий](/releases/version-skew-policy/).
 
 <!-- body -->
 
@@ -26,12 +29,32 @@ Kubernetes 1.18 и более старые версии поддерживают
 
 {{< release-data >}}
 
+## Релизы с завершённой поддержкой
+
+Ниже перечислены версии Kubernetes, поддержка которых завершилась.
+
+<details>
+  <summary>Показать релизы с завершённой поддержкой</summary>
+  {{< note >}}
+  Эти версии больше не получают обновлений безопасности и исправлений ошибок.
+  Если вы используете одну из них, проект Kubernetes настоятельно рекомендует
+  перейти на [поддерживаемую версию](#история-релизов).
+  {{< /note >}}
+
+  {{< eol-releases >}}
+</details>
+
 ## Следующий релиз
 
-Смотрите [план](https://github.com/kubernetes/sig-release/tree/master/releases/release-{{< skew nextMinorVersion >}})
-по следующему релизу Kubernetes — **{{< skew nextMinorVersion >}}**.
+См. [график подготовки](https://github.com/kubernetes/sig-release/tree/master/releases/release-{{< skew nextMinorVersion >}})
+следующего релиза Kubernetes **{{< skew nextMinorVersion >}}**.
+
+{{< note >}}
+На ранних этапах планирования ссылка на график может быть временно недоступна.
+Актуальную информацию можно найти в [репозитории SIG Release](https://github.com/kubernetes/sig-release/tree/master/releases).
+{{< /note >}}
 
 ## Полезные ресурсы
 
-В документе [Kubernetes Release Team](https://github.com/kubernetes/sig-release/tree/master/release-team)
-можно найти основную информацию о ролях людей, задействованных в подготовке релизов, и процессе их выпуска.
+В материалах [команды по выпуску Kubernetes](https://github.com/kubernetes/sig-release/tree/master/release-team)
+описаны роли участников и процесс подготовки релизов.

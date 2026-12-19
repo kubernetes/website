@@ -22,9 +22,11 @@
                     <time title="{{ time.Format ":date_long" . }}" datetime={{ time.Format "2006-01-02" . }}>{{ time.Format ( T "release_date_format" ) . }}</time>
                     {{- end -}}
                 </td>
-                <td lang="en-US">
-                    {{ $eolRelease.note | markdownify }}
-                </td>
+                {{ with T (printf "release_eol_note_%s" $eolRelease.release) }}
+                <td>{{ . | markdownify }}</td>
+                {{ else }}
+                <td lang="en-US">{{ $eolRelease.note | markdownify }}</td>
+                {{ end }}
             </tr>
             {{ end }}
         </tbody>
