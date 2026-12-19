@@ -5,35 +5,89 @@ cid: home
 layout: home
 sitemap:
   priority: 1.0
+# Use these summaries until the corresponding Russian pages define their own feature.
+feature_fallbacks:
+  - path: /docs/concepts/workloads/controllers/deployment/
+    title: Автоматическое развёртывание и откат изменений
+    description: >
+      Kubernetes постепенно обновляет приложение или его конфигурацию и следит за состоянием
+      приложения, чтобы не остановить все экземпляры одновременно. Если что-то пойдёт не так,
+      вы можете откатить изменения. Для развёртывания доступно всё больше инструментов.
+  - path: /docs/concepts/services-networking/service/
+    title: Обнаружение сервисов и балансировка нагрузки
+    description: >
+      Для обнаружения сервисов не нужно изменять приложение.
+      Каждый под получает собственный IP-адрес, а группа подов — общее DNS-имя.
+      Kubernetes может распределять нагрузку между подами.
+  - path: /docs/concepts/storage/persistent-volumes/
+    title: Оркестрация хранилищ
+    description: >
+      Kubernetes автоматически подключает выбранное вами хранилище — локальное, облачное
+      или сетевое, например iSCSI или NFS.
+  - path: /docs/concepts/configuration/secret/
+    title: Управление секретами и конфигурацией
+    description: >
+      Создавайте и обновляйте секреты и конфигурацию приложения без пересборки образа
+      и без раскрытия содержимого секретов в конфигурации стека.
+  - path: /docs/concepts/configuration/manage-resources-containers/
+    title: Автоматическое размещение контейнеров
+    description: >
+      Kubernetes размещает контейнеры с учётом их требований к ресурсам и других ограничений,
+      сохраняя доступность приложений. Чтобы эффективнее использовать ресурсы, размещайте
+      критически важные нагрузки вместе с нагрузками класса BestEffort.
+  - path: /docs/concepts/workloads/controllers/job/
+    title: Пакетная обработка
+    description: >
+      Помимо сервисов, Kubernetes может управлять пакетными заданиями и задачами
+      непрерывной интеграции (CI), при необходимости заменяя отказавшие контейнеры.
+  - path: /docs/concepts/architecture/self-healing/
+    title: Самовосстановление
+    description: >
+      Kubernetes перезапускает контейнеры после сбоев, при необходимости заменяет поды
+      целиком и повторно подключает хранилища при масштабных сбоях. Интеграция с механизмами
+      автомасштабирования узлов позволяет восстанавливать работу кластера и на уровне узлов.
+  - path: /docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/
+    title: Горизонтальное масштабирование
+    description: >
+      Увеличивайте или уменьшайте число экземпляров приложения одной командой,
+      через пользовательский интерфейс или автоматически в зависимости от загрузки процессора.
+  - path: /docs/concepts/workloads/autoscaling/vertical-pod-autoscale/
+    title: Вертикальное масштабирование
+    description: >
+      Автоматически корректируйте запросы и лимиты ресурсов с учётом фактического потребления.
+  - path: /docs/concepts/services-networking/dual-stack/
+    title: Поддержка IPv4 и IPv6
+    description: >
+      Kubernetes может одновременно назначать подам и сервисам адреса IPv4 и IPv6.
 ---
 
 {{< blocks/section class="k8s-overview" >}}
 {{% blocks/feature image="flower" id="feature-primary" %}}
-### [Kubernetes (K8s)]({{< relref "/docs/concepts/overview/" >}}) — это открытое программное обеспечение для автоматизации развёртывания, масштабирования и управления контейнеризированными приложениями.
+[Kubernetes]({{< relref "/docs/concepts/overview/" >}}), также известный как K8s, — это система с открытым исходным кодом для автоматизации развёртывания, масштабирования и управления контейнеризированными приложениями.
 
-Kubernetes группирует контейнеры, составляющие приложение, в логические единицы для более простого управления и обнаружения. При создании Kubernetes использован [15-летний опыт эксплуатации производственных нагрузок Google](https://queue.acm.org/detail.cfm?id=2898444), который был совмещён с лучшими идеями и практиками сообщества.
+Kubernetes объединяет контейнеры приложения в логические группы. Это упрощает поиск контейнеров и управление ими. При создании Kubernetes разработчики объединили [15-летний опыт эксплуатации рабочих нагрузок в Google](https://queue.acm.org/detail.cfm?id=2898444) с лучшими идеями и практиками сообщества.
 {{% /blocks/feature %}}
 
 {{% blocks/feature image="scalable" %}}
-#### Масштабируемость любого уровня
+#### Глобальный масштаб
 
-Разработанный на тех же принципах, которые позволяют Google запускать миллиарды контейнеров в неделю, Kubernetes может масштабироваться без увеличения вашей технической команды.
+В основе Kubernetes лежат те же принципы, которые позволяют Google запускать миллиарды контейнеров в неделю. С Kubernetes вы можете масштабировать приложения, не расширяя команду эксплуатации.
 
 {{% /blocks/feature %}}
 
 {{% blocks/feature image="blocks" %}}
-#### Бесконечная гибкость
+#### Гибкость на любом этапе
 
-Будь то локальное тестирование или работа в корпорации, гибкость Kubernetes растёт вместе с вами, обеспечивая бесперебойную и простую доставку приложений независимо от сложности ваших потребностей.
+Тестируете ли вы приложение локально или запускаете его в международной компании, Kubernetes упрощает доставку приложений и делает её предсказуемой даже по мере усложнения требований.
 
 {{% /blocks/feature %}}
 
 {{% blocks/feature image="suitcase" %}}
-#### Может быть запущен где угодно
+#### Запускайте Kubernetes где угодно
 
-Kubernetes — это проект с открытым исходным кодом, который даёт вам полную свободу воспользоваться преимуществами локальной, гибридной или публичной облачной инфраструктуры, позволяя без усилий перераспределять рабочую нагрузку по мере необходимости.
+Благодаря открытому исходному коду Kubernetes вы можете использовать собственную инфраструктуру, гибридное или публичное облако и свободно переносить рабочие нагрузки между ними.
 
-Для загрузки Kubernetes перейдите в раздел [Download](/releases/download/).
+Файлы для установки доступны в разделе [«Скачать Kubernetes»](/releases/download/).
 
 {{% /blocks/feature %}}
 
@@ -41,8 +95,8 @@ Kubernetes — это проект с открытым исходным кодо
 
 {{< blocks/section id="video" background-image="video_banner_homepage_XNZvGHlpJ_4" >}}
 <div class="video-text-optional">
-    <h2>Гайд по Cloud Native для абсолютного новичка</h2>
-    <p class="presenter-byline">авторы: Kyle Penfound, Dagger &amp; Cortney Nickerson, Kubeshop</p>
+    <h2>Облачно-нативные технологии для начинающих</h2>
+    <p class="presenter-byline">Kyle Penfound (Dagger) и Cortney Nickerson (Kubeshop)</p>
     <button id="desktopShowVideoButton" onclick="kub.showVideo()">Смотреть видео</button>
 </div>
 <div id="videoPlayer">
@@ -51,14 +105,8 @@ Kubernetes — это проект с открытым исходным кодо
 </div>
 {{< /blocks/section >}}
 {{< blocks/section id="upcoming-events" >}}
-<h2>Посетите следующие события KubeCon + CloudNativeCon</h2>
-  <!-- TODO: change this to a shortcode that auto-updates from a schedule -->
-  <div>
-    <a href="https://events.linuxfoundation.org/kubecon-cloudnativecon-europe-2026/" class="desktopKCButton"><strong>Europe</strong> (Амстердам, Мар 23-26, 2026)</a>
-  </div>
-  <div>
-    <a href="https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america-2026/" class="desktopKCButton"><strong>North America</strong> (Солт-Лейк-Сити, Ноябрь 9-12, 2026)</a>
-  </div>
+<h2>Конференции KubeCon + CloudNativeCon</h2>
+{{< kubecon-events >}}
 {{< /blocks/section >}}
 
 {{< blocks/kubernetes-features >}}
