@@ -272,17 +272,6 @@ to `windows`.
 对于运行 Linux 容器的 Pod，将 `.spec.os.name` 设置为 `linux`。
 对于运行 Windows 容器的 Pod，将 `.spec.os.name` 设置为 `windows`。
 
-{{< note >}}
-<!--
-If you are running a version of Kubernetes older than 1.24, you may need to enable
-the `IdentifyPodOS` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-to be able to set a value for `.spec.pod.os`.
--->
-如果你运行的 Kubernetes 版本低于 1.24，你可能需要启用 `IdentifyPodOS`
-[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)，
-才能为 `.spec.pod.os` 设置值。
-{{< /note >}}
-
 <!-- 
 The scheduler does not use the value of `.spec.os.name` when assigning Pods to nodes. You should
 use normal Kubernetes mechanisms for
@@ -395,8 +384,8 @@ Kubernetes 自动添加了一个新标签
 -->
 | 产品名称                              |   版本                |
 |--------------------------------------|------------------------|
-| Windows Server 2019                  | 10.0.20348             |
-| Windows Server 2022                  | 10.0.26100             |
+| Windows Server 2022                  | 10.0.20348             |
+| Windows Server 2025                  | 10.0.26100             |
 
 <!-- 
 ### Simplifying with RuntimeClass
@@ -469,11 +458,11 @@ A cluster administrator can create a `RuntimeClass` object which is used to enca
                cpu: 1
                memory: 800Mi
              requests:
-               cpu: .1
+               cpu: 100m
                memory: 300Mi
            ports:
              - containerPort: 80
-    selector:
+     selector:
        matchLabels:
          app: iis-2019
    ---
