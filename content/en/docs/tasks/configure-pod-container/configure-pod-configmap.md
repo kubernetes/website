@@ -824,7 +824,7 @@ metadata:
 spec:
   containers:
     - name: test-container
-      image: gcr.io/google_containers/busybox
+      image: busybox:1.28
       command: ["/bin/sh", "-c", "env"]
       env:
         - name: SPECIAL_LEVEL_KEY
@@ -853,7 +853,7 @@ metadata:
 spec:
   containers:
     - name: test-container
-      image: gcr.io/google_containers/busybox
+      image: busybox:1.28
       command: ["/bin/sh", "-c", "ls /etc/config"]
       volumeMounts:
       - name: config-volume
