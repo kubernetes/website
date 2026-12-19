@@ -34,15 +34,15 @@ To learn about the Kubernetes networking model, see [here](/docs/concepts/servic
 
 ## Kubernetes IP address ranges
 
-Kubernetes clusters require non-overlapping IP address ranges for Pods, Services, and Nodes. 
-Because Kubernetes networking is pluggable, 
+Kubernetes clusters require non-overlapping IP address ranges for Pods, Services, and Nodes.
+Because Kubernetes networking is pluggable,
 the source of these ranges depends on your cluster's configuration:
 
 Pods
-: The network plugin, often a {{< glossary_tooltip text=CNI" term_id="cni" >}} plugin, defines and assigns the IP address ranges for Pods.
+: The network plugin, often a {{< glossary_tooltip text="CNI" term_id="cni" >}} plugin, defines and assigns the IP address ranges for Pods.
 
 Services
-: The `kube-apiserver` assigns IP addresses for Services that needs them; automation (not part of Kubernetes) can also assign these, so that the API server does not have to. Services have an IP address assigned from a separate range from Nodes and Pods.
+: The `kube-apiserver` assigns IP addresses for Services that need them; automation (not part of Kubernetes) can also assign these, so that the API server does not have to. Services have an IP address assigned from a separate range from Nodes and Pods.
 
 Nodes
 : The cloud provider or bare metal node manager defines the IP ranges available for Nodes. Alternatively, for smaller clusters, an administrator can manually assign IP address ranges for nodes.
