@@ -123,7 +123,7 @@ match its selector, and then makes any necessary updates to the set of
 EndpointSlices for the Service.
 
 The name of a Service object must be a valid
-[RFC 1123 label name](/docs/concepts/overview/working-with-objects/names#rfc-1123-label-names).
+[RFC 1123 label name](/docs/concepts/overview/working-with-objects/names#dns-label-names).
 
 
 {{< note >}}
@@ -282,7 +282,7 @@ the EndpointSlice manifest: a TCP connection to 10.1.2.3 or 10.4.5.6, on port 93
 
 {{< note >}}
 The Kubernetes API server does not allow proxying to endpoints that are not mapped to
-pods. Actions such as `kubectl port-forward service/<service-name> forwardedPort:servicePort` where the service has no
+Pods. Actions such as `kubectl port-forward service/<service-name> forwardedPort:servicePort` where the service has no
 selector will fail due to this constraint. This prevents the Kubernetes API server
 from being used as a proxy to endpoints the caller may not be authorized to access.
 {{< /note >}}
@@ -544,7 +544,7 @@ for more details on how the static and dynamic bands are calculated.
 When using kube-proxy in [`iptables`
 mode](/docs/reference/networking/virtual-ips/#proxy-mode-iptables), NodePort Services are
 available on all node IPs by default. When using [`nftables`
-mode](/docs/reference/networking/virtual-ips/#proxy-mode-nftables), they are only
+mode](/docs/reference/networking/virtual-ips/#proxy-mode-nftables), they are
 available only on the node's primary IP (or dual-stack primary IPs) by default.
 
 You can change the set of node IPs that NodePort Services are available on with the
@@ -683,7 +683,7 @@ cloud provider; they may impose restrictions beyond what the Kubernetes API enfo
 
 You can optionally disable node port allocation for a Service of `type: LoadBalancer`, by setting
 the field `spec.allocateLoadBalancerNodePorts` to `false`. This should only be used for load balancer implementations
-that route traffic directly to pods as opposed to using node ports. By default, `spec.allocateLoadBalancerNodePorts`
+that route traffic directly to Pods as opposed to using node ports. By default, `spec.allocateLoadBalancerNodePorts`
 is `true` and type LoadBalancer Services will continue to allocate node ports. If `spec.allocateLoadBalancerNodePorts`
 is set to `false` on an existing Service with allocated node ports, those node ports will **not** be de-allocated automatically.
 You must explicitly remove the `nodePorts` entry in every Service port to de-allocate those node ports.
@@ -720,10 +720,10 @@ There are two possible values for `.status.loadBalancer.ingress.ipMode`: "VIP" a
 The default value is "VIP" meaning that traffic is delivered to the node
 with the destination set to the load-balancer's IP and port.
 There are two cases when setting this to "Proxy", depending on how the load-balancer
-from the cloud provider delivers the traffics:
+from the cloud provider delivers the traffic:
 
-- If the traffic is delivered to the node then DNATed to the pod, the destination would be set to the node's IP and node port;
-- If the traffic is delivered directly to the pod, the destination would be set to the pod's IP and port.
+- If the traffic is delivered to the node then DNATed to the Pod, the destination would be set to the node's IP and node port;
+- If the traffic is delivered directly to the Pod, the destination would be set to the Pod's IP and port.
 
 Service implementations may use this information to adjust traffic routing.
 
@@ -894,7 +894,7 @@ these Services, and there is no load balancing or proxying done by the platform 
 A headless Service allows a client to connect to whichever Pod it prefers, directly. Services that are headless don't
 configure routes and packet forwarding using
 [virtual IP addresses and proxies](/docs/reference/networking/virtual-ips/); instead, headless Services report the
-endpoint IP addresses of the individual pods via internal DNS records, served through the cluster's
+endpoint IP addresses of the individual Pods via internal DNS records, served through the cluster's
 [DNS service](/docs/concepts/services-networking/dns-pod-service/).
 To define a headless Service, you make a Service with `.spec.type` set to ClusterIP (which is also the default for `type`),
 and you additionally set `.spec.clusterIP` to None.
