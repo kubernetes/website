@@ -241,11 +241,11 @@ metadata:
 이 어노테이션을 "true"로 설정하면, 쿠버네티스 컨트롤 플레인은 해당
 서비스어카운트(ServiceAccount)에서 사용하는 시크릿에 특정 마운트 제한을 적용한다.
 
-1. 파드 안에서 볼륨으로 마운트되는 각 시크릿의 이름은 파드의 서비스어카운트(ServiceAccount)에 있는 `secret` 필드에
+1. 파드 안에서 볼륨으로 마운트되는 각 시크릿의 이름은 파드의 서비스어카운트(ServiceAccount)에 있는 `secrets` 필드에
    반드시 명시되어야 한다.
-1. 파드 안에서 `envFrom`을 사용해 참조하는 각 시크릿의 이름 또한 서비스어카운트(ServiceAccount)에 있는 `secret`
+1. 파드 안에서 `envFrom`을 사용해 참조하는 각 시크릿의 이름 또한 서비스어카운트(ServiceAccount)에 있는 `secrets`
    필드에 반드시 명시되어야 한다.
-1. 파드 안에서 `imagePullSecrets`으로 참조하는 각 시크릿의 이름 또한 서비스어카운트(ServiceAccount)에 있는 `secret`
+1. 파드 안에서 `imagePullSecrets`으로 참조하는 각 시크릿의 이름 또한 서비스어카운트(ServiceAccount)에 있는 `imagePullSecrets`
    필드에 반드시 명시되어야 한다.
 
 이러한 제한을 이해하고 적용함으로써, 클러스터 관리자는 보안 수준을 더 엄격하게 유지하고 시크릿이 적절한 리소스에서만 접근되도록 보장할 수 있다.
