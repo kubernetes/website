@@ -1,5 +1,5 @@
 ---
-title: Kubernetes 指标 (v1beta1)
+title: Kubernetes 指标（v1beta1）
 content_type: tool-reference
 package: metrics.k8s.io/v1beta1
 ---
@@ -10,10 +10,12 @@ package: metrics.k8s.io/v1beta1
 auto_generated: true
 -->
 
+<p>
 <!--
-<p>Package v1beta1 is the v1beta1 version of the metrics API.</p>
+Package v1beta1 is the v1beta1 version of the metrics API.
 -->
-<p>v1beta1 包是 v1beta1 版本的指标 API。</p>
+v1beta1 包是 v1beta1 版本的指标 API。
+</p>
 
 <!--
 ## Resource Types
@@ -34,21 +36,22 @@ auto_generated: true
 
 - [NodeMetricsList](#metrics-k8s-io-v1beta1-NodeMetricsList)
 
+<p>
 <!--
-<p>NodeMetrics sets resource usage metrics of a node.</p>
+NodeMetrics sets resource usage metrics of a node.
 -->
-<p>NodeMetrics 设置节点的资源用量指标。</p>
+NodeMetrics 设置节点的资源用量指标。
+</p>
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
-    
+   
 <tr><td><code>apiVersion</code><br/>string</td><td><code>metrics.k8s.io/v1beta1</code></td></tr>
 <tr><td><code>kind</code><br/>string</td><td><code>NodeMetrics</code></td></tr>
     
-  
 <tr><td><code>metadata</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#objectmeta-v1-meta"><code>meta/v1.ObjectMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#objectmeta-v1-meta"><code>meta/v1.ObjectMeta</code></a>
 </td>
 <td>
    <!--
@@ -62,7 +65,7 @@ Refer to the Kubernetes API documentation for the fields of the <code>metadata</
 </td>
 </tr>
 <tr><td><code>timestamp</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
    <!--
@@ -84,7 +87,7 @@ collected from the interval [Timestamp-Window, Timestamp].</p>
    </span></td>
 </tr>
 <tr><td><code>usage</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#resourcelist-v1-core"><code>core/v1.ResourceList</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#resourcelist-v1-core"><code>core/v1.ResourceList</code></a>
 </td>
 <td>
    <!--
@@ -112,7 +115,7 @@ collected from the interval [Timestamp-Window, Timestamp].</p>
     
   
 <tr><td><code>metadata</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
 </td>
 <td>
    <!--
@@ -159,7 +162,7 @@ More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-
     
   
 <tr><td><code>metadata</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#objectmeta-v1-meta"><code>meta/v1.ObjectMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#objectmeta-v1-meta"><code>meta/v1.ObjectMeta</code></a>
 </td>
 <td>
    <!--
@@ -174,7 +177,7 @@ Refer to the Kubernetes API documentation for the fields of the <code>metadata</
 </td>
 </tr>
 <tr><td><code>timestamp</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
    <!--
@@ -223,7 +226,7 @@ collected from the interval [Timestamp-Window, Timestamp].</p>
 <tr><td><code>kind</code><br/>string</td><td><code>PodMetricsList</code></td></tr>
   
 <tr><td><code>metadata</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
 </td>
 <td>
    <!--
@@ -277,7 +280,7 @@ More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-
 </td>
 </tr>
 <tr><td><code>usage</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#resourcelist-v1-core"><code>core/v1.ResourceList</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#resourcelist-v1-core"><code>core/v1.ResourceList</code></a>
 </td>
 <td>
    <!--
