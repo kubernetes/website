@@ -589,7 +589,7 @@ Indicates that a string field has a particular format.
 | `k8s-resource-fully-qualified-name` | A non-empty prefix and name separated by a slash (for example, `prefix/name`). The prefix must be a DNS subdomain, and the name must be a C identifier of no more than 32 characters. |
 | `k8s-resource-pool-name` | One or more Kubernetes "long name" parts separated by `/`, no longer than 253 characters in total. |
 | `k8s-short-name` | A Kubernetes "short name", aka a "DNS label" value. |
-| `k8s-uuid` | A UUID conforming to RFC 4122. |
+| `k8s-uuid` | A lowercase UUID in the normalized 8-4-4-4-12 form of RFC 9562 (which obsoletes RFC 4122). Uppercase hexadecimal digits are rejected, although the RFC text format allows them. |
 
 {{< /table >}}
 
