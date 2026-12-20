@@ -95,8 +95,7 @@ Eviction can be delayed by tolerating a taint for a certain duration.
 That delay starts at the time when a taint gets added to a device, which is recorded in a field of the taint.
 -->
 通过在一段时间内容忍污点可以延迟驱逐。
-该延迟从污点被添加到设备上的时间开始计算，
-该时间记录在污点的一个字段中。
+该延迟从污点被添加到设备上的时间开始计算，该时间记录在污点的一个字段中。
 
 <!--
 Taints apply as described above also to ResourceClaims allocating "all" devices on a node.
@@ -117,13 +116,12 @@ You can add taints to devices in the following ways, by using the DeviceTaintRul
 
 <!--
 ### Taints set by the driver
--->
-### 由驱动设置的污点
-
-<!--
+  
 A DRA driver can add taints to the device information that it publishes in ResourceSlices.
 Consult the documentation of a DRA driver to learn whether the driver uses taints and what their keys and values are.
 -->
+### 由驱动设置的污点
+  
 DRA 驱动可以向其在 ResourceSlice 中发布的设备信息添加污点。
 请查阅 DRA 驱动的文档，了解该驱动是否使用污点以及其键和值是什么。
 
@@ -148,6 +146,18 @@ This makes it harder to accidentally evict all pods using ResourceClaims when le
 每个 DeviceTaintRule 向匹配设备选择算符的设备添加一个污点。
 如果没有选择算符，则不会有设备被污染。
 这降低了因误操作遗漏选择算符而意外驱逐所有使用 ResourceClaim 的 Pod 的风险。
+
+<!--
+A selector that is present but empty (`deviceSelector: {}`) matches all devices.
+To make that intent explicit, set `all: true` in the selector.
+`all` cannot be combined with `driver`, `pool` or `device`, and `all: false` is rejected.
+An empty selector is still accepted, but the API server returns a warning that recommends `all: true`.
+-->
+存在但为空的选择器（`deviceSelector: {}`）会匹配所有设备。
+为了明确表达这一意图，请在选择器中设置 `all: true`。
+`all` 不能与 `driver`、`pool` 或 `device` 组合使用，且 `all: false`
+会被拒绝。空选择器仍可被接受，但 API 服务器会返回一条警告，
+建议使用 `all: true`。
 
 <!--
 Devices can be selected by giving the name of a DeviceClass, driver, pool, and/or device.
@@ -180,23 +190,34 @@ to match a vendor-specific unique ID attribute, if the driver supports one for i
 -->
 驱动可能使用像 "gpu-0" 这样的稳定名称，
 隐藏了当前分配给该名称的是哪一个具体设备。
-为了支持污染特定的硬件实例，如果驱动为其硬件提供了
-特定于供应商的唯一 ID 属性，可以在 DeviceTaintRule 中使用 CEL
-选择算符来匹配该属性。
+为了支持污染特定的硬件实例，如果驱动为其硬件提供了特定于供应商的唯一 ID 属性，
+可以在 DeviceTaintRule 中使用 CEL 选择算符来匹配该属性。
 
 <!--
 The taint applies as long as the DeviceTaintRule exists.
 It can be modified and removed at any time.
 Here is one example of a DeviceTaintRule for a fictional DRA driver:
 -->
-只要 DeviceTaintRule 存在，污点就会生效。
-它可以随时被修改和删除。
+只要 DeviceTaintRule 存在，污点就会生效。它可以随时被修改和删除。
 以下是一个针对虚构 DRA 驱动的 DeviceTaintRule 示例：
 
 <!--
-# The entire hardware installation for this
-# particular driver is broken.
-# Evict all pods and don't schedule new ones.
+```yaml  
+apiVersion: resource.k8s.io/v1
+kind: DeviceTaintRule
+metadata:
+  name: example
+spec:
+  # The entire hardware installation for this
+  # particular driver is broken.
+  # Evict all pods and don't schedule new ones.
+  deviceSelector:
+    driver: dra.example.com
+  taint:
+    key: dra.example.com/unhealthy
+    value: Broken
+    effect: NoExecute
+```
 -->
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -231,13 +252,13 @@ kube-apiserver 会自动更新时间戳。用户可以在创建 DeviceTaintRule
 <!--
 The status contains a condition added by the eviction controller:
 -->
-status 中包含由驱逐控制器添加的一个条件：
+`status` 中包含由驱逐控制器添加的一个条件：
 
 ```
 kubectl describe devicetaintrules
 ```
 
-```
+```yaml
 Name:         example
 ...
 Spec:
@@ -269,18 +290,18 @@ Pod 通过被删除来驱逐。通常这会很快发生，
 除非对污点的容忍度将其延迟一段时间，或者有非常多的 Pod 需要驱逐。
 如果驱逐花费的时间较长，`message` 会提供关于当前状态的信息：
     
-    ```
-    2 pods need to be evicted in 2 different namespaces. 1 pod evicted since starting the controller.
-    ```
+  ```
+  2 pods need to be evicted in 2 different namespaces. 1 pod evicted since starting the controller.
+  ```
 
 <!--
 The condition can be used to check whether an eviction is currently active:
 -->
 该状况可用于检查驱逐当前是否正在进行：
 
-    ```
-    kubectl wait --for=condition=EvictionInProgress=false DeviceTaintRule/example
-    ```
+  ```
+  kubectl wait --for=condition=EvictionInProgress=false DeviceTaintRule/example
+  ```
 
 <!--
 Beware of the potential race between scheduler and controller observing the new
@@ -313,7 +334,7 @@ actually triggering eviction:
 <!--
 - Review the message:
 -->
-- 查看 message：
+- 查看 `message`：
 
 ```
 3 published devices selected. 1 allocated device selected.

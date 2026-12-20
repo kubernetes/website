@@ -43,10 +43,7 @@ and request the claimed capacity for use in your Pods.
 
 <!--
 ### Benefits of DRA {#dra-benefits}
--->
-### DRA 的优势 {#dra-benefits}
 
-<!--
 DRA provides a flexible way to categorize, request, and use devices in your cluster.
 Using DRA provides benefits like the following:
 
@@ -64,6 +61,8 @@ Using DRA provides benefits like the following:
   device quantities in Pod resource requests. Instead, the Pod references a
   resource claim, and the device configuration in that claim applies to the Pod.
 -->
+### DRA 的优势 {#dra-benefits}
+
 DRA 提供了一种灵活的方式来分类、请求和使用集群中的设备。
 使用 DRA 具有以下优势：
 
@@ -156,19 +155,28 @@ The workflow of using DRA to allocate devices involves the following types of us
 ## 限制
 
 <!--
-* The Kubernetes scheduler doesn't support
+* By default, the Kubernetes scheduler doesn't support
   [preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/) for
-  DRA resources. This means that an existing Pod that's running on a node and is
-  using DRA resources can't be preempted by a higher-priority Pod that also needs
-  DRA resources. The high-priority Pod will remain in a pending state until the device
-  becomes available, which happens when the conflicting Pod terminates or is
-  manually deleted.
+  DRA resources. Without preemption enabled, an existing Pod that's running on a
+  node and using DRA resources can't be preempted by a higher-priority Pod that
+  also needs DRA resources; the higher-priority Pod remains pending until the
+  device becomes available (when the conflicting Pod terminates or is manually
+  deleted). Starting in Kubernetes v1.38, alpha support for DRA preemption is
+  available behind the
+  [`DRAPreemption`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPreemption)
+  feature gate on `kube-scheduler`. See
+  [DRA preemption](/docs/concepts/resource-management/ynamic-resource-allocation/dra-features/#preemption)
+  for details and limitations.
 -->
-* Kubernetes 调度器不支持为 DRA 资源进行
-  [抢占](/zh-cn/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
-  这意味着在节点上运行并使用 DRA 资源的现有 Pod，
-  不能被同样需要 DRA 资源的更高优先级 Pod 抢占。
-  高优先级 Pod 将保持挂起状态，直到设备可用 —— 这发生在冲突 Pod 终止或被手动删除时。
+* 默认情况下，Kubernetes 调度器不支持为 DRA
+  资源进行[抢占](/zh-cn/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
+  在未启用抢占的情况下，已在某个节点上运行并正在使用 DRA 资源的现有 Pod，
+  无法被同样需要 DRA 资源的更高优先级 Pod 抢占；该更高优先级的 Pod
+  会一直保持 pending 状态，直到设备可用（即冲突的 Pod 终止或被手动删除）。
+  从 Kubernetes v1.38 起，`kube-scheduler` 上通过  
+  [`DRAPreemption`](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/#DRAPreemption)
+  特性门控提供了 DRA 抢占的 Alpha 支持。详情与限制请参阅
+  [DRA 抢占](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#preemption)。
 
 ## {{% heading "whatsnext" %}}
 
