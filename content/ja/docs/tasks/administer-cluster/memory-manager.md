@@ -18,7 +18,7 @@ Kubernetesの*メモリマネージャー*は、`Guaranteed` {{< glossary_toolti
 
 さらに、メモリマネージャーは、Podが要求するメモリが最小限の数のNUMAノードから割り当てられるようにします。
 
-Podのメモリリソースに関する背景情報については、[コンテナとPodにメモリリソースを割り当てる](/docs/tasks/configure-pod-container/assign-memory-resource/)を参照してください。
+Podのメモリリソースに関する背景情報については、[コンテナおよびPodへのメモリリソースの割り当て](/docs/tasks/configure-pod-container/assign-memory-resource/)を参照してください。
 
 ## {{% heading "prerequisites" %}}
 
@@ -26,14 +26,14 @@ Podのメモリリソースに関する背景情報については、[コンテ�
 
 {{< version-check >}} 古いバージョンのKubernetesを実行している場合は、実行しているKubernetesのバージョンに対応するドキュメントを確認してください。
 
-### リソースのアラインメントに関する前提条件 {#resource-alignment-prerequisites}
+### リソースのアライメントに関する前提条件 {#resource-alignment-prerequisites}
 
 メモリリソースをPodの仕様で要求されている他のリソースと揃えるには、次の設定が必要です。
 
-- CPUマネージャーを有効にし、ノードに適切なCPUマネージャーポリシーを設定する必要があります。
-  [CPU管理ポリシーの制御](/docs/tasks/administer-cluster/cpu-management-policies/)を参照してください。
-- トポロジーマネージャーを有効にし、ノードに適切なトポロジーマネージャーポリシーを設定する必要があります。
-  [トポロジー管理ポリシーの制御](/docs/tasks/administer-cluster/topology-manager/)を参照してください。
+- CPUマネージャーを有効にし、ノードに適切なCPUマネージャーポリシーを設定する。
+  [CPU管理ポリシーの制御](/docs/tasks/administer-cluster/cpu-management-policies/)を参照。
+- トポロジーマネージャーを有効にし、ノードに適切なトポロジーマネージャーポリシーを設定する。
+  [トポロジー管理ポリシーの制御](/docs/tasks/administer-cluster/topology-manager/)を参照。
 
 ### Windowsのサポート {#windows-support}
 
@@ -60,14 +60,14 @@ Podの受け入れおよびデプロイのプロセス全体を、次のフロ�
 ノード管理者がkubeletに`reservedMemory`を設定すると([予約済みメモリの設定](#reserved-memory-flag)セクションを参照)、kubeletの起動時にメモリマネージャーが有効になります。
 この場合、kubeletは予約を反映するようにノードマップを更新します。
 
-`Static`ポリシーを設定する場合、ノードの予約済みメモリを設定する必要が**あります**(たとえば、kubelet設定の`reservedMemory`フィールドを使用します)。
+`Static`ポリシーを設定する場合、ノードの予約済みメモリを設定する**必要があります**(たとえば、kubelet設定の`reservedMemory`フィールドを使用します)。
 
 メモリマネージャーの動作において重要なトピックの1つが、NUMAグループの管理です。
 Podのメモリ要求が単一のNUMAノードの容量を超えるたびに、メモリマネージャーは、複数のNUMAノードから構成され、より大きなメモリ容量を持つグループの作成を試みます。
 
 ## メモリマネージャーの設定 {#memory-manager-configuration}
 
-他のマネージャーは事前に設定しておく必要があります([リソースのアラインメントに関する前提条件](#resource-alignment-prerequisites)を参照してください)。
+他のマネージャーは事前に設定しておく必要があります([リソースのアライメントに関する前提条件](#resource-alignment-prerequisites)を参照してください)。
 [kubeletの設定](/docs/reference/config-api/kubelet-config.v1beta1/)内の`memoryManagerPolicy`設定フィールドに、選択した[ポリシー](#policies)の名前を設定します。
 
 必要に応じて、ノードの安定性を高めるために、システムまたはkubeletのプロセス用に一定量のメモリを予約できます([予約済みメモリの設定](#reserved-memory-flag)セクションを参照してください)。
@@ -200,8 +200,8 @@ kubeletの`reservedMemory`設定例を次に示します。
 ```
 
 {{< note >}}
-デフォルトのハードエビクションしきい値は100MiBであり、ゼロでは**ありません**。
-`reservedMemory`で予約するメモリ量を、このハードエビクションしきい値の分だけ増やすことを忘れないでください。
+デフォルトのハード退避のしきい値は100MiBであり、ゼロでは**ありません**。
+`reservedMemory`で予約するメモリ量を、このハード退避のしきい値の分だけ増やすことを忘れないでください。
 そうしないと、kubeletはメモリマネージャーを起動せず、エラーを表示します。
 
 次に、`reservedMemory`を使用した正しい設定例を示します。
