@@ -47,12 +47,12 @@ Event captures all the information that can be included in an API audit log.
 <a href="#audit-k8s-io-v1-Level"><code>Level</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   AuditLevel at which event was generated
-   -->
-   生成事件所对应的审计级别。
-   </p>
+<p>
+<!--
+AuditLevel at which event was generated
+-->
+生成事件所对应的审计级别。
+</p>
 </td>
 </tr>
 
@@ -60,12 +60,12 @@ Event captures all the information that can be included in an API audit log.
 <a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/types#UID"><code>k8s.io/apimachinery/pkg/types.UID</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   Unique audit ID, generated for each request.
-   -->
-   为每个请求所生成的唯一审计 ID。
-   </p>
+<p>
+<!--
+Unique audit ID, generated for each request.
+-->
+为每个请求所生成的唯一审计 ID。
+</p>
 </td>
 </tr>
 
@@ -73,12 +73,12 @@ Event captures all the information that can be included in an API audit log.
 <a href="#audit-k8s-io-v1-Stage"><code>Stage</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   Stage of the request handling when this event instance was generated.
-   -->
-   生成此事件实例时请求的处理阶段。
-   </p>
+<p>
+<!--
+Stage of the request handling when this event instance was generated.
+-->
+生成此事件实例时请求的处理阶段。
+</p>
 </td>
 </tr>
 
@@ -86,12 +86,12 @@ Event captures all the information that can be included in an API audit log.
 <code>string</code>
 </td>
 <td>
-   <p>
-   <!--
-   RequestURI is the request URI as sent by the client to a server.
-   -->
-   <code>requestURI</code> 是客户端发送到服务器的请求 URI。
-   </p>
+<p>
+<!--
+RequestURI is the request URI as sent by the client to a server.
+-->
+<code>requestURI</code> 是客户端发送到服务器的请求 URI。
+</p>
 </td>
 </tr>
 
@@ -99,19 +99,19 @@ Event captures all the information that can be included in an API audit log.
 <code>string</code>
 </td>
 <td>
-   <p>
-   <!--
-   Verb is the kubernetes verb associated with the request.
-   For non-resource requests, this is the lower-cased HTTP method.
-   -->
-   <code>verb</code> 是与请求对应的 Kubernetes 动词。对于非资源请求，
-   此字段为小写形式的 HTTP 方法。
-   </p>
+<p>
+<!--
+Verb is the kubernetes verb associated with the request.
+For non-resource requests, this is the lower-cased HTTP method.
+-->
+<code>verb</code> 是与请求对应的 Kubernetes 动词。对于非资源请求，
+此字段为小写形式的 HTTP 方法。
+</p>
 </td>
 </tr>
 
 <tr><td><code>user</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#userinfo-v1-authentication-k8s-io"><code>authentication/v1.UserInfo</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#userinfo-v1-authentication-k8s-io"><code>authentication/v1.UserInfo</code></a>
 </td>
 <td>
    <p>
@@ -124,7 +124,7 @@ Event captures all the information that can be included in an API audit log.
 </tr>
 
 <tr><td><code>impersonatedUser</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#userinfo-v1-authentication-k8s-io"><code>authentication/v1.UserInfo</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#userinfo-v1-authentication-k8s-io"><code>authentication/v1.UserInfo</code></a>
 </td>
 <td>
    <p>
@@ -216,7 +216,7 @@ Note: All but the last IP can be arbitrarily set by the client.
 </tr>
 
 <tr><td><code>responseStatus</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#status-v1-meta"><code>meta/v1.Status</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#status-v1-meta"><code>meta/v1.Status</code></a>
 </td>
 <td>
    <p>
@@ -269,7 +269,7 @@ Note: All but the last IP can be arbitrarily set by the client.
 </tr>
 
 <tr><td><code>requestReceivedTimestamp</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#microtime-v1-meta"><code>meta/v1.MicroTime</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#microtime-v1-meta"><code>meta/v1.MicroTime</code></a>
 </td>
 <td>
    <p>
@@ -282,7 +282,7 @@ Note: All but the last IP can be arbitrarily set by the client.
 </tr>
 
 <tr><td><code>stageTimestamp</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#microtime-v1-meta"><code>meta/v1.MicroTime</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#microtime-v1-meta"><code>meta/v1.MicroTime</code></a>
 </td>
 <td>
    <p>
@@ -336,7 +336,7 @@ EventList is a list of audit Events.
 <tr><td><code>kind</code><br/>string</td><td><code>EventList</code></td></tr>
 
 <tr><td><code>metadata</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
 </td>
 <td>
    <span class="text-muted"><!--No description provided.-->列表结构元数据</span>
@@ -378,7 +378,7 @@ categories are logged.
 <tr><td><code>kind</code><br/>string</td><td><code>Policy</code></td></tr>
 
 <tr><td><code>metadata</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#objectmeta-v1-meta"><code>meta/v1.ObjectMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#objectmeta-v1-meta"><code>meta/v1.ObjectMeta</code></a>
 </td>
 <td>
    <p>
