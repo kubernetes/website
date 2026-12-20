@@ -1,5 +1,5 @@
 ---
-title: kubelet 配置 (v1alpha1)
+title: kubelet 配置（v1alpha1）
 content_type: tool-reference
 package: kubelet.config.k8s.io/v1alpha1
 ---
@@ -114,7 +114,7 @@ image represented by this record is being requested.
 <tr><td><code>kind</code><br/>string</td><td><code>ImagePulledRecord</code></td></tr>
 
 <tr><td><code>lastUpdatedTime</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
 <p>
@@ -187,7 +187,7 @@ Container requests the <code>hello-world:latest@sha256:91fb4b041da273d5a3273b6d5
 CredentialProvider represents an exec plugin to be invoked by the kubelet. The plugin is only
 invoked when an image being pulled matches the images handled by the plugin (see matchImages).
 -->
-CredentialProvider 代表的是要被 kubelet 调用的一个 exec 插件。
+CredentialProvider 代表的是要被 kubelet 调用的一个 <code>exec</code> 插件。
 这一插件只会在所拉取的镜像与该插件所处理的镜像匹配时才会被调用（参见 <code>matchImages</code>）。
 
 <table class="table">
@@ -286,11 +286,11 @@ Example values of matchImages:
 <a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#Duration"><code>meta/v1.Duration</code></a>
 </td>
 <td>
-   <!--
-   defaultCacheDuration is the default duration the plugin will cache credentials in-memory
+<!--
+defaultCacheDuration is the default duration the plugin will cache credentials in-memory
 if a cache duration is not provided in the plugin response. This field is required.
-   -->
-   <code>defaultCacheDuration</code> 是插件在内存中缓存凭据的默认时长，
+-->
+<code>defaultCacheDuration</code> 是插件在内存中缓存凭据的默认时长，
 在插件响应中没有给出缓存时长时，使用这里设置的值。此字段是必需的。
 </td>
 </tr>
@@ -299,18 +299,18 @@ if a cache duration is not provided in the plugin response. This field is requir
 <code>string</code>
 </td>
 <td>
-  <p>
-  <!--
-  Required input version of the exec CredentialProviderRequest. The returned CredentialProviderResponse
+<p>
+<!--
+Required input version of the exec CredentialProviderRequest. The returned CredentialProviderResponse
 MUST use the same encoding version as the input. Current supported values are:
 - credentialprovider.kubelet.k8s.io/v1alpha1
-  -->
-  要求 exec 插件 CredentialProviderRequest 请求的输入版本。
-  所返回的 CredentialProviderResponse 必须使用与输入相同的编码版本。当前支持的值有：
-  </p>
-  <ul>
-    <li><code>credentialprovider.kubelet.k8s.io/v1alpha1</code></li>
-  </ul>
+-->
+要求 exec 插件 CredentialProviderRequest 请求的输入版本。
+所返回的 CredentialProviderResponse 必须使用与输入相同的编码版本。当前支持的值有：
+</p>
+<ul>
+  <li><code>credentialprovider.kubelet.k8s.io/v1alpha1</code></li>
+</ul>
 </td>
 </tr>
 
@@ -355,7 +355,7 @@ to pass argument to the plugin.
 ExecEnvVar is used for setting environment variables when executing an exec-based
 credential plugin.
 -->
-ExecEnvVar 用来在执行基于 exec 的凭据插件时设置环境变量。
+ExecEnvVar 用来在执行基于 `exec` 的凭据插件时设置环境变量。
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -365,8 +365,8 @@ ExecEnvVar 用来在执行基于 exec 的凭据插件时设置环境变量。
 <code>string</code>
 </td>
 <td>
-   <!-- span class="text-muted">No description provided.</span -->
-  环境变量名称。
+<!-- span class="text-muted">No description provided.</span -->
+环境变量名称。
 </td>
 </tr>
 
@@ -374,8 +374,8 @@ ExecEnvVar 用来在执行基于 exec 的凭据插件时设置环境变量。
 <code>string</code>
 </td>
 <td>
-   <!-- span class="text-muted">No description provided.</span-->
-  环境变量取值。
+<!-- span class="text-muted">No description provided.</span-->
+环境变量取值。
 </td>
 </tr>
 </tbody>
@@ -445,7 +445,7 @@ by all the pods on the node, or that no credentials are needed for the pull.
 <!--
 If true, it is mutually exclusive with the <code>kubernetesSecrets</code> field.
 -->
-如果为 true，则与 <code>kubernetesSecrets</code> 字段互斥。
+如果为 <code>true</code>，则与 <code>kubernetesSecrets</code> 字段互斥。
 </p>
 </td>
 </tr>
@@ -478,19 +478,19 @@ with a credential hash of the pull secret credentials this object contains.
 <code>string</code>
 </td>
 <td>
-   <span class="text-muted"><!--No description provided.-->没有提供描述。</span></td>
+<span class="text-muted"><!--No description provided.-->没有提供描述。</span></td>
 </tr>
 <tr><td><code>namespace</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
 <td>
-   <span class="text-muted"><!--No description provided.-->没有提供描述。</span></td>
+<span class="text-muted"><!--No description provided.-->没有提供描述。</span></td>
 </tr>
 <tr><td><code>name</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
 <td>
-   <span class="text-muted"><!--No description provided.-->没有提供描述。</span></td>
+<span class="text-muted"><!--No description provided.-->没有提供描述。</span></td>
 </tr>
 <tr><td><code>credentialHash</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
@@ -530,25 +530,24 @@ kubelet 将服务账号令牌发送给凭据提供程序以用于拉取镜像的
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
-    
   
-<tr><td><code>uid</code> <B><!--[Required]-->必需</B><br/>
+<tr><td><code>uid</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
 <td>
- <span class="text-muted"><!--No description provided.-->资源对象的唯一标识（UID）。</span></td>
+<span class="text-muted"><!--No description provided.-->资源对象的唯一标识（UID）。</span></td>
 </tr>
-<tr><td><code>namespace</code> <B><!--[Required]-->必需</B><br/>
+<tr><td><code>namespace</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
 <td>
- <span class="text-muted"><!--No description provided.-->资源对象所在名字空间。</span></td>
+<span class="text-muted"><!--No description provided.-->资源对象所在名字空间。</span></td>
 </tr>
-<tr><td><code>name</code> <B><!--[Required]-->必需</B><br/>
+<tr><td><code>name</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
 <td>
- <span class="text-muted"><!--No description provided.-->资源对象的名称。</span></td>
+<span class="text-muted"><!--No description provided.-->资源对象的名称。</span></td>
 </tr>
 </tbody>
 </table>
