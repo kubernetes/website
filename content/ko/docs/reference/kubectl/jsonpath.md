@@ -30,7 +30,7 @@ Kubectl은 JSONPath 표현식을 사용하여 JSON 오브젝트의 특정 필드
 
 ## 쿠버네티스의 JSONPath 기능 {#functions}
 
-주어진 JSON 입력 
+주어진 JSON 입력
 
 ```json
 {
