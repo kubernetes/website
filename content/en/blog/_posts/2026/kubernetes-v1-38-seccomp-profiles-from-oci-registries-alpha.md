@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)"
-draft: true
+date: 2026-12-22T10:30:00-08:00
 slug: kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha
 author: >
   [Sascha Grunert](https://github.com/saschagrunert) (Red Hat)

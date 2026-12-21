@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38: Scaling API Server Write Throughput by Cutting Allocations"
-draft: true
+date: 2026-12-29T10:30:00-08:00
 math: true
 slug: kubernetes-v1-38-api-server-write-throughput
 author: >

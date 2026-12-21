@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38: kubectl user preferences (kuberc) are now stable"
-draft: true
+date: 2026-12-21T10:30:00-08:00
 slug: kubernetes-v1-38-kubectl-kuberc-stable
 author: >
   [Maciej Szulik](https://github.com/soltysh) (Defense Unicorns, Inc.)
