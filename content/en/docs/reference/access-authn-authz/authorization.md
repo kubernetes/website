@@ -110,6 +110,24 @@ Kubernetes sometimes checks authorization for additional permissions using speci
 * [Force deletion of corrupt resources](/docs/reference/using-api/api-concepts/#force-deletion)
   * **unsafe-delete-ignore-read-errors** verb on the resource, checked in addition to the **delete** verb.
 
+##### Pod streaming subresources {#pod-streaming-subresources}
+
+The authorization verbs for `pods/exec`, `pods/attach`, and `pods/portforward`
+depend on the transport. An SPDY request uses HTTP `POST` and requires
+**create** on the subresource. A WebSocket connection starts with an HTTP
+`GET` handshake and requires **get** on the subresource.
+
+Since Kubernetes v1.35, the
+[`AuthorizePodWebsocketUpgradeCreatePermission`](/docs/reference/command-line-tools-reference/feature-gates/#AuthorizePodWebsocketUpgradeCreatePermission)
+feature gate is enabled by default. When enabled, the API server also checks
+**create** on the subresource before upgrading the WebSocket connection.
+WebSocket clients therefore need both **get** and **create**. A client with
+only **create** can still use SPDY if the client and API server support it.
+
+Treat **get** on these subresources as sensitive. On an API server without the
+additional **create** check, **get** alone can let a client execute commands in a
+container, attach to a container, or forward ports to a Pod over WebSocket.
+
 ## Authorization context
 
 Kubernetes expects attributes that are common to REST API requests. This means
