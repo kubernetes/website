@@ -62,7 +62,7 @@ A Kubernetes API **write** request goes through the following [phases](/docs/con
 Note: A read request skips phases 3-5, and thus goes directly from Authorization to Storage, where the requested object is read instead of being written.
 
 {{< mermaid >}}
-flowchart LR
+flowchart TD
     client([Request]) -- "+ RequestInfo" --> authn
     authn["Authentication"] -- "+ UserInfo" --> authz
     authz["Authorization"]
