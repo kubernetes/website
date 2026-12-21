@@ -521,8 +521,16 @@ Client-side apply users who manage a resource with `kubectl apply` can start
 using server-side apply with the following flag.
 
 ```shell
-kubectl apply --server-side [--dry-run=server]
+kubectl apply --server-side
 ```
+
+To preview the operation without persisting changes, use server-side dry run:
+
+```shell
+kubectl apply --server-side --dry-run=server
+```
+
+A server-side dry run does not persist changes or transfer field ownership.
 
 By default, field management of the object transfers from client-side apply to
 kubectl server-side apply, without encountering conflicts.
@@ -537,15 +545,13 @@ client-side apply, then this field is not owned by client-side apply and
 creates conflicts on `kubectl apply --server-side`.
 {{< /caution >}}
 
-When using a different field manager, kubectl still transfers ownership of
-all fields managed by client-side apply to the specified field manager.
-However, only the default `kubectl` field manager can take over fields recorded
-in the `last-applied-configuration` annotation without conflicts. With a
-different field manager, conflicts can occur when changing these fields.
-
-Specifying a different field manager does not prevent fields from being
-transferred. Fields previously managed by client-side apply but omitted from
-the new manifest can be removed during this process.
+When using a different field manager, kubectl transfers ownership of all fields
+managed by client-side apply to that manager. With the default `kubectl` field 
+manager, fields recorded in the `last-applied-configuration` annotation without 
+conflicts only when their values still match the live
+object. With a different field manager, conflicts can occur when changing
+these fields. Fields managed by client-side apply but omitted from the new
+manifest can be removed during this process.
 
 If another tool needs to manage part of an object originally managed by
 client-side apply, first migrate the object to server-side apply using its
