@@ -19,7 +19,7 @@ weight: 40
 
 विंडोज़ पर, सीक्रेट्स (Secrets) का डेटा नोड के स्थानीय स्टोरेज (local storage) पर स्पष्ट पाठ (clear text) में लिखा जाता है (लिनक्स पर tmpfs / इन-मेमोरी फ़ाइल सिस्टम के उपयोग की तुलना में)। एक क्लस्टर ऑपरेटर के रूप में, आपको निम्नलिखित दोनों अतिरिक्त उपाय करने चाहिए:
 
-1. सीक्रेट्स की फ़ाइल स्थान (file location) को सुरक्षित करने के लिए फ़ाइल ACL का उपयोग करें।
+1. सीक्रेट्स के फ़ाइल स्थान (file location) को सुरक्षित करने के लिए फ़ाइल ACL का उपयोग करें।
 1. [BitLocker](https://docs.microsoft.com/windows/security/information-protection/bitlocker/bitlocker-how-to-deploy-on-windows-server) का उपयोग करके वॉल्यूम-स्तर एन्क्रिप्शन लागू करें।
 
 ## कंटेनर उपयोगकर्ता (Container users)
@@ -29,12 +29,12 @@ weight: 40
 विंडोज़ कंटेनर दो डिफ़ॉल्ट उपयोगकर्ता खाते प्रदान करते हैं, ContainerUser और ContainerAdministrator।
 इन दो उपयोगकर्ता खातों के बीच के अंतर को माइक्रोसॉफ्ट के _Secure Windows containers_ दस्तावेज़ के भीतर [When to use ContainerAdmin and ContainerUser user accounts](https://docs.microsoft.com/virtualization/windowscontainers/manage-containers/container-security#when-to-use-containeradmin-and-containeruser-user-accounts) में कवर किया गया है।
 
-कंटेनर निर्माण (build) प्रक्रिया के दौरान स्थानीय उपयोगकर्ताओं (Local users) को कंटेनर छवियों (images) में जोड़ा जा सकता है।
+कंटेनर निर्माण (build) प्रक्रिया के दौरान स्थानीय उपयोगकर्ताओं (Local users) को कंटेनर इमेजेज़ (images) में जोड़ा जा सकता है।
 
 {{< note >}}
 
-* [Nano Server](https://hub.docker.com/_/microsoft-windows-nanoserver) आधारित छवियां डिफ़ॉल्ट रूप से `ContainerUser` के रूप में चलती हैं
-* [Server Core](https://hub.docker.com/_/microsoft-windows-servercore) आधारित छवियां डिफ़ॉल्ट रूप से `ContainerAdministrator` के रूप में चलती हैं
+* [Nano Server](https://hub.docker.com/_/microsoft-windows-nanoserver) आधारित इमेजेज़ डिफ़ॉल्ट रूप से `ContainerUser` के रूप में चलती हैं
+* [Server Core](https://hub.docker.com/_/microsoft-windows-servercore) आधारित इमेजेज़ डिफ़ॉल्ट रूप से `ContainerAdministrator` के रूप में चलती हैं
 
 {{< /note >}}
 
