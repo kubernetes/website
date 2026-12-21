@@ -1133,3 +1133,130 @@ For a hands-on walkthrough of requesting extended resources, see
 -->
 有关请求扩展资源的实际演练，
 请参阅[将扩展资源分配给容器](/zh-cn/docs/tasks/configure-pod-container/extended-resource/)。
+
+<!--
+### Capacity requests for extended resources {#extended-resource-capacity}
+-->
+### 针对扩展资源的容量请求 {#extended-resource-capacity}
+
+{{< feature-state feature_gate_name="DRAExtendedResourceCapacity" >}}
+
+<!--
+A device that supports
+[consumable capacity](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity)
+can be shared by several Pods, with each allocation consuming part of the
+device's capacity. When the scheduler satisfies an extended resource through DRA,
+the device requests that it creates do not request any capacity. Each allocation
+of a shareable device then consumes the default amount of each capacity, which is
+the `requestPolicy.default` that the driver defines for that capacity, or the
+entire capacity if the driver defines no default.
+-->
+支持[可消耗容量](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity)的设备可以被多个
+Pod 共享，每次分配消耗该设备的一部分容量。当调度器通过 DRA 满足某扩展资源时，
+它所创建的设备请求不会请求任何容量。于是，每次分配可共享设备都会消耗各项容量的默认数量，
+即驱动为该容量定义的 `requestPolicy.default`；如果驱动未定义默认值，则消耗全部容量。
+
+<!--
+You can set `extendedResourceRequest` in a DeviceClass to choose how much capacity
+each allocation consumes instead. The scheduler copies `extendedResourceRequest.capacity`
+unmodified into each device request that it creates for the extended resource of that
+DeviceClass. The capacity has the same meaning as `spec.devices.requests[].exactly.capacity`
+in a ResourceClaim: it applies to each device allocation. The quantity in the Pod is the
+number of allocations, so a Pod that requests `example.com/gpu-share: 2` gets two
+allocations that each consume the configured capacity, not one allocation with twice
+that capacity.
+
+In the following example, each unit of the extended resource `example.com/gpu-share`
+consumes 10 `shares` of a shareable device:
+-->
+你可以在 DeviceClass 中设置 `extendedResourceRequest`，以选择每次分配消耗多少容量。
+调度器会将 `extendedResourceRequest.capacity` 原样复制到它为该 DeviceClass
+的扩展资源所创建的每个设备请求中。该容量与 ResourceClaim 中 `spec.devices.requests[].exactly.capacity`
+的含义相同：它适用于每次设备分配。Pod 中的数量即为分配次数，因此请求
+`example.com/gpu-share: 2` 的 Pod 会获得两次分配，每次消耗所配置的容量，而不是一次分配消耗两倍容量。
+
+在下面的示例中，扩展资源 `example.com/gpu-share` 的每个单位会消耗可共享设备的 10 `shares`：
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: gpu-share.example.com
+spec:
+  selectors:
+  - cel:
+      expression: device.driver == 'gpu.example.com' && device.allowMultipleAllocations == true
+  extendedResourceName: example.com/gpu-share
+  extendedResourceRequest:
+    capacity:
+      requests:
+        shares: "10"
+```
+
+<!--
+For a Pod with one container that requests `example.com/gpu-share: 1`, the scheduler
+creates a ResourceClaim with the following device request:
+-->
+对于只有一个容器且请求 `example.com/gpu-share: 1` 的 Pod，调度器会创建如下设备请求的 ResourceClaim：
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+...
+spec:
+  devices:
+    requests:
+    - name: container-0-request-0
+      exactly:
+        deviceClassName: gpu-share.example.com
+        allocationMode: ExactCount
+        count: 1
+        capacity:
+          requests:
+            shares: "10"
+```
+
+<!--
+The devices that the DeviceClass selects must have the capacities that
+`extendedResourceRequest` refers to. Otherwise, the scheduler cannot satisfy the
+extended resource requests, in the same way as when the selectors of the DeviceClass
+match no devices. The capacity also applies when a Pod requests the DeviceClass with
+the `deviceclass.resource.kubernetes.io/` prefix. On nodes where a device plugin
+provides the extended resource, the scheduler uses the device plugin, and the
+capacity does not apply.
+
+Capacity requests for extended resources are controlled by the
+[`DRAExtendedResourceCapacity` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAExtendedResourceCapacity)
+in the `kube-apiserver` and `kube-scheduler`. This feature gate depends on the
+[`DRAConsumableCapacity` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAConsumableCapacity).
+-->
+DeviceClass 所选择的设备必须具备 `extendedResourceRequest` 所引用的容量。
+否则，调度器无法满足扩展资源请求，其表现与 DeviceClass 的选择器未匹配到任何设备时相同。
+该容量同样适用于 Pod 使用 `deviceclass.resource.kubernetes.io/` 前缀请求 DeviceClass 的情形。
+在由设备插件提供扩展资源的节点上，调度器会使用该设备插件，容量设置不予适用。
+
+扩展资源的容量请求由 `kube-apiserver` 和 `kube-scheduler` 中的
+[`DRAExtendedResourceCapacity` 特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/#DRAExtendedResourceCapacity)控制。
+该特性门控依赖于 [`DRAConsumableCapacity` 特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/#DRAConsumableCapacity)。
+
+<!--
+When the feature is disabled in the `kube-apiserver`, the API server drops
+`extendedResourceRequest` from a DeviceClass that you create, or that you update
+without the field already being set. DeviceClasses that already have the field keep it.
+
+When the feature is disabled in the `kube-scheduler`, the scheduler does not
+allocate devices without the capacity that a DeviceClass requests. For a Pod that
+requests the extended resource of a DeviceClass with `extendedResourceRequest`,
+the scheduler rejects every node where DRA would have to provide that extended
+resource, and reports that the DeviceClass requires the `DRAExtendedResourceCapacity`
+feature. Nodes where a device plugin provides the extended resource remain available
+to the Pod.
+-->
+在 `kube-apiserver` 中禁用该特性时，API 服务器会从你创建的 DeviceClass 中丢弃
+`extendedResourceRequest`；如果你更新 DeviceClass 时原本未设置该字段，也会丢弃。
+已经具备该字段的 DeviceClass 会保留它。
+
+在 `kube-scheduler` 中禁用该特性时，调度器不会分配不具备 DeviceClass 所请求容量的设备。
+对于请求带有 `extendedResourceRequest` 的 DeviceClass 扩展资源的 Pod，
+调度器会排除所有需要由 DRA 提供该扩展资源的节点，并报告该 DeviceClass 需要
+`DRAExtendedResourceCapacity` 特性。由设备插件提供该扩展资源的节点，对该 Pod 仍然可用。
