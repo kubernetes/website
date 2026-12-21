@@ -9,8 +9,13 @@ stages:
   - stage: deprecated
     defaultValue: false
     fromVersion: "1.33"
+    toVersion: "1.35"
+  - stage: deprecated
+    defaultValue: false
+    locked: true
+    fromVersion: "1.36"
+    toVersion: "1.38"
 
+removed: true
 ---
 This controls if the `gitRepo` volume plugin is supported or not.
-The `gitRepo` volume plugin is disabled by default starting v1.33 release.
-This provides a way for users to enable it.
