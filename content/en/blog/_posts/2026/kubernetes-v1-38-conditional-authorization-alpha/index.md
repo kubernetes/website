@@ -1,7 +1,7 @@
 ---
 layout: blog
 title: 'Kubernetes v1.38: Introducing Conditional Authorization (Alpha)'
-date: 2026-12-20T10:30:00-08:00 # TODO(update this before launch)
+draft: true
 slug: kubernetes-v1-38-conditional-authorization-alpha
 author: >
    [Lucas Käldström](https://github.com/luxas) (Amazon Web Services)
