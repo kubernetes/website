@@ -1,8 +1,7 @@
 ---
 layout: blog
 title: "Kubernetes v1.38: Reporting Node Drain Progress"
-# date: 2026-XX-XX
-draft: true
+date: 2026-12-31T10:30:00-08:00
 slug: kubernetes-v1-38-kubectl-drain-node-conditions
 author: Ryan Hallisey (NVIDIA)
 ---
