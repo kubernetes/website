@@ -96,6 +96,8 @@ the API server URL for a cluster in your kubeconfig.
 kubectl config view -o jsonpath='{"Cluster name\tServer\n"}{range .clusters[*]}{.name}{"\t"}{.cluster.server}{"\n"}{end}'
 
 # Replace <cluster-name> with a name from the first column.
+# Make sure the selected cluster matches your current
+# kubectl context, as subsequent commands use that context.
 export CLUSTER_NAME="<cluster-name>"
 
 # Get the API server URL for the selected cluster.
