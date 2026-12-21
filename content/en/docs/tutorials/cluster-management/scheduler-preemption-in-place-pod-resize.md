@@ -33,15 +33,15 @@ resulting `FailedScheduling` warning events.
 
 {{< include "task-tutorial-prereqs.md" >}} {{< version-check >}}
 
-- Both the control plane (`kube-apiserver`, `kube-scheduler`) and worker node
-  Kubelets must run Kubernetes **v1.38** or later, where the
-  `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled by
-  default.
+- Ensure the `InPlacePodVerticalScalingSchedulerPreemption`
+  [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is
+  enabled on both the control plane (`kube-apiserver`, `kube-scheduler`) and
+  worker node kubelets (enabled by default in v1.38).
 - To follow the local single-node setup below, install
   [`kind`](https://kind.sigs.k8s.io/). (You can also run the manifests on any
-  single-node v1.38+ cluster by adjusting the node name and CPU requests.)
+  single-node v1.38 cluster by adjusting the node name and CPU requests.)
 
-## 1. Create a local cluster
+## Create a local cluster
 
 Create a single-node [`kind`](https://kind.sigs.k8s.io/) cluster using a
 Kubernetes v1.38 node image:
@@ -66,7 +66,7 @@ kubectl get nodes -o custom-columns=NAME:.metadata.name,ALLOCATABLE_CPU:.status.
 
 In an 8-core local environment, the output looks like:
 
-```shell
+```
 NAME                 ALLOCATABLE_CPU
 kind-control-plane   8
 ```
@@ -75,85 +75,35 @@ On a `kind` node, `kube-system` Pods already request roughly `1` CPU (`950m`).
 Setting the two demo Pods to `7` of `8` allocatable CPUs leaves about `1` CPU of
 raw node capacity, which is just enough headroom after system Pods to schedule
 both Pods while deferring a `+2` CPU resize. If your local machine exposes a
-different number of CPU cores, adjust the CPU requests in the manifest below so
-the two demo Pods leave roughly `1` CPU of raw allocatable capacity.
+different number of CPU cores, download the manifest below and adjust the CPU
+requests so the two demo Pods leave roughly `1` CPU of raw allocatable capacity.
 
-## 2. Deploy PriorityClasses and workloads
+## Deploy PriorityClasses and workloads
 
-Save the following manifest as `preemption-demo.yaml`. It creates
-`high-priority` and `low-priority` PriorityClasses and deploys two Pods
-requesting `7` of `8` allocatable CPUs (leaving roughly `1` CPU of raw node
-capacity for `kube-system` Pods, with no room for a `+2` CPU resize):
+The following manifest creates `high-priority` and `low-priority`
+PriorityClasses and deploys two Pods requesting `7` of `8` allocatable CPUs
+(leaving roughly `1` CPU of raw node capacity for `kube-system` Pods, with no
+room for a `+2` CPU resize):
 
-```yaml
-# preemption-demo.yaml
-apiVersion: scheduling.k8s.io/v1
-kind: PriorityClass
-metadata:
-  name: high-priority
-value: 1000000
-globalDefault: false
-description: "High priority workload"
----
-apiVersion: scheduling.k8s.io/v1
-kind: PriorityClass
-metadata:
-  name: low-priority
-value: 1000
-globalDefault: false
-description: "Low priority workload"
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: low-priority-pod
-spec:
-  priorityClassName: low-priority
-  containers:
-  - name: worker
-    image: nginx
-    resources:
-      requests:
-        cpu: "3"
-        memory: "500Mi"
-      limits:
-        cpu: "3"
-        memory: "500Mi"
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: high-priority-pod
-spec:
-  priorityClassName: high-priority
-  containers:
-  - name: app
-    image: nginx
-    resources:
-      requests:
-        cpu: "4"
-        memory: "1Gi"
-      limits:
-        cpu: "4"
-        memory: "1Gi"
-```
+{{% code_sample file="pods/resource/scheduler-preemption-pod-resize.yaml" %}}
 
-Apply the manifest and wait until both Pods are `Running`:
+Apply the manifest (or your edited local copy if you adjusted the CPU requests)
+and wait until both Pods are `Running`:
 
 ```shell
-kubectl apply -f preemption-demo.yaml
+kubectl apply -f https://k8s.io/examples/pods/resource/scheduler-preemption-pod-resize.yaml
 kubectl get pods
 ```
 
 Output:
 
-```shell
+```
 NAME                READY   STATUS    RESTARTS   AGE
 high-priority-pod   1/1     Running   0          10s
 low-priority-pod    1/1     Running   0          10s
 ```
 
-## 3. Test node-level policy and `FailedScheduling` warning events
+## Test node-level policy and `FailedScheduling` warning events
 
 Before allowing preemption, temporarily disable resize preemption on the node
 to observe the `FailedScheduling` warning event:
@@ -182,13 +132,13 @@ warning event from `kube-scheduler` scoped strictly to the assigned node, while
 `low-priority-pod` remains untouched and `high-priority-pod` stays
 `PodScheduled=True`:
 
-```shell
+```
 LAST SEEN   TYPE      REASON             OBJECT                  MESSAGE
 5s          Warning   ResizeDeferred     pod/high-priority-pod   Pod resize OutOfcpu: ...
 4s          Warning   FailedScheduling   pod/high-priority-pod   0/1 nodes are available: 1 node had resize preemption disabled. preemption: 0/1 nodes are available: 1 Preemption is not helpful for pod resize.
 ```
 
-## 4. Re-enable resize preemption and observe automatic actuation
+## Re-enable resize preemption and observe automatic actuation
 
 Remove the node-level override so `kube-scheduler` automatically re-evaluates
 the queued deferred resize:
@@ -206,7 +156,7 @@ kubectl get events --field-selector involvedObject.name=low-priority-pod
 
 Output:
 
-```shell
+```
 LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
 4s          Normal   Preempted   pod/low-priority-pod   Preempted by pod <high-priority-pod-uid> on node kind-control-plane
 4s          Normal   Killing     pod/low-priority-pod   Stopping container worker
@@ -224,7 +174,7 @@ kubectl get events --field-selector involvedObject.name=high-priority-pod
 
 Output (initial scheduling and earlier events omitted for brevity):
 
-```shell
+```
 LAST SEEN   TYPE      REASON             OBJECT                  MESSAGE
 25s         Warning   ResizeDeferred     pod/high-priority-pod   Pod resize OutOfcpu: ...
 4s          Warning   FailedScheduling   pod/high-priority-pod   0/1 nodes are available: ... preempting 1 victims
@@ -240,17 +190,18 @@ kubectl get pod high-priority-pod -o jsonpath='{.status.containerStatuses[0].all
 
 Output:
 
-```shell
+```
 6
 ```
 
 ## {{% heading "cleanup" %}}
 
 Remove the remaining demo Pod and PriorityClasses (using `--ignore-not-found`
-because `low-priority-pod` was already preempted in Step 4):
+because `low-priority-pod` was already preempted when resize preemption was
+re-enabled):
 
 ```shell
-kubectl delete -f preemption-demo.yaml --ignore-not-found
+kubectl delete -f https://k8s.io/examples/pods/resource/scheduler-preemption-pod-resize.yaml --ignore-not-found
 ```
 
 If you created a temporary `kind` cluster for this tutorial, delete it as well:
