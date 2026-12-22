@@ -110,7 +110,7 @@ Kubernetes sometimes checks authorization for additional permissions using speci
 * [Force deletion of corrupt resources](/docs/reference/using-api/api-concepts/#force-deletion)
   * **unsafe-delete-ignore-read-errors** verb on the resource, checked in addition to the **delete** verb.
 
-##### Pod streaming subresources {#pod-streaming-subresources}
+#### Streaming subresources {#request-verb-streaming}
 
 The authorization verbs for `pods/exec`, `pods/attach`, and `pods/portforward`
 depend on the transport. An SPDY request uses HTTP `POST` and requires
