@@ -112,17 +112,17 @@ Kubernetes sometimes checks authorization for additional permissions using speci
 
 #### Streaming subresources {#request-verb-streaming}
 
-The authorization verbs for `pods/exec`, `pods/attach`, and `pods/portforward`
-depend on the transport. An SPDY request uses HTTP `POST` and requires
-**create** on the subresource. A WebSocket connection starts with an HTTP
-`GET` handshake and requires **get** on the subresource.
+For `pods/exec`, `pods/attach`, and `pods/portforward`, the API server maps the
+HTTP method to an authorization verb for its initial check. SPDY uses HTTP
+`POST`, which maps to **create**. A WebSocket handshake uses HTTP `GET`,
+which maps to **get**.
 
 Since Kubernetes v1.35, the
 [`AuthorizePodWebsocketUpgradeCreatePermission`](/docs/reference/command-line-tools-reference/feature-gates/#AuthorizePodWebsocketUpgradeCreatePermission)
-feature gate is enabled by default. When enabled, the API server also checks
-**create** on the subresource before upgrading the WebSocket connection.
-WebSocket clients therefore need both **get** and **create**. A client with
-only **create** can still use SPDY if the client and API server support it.
+feature gate is enabled by default. With this gate enabled, the API server
+also requires **create** for the streaming connection. A WebSocket request
+must therefore pass both the **get** and **create** checks. An SPDY request
+requires **create**.
 
 Treat **get** on these subresources as sensitive. On an API server without the
 additional **create** check, **get** alone can let a client execute commands in a
