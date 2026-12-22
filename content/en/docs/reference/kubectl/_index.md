@@ -232,7 +232,6 @@ The following table includes a list of all the supported resource types and thei
 | `networkpolicies` | `netpol` | networking.k8s.io/v1 | true | NetworkPolicy |
 | `runtimeclasses` |  | node.k8s.io/v1 | false | RuntimeClass |
 | `poddisruptionbudgets` | `pdb` | policy/v1 | true | PodDisruptionBudget |
-| `podsecuritypolicies` | `psp` | policy/v1beta1 | false | PodSecurityPolicy |
 | `clusterrolebindings` |  | rbac.authorization.k8s.io/v1 | false | ClusterRoleBinding |
 | `clusterroles` |  | rbac.authorization.k8s.io/v1 | false | ClusterRole |
 | `rolebindings` |  | rbac.authorization.k8s.io/v1 | true | RoleBinding |
