@@ -31,13 +31,15 @@ term_id="secret" length="all">}}
 [Encrypt Secret Data at Rest](/docs/tasks/administer-cluster/encrypt-data/)를 참고한다.
 
 {{< alert color="caution" title="주의" >}}
-[스토리지 압축](/docs/tasks/administer-cluster/compress-data/)(알파)을 사용하면서
-구성에 `secrets`를 지정하면, 시크릿이 저장되는 크기는 길이뿐만 아니라
-내용에 따라서도 달라진다. etcd 또는 그 백업을 읽을 수 있고, 시크릿을 읽을 수는 없지만
-그 일부를 변경할 수 있는 사용자는 저장된 크기의 변화를 관찰하여
-해당 시크릿의 나머지 내용을 알아낼 수 있다.
-압축 구성의 와일드카드는 시크릿을 선택하지 않는다. `secrets`를 지정하기 전에,
-`get` 또는 `list` 권한 없이 시크릿을 `update` 또는 `patch` 할 수 있는 사용자가 없는지 확인한다.
+[스토리지 압축](/docs/tasks/administer-cluster/compress-data/)\*을 사용하면서
+구성에 `secrets`를 지정하면 etcd에 저장되는 시크릿의 크기는 길이뿐만 아니라
+내용에 따라서도 달라질 수 있다. 따라서 시크릿을 읽을 수는 없지만 일부를 변경할 수 있는
+사용자가 etcd나 그 백업을 읽을 수 있다면 저장된 크기의 변화를 보고
+시크릿의 나머지 내용을 유추할 수 있다.
+압축 구성에 와일드카드를 사용해도 시크릿은 선택되지 않는다. `secrets`를 지정하기 전에
+`get`이나 `list` 권한 없이 시크릿을 `update` 또는 `patch`할 수 있는 사용자가 없는지 확인한다.
+
+\* 알파 기능
 {{< /alert >}}
 
 ### 시크릿에 대한 최소 권한 접근 구성 {#least-privilege-secrets}
