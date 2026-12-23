@@ -90,14 +90,18 @@ or the custom metrics API (for all other metrics).
   Then, if a target utilization value is set, the controller calculates the utilization
   value as a percentage of the equivalent
   [resource request](/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)
-  on the containers in each Pod. If a target raw value is set, the raw metric values are used directly.
+  for each Pod (using the
+  [Pod-level resource request](/docs/concepts/configuration/manage-resources-containers/#pod-level-resource-specification)
+  in `spec.resources.requests` if set, or the sum of requests on the Pod's regular
+  and sidecar containers otherwise). If a target raw value is set, the raw metric values are used directly.
   The controller then takes the mean of the utilization or the raw value (depending on the type
   of target specified) across all targeted Pods, and produces a ratio used to scale
   the number of desired replicas.
 
-  Please note that if some of the Pod's containers do not have the relevant resource request set,
-  CPU utilization for the Pod will not be defined and the autoscaler will
-  not take any action for that metric. See the [algorithm details](#algorithm-details) section below
+  If the Pod does not set a Pod-level request for the resource and some of the Pod's
+  regular or sidecar containers do not have the relevant resource request set,
+  utilization for the Pod is undefined and the autoscaler takes no action for that
+  metric. See the [algorithm details](#algorithm-details) section below
   for more information about how the autoscaling algorithm works.
 
 - For per-pod custom metrics, the controller functions similarly to per-pod resource metrics,
@@ -397,6 +401,11 @@ In order for it to access these APIs, cluster administrators must ensure that:
     generally provided by [metrics-server](https://github.com/kubernetes-sigs/metrics-server).
     It can be launched as a cluster add-on.
 
+    {{< note >}}
+    The HorizontalPodAutoscaler currently supports the `metrics.k8s.io/v1beta1`
+    API for resource metrics. It does not support `metrics.k8s.io/v1` yet.
+    {{< /note >}}
+
   - For custom metrics, this is the `custom.metrics.k8s.io` [API](/docs/reference/external-api/custom-metrics.v1beta2/).
     It's provided by "adapter" API servers provided by metrics solution vendors.
     Check with your metrics pipeline to see if there is a Kubernetes metrics adapter available.
@@ -614,6 +623,37 @@ For instance, executing `kubectl autoscale rs foo --min=2 --max=5 --cpu=80%`
 will create an autoscaler for ReplicaSet _foo_, with target CPU utilization set to `80%`
 and the number of replicas between 2 and 5.
 
+## Scaling to and from zero
+
+{{< feature-state feature_gate_name="HPAScaleToZero" >}}
+
+For HorizontalPodAutoscalers that scale on [custom](#scaling-on-custom-metrics) (object) or
+external metrics, you can set `spec.minReplicas` to `0`. The workload is then scaled all the way
+down to zero replicas when there is no load, and scaled back up when the metric indicates that at
+least one replica is needed. This is useful for workloads that are idle for long periods and
+expensive to keep running, such as consumers of an occasionally used queue or jobs that require
+dedicated hardware like GPUs.
+
+Scaling to zero is only supported for object and external metrics. It is not available for
+resource metrics (such as CPU or memory utilization), because those can only be measured on
+running Pods. Setting `minReplicas: 0` requires at least one object or external metric to be
+configured; the API server rejects the HorizontalPodAutoscaler otherwise.
+
+This behavior is controlled by the `HPAScaleToZero`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/), which is enabled by
+default. The feature gate must be enabled on both the
+{{< glossary_tooltip text="kube-apiserver" term_id="kube-apiserver" >}} (which allows
+`minReplicas: 0`) and the
+{{< glossary_tooltip text="kube-controller-manager" term_id="kube-controller-manager" >}}
+(which performs the scaling).
+
+While the HPA is holding a workload at zero replicas, it records a `ScaledToZero` condition set to
+`True` on the HorizontalPodAutoscaler's status. The HPA uses this condition to distinguish a
+workload that it scaled to zero (and will scale back up when the metric returns) from one that was
+[manually deactivated](#implicit-maintenance-mode-deactivation) by setting its replica count to
+`0`. Once the workload is scaled back up, the condition is set to `False` with the reason
+`NotScaledToZero`.
+
 ## Implicit maintenance-mode deactivation
 
 You can implicitly deactivate the HPA for a target without the
@@ -672,7 +712,7 @@ You can also read more about [_vertical_ Pod autoscaling](/docs/concepts/workloa
 For more information on HorizontalPodAutoscaler:
 
 - Read a [walkthrough example](/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) for horizontal pod autoscaling.
-- Read documentation for [`kubectl autoscale`](/docs/reference/generated/kubectl/kubectl-commands/#autoscale).
+- Read documentation for [`kubectl autoscale`](/docs/reference/kubectl/generated/kubectl_autoscale/).
 - If you would like to write your own custom metrics adapter, check out the
   [boilerplate](https://github.com/kubernetes-sigs/custom-metrics-apiserver) to get started.
 - Read the [API reference](/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/) for HorizontalPodAutoscaler.

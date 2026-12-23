@@ -36,7 +36,7 @@ Jeśli nie pracowałeś z wcześniejszymi sekcjami, zacznij od sekcji
 
 _Skalowanie_ polega na zmianie liczby replik w Deploymencie.
 
-{{< note >}}
+{{< alert color="info" title="Informacja" >}}
 Jeśli próbujesz to zrobić po
 [poprzedniej sekcji](/pl/docs/tutorials/kubernetes-basics/expose/expose-intro/),
 mogłeś usunąć utworzoną usługę lub utworzyłeś usługę
@@ -51,7 +51,7 @@ polecenie, aby utworzyć nową z ustawionym `typem` na `LoadBalancer`:
 ```shell
 kubectl expose deployment/kubernetes-bootcamp --type="LoadBalancer" --port 8080
 ```
-{{< /note >}}
+{{< /alert >}}
 
 ## Ogólnie o skalowaniu {#scaling-overview}
 
@@ -102,7 +102,7 @@ kubernetes-bootcamp   1/1     1            1           11m
 Powinniśmy mieć 1 Pod. Jeśli nie, uruchom polecenie ponownie. To pokazuje:
 
 * _NAME_ wyświetla nazwy Deploymentów w klastrze.
-* _READY_ pokazuje stosunek replik bieżących (ang. CURRENT) do oczekiwanych (ang. DESIRED).
+* _READY_ pokazuje stosunek replik gotowych (ang. READY) do oczekiwanych (ang. DESIRED).
 * _UP-TO-DATE_ wyświetla liczbę replik zaktualizowanych w celu osiągnięcia pożądanego stanu.
 * _AVAILABLE_ pokazuje, ile replik aplikacji jest dostępnych dla użytkowników.
 * _AGE_ pokazuje, jak długo aplikacja jest uruchomiona.
@@ -186,7 +186,7 @@ Hello Kubernetes bootcamp! | Running on: kubernetes-bootcamp-644c5687f4-wp67j | 
 Hello Kubernetes bootcamp! | Running on: kubernetes-bootcamp-644c5687f4-4hjvf | v=1
 ```
 
-{{< note >}}
+{{< alert color="info" title="Informacja" >}}
 Jeśli używasz minikube z Docker Desktop jako sterownika
 kontenerów, potrzebny jest tunel minikube. Wynika to z
 faktu, że kontenery w Docker Desktop są izolowane od Twojego hosta.
@@ -209,7 +209,7 @@ Następnie użyj podany URL, aby uzyskać dostęp do aplikacji:
 ```shell
 curl 127.0.0.1:51082
 ```
-{{< /note >}}
+{{< /alert >}}
 
 ### Zmniejsz Skalę {#scale-down}
 

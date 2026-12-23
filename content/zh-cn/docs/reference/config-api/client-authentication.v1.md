@@ -1,5 +1,5 @@
 ---
-title: 客户端身份认证（Client Authentication） (v1)
+title: 客户端身份认证（Client Authentication）（v1）
 content_type: tool-reference
 package: client.authentication.k8s.io/v1
 ---
@@ -38,12 +38,12 @@ ExecCredential 由基于 exec 的插件使用，与 HTTP 传输组件沟通凭�
 <a href="#client-authentication-k8s-io-v1-ExecCredentialSpec"><code>ExecCredentialSpec</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   Spec holds information passed to the plugin by the transport.
-   -->
-   字段 <code>spec</code> 包含由 HTTP 传输组件传递给插件的信息。
-   </p>
+<p>
+<!--
+Spec holds information passed to the plugin by the transport.
+-->
+字段 <code>spec</code> 包含由 HTTP 传输组件传递给插件的信息。
+</p>
 </td>
 </tr>
 
@@ -51,13 +51,13 @@ ExecCredential 由基于 exec 的插件使用，与 HTTP 传输组件沟通凭�
 <a href="#client-authentication-k8s-io-v1-ExecCredentialStatus"><code>ExecCredentialStatus</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   Status is filled in by the plugin and holds the credentials that the transport
-   should use to contact the API.
-   -->
-   字段 <code>status</code> 由插件填充，包含传输组件与 API 服务器连接时需要提供的凭据。
-   </p>
+<p>
+<!--
+Status is filled in by the plugin and holds the credentials that the transport
+should use to contact the API.
+-->
+字段 <code>status</code> 由插件填充，包含传输组件与 API 服务器连接时需要提供的凭据。
+</p>
 </td>
 </tr>
 </tbody>
@@ -100,12 +100,12 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <code>string</code>
 </td>
 <td>
-   <p>
-   <!--
-   Server is the address of the kubernetes cluster (https://hostname:port).
-   -->
-   字段 <code>server</code> 是 Kubernetes 集群的地址（https://hostname:port）。
-   </p>
+<p>
+<!--
+Server is the address of the kubernetes cluster (https://hostname:port).
+-->
+字段 <code>server</code> 是 Kubernetes 集群的地址（https://hostname:port）。
+</p>
 </td>
 </tr>
 
@@ -113,15 +113,15 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <code>string</code>
 </td>
 <td>
-   <p>
-   <!--
-   TLSServerName is passed to the server for SNI and is used in the client to
-   check server certificates against. If ServerName is empty, the hostname
-   used to contact the server is used.
-   -->
-   <code>tls-server-name</code> 是用来提供给服务器用作 SNI 解析的，客户端以此检查服务器的证书。
-   如此字段为空，则使用链接服务器时使用的主机名。
-   </p>
+ <p>
+ <!--
+ TLSServerName is passed to the server for SNI and is used in the client to
+ check server certificates against. If ServerName is empty, the hostname
+ used to contact the server is used.
+ -->
+ <code>tls-server-name</code> 是用来提供给服务器用作 SNI 解析的，客户端以此检查服务器的证书。
+ 如此字段为空，则使用链接服务器时使用的主机名。
+ </p>
 </td>
 </tr>
 
@@ -129,14 +129,14 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <code>bool</code>
 </td>
 <td>
-   <p>
-   <!--
-   InsecureSkipTLSVerify skips the validity check for the server's certificate.
-   This will make your HTTPS connections insecure.
-   -->
-   设置此字段之后，会令客户端跳过对服务器端证书的合法性检查。
-   这会使得你的 HTTPS 链接不再安全。
-   </p>
+<p>
+<!--
+InsecureSkipTLSVerify skips the validity check for the server's certificate.
+This will make your HTTPS connections insecure.
+-->
+设置此字段之后，会令客户端跳过对服务器端证书的合法性检查。
+这会使得你的 HTTPS 链接不再安全。
+</p>
 </td>
 </tr>
 
@@ -144,13 +144,13 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <code>[]byte</code>
 </td>
 <td>
-   <p>
-   <!--
-   CAData contains PEM-encoded certificate authority certificates.
-   If empty, system roots should be used.
-   -->
-   此字段包含 PEM 编码的证书机构（CA）证书。如果为空，则使用系统的根证书。
-   </p>
+<p>
+<!--
+CAData contains PEM-encoded certificate authority certificates.
+If empty, system roots should be used.
+-->
+此字段包含 PEM 编码的证书机构（CA）证书。如果为空，则使用系统的根证书。
+</p>
 </td>
 </tr>
 
@@ -158,13 +158,13 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <code>string</code>
 </td>
 <td>
-   <p>
-   <!--
-   ProxyURL is the URL to the proxy to be used for all requests to this
-   cluster.
-   -->
-   此字段用来设置向集群发送所有请求时要使用的代理服务器。
-   </p>
+<p>
+<!--
+ProxyURL is the URL to the proxy to be used for all requests to this
+cluster.
+-->
+此字段用来设置向集群发送所有请求时要使用的代理服务器。
+</p>
 </td>
 </tr>
 
@@ -172,16 +172,36 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <code>bool</code>
 </td>
 <td>
-   <p>
-   <!--
-   DisableCompression allows client to opt-out of response compression for all requests to the server. This is useful
-   to speed up requests (specifically lists) when client-server network bandwidth is ample, by saving time on
-   compression (server-side) and decompression (client-side): https://github.com/kubernetes/kubernetes/issues/112296.
-   -->
-   <code>disable-compression</code> 允许客户端针对到服务器的所有请求选择取消响应压缩。
-   当客户端服务器网络带宽充足时，这有助于通过节省压缩（服务器端）和解压缩（客户端）时间来加快请求（特别是列表）的速度：
-   https://github.com/kubernetes/kubernetes/issues/112296。
-   </p>
+<p>
+<!--
+DisableCompression allows client to opt-out of response compression for all requests to the server. This is useful
+to speed up requests (specifically lists) when client-server network bandwidth is ample, by saving time on
+compression (server-side) and decompression (client-side): https://github.com/kubernetes/kubernetes/issues/112296.
+-->
+<code>disable-compression</code> 允许客户端针对到服务器的所有请求选择取消响应压缩。
+当客户端服务器网络带宽充足时，这有助于通过节省压缩（服务器端）和解压缩（客户端）时间来加快请求（特别是列表）的速度：
+https://github.com/kubernetes/kubernetes/issues/112296。
+</p>
+</td>
+</tr>
+
+<tr><td><code>min-connection-pool-size</code><br/>
+<code>int32</code>
+</td>
+<td>
+<p>
+<!--
+MinConnectionPoolSize, if greater than 1, spreads requests to the server across at least this many independent
+transports, each with its own connections, preferring the one with fewer requests in flight. More connections may be
+opened, for example when a connection reaches the server's limit of concurrent HTTP/2 streams. Values &lt;= 1 keep the
+default of a single shared transport. Ignored if the ClientsAllowConnectionPool feature gate is disabled.
+-->
+MinConnectionPoolSize 若大于 1，则会将发往服务器的请求分散到至少这么多个彼此独立的传输上，
+每个传输拥有各自的连接，并优先选择正在处理中请求更少的那个。
+可能会打开更多连接，例如当某个连接达到服务器的并发 HTTP/2 流上限时。
+取值小于等于 1 时，保持默认的单个共享传输。
+如果 ClientsAllowConnectionPool 特性门控被禁用，则忽略此设置。
+</p>
 </td>
 </tr>
 
@@ -189,21 +209,21 @@ of CertificateAuthority, since CA data will always be passed to the plugin as by
 <a href="https://godoc.org/k8s.io/apimachinery/pkg/runtime/#RawExtension"><code>k8s.io/apimachinery/pkg/runtime.RawExtension</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   Config holds additional config data that is specific to the exec
-   plugin with regards to the cluster being authenticated to.
-   -->
-   此字段包含一些额外的、特定于 exec 插件和所连接的集群的数据。
-   </p>
-   <p>
-   <!--
-   This data is sourced from the clientcmd Cluster object's
-   extensions[client.authentication.k8s.io/exec] field:
-   -->
-   此字段来自于 clientcmd 集群对象的 <code>extensions[client.authentication.k8s.io/exec]</code>
-   字段：
-   </p>
+<p>
+<!--
+Config holds additional config data that is specific to the exec
+plugin with regards to the cluster being authenticated to.
+-->
+此字段包含一些额外的、特定于 exec 插件和所连接的集群的数据。
+</p>
+<p>
+<!--
+This data is sourced from the clientcmd Cluster object's
+extensions[client.authentication.k8s.io/exec] field:
+-->
+此字段来自于 clientcmd 集群对象的 <code>extensions[client.authentication.k8s.io/exec]</code>
+字段：
+</p>
 <pre>
 <!--
 clusters:
@@ -225,21 +245,21 @@ clusters:
         audience: 06e3fbd18de8  # 任意配置信息
 </pre>
 
-   <p>
-   <!--
-   In some environments, the user config may be exactly the same across many clusters
-   (i.e. call this exec plugin) minus some details that are specific to each cluster
-   such as the audience.  This field allows the per cluster config to be directly
-   specified with the cluster info.  Using this field to store secret data is not
-   recommended as one of the prime benefits of exec plugins is that no secrets need
-   to be stored directly in the kubeconfig.
-   -->
-   在某些环境中，用户配置可能对很多集群而言都完全一样（即调用同一个 exec 插件），
-   只是针对不同集群会有一些细节上的差异，例如 audience。
-   此字段使得特定于集群的配置可以直接使用集群信息来设置。
-   不建议使用此字段来保存 Secret 数据，因为 exec 插件的主要优势之一是不需要在
-   kubeconfig 中保存 Secret 数据。
-   </p>
+<p>
+<!--
+In some environments, the user config may be exactly the same across many clusters
+(i.e. call this exec plugin) minus some details that are specific to each cluster
+such as the audience.  This field allows the per cluster config to be directly
+specified with the cluster info.  Using this field to store secret data is not
+recommended as one of the prime benefits of exec plugins is that no secrets need
+to be stored directly in the kubeconfig.
+-->
+在某些环境中，用户配置可能对很多集群而言都完全一样（即调用同一个 exec 插件），
+只是针对不同集群会有一些细节上的差异，例如 audience。
+此字段使得特定于集群的配置可以直接使用集群信息来设置。
+不建议使用此字段来保存 Secret 数据，因为 exec 插件的主要优势之一是不需要在
+kubeconfig 中保存 Secret 数据。
+</p>
 </td>
 </tr>
 </tbody>
@@ -329,7 +349,7 @@ itself should at least be protected via file permissions.
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
 <tr><td><code>expirationTimestamp</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.36/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
    <p>

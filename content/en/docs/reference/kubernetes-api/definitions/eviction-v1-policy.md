@@ -4,9 +4,9 @@ api_metadata:
   import: "k8s.io/api/policy/v1"
   kind: "Eviction"
 content_type: "api_reference"
-description: "Eviction evicts a pod from its node subject to certain policies and safety constraints. This is a subresource of Pod.  A request to cause such an eviction is created by POSTing to .../pods/&lt;pod name&gt;/evictions."
+description: "Eviction evicts a pod from its node subject to certain policies and safety constraints. This is a subresource of Pod.  A request to cause such an eviction is created by POSTing to .../pods/<pod name>/evictions."
 title: "Eviction"
-weight: 100
+weight: 130
 auto_generated: true
 ---
 
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: policy/v1`
 
 `import "k8s.io/api/policy/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## Eviction {#Eviction}
 
-Eviction evicts a pod from its node subject to certain policies and safety constraints. This is a subresource of Pod.  A request to cause such an eviction is created by POSTing to .../pods/&lt;pod name&gt;/evictions.
+Eviction evicts a pod from its node subject to certain policies and safety constraints. This is a subresource of Pod.  A request to cause such an eviction is created by POSTing to .../pods/\<pod name>/evictions.
 
 <hr>
 
@@ -41,7 +42,7 @@ Eviction evicts a pod from its node subject to certain policies and safety const
     </tr>
     <tr>
       <td><code>deleteOptions</code><br/><em><a href="{{< ref "delete-options-v1-meta#DeleteOptions" >}}">DeleteOptions</a></em></td>
-      <td>DeleteOptions may be provided</td>
+      <td>deleteOptions may be provided</td>
     </tr>
     <tr>
       <td><code>kind</code><br/><em>string</em></td>
@@ -49,10 +50,17 @@ Eviction evicts a pod from its node subject to certain policies and safety const
     </tr>
     <tr>
       <td><code>metadata</code><br/><em><a href="{{< ref "object-meta-v1-meta#ObjectMeta" >}}">ObjectMeta</a></em></td>
-      <td>ObjectMeta describes the pod that is being evicted.</td>
+      <td>metadata describes the pod that is being evicted.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
+
 
 
 

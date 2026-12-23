@@ -47,6 +47,9 @@ kubectl top pod [NAME | -l label]
   
   # Show metrics for the pods defined by label name=myLabel
   kubectl top pod -l name=myLabel
+  
+  # Show metrics for all pods on a specific node
+  kubectl top pod -A --field-selector spec.nodeName=NODE_NAME
 ```
 
 ## {{% heading "options" %}}
@@ -273,6 +276,13 @@ kubectl top pod [NAME | -l label]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;"><p>Name of the file to write the profile to</p></td>
+</tr>
+
+<tr>
+<td colspan="2">--proxy-url string</td>
+</tr>
+<tr>
+<td></td><td style="line-height: 130%; word-wrap: break-word;"><p>Proxy URL to use for requests to the API server</p></td>
 </tr>
 
 <tr>

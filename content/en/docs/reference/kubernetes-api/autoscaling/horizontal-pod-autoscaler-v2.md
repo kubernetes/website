@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: autoscaling/v2`
 
 `import "k8s.io/api/autoscaling/v2"`
@@ -58,7 +59,6 @@ HorizontalPodAutoscaler is the configuration for a horizontal pod autoscaler, wh
   </tbody>
 </table>
 
-
 ## HorizontalPodAutoscalerSpec {#HorizontalPodAutoscalerSpec}
 
 HorizontalPodAutoscalerSpec describes the desired functionality of the HorizontalPodAutoscaler.
@@ -91,7 +91,6 @@ HorizontalPodAutoscalerSpec describes the desired functionality of the Horizonta
   </tbody>
 </table>
 
-
 ## HorizontalPodAutoscalerStatus {#HorizontalPodAutoscalerStatus}
 
 HorizontalPodAutoscalerStatus describes the current status of a horizontal pod autoscaler.
@@ -114,7 +113,7 @@ HorizontalPodAutoscalerStatus describes the current status of a horizontal pod a
       <td>currentReplicas is current number of replicas of pods managed by this autoscaler, as last seen by the autoscaler.</td>
     </tr>
     <tr>
-      <td><code>desiredReplicas</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
+      <td><code>desiredReplicas</code><br/><em>integer</em></td>
       <td>desiredReplicas is the desired number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler.</td>
     </tr>
     <tr>
@@ -127,7 +126,6 @@ HorizontalPodAutoscalerStatus describes the current status of a horizontal pod a
     </tr>
   </tbody>
 </table>
-
 
 ## HorizontalPodAutoscalerList {#HorizontalPodAutoscalerList}
 
@@ -157,10 +155,9 @@ HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects.
   </tbody>
 </table>
 
-
 ## ContainerResourceMetricSource {#ContainerResourceMetricSource}
 
-ContainerResourceMetricSource indicates how to scale on a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  The values will be averaged together before being compared to the target.  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the &#34;pods&#34; source.  Only one &#34;target&#34; type should be set.
+ContainerResourceMetricSource indicates how to scale on a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  The values will be averaged together before being compared to the target.  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.  Only one "target" type should be set.
 
 <hr>
 
@@ -182,10 +179,9 @@ ContainerResourceMetricSource indicates how to scale on a resource metric known 
   </tbody>
 </table>
 
-
 ## ContainerResourceMetricStatus {#ContainerResourceMetricStatus}
 
-ContainerResourceMetricStatus indicates the current value of a resource metric known to Kubernetes, as specified in requests and limits, describing a single container in each pod in the current scale target (e.g. CPU or memory).  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the &#34;pods&#34; source.
+ContainerResourceMetricStatus indicates the current value of a resource metric known to Kubernetes, as specified in requests and limits, describing a single container in each pod in the current scale target (e.g. CPU or memory).  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.
 
 <hr>
 
@@ -193,20 +189,19 @@ ContainerResourceMetricStatus indicates the current value of a resource metric k
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>container</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
+      <td><code>container</code><br/><em>string</em></td>
       <td>container is the name of the container in the pods of the scaling target</td>
     </tr>
     <tr>
-      <td><code>current</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
+      <td><code>current</code><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
       <td>current contains the current value for the given metric</td>
     </tr>
     <tr>
-      <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
+      <td><code>name</code><br/><em>string</em></td>
       <td>name is the name of the resource in question.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## CrossVersionObjectReference {#CrossVersionObjectReference}
 
@@ -232,7 +227,6 @@ CrossVersionObjectReference contains enough information to let you identify the 
   </tbody>
 </table>
 
-
 ## ExternalMetricSource {#ExternalMetricSource}
 
 ExternalMetricSource indicates how to scale on a metric not associated with any Kubernetes object (for example length of queue in cloud messaging service, or QPS from loadbalancer running outside of cluster).
@@ -253,7 +247,6 @@ ExternalMetricSource indicates how to scale on a metric not associated with any 
   </tbody>
 </table>
 
-
 ## ExternalMetricStatus {#ExternalMetricStatus}
 
 ExternalMetricStatus indicates the current value of a global metric not associated with any Kubernetes object.
@@ -264,16 +257,15 @@ ExternalMetricStatus indicates the current value of a global metric not associat
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>current</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
+      <td><code>current</code><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
       <td>current contains the current value for the given metric</td>
     </tr>
     <tr>
-      <td><code>metric</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricIdentifier" >}}">MetricIdentifier</a></em></td>
+      <td><code>metric</code><br/><em><a href="{{< ref "#MetricIdentifier" >}}">MetricIdentifier</a></em></td>
       <td>metric identifies the target metric by name and selector</td>
     </tr>
   </tbody>
 </table>
-
 
 ## HPAScalingPolicy {#HPAScalingPolicy}
 
@@ -299,14 +291,13 @@ HPAScalingPolicy is a single policy which must hold true for a specified past in
   </tbody>
 </table>
 
-
 ## HPAScalingRules {#HPAScalingRules}
 
 HPAScalingRules configures the scaling behavior for one direction via scaling Policy Rules and a configurable metric tolerance.
 
 Scaling Policy Rules are applied after calculating DesiredReplicas from metrics for the HPA. They can limit the scaling velocity by specifying scaling policies. They can prevent flapping by specifying the stabilization window, so that the number of replicas is not set instantly, instead, the safest value from the stabilization window is chosen.
 
-The tolerance is applied to the metric values and prevents scaling too eagerly for small metric variations. (Note that setting a tolerance requires the beta HPAConfigurableTolerance feature gate to be enabled.)
+The tolerance is applied to the metric values and prevents scaling too eagerly for small metric variations.
 
 <hr>
 
@@ -327,11 +318,10 @@ The tolerance is applied to the metric values and prevents scaling too eagerly f
     </tr>
     <tr>
       <td><code>tolerance</code><br/><em><a href="{{< ref "../definitions/quantity-resource#Quantity" >}}">Quantity</a></em></td>
-      <td>tolerance is the tolerance on the ratio between the current and desired metric value under which no updates are made to the desired number of replicas (e.g. 0.01 for 1%). Must be greater than or equal to zero. If not set, the default cluster-wide tolerance is applied (by default 10%).  For example, if autoscaling is configured with a memory consumption target of 100Mi, and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be triggered when the actual consumption falls below 95Mi or exceeds 101Mi.  This is an beta field and requires the HPAConfigurableTolerance feature gate to be enabled.</td>
+      <td>tolerance is the tolerance on the ratio between the current and desired metric value under which no updates are made to the desired number of replicas (e.g. 0.01 for 1%). Must be greater than or equal to zero. If not set, the default cluster-wide tolerance is applied (by default 10%).  For example, if autoscaling is configured with a memory consumption target of 100Mi, and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be triggered when the actual consumption falls below 95Mi or exceeds 101Mi.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## HorizontalPodAutoscalerBehavior {#HorizontalPodAutoscalerBehavior}
 
@@ -353,7 +343,6 @@ HorizontalPodAutoscalerBehavior configures the scaling behavior of the target in
   </tbody>
 </table>
 
-
 ## HorizontalPodAutoscalerCondition {#HorizontalPodAutoscalerCondition}
 
 HorizontalPodAutoscalerCondition describes the state of a HorizontalPodAutoscaler at a certain point.
@@ -372,20 +361,23 @@ HorizontalPodAutoscalerCondition describes the state of a HorizontalPodAutoscale
       <td>message is a human-readable explanation containing details about the transition</td>
     </tr>
     <tr>
+      <td><code>observedGeneration</code><br/><em>integer</em></td>
+      <td>observedGeneration represents the .metadata.generation that the condition was set based upon. For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date with respect to the current state of the instance.</td>
+    </tr>
+    <tr>
       <td><code>reason</code><br/><em>string</em></td>
       <td>reason is the reason for the condition's last transition.</td>
     </tr>
     <tr>
-      <td><code>status</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>status is the status of the condition (True, False, Unknown)</td>
+      <td><code>status</code><br/><em>string</em></td>
+      <td>status is the status of the condition, should be one of True, False, Unknown</td>
     </tr>
     <tr>
-      <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
+      <td><code>type</code><br/><em>string</em></td>
       <td>type describes the current condition</td>
     </tr>
   </tbody>
 </table>
-
 
 ## MetricIdentifier {#MetricIdentifier}
 
@@ -406,7 +398,6 @@ MetricIdentifier defines the name and optionally selector for a metric
     </tr>
   </tbody>
 </table>
-
 
 ## MetricSpec {#MetricSpec}
 
@@ -444,7 +435,6 @@ MetricSpec specifies how to scale based on a single metric (only `type` and one 
   </tbody>
 </table>
 
-
 ## MetricStatus {#MetricStatus}
 
 MetricStatus describes the last-read state of a single metric.
@@ -456,7 +446,7 @@ MetricStatus describes the last-read state of a single metric.
   <tbody>
     <tr>
       <td><code>containerResource</code><br/><em><a href="{{< ref "#ContainerResourceMetricStatus" >}}">ContainerResourceMetricStatus</a></em></td>
-      <td>container resource refers to a resource metric (such as those specified in requests and limits) known to Kubernetes describing a single container in each pod in the current scale target (e.g. CPU or memory). Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.</td>
+      <td>containerResource refers to a resource metric (such as those specified in requests and limits) known to Kubernetes describing a single container in each pod in the current scale target (e.g. CPU or memory). Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.</td>
     </tr>
     <tr>
       <td><code>external</code><br/><em><a href="{{< ref "#ExternalMetricStatus" >}}">ExternalMetricStatus</a></em></td>
@@ -475,12 +465,11 @@ MetricStatus describes the last-read state of a single metric.
       <td>resource refers to a resource metric (such as those specified in requests and limits) known to Kubernetes describing each pod in the current scale target (e.g. CPU or memory). Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.</td>
     </tr>
     <tr>
-      <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
+      <td><code>type</code><br/><em>string</em></td>
       <td>type is the type of metric source.  It will be one of "ContainerResource", "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## MetricTarget {#MetricTarget}
 
@@ -510,7 +499,6 @@ MetricTarget defines the target value, average value, or average utilization of 
   </tbody>
 </table>
 
-
 ## MetricValueStatus {#MetricValueStatus}
 
 MetricValueStatus holds the current value for a metric
@@ -522,7 +510,7 @@ MetricValueStatus holds the current value for a metric
   <tbody>
     <tr>
       <td><code>averageUtilization</code><br/><em>integer</em></td>
-      <td>currentAverageUtilization is the current value of the average of the resource metric across all relevant pods, represented as a percentage of the requested value of the resource for the pods.</td>
+      <td>averageUtilization is the current value of the average of the resource metric across all relevant pods, represented as a percentage of the requested value of the resource for the pods.</td>
     </tr>
     <tr>
       <td><code>averageValue</code><br/><em><a href="{{< ref "../definitions/quantity-resource#Quantity" >}}">Quantity</a></em></td>
@@ -534,7 +522,6 @@ MetricValueStatus holds the current value for a metric
     </tr>
   </tbody>
 </table>
-
 
 ## ObjectMetricSource {#ObjectMetricSource}
 
@@ -560,7 +547,6 @@ ObjectMetricSource indicates how to scale on a metric describing a kubernetes ob
   </tbody>
 </table>
 
-
 ## ObjectMetricStatus {#ObjectMetricStatus}
 
 ObjectMetricStatus indicates the current value of a metric describing a kubernetes object (for example, hits-per-second on an Ingress object).
@@ -571,20 +557,19 @@ ObjectMetricStatus indicates the current value of a metric describing a kubernet
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>current</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
+      <td><code>current</code><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
       <td>current contains the current value for the given metric</td>
     </tr>
     <tr>
-      <td><code>describedObject</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#CrossVersionObjectReference" >}}">CrossVersionObjectReference</a></em></td>
-      <td>DescribedObject specifies the descriptions of a object,such as kind,name apiVersion</td>
+      <td><code>describedObject</code><br/><em><a href="{{< ref "#CrossVersionObjectReference" >}}">CrossVersionObjectReference</a></em></td>
+      <td>describedObject specifies the descriptions of a object,such as kind,name apiVersion</td>
     </tr>
     <tr>
-      <td><code>metric</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricIdentifier" >}}">MetricIdentifier</a></em></td>
+      <td><code>metric</code><br/><em><a href="{{< ref "#MetricIdentifier" >}}">MetricIdentifier</a></em></td>
       <td>metric identifies the target metric by name and selector</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PodsMetricSource {#PodsMetricSource}
 
@@ -606,7 +591,6 @@ PodsMetricSource indicates how to scale on a metric describing each pod in the c
   </tbody>
 </table>
 
-
 ## PodsMetricStatus {#PodsMetricStatus}
 
 PodsMetricStatus indicates the current value of a metric describing each pod in the current scale target (for example, transactions-processed-per-second).
@@ -617,20 +601,19 @@ PodsMetricStatus indicates the current value of a metric describing each pod in 
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>current</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
+      <td><code>current</code><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
       <td>current contains the current value for the given metric</td>
     </tr>
     <tr>
-      <td><code>metric</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricIdentifier" >}}">MetricIdentifier</a></em></td>
+      <td><code>metric</code><br/><em><a href="{{< ref "#MetricIdentifier" >}}">MetricIdentifier</a></em></td>
       <td>metric identifies the target metric by name and selector</td>
     </tr>
   </tbody>
 </table>
 
-
 ## ResourceMetricSource {#ResourceMetricSource}
 
-ResourceMetricSource indicates how to scale on a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  The values will be averaged together before being compared to the target.  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the &#34;pods&#34; source.  Only one &#34;target&#34; type should be set.
+ResourceMetricSource indicates how to scale on a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  The values will be averaged together before being compared to the target.  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.  Only one "target" type should be set.
 
 <hr>
 
@@ -648,10 +631,9 @@ ResourceMetricSource indicates how to scale on a resource metric known to Kubern
   </tbody>
 </table>
 
-
 ## ResourceMetricStatus {#ResourceMetricStatus}
 
-ResourceMetricStatus indicates the current value of a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the &#34;pods&#34; source.
+ResourceMetricStatus indicates the current value of a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.
 
 <hr>
 
@@ -659,16 +641,15 @@ ResourceMetricStatus indicates the current value of a resource metric known to K
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>current</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
+      <td><code>current</code><br/><em><a href="{{< ref "#MetricValueStatus" >}}">MetricValueStatus</a></em></td>
       <td>current contains the current value for the given metric</td>
     </tr>
     <tr>
-      <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
+      <td><code>name</code><br/><em>string</em></td>
       <td>name is the name of the resource in question.</td>
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -1137,7 +1118,7 @@ DELETE /apis/autoscaling/v2/namespaces/{namespace}/horizontalpodautoscalers
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1305,7 +1286,7 @@ GET /apis/autoscaling/v2/namespaces/{namespace}/horizontalpodautoscalers
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1397,7 +1378,7 @@ GET /apis/autoscaling/v2/horizontalpodautoscalers
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1507,7 +1488,7 @@ GET /apis/autoscaling/v2/watch/namespaces/{namespace}/horizontalpodautoscalers/{
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1612,7 +1593,7 @@ GET /apis/autoscaling/v2/watch/namespaces/{namespace}/horizontalpodautoscalers
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1704,7 +1685,7 @@ GET /apis/autoscaling/v2/watch/horizontalpodautoscalers
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1969,6 +1950,14 @@ PUT /apis/autoscaling/v2/namespaces/{namespace}/horizontalpodautoscalers/{name}/
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
+
+
 
 
 

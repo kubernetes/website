@@ -299,7 +299,7 @@ Used on: ResourceClaim
 
 This annotation is assigned to generated ResourceClaims.
 Its value corresponds to the name of the resource claim in the `.spec` of any Pod(s) for which the ResourceClaim was created.
-Within [dynamic resource allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/), the
+Within [dynamic resource allocation](/docs/concepts/resource-management/dynamic-resource-allocation/), the
 discoverable device metadata feature uses this annotation to map a generated ResourceClaim
 back to the Pod claim name (`pod.spec.resourceClaims[].name`) for template-based claims.
 Kubernetes manages this annotation, so you should not modify it.
@@ -355,6 +355,40 @@ The tutorial illustrates using AppArmor to restrict a container's abilities and 
 
 The profile specified dictates the set of rules and restrictions that the containerized process must
 adhere to. This helps enforce security policies and isolation for your containers.
+
+### csi.alpha.kubernetes.io/node-id (deprecated) {#csi-alpha-kubernetes-io-node-id}
+
+Type: Annotation
+
+Example: `csi.alpha.kubernetes.io/node-id: "node-12345"`
+
+Used on: VolumeAttachments
+
+This annotation records the node identifier used by a CSI driver, as a fallback when the
+[CSINode](/docs/reference/kubernetes-api/storage/csi-node-v1/) object is not available.
+The CSI external-attacher sidecar container populates it before a volume is attached.
+
+It provides a fallback mechanism for detaching volumes when an appropriate CSINode is not present.
+
+Because this annotation is deprecated, the Kubernetes project recommends that you do
+**not** set this on a VolumeAttachment, nor on any other object.
+
+### csi.volume.kubernetes.io/nodeid (deprecated) {#csi-volume-kubernetes-io-nodeid}
+
+Type: Annotation
+
+Example: `csi.volume.kubernetes.io/nodeid: "node-12345"`
+
+Used on: Nodes
+
+This annotation specifies the identifier for a node as understood by the
+Container Storage Interface (CSI) driver. `kubelet` populates this annotation
+by calling the `NodeGetInfo` gRPC method of the CSI driver to retrieve the
+node ID during driver registration. The external-attacher sidecar container
+reads this annotation to get the node ID when attaching or detaching volumes.
+
+This annotation is deprecated in favor of the CSINode object, which provides the same
+functionality via the [`spec.drivers[].nodeID` field](/docs/reference/kubernetes-api/storage/csi-node-v1/#CSINodeDriver).
 
 ### deployment.kubernetes.io/desired-replicas
 
@@ -1058,6 +1092,54 @@ Starting in v1.17, this label is deprecated in favor of
 [topology.kubernetes.io/zone](#topologykubernetesiozone).
 {{< /note >}}
 
+### pod.alpha.kubernetes.io/init-containers (deprecated) {#pod-alpha-kubernetes-io-init-containers}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during early prototyping of init containers to specify
+container definitions that must run to completion before the Pod's main containers start.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+[`initContainers`](/docs/concepts/workloads/pods/init-containers/) field in the Pod spec.
+The API server drops this annotation from any Pod on which it is set.
+
+### pod.alpha.kubernetes.io/init-container-statuses (deprecated) {#pod-alpha-kubernetes-io-init-container-statuses}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during early prototyping of init containers to report the
+status of a Pod's init containers.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+`initContainerStatuses` field of Pod `.status`.
+The API server drops this annotation from any Pod on which it is set.
+
+### pod.beta.kubernetes.io/init-containers (deprecated) {#pod-beta-kubernetes-io-init-containers}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during the beta stage of init containers to specify
+container definitions that must run to completion before the Pod's main containers start.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+[`initContainers`](/docs/concepts/workloads/pods/init-containers/) field in the Pod spec.
+The API server drops this annotation from any Pod on which it is set.
+
+### pod.beta.kubernetes.io/init-container-statuses (deprecated) {#pod-beta-kubernetes-io-init-container-statuses}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during the beta stage of init containers to report the
+status of a Pod's init containers.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+`initContainerStatuses` field of Pod `.status`.
+The API server drops this annotation from any Pod on which it is set.
+
 ### pv.kubernetes.io/bind-completed {#pv-kubernetesiobind-completed}
 
 Type: Annotation
@@ -1136,6 +1218,61 @@ Used on: Namespace
 The [PodNodeSelector](/docs/reference/access-authn-authz/admission-controllers/#podnodeselector)
 uses this annotation key to assign node selectors to pods in namespaces.
 
+### scheduling.k8s.io/workload-name {#scheduling-k8s-io-workload-name}
+
+Type: Annotation
+
+Example: `scheduling.k8s.io/workload-name: "trainer-workload"`
+
+Used on: Job, Deployment, ReplicaSet
+
+A parent controller sets this annotation on an object it creates for a lower-level controller.
+The value is the name of a [Workload](/docs/concepts/workloads/workload-api/) in the same
+namespace that holds the template the lower-level controller uses. When this annotation is
+set, `scheduling.k8s.io/group-template-name` must also be set, and both values must be
+non-empty. The object must not also set `spec.scheduling`. The annotation cannot change after
+the object is created.
+
+See [Delegating PodGroup creation to a lower-level controller](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)
+for more details.
+
+### scheduling.k8s.io/group-template-name {#scheduling-k8s-io-group-template-name}
+
+Type: Annotation
+
+Example: `scheduling.k8s.io/group-template-name: "trainer-pgt-0"`
+
+Used on: Job, Deployment, ReplicaSet
+
+A parent controller sets this annotation on an object it creates for a lower-level controller.
+The value is the name of a `PodGroupTemplate` or `CompositePodGroupTemplate` inside the
+Workload named by `scheduling.k8s.io/workload-name`. The lower-level controller creates its
+PodGroups or CompositePodGroups from that template. When this annotation is set,
+`scheduling.k8s.io/workload-name` must also be set, and both values must be non-empty. The
+object must not also set `spec.scheduling`. The annotation cannot change after the object is
+created.
+
+See [Delegating PodGroup creation to a lower-level controller](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)
+for more details.
+
+### scheduling.k8s.io/parent-compositepodgroup {#scheduling-k8s-io-parent-compositepodgroup}
+
+Type: Annotation
+
+Example: `scheduling.k8s.io/parent-compositepodgroup: "trainer-cpg"`
+
+Used on: Job
+
+A parent controller sets this annotation when it creates a
+[CompositePodGroup](/docs/concepts/workloads/compositepodgroup-api/) and leaves child
+PodGroup or CompositePodGroup creation to a lower-level controller. The value is the name
+of that parent CompositePodGroup, and the lower-level controller sets it as
+`spec.parentCompositePodGroupName` on the objects it creates. On a Job, the annotation
+cannot change after the Job is created.
+
+See [Delegating PodGroup creation to a lower-level controller](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)
+for more details.
+
 ### topology.kubernetes.io/region {#topologykubernetesioregion}
 
 Type: Label
@@ -1210,6 +1347,19 @@ If `PersistentVolumeLabel` does not support automatic labeling of your Persisten
 you should consider adding the labels manually (or adding support for `PersistentVolumeLabel`).
 With `PersistentVolumeLabel`, the scheduler prevents Pods from mounting volumes in a different zone.
 If your infrastructure doesn't have this constraint, you don't need to add the zone labels to the volumes at all.
+
+### volume.alpha.kubernetes.io/node-affinity (deprecated) {#volume-alpha-kubernetes-io-node-affinity}
+
+Type: Annotation
+
+Used on: PersistentVolume
+
+This annotation stored node affinity rules for a PersistentVolume as a JSON-serialized
+`NodeAffinity` object. The scheduler used these rules to limit which nodes could access the volume.
+
+This annotation has been deprecated since Kubernetes v1.10. Use the
+[`nodeAffinity` field](/docs/concepts/storage/persistent-volumes/#node-affinity) in the
+PersistentVolume spec instead.
 
 ### volume.beta.kubernetes.io/storage-provisioner (deprecated)
 
@@ -2924,5 +3074,5 @@ a namespace. When this label is set on a namespace with the value `"true"`
 `resource.k8s.io` API types. Currently, this permission applies to
 `ResourceClaim` and `ResourceClaimTemplate` objects.
 
-See [Dynamic Resource Allocation Admin access](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#enabling-admin-access)
+See [Dynamic Resource Allocation Admin access](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#admin-access)
 for more information.

@@ -317,32 +317,63 @@ or completed for the same index will be deleted by the Job controller once they 
 
 {{< feature-state feature_gate_name="WorkloadWithJob" >}}
 
-When the [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/) feature gate is enabled,
-the Job controller automatically creates
-[Workload](/docs/concepts/workloads/workload-api/) and
-[PodGroup](/docs/reference/kubernetes-api/workload-resources/workload-v1alpha1/) objects
-for [qualifying parallel Jobs](#qualifying-criteria) before creating any Pods.
-This enables native [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/)
-where all Pods in a Job are scheduled together or none are scheduled.
+When the [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/) 
+feature gate is enabled, the Job controller compiles a Job's `.spec.scheduling`
+configuration into [Workload](/docs/concepts/workloads/workload-api/) and 
+[PodGroup](/docs/concepts/workloads/podgroup-api/) objects (`scheduling.k8s.io/v1beta1`) 
+before it creates any Pods. This lets you express explicit scheduling intent for a Job, 
+such as [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/) (all Pods
+scheduled together or none), topology co-location, and disruption behavior.
 
-### Qualifying criteria
+The `WorkloadWithJob` feature gate is disabled by default. It depends on the
+`GenericWorkload` feature gate, which must be enabled as well. The cluster must also
+serve the `scheduling.k8s.io/v1beta1` API group, which is disabled by default; enable
+it by setting `--runtime-config=scheduling.k8s.io/v1beta1=true` on the API server.
+Without it, the Job controller cannot create the `Workload` and `PodGroup` objects and
+emits a `FailedWorkloadCreate` Warning event.
 
-The Job controller creates a Workload with a
-[gang scheduling policy](/docs/concepts/workloads/workload-api/policies/#gang-policy)
-when the Job meets all of the following conditions:
+For a standalone Job (no controller `ownerReference`), omitting `.spec.scheduling` defaults
+to the `Basic` scheduling policy and still creates a `Workload` and `PodGroup`. This
+preserves standard pod-by-pod scheduling and keeps the observable objects consistent. See
+[Higher-level controllers](#higher-level-controllers) for how the controller handles owned
+Jobs, delegation annotations, and `.spec.template.spec.schedulingGroup`.
 
-- `.spec.parallelism` is greater than 1
-- `.spec.completionMode` is `Indexed`
-- `.spec.parallelism` equals `.spec.completions`
-- `.spec.template.spec.schedulingGroup` is not set
+### Scheduling configuration
 
-Jobs that do not match these criteria continue to schedule Pods independently,
-with no `Workload` or `PodGroup` created.
+The `.spec.scheduling` field accepts the following fields:
 
-For example, the following Job runs 8 parallel indexed workers. When the feature
-is enabled, the Job controller creates a `Workload` and `PodGroup` with
-`minCount: 8` before creating any Pods, ensuring all 8 workers are
-scheduled together:
+- `schedulingPolicy`: optional, and defaults to `basic`. When you set it, you must
+  specify exactly one of `basic` or `gang`. With `gang`, all Pods must be schedulable
+  together before any of them are bound. An omitted `gang.minCount` defaults to the
+  Job's `.spec.parallelism`. See
+  [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).
+- `schedulingConstraints`:
+  [topology](/docs/concepts/workloads/workload-api/topology-aware-scheduling/)
+  co-location constraints for the Job's Pods. This field requires the
+  `TopologyAwareWorkloadScheduling` feature gate.
+- `disruptionMode`: whether the Pods are disrupted individually (`single`) or as a
+  group (`all`). A Job that uses, or defaults to, the `basic` policy cannot set `all`. See
+  [disruption and priority](/docs/concepts/workloads/workload-api/disruption-and-priority/).
+- `resourceClaims`: dynamic resource claims shared across the Job's Pods. This field
+  requires the `DRAWorkloadResourceClaims` feature gate.
+
+{{< caution >}}
+The Job API accepts `schedulingConstraints` and `resourceClaims` even when the matching
+feature gate is disabled. In that case the API server drops the field, without an error,
+from the `Workload` and `PodGroup` that the Job controller creates, so the Job runs without
+the constraint or claim you asked for.
+{{< /caution >}}
+
+You cannot add or remove `.spec.scheduling` after the Job is created, and all of its
+fields are immutable, except for `schedulingPolicy.gang.minCount`. You can change
+`minCount` (or `.spec.parallelism`, when `minCount` is unset) to scale a gang Job in
+either the `NonIndexed` or the `Indexed` completion mode.
+
+### Gang scheduling
+
+The following Job requests gang scheduling for its 8 Pods, co-located within a
+single zone, and disrupted together. The zone co-location takes effect only when the
+`TopologyAwareWorkloadScheduling` feature gate is enabled:
 
 ```yaml
 apiVersion: batch/v1
@@ -354,6 +385,14 @@ spec:
   parallelism: 8
   completions: 8
   completionMode: Indexed
+  scheduling:
+    schedulingPolicy:
+      gang: {}                # minCount omitted -> defaults to parallelism (8)
+    schedulingConstraints:
+      topology:
+      - key: topology.kubernetes.io/zone
+    disruptionMode:
+      all: {}                 # the entire group is disrupted together
   template:
     spec:
       restartPolicy: Never
@@ -365,46 +404,151 @@ spec:
             nvidia.com/gpu: 1
 ```
 
-When the Job controller processes this Job, it automatically:
+When the Job controller processes this Job, it:
 
-1. Creates a [Workload](/docs/concepts/workloads/workload-api/) object in the same namespace. The Workload contains a
-   `podGroupTemplate` with a
-   [gang scheduling policy](/docs/concepts/workloads/workload-api/policies/#gang-policy)
-   where `minCount` equals the Job's parallelism.
-1. Creates a [PodGroup](/docs/reference/kubernetes-api/workload-resources/workload-v1alpha1/)
-   object based on that template.
-   The PodGroup is a standalone runtime scheduling unit that carries an inline copy
-   of the gang policy.
-1. Creates Pods with `spec.schedulingGroup.podGroupName` set to the PodGroup name,
-   linking each Pod to its scheduling group.
+1. Creates a [Workload](/docs/concepts/workloads/workload-api/) object in the same
+   namespace, containing a `podGroupTemplate` compiled from `.spec.scheduling`
+   (here, a [gang policy](/docs/concepts/workloads/workload-api/policies/) with
+   `minCount: 8`).
+1. Creates a PodGroup object from that template. The PodGroup is the runtime
+   scheduling unit and carries an inline copy of the policy.
+1. Creates Pods with `.spec.schedulingGroup.podGroupName` set to the PodGroup's
+   name, linking each Pod to its scheduling group.
 
-Discovery of these objects is based on spec references (`controllerRef` and
-`podGroupTemplateRef`).
+The controller finds these objects by name. The names are derived from the Job's
+name and UID, so a Job that is deleted and recreated with the same name gets new
+objects. Objects the controller creates carry an `ownerReferences` entry pointing to
+the Job, so they are garbage collected when the Job is deleted. The Pods are linked
+to the `PodGroup` only through `.spec.schedulingGroup.podGroupName`; they have no
+`ownerReferences` entry for the `PodGroup`.
 
-The Workload and PodGroup are owned by the Job (via `ownerReferences`) and are
-automatically garbage collected when the Job is deleted.
+### Default (Basic) scheduling
 
-### Opt-out for higher-level controllers
+A standalone Job (one with no controller `ownerReference`) that omits
+`.spec.scheduling` defaults to `Basic`, which acts as an implicit opt-out of gang
+scheduling. Its Pods schedule the same way as an ordinary Job, while a `Basic`
+`Workload` and `PodGroup` are still created. A Job that is owned by another controller
+and omits `.spec.scheduling` gets no scheduling objects; see
+[Higher-level controllers](#higher-level-controllers).
 
-If a Job's Pod template already has `spec.schedulingGroup` set, the Job controller
-does not create `Workload` or `PodGroup` objects. This allows higher-level controllers
-such as `JobSet` to manage the `Workload` and `PodGroup` lifecycle themselves.
+The following standalone Job uses the default:
 
-### CronJob behavior 
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-processor
+  namespace: batch
+spec:
+  parallelism: 10
+  completions: 10
+  # .spec.scheduling omitted -> defaults to Basic scheduling.
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: processor
+        image: processor-image:v1
+```
 
-Jobs created by a `CronJob` do not have `schedulingGroup` set in the `PodTemplate`.
-If a CronJob-created `Job` matches the gang scheduling criteria, the Job controller
-creates a separate `Workload` and `PodGroup` for each Job instance.
+### Higher-level controllers
 
-### Limitations for Alpha release {#workload-integration-limitations}
+The Job controller decides which objects to create by checking the following, in
+order:
 
-- Each Job maps to exactly one `PodGroup`. All Pods in the Job belong to the same
-  scheduling group.
-- The `minCount` in the gang policy is immutable. Updates to `.spec.parallelism`
-  are rejected for Jobs that use gang scheduling. See
-  [Elastic Indexed Jobs](#elastic-indexed-jobs) for details on this restriction.
-- Suspended Jobs retain their `Workload` and `PodGroup` objects; they are not deleted
-  on suspend or recreated on resume.
+1. If the Job's Pod template sets `.spec.template.spec.schedulingGroup`, the Job
+   controller creates neither object. You (or a higher-level controller) manage
+   the `PodGroup` yourself, and the Pods are created with that `schedulingGroup`
+   as is.
+1. If the Job has the `scheduling.k8s.io/workload-name` and
+   `scheduling.k8s.io/group-template-name` annotations, the Job controller creates
+   and owns only the `PodGroup`, built from the named `PodGroupTemplate` in the
+   named `Workload`. That `Workload` can be compiled by a parent controller (for
+   example, `JobSet`) or created by you ahead of time. The Job controller never
+   modifies or deletes it.
+1. If the Job sets `.spec.scheduling`, the Job controller creates and owns both the
+   `Workload` and the `PodGroup`, even when the Job is owned by another controller.
+1. Otherwise, a Job with no controller `ownerReference` gets a `Basic` `Workload`
+   and `PodGroup`, and a Job owned by another controller gets neither.
+
+The two annotations must be set together, to non-empty values, and cannot be
+changed after the Job is created. A parent controller that sets both of them can also
+set the `scheduling.k8s.io/parent-compositepodgroup` annotation to attach the Job's
+`PodGroup` to a [CompositePodGroup](/docs/concepts/workloads/compositepodgroup-api/);
+that annotation is immutable too. It has no effect on its own: without the other two
+annotations, the Job controller does not create a `PodGroup` for an owned Job. Attaching
+to a `CompositePodGroup` also requires the `CompositePodGroup` feature gate; when it is
+disabled, the API server drops the parent reference from the `PodGroup`.
+
+Sibling Jobs that select the same `PodGroupTemplate` each get their own `PodGroup`.
+
+You cannot set `.spec.scheduling` together with
+`.spec.template.spec.schedulingGroup` or with either of the two annotations; the
+API server rejects such a Job.
+
+### CronJob behavior
+
+A `CronJob` does not create or manage `Workload` objects. If a `CronJob`'s
+`jobTemplate` sets `.spec.scheduling`, the Job controller creates a separate
+`Workload` and `PodGroup` for each Job instance, compiled from that Job's
+`.spec.scheduling`. These objects are garbage collected when each Job is deleted.
+
+If the `jobTemplate` omits `.spec.scheduling`, the Job controller creates no
+scheduling objects for those Jobs, because each Job is owned by the `CronJob`.
+
+### Suspend and resume {#workload-integration-suspend}
+
+When you [suspend](#suspending-a-job) a Job, the Job controller deletes the
+`PodGroup` it owns for the Job together with the Job's active Pods, which releases
+the scheduling resources tied to that group. The `Workload` is kept. When you
+resume the Job, the controller creates a new `PodGroup` from the retained
+`Workload` and then creates the Pods, so the Job is scheduled as a new group.
+The old `PodGroup` carries the `scheduling.k8s.io/podgroup-protection` finalizer until
+its Pods terminate, so if you resume the Job quickly, the controller waits for that
+deletion to finish before it creates the new `PodGroup` and Pods.
+
+A Job that is created suspended gets its `Workload` right away; its `PodGroup` is
+created when the Job is first resumed. Because the `Workload` is kept, `.spec.scheduling`
+remains immutable while the Job is suspended (except for `schedulingPolicy.gang.minCount`).
+
+### Blocked scheduling {#workload-integration-blocked}
+
+If the Job controller cannot safely use the scheduling objects for a Job, it does
+not create Pods. Instead, it sets a `SchedulingBlocked` condition with status
+`True` on the Job, emits a Warning event, and retries. The condition reason is one
+of:
+
+- `SchedulingDependencyNotFound`: the `Workload` or `PodGroupTemplate` named by the
+  Job's annotations does not exist yet. The Job proceeds once it exists.
+- `InvalidSchedulingObjects`: an existing `Workload` or `PodGroup` with the
+  expected name does not match the Job, or one of the two annotations is missing or
+  empty. The fields involved are immutable, so you cannot repair these objects in
+  place. Delete the conflicting `Workload` or `PodGroup` so that the controller can
+  recreate it. A missing or empty annotation can only occur on a Job that was created
+  before v1.38, because the API server now rejects such a Job.
+
+The Job is not marked as failed. Once the problem is resolved, the controller sets
+the condition status to `False` with the reason `SchedulingObjectsValid` and creates
+the Pods.
+
+Enabling the feature gate while a Job is running does not group that Job's Pods:
+
+- A Job that started before `WorkloadWithJob` was enabled never gets a `Workload` or
+  `PodGroup`. The controller keeps creating Pods without a scheduling group and
+  emits no event about it.
+- If a Job has a `PodGroup` and also has active Pods without
+  `.spec.schedulingGroup` (for example, after the feature gate was disabled and then
+  enabled again), the controller creates new Pods without `.spec.schedulingGroup` and
+  emits a `MixedSchedulingGroup` Warning event until the ungrouped active Pods finish.
+  This keeps grouped and ungrouped Pods from being mixed in one Job.
+
+### Limitations {#workload-integration-limitations}
+
+- Each Job maps to exactly one `PodGroup`; all Pods in the Job share a single
+  scheduling policy.
+- Only `schedulingPolicy.gang.minCount` is mutable; all other `.spec.scheduling`
+  fields are immutable after creation, including while the Job is suspended, and
+  `.spec.scheduling` itself cannot be added or removed.
 
 ## Handling Pod and container failures
 
@@ -461,7 +605,7 @@ When `.spec.backoffLimitPerIndex` is specified, then `.spec.backoffLimit` defaul
 to 2147483647 (MaxInt32).
 
 Failed Pods associated with the Job are recreated by the Job controller with an
-exponential back-off delay (10s, 20s, 40s ...) capped at six minutes.
+exponential back-off delay (10s, 20s, 40s ...) capped at ten minutes.
 
 The number of retries is calculated in two ways:
 
@@ -648,6 +792,53 @@ When you use the `podFailurePolicy`, and the Job fails due to the pod
 matching the rule with the `FailJob` action, then the Job controller triggers
 the Job termination process by adding the `FailureTarget` condition.
 For more details, see [Job termination and cleanup](#job-termination-and-cleanup).
+
+#### Naming Pod failure policy rules {#pod-failure-policy-rule-names}
+
+{{< feature-state feature_gate_name="PodFailurePolicyName" >}}
+
+To identify which `FailJob` rule caused a Job to fail without looking up rule
+indexes in the Job spec, you can set an optional `name` on rules under
+`.spec.podFailurePolicy.rules` (including in a CronJob's `.spec.jobTemplate.spec`).
+
+```yaml
+podFailurePolicy:
+  rules:
+  - name: exit-code-42
+    action: FailJob
+    onExitCodes:
+      containerName: main
+      operator: In
+      values: [42]
+```
+
+Enable the `PodFailurePolicyName` feature gate on both `kube-apiserver` (to
+persist rule names) and `kube-controller-manager` (to include them in failure
+messages).
+
+Rule names follow these semantics:
+
+- Each `name` must be a valid [DNS label name](/docs/concepts/overview/working-with-objects/names/#dns-label-names)
+  and must be unique among the rules in `.spec.podFailurePolicy.rules`.
+- Because `.spec.podFailurePolicy` is immutable on a Job, rule names are set at
+  Job creation time.
+- You can set `name` on a rule with any `action`, but the Job controller only
+  surfaces the name when a rule with `action: FailJob` matches a failed Pod
+  (via `onExitCodes` or `onPodConditions`). Rules with `Ignore`, `Count`, or
+  `FailIndex` actions do not emit a Job failure message.
+- When a named `FailJob` rule fails a Job, the Job controller keeps the rule's
+  zero-based index in the `FailureTarget` condition message and appends the rule
+  name in parentheses, for example:
+  `Container main for pod default/example-abcde failed with exit code 42 matching FailJob rule at index 0 (exit-code-42)`.
+  The `Failed` condition copies the same `reason` and `message`, and the Job
+  controller emits the same message in the corresponding `Warning` event.
+- The condition `reason` remains `PodFailurePolicy`, and Job failure metrics are
+  unchanged. Treat the condition `message` as diagnostic text for humans, not as
+  a programmatic interface for controllers.
+- If the `PodFailurePolicyName` feature gate is disabled on `kube-apiserver`,
+  the `name` field is silently ignored on new Jobs. Existing stored rule names
+  are preserved on updates, and if the gate is disabled on
+  `kube-controller-manager`, failure messages omit the rule name.
 
 ## Success policy {#success-policy}
 
@@ -866,7 +1057,7 @@ such as CronJob) have a default deletion
 policy of `orphanDependents` causing Pods created by an unmanaged Job to be left around
 after that Job is fully deleted.
 Even though the {{< glossary_tooltip text="control plane" term_id="control-plane" >}} eventually
-[garbage collects](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)
+[garbage collects](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)
 the Pods from a deleted Job after they either fail or complete, sometimes those
 lingering pods may cause cluster performance degradation or in worst case cause the
 cluster to go offline due to this degradation.
@@ -961,7 +1152,7 @@ reset to the current time. This means that the `.spec.activeDeadlineSeconds`
 timer will be stopped and reset when a Job is suspended and resumed.
 
 When you suspend a Job, any running Pods that don't have a status of `Completed`
-will be [terminated](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
+will be [terminated](/docs/concepts/workloads/pods/pod-termination/)
 with a SIGTERM signal. The Pod's graceful termination period will be honored and
 your Pod must handle this signal in this period. This may involve saving
 progress for later or undoing changes. Pods terminated this way will not count
@@ -1174,7 +1365,7 @@ See [My pod stays terminating](/docs/tasks/debug/debug-application/debug-pods/) 
 observe that pods from a Job are stuck with the tracking finalizer.
 {{< /note >}}
 
-### Elastic Indexed Jobs
+### Elastic Indexed Jobs {#elastic-indexed-jobs}
 
 {{< feature-state feature_gate_name="ElasticIndexedJob" >}}
 
@@ -1187,11 +1378,21 @@ scaling an indexed Job, such as MPI, Horovod, Ray, and PyTorch training jobs.
 
 {{< note >}}
 When the [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/)
-feature gate is enabled and a Job matches the
-[gang scheduling criteria](#integrate-with-workload-apis),
-updates to `.spec.parallelism` are rejected because the `Workload`'s `minCount` field
-is immutable. To scale a gang-scheduled Job, delete and recreate it with the
-new parallelism value.
+feature gate is enabled and a Job uses [gang scheduling](#integrate-with-workload-apis), 
+the gang size follows the mutable `schedulingPolicy.gang.minCount` (or 
+`.spec.parallelism` when `minCount` is unset).
+You can scale the gang in one of two ways:
+
+- set `.spec.scheduling.schedulingPolicy.gang.minCount` directly, or
+- change `.spec.parallelism` when `minCount` is unset.
+
+On either change, the controller updates `minCount` on the `Workload` and on the
+`PodGroup`, rescaling the gang in place without recreating the Job. For a Job that
+selects a template in an existing `Workload` through annotations, the `PodGroup`
+size follows that template instead. Updates
+apply only to Pods evaluated in future scheduling cycles and do not affect
+already-scheduled Pods. A `gang.minCount` greater than `.spec.parallelism` is
+rejected, since such a gang can never be satisfied.
 {{< /note >}}
 
 ### Delayed creation of replacement pods {#pod-replacement-policy}
@@ -1259,7 +1460,7 @@ When developing an external Job controller be aware that your controller needs
 to operate in a fashion conformant with the definitions of the API spec and
 status fields of the Job object.
 
-Please review these in detail in the [Job API](/docs/reference/kubernetes-api/workload-resources/job-v1/).
+Please review these in detail in the [Job API](/docs/reference/kubernetes-api/batch/job-v1/).
 We also recommend that you run the e2e conformance tests for the Job object to
 verify your implementation.
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "RoleRef contains information that points to the role being used"
 title: "RoleRef"
-weight: 420
+weight: 460
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: rbac.authorization.k8s.io/v1`
 
@@ -37,18 +38,25 @@ RoleRef contains information that points to the role being used
   <tbody>
     <tr>
       <td><code>apiGroup</code><br/><em>string</em></td>
-      <td>APIGroup is the group for the resource being referenced</td>
+      <td>apiGroup is the group for the resource being referenced</td>
     </tr>
     <tr>
       <td><code>kind</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Kind is the type of resource being referenced</td>
+      <td>kind is the type of resource being referenced</td>
     </tr>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Name is the name of resource being referenced</td>
+      <td>name is the name of resource being referenced</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
+
 
 
 
