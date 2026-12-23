@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "GroupResource specifies a Group and a Resource, but does not force a version.  This is useful for identifying concepts during lookup stages without having partially valid types"
 title: "GroupResource"
-weight: 140
+weight: 170
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -45,6 +46,11 @@ GroupResource specifies a Group and a Resource, but does not force a version.  T
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

@@ -17,6 +17,7 @@ auto_generated: true
 
 
 <p>Preference stores elements of KubeRC configuration file</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -94,6 +95,7 @@ prependArgs:</li>
 
 
 <p>AliasOverride stores the alias definitions.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -155,6 +157,7 @@ user explicitly passes a value, explicit one is used.</p>
 
 <p>CommandDefaults stores the commands and their associated option's
 default values.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -191,6 +194,7 @@ default values.</p>
 
 <p>CommandOptionDefault stores the name and the specified default
 value of an option.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">

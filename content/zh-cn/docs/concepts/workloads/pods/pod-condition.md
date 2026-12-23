@@ -307,7 +307,7 @@ indicates one of the following reasons for the Pod termination:
 -->
 `DeletionByPodGC`
 : 绑定到不再存在的节点的 Pod 即将被
-  [Pod 垃圾回收](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)删除。
+  [Pod 垃圾回收](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)删除。
 
 <!--
 `TerminationByKubelet`
@@ -349,7 +349,7 @@ Along with cleaning up the pods, the Pod garbage collector (PodGC) will also mar
 phase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)).
 -->
 除了清理 Pod 外，Pod 垃圾回收器（PodGC）还会将它们标记为失败（如果它们处于非终止阶段）
-（另请参阅 [Pod 垃圾回收](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)）。
+（另请参阅 [Pod 垃圾回收](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)）。
 
 <!--
 When using a Job (or CronJob), you may want to use these Pod disruption conditions as part of your Job's

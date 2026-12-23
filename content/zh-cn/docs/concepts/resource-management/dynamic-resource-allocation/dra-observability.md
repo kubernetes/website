@@ -182,7 +182,7 @@ Kubernetes 提供了一种机制来监控和报告动态分配的基础设施资
 了解设备是否恢复也同样有帮助。
 
 <!--
-To use this functionality, the `ResourceHealthStatus` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/resource-health-status/) must be enabled (beta and enabled by default since v1.36), and the DRA driver must implement the `DRAResourceHealth` gRPC service.
+To use this functionality, the `ResourceHealthStatus` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/#ResourceHealthStatus) must be enabled (beta and enabled by default since v1.36), and the DRA driver must implement the `DRAResourceHealth` gRPC service.
 -->
 要使用此功能，必须启用 `ResourceHealthStatus`
 [特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/#ResourceHealthStatus)

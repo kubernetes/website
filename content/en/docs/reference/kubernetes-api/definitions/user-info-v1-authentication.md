@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "UserInfo holds the information about the user needed to implement the user.Info interface."
 title: "UserInfo"
-weight: 620
+weight: 680
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: authentication.k8s.io/v1`
 
@@ -53,6 +54,11 @@ UserInfo holds the information about the user needed to implement the user.Info 
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 
