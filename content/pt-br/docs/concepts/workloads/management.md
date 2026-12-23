@@ -7,12 +7,12 @@ weight: 40
 <!-- overview -->
 
 O gerenciamento de cargas de trabalho no Kubernetes cobre como você organiza,
-instala, atualiza, escala, e mantém suas aplicações. Depois de instalar uma
-aplicação e expor ela através de um Service, você precisa de estratégias para
-mantê-las executando de forma resiliente: atualizando para novas versões sem
-impactar usuários, escalando para atender a mudança de demanda, e recuperando-se
+instala, atualiza, escalona e mantém suas aplicações. Depois de instalar uma
+aplicação e expô-la através de um Service, você precisa de estratégias para
+mantê-la executando de forma confiável: atualizar para novas versões sem
+impactar usuários, escalonar para atender a mudanças de demanda e recuperar-se
 de falhas. Esta página explica os principais conceitos e estratégias por trás
-dessas atividades, e direciona para páginas de tarefas com passo a passo.
+dessas atividades e direciona para páginas de tarefas com passo a passo.
 
 <!-- body -->
 
