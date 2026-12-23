@@ -126,7 +126,7 @@ nc 127.0.0.1 6443 -zv -w 2
 [среду выполнения контейнеров](/docs/setup/production-environment/container-runtimes/).
 
 По умолчанию для взаимодействия с выбранной средой выполнения Kubernetes использует
-[интерфейс среды выполнения контейнеров](/docs/concepts/architecture/cri/) (CRI).
+[интерфейс среды выполнения контейнеров](/docs/concepts/containers/cri/) (CRI).
 
 Если среда выполнения не указана, kubeadm пытается автоматически обнаружить установленную
 среду, проверяя список известных конечных точек.
@@ -137,7 +137,7 @@ nc 127.0.0.1 6443 -zv -w 2
 Подробнее см. [Среды выполнения контейнеров](/docs/setup/production-environment/container-runtimes/).
 
 {{< note >}}
-Docker Engine не реализует [CRI](/docs/concepts/architecture/cri/), необходимый
+Docker Engine не реализует [CRI](/docs/concepts/containers/cri/), необходимый
 для работы среды выполнения контейнеров с Kubernetes. Поэтому требуется установить
 дополнительный сервис [cri-dockerd](https://mirantis.github.io/cri-dockerd/).
 Он основан на прежней встроенной поддержке Docker Engine,
@@ -199,7 +199,7 @@ kubeadm **не устанавливает и не обслуживает** `kube
 
 Подробнее о расхождении версий:
 
-* [Политика версий и совместимости версий](/docs/setup/release/version-skew-policy/) Kubernetes.
+* [Политика версий и совместимости версий](/releases/version-skew-policy/) Kubernetes.
 * [Политика совместимости версий kubeadm](/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/#version-skew-policy).
 
 {{% legacy-repos-deprecation %}}

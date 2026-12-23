@@ -34,7 +34,7 @@ Raspberry Pi и других. При развёртывании в облаке 
 
 Также нужна версия `kubeadm`, способная развернуть выбранную для нового кластера версию Kubernetes.
 
-[Политика поддержки версий и совместимости версий Kubernetes](/docs/setup/release/version-skew-policy/#supported-versions)
+[Политика поддержки версий и совместимости версий Kubernetes](/releases/version-skew-policy/#supported-versions)
 применяется как к `kubeadm`, так и к Kubernetes в целом. Ознакомьтесь с ней, чтобы узнать,
 какие версии Kubernetes и `kubeadm` поддерживаются. Эта страница относится к Kubernetes {{< param "version" >}}.
 
