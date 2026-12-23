@@ -88,7 +88,8 @@ Containers may not use more CPU than is specified in their `cpu` limit.
 -->
 `cpu` 限制通过 CPU 节流机制（CPU Throttling）来强制执行。
 当某容器接近其 `cpu` 限制值时，内核会基于容器的限制值来限制其对 CPU 的访问。
-因此，`cpu` 限制是内核强制执行的一个硬性限制。容器不得使用超出其 `cpu` 限制所指定的 CPU 核数。
+因此，`cpu` 限制是内核强制执行的一个硬性限制。
+容器不得使用超出其 `cpu` 限制所指定的 CPU 核数。
 
 <!--
 `memory` limits are enforced by the kernel with out of memory (OOM) kills. When
@@ -107,12 +108,12 @@ its `memory` limit, but if it does, it may get killed.
 
 {{< note >}}
 <!--
-There is an alpha feature `MemoryQoS` which adds memory throttling and optional
+There is a feature `MemoryQoS` which adds memory throttling and optional
 tiered memory reservation on Linux nodes using cgroup v2. For details, see
 [Memory QoS with cgroup v2](/docs/concepts/workloads/pods/pod-qos/#memory-qos-with-cgroup-v2).
 -->
-有一个 Alpha 特性 `MemoryQoS`，它在使用 cgroup v2 的 Linux 节点上添加内存节流以及可选的分层内存预留功能。
-详细信息参阅[使用 cgroup v2 的内存 QoS](/zh-cn/docs/concepts/workloads/pods/pod-qos/#memory-qos-with-cgroup-v2)。
+有一个 `MemoryQoS` 特性，它在使用 CGroup v2 的 Linux 节点上添加内存节流以及可选的分层内存预留功能。
+详细信息参阅[使用 CGroup v2 的内存 QoS](/zh-cn/docs/concepts/workloads/pods/pod-qos/#memory-qos-with-cgroup-v2)。
 {{< /note >}}
 
 {{< note >}}
@@ -226,11 +227,72 @@ including the following:
 Although you can only specify requests and limits for individual containers,
 it is also useful to think about the overall resource requests and limits for
 a Pod.
-For a particular resource, a *Pod resource request/limit* is the sum of the
-resource requests/limits of that type for each container in the Pod.
+For a particular resource, the Pod's *effective request/limit* aggregates that resource across
+its containers. Because init containers run before the other containers, this is not a plain
+sum; see
+[Resource sharing within containers](/docs/concepts/workloads/pods/init-containers/#resource-sharing-within-containers)
+for how it is calculated. Any [Pod overhead](/docs/concepts/scheduling-eviction/pod-overhead/) is added
+on top, and [Pod-level resources](#pod-level-resource-specification), if you set them, replace
+the aggregate for the resources they name.
 -->
 尽管你只能逐个容器地指定请求和限制值，但考虑 Pod 的总体资源请求和限制也是有用的。
-对特定资源而言，**Pod 的资源请求/限制值**是 Pod 中各容器对该类型资源的请求/限制值的总和。
+对于某一种资源，Pod 的**有效 request/limit** 是该资源在其各容器之间的汇总值。
+由于 Init 容器先于其他容器运行，该汇总并非简单的相加；
+其计算方式参见[容器间的资源共享](/zh-cn/docs/concepts/workloads/pods/init-containers/#resource-sharing-within-containers)。
+任何 [Pod 开销](/zh-cn/docs/concepts/scheduling-eviction/pod-overhead/)都会在此基础上额外加上；
+而如果你设置了 [Pod 级资源](#pod-level-resource-specification)，
+它们会针对所指定的资源替换上述汇总值。
+
+<!--
+### Unspecified and zero limits {#unspecified-and-zero-limits}
+
+When a container's limit is left unspecified or set to `0`, the behavior depends on the
+resource:
+
+* For `cpu` and `memory`, the kubelet treats a limit of `0` the same as not specifying a
+  limit at all.
+  If the Pod sets a Pod-level limit for that resource, the kubelet gives the container the
+  Pod-level limit. If not, nothing limits that container.
+* For `hugepages-<size>`, not specifying a limit means the same as a limit of `0`, and the
+  container cannot allocate huge pages of that size — unless the Pod specifies a
+  [Pod-level](#pod-level-resource-specification) `hugepages-<size>` limit, which the container
+  then inherits. You cannot overcommit huge pages, so a container that needs them must have a
+  limit, either its own or the Pod's.
+-->
+### 未指定与零值限制 {#unspecified-and-zero-limits}
+
+当容器的限制未指定或被设置为 `0` 时，其行为取决于具体的资源：
+
+* 对于 `cpu` 和 `memory`，kubelet 会将限制为 `0` 与完全不指定限制同等对待。
+  如果 Pod 为该资源设置了 Pod 级限制，kubelet 会将该 Pod 级限制赋予容器；
+  否则，该容器不受任何限制。
+* 对于 `hugepages-<size>`，不指定限制等同于限制为 `0`，
+  容器将无法分配该规格的巨页——除非 Pod 指定了
+  [Pod 级](#pod-level-resource-specification) `hugepages-<size>`
+  限制，此时容器会继承该限制。巨页不支持超售，因此需要巨页的容器必须具有限制，
+  无论是容器自身的限制还是 Pod 的限制。
+
+<!--
+The kubelet also sets cgroup limits for the Pod as a whole. If you do not specify
+Pod-level limits, it derives them from the container limits:
+
+* For `cpu` and `memory`, the aggregate of the container limits applies only if every init
+  container and every regular container specifies a limit for that resource. If any of them
+  leaves the limit unspecified or sets it to `0`, that container can use as much as the node
+  allows, so the Pod as a whole is not limited for that resource either.
+* For `hugepages-<size>`, the Pod gets the aggregate amount for that page size. Huge pages
+  cannot be overcommitted, so every container's request and limit are equal and there is no
+  partially specified case.
+-->
+kubelet 还会为整个 Pod 设置 cgroup 限制。如果你未指定 Pod
+级限制，kubelet 会从容器限制推导出 Pod 级限制：
+
+* 对于 `cpu` 和 `memory`，只有在每个 Init 容器和每个普通容器都为该资源指定了限制时，
+  容器限制的汇总值才会生效。如果其中任何一个未指定限制或将其设置为 `0`，
+  该容器便可使用节点所允许的全部资源，因此整个 Pod 在该资源上同样不受限制。
+* 对于 `hugepages-<size>`，Pod 获得该页规格的汇总数量。巨页不支持超售，
+  因此每个容器的 request 与 limit 相等，不存在只指定其中一部分的情况。
+
 
 <!--
 ## Pod-level resource specification
@@ -240,10 +302,8 @@ resource requests/limits of that type for each container in the Pod.
 {{< feature-state feature_gate_name="PodLevelResources" >}}
 
 <!--
-Provided your cluster has the `PodLevelResources`
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) enabled,
-you can specify resource requests and limits at
-the Pod level. At Pod level, Kubernetes {{< skew currentVersion >}}
+You can specify resource requests and limits at the Pod level.
+At the Pod level, Kubernetes {{< skew currentVersion >}}
 only supports resource requests or limits for specific resource types: `cpu` and /
 or `memory` and / or `hugepages`. With this feature, Kubernetes allows you to declare an overall resource
 budget for the Pod, which is especially helpful when dealing with a large number of
@@ -251,10 +311,9 @@ containers where it can be difficult to accurately gauge individual resource nee
 Additionally, it enables containers within a Pod to share idle resources with each
 other, improving resource utilization.
 -->
-如果你的集群启用了 `PodLevelResources`
-[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)，
 你可以在 Pod 级别指定资源请求和限制值。
-在 Pod 级别，Kubernetes {{< skew currentVersion >}} 仅支持为特定资源类型设置资源请求或限制值，
+在 Pod 级别，Kubernetes {{< skew currentVersion >}}
+仅支持为特定资源类型设置资源请求或限制值，
 具体包括 `cpu` 和/或 `memory` 和/或 `hugepages`。
 启用此特性时，Kubernetes 允许你为 Pod 声明一个资源总预算，
 这在处理大量容器时特别有用，因为在这种情况下很难准确评估各个容器的资源需求。
@@ -311,7 +370,8 @@ CPU resource is always specified as an absolute amount of resource, never as a r
 runs on a single-core, dual-core, or 48-core machine.
 -->
 CPU 资源总是设置为资源的绝对数量而非相对数量值。
-例如，无论容器运行在单核、双核或者 48 核的机器上，`500m` CPU 表示的是大约相同的算力。
+例如，无论容器运行在单核、双核或者 48 核的机器上，`500m` CPU
+表示的是大约相同的算力。
 
 {{< note >}}
 <!--
@@ -419,8 +479,6 @@ spec:
 {{< feature-state feature_gate_name="PodLevelResources" >}}
 
 <!--
-This feature can be enabled by setting the `PodLevelResources` 
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates).
 The following Pod has an explicit request of 1 CPU and 100 MiB of memory, and an
 explicit limit of 1 CPU and 200 MiB of memory. The `pod-resources-demo-ctr-1`
 container has explicit requests and limits set. However, the
@@ -428,8 +486,6 @@ container has explicit requests and limits set. However, the
 within the Pod resource boundaries, as it does not have explicit requests and limits
 set.
 -->
-此特性可以通过设置 `PodLevelResources`
-[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates)来启用。
 以下 Pod 明确请求了 1 个 CPU 和 100 MiB 的内存，并设置了明确的限制值为 1 个 CPU 和 200 MiB 的内存。
 `pod-resources-demo-ctr-1` 容器设置了明确的资源请求和限制值。不过 `pod-resources-demo-ctr-2`
 容器没有设置明确的资源请求和限制，因此它将共享 Pod 资源边界内的可用资源。
@@ -471,7 +527,8 @@ limits you defined.
 -->
 ## Kubernetes 处理资源请求与限制的方式 {#how-pods-with-resource-limits-are-run}
 
-当 kubelet 将容器作为 Pod 的一部分启动时，它会将容器的 CPU 和内存请求与限制值信息传递给容器运行时。
+当 kubelet 将容器作为 Pod 的一部分启动时，它会将容器的 CPU
+和内存请求与限制值信息传递给容器运行时。
 
 在 Linux 系统上，容器运行时通常会配置内核
 {{< glossary_tooltip text="CGroup" term_id="cgroup" >}}，负责应用并实施所定义的请求。
@@ -534,7 +591,7 @@ To determine whether a container cannot be scheduled or is being killed due to r
 see the [Troubleshooting](#troubleshooting) section.
 -->
 如果某容器内存用量超过其内存请求值并且所在节点内存不足时，容器所处的 Pod
-可能被{{< glossary_tooltip text="逐出" term_id="eviction" >}}。
+可能被{{< glossary_tooltip text="驱逐" term_id="eviction" >}}。
 
 每个容器可能被允许也可能不被允许使用超过其 CPU 限制值的处理时间。
 但是，容器运行时不会由于 CPU 使用率过高而杀死 Pod 或容器。
@@ -578,6 +635,21 @@ resources, see [Resize Pod CPU and Memory Resources](/docs/tasks/configure-pod-c
 -->
 目前，就地调整大小仅适用于容器级别的资源。要调整 Pod 级别的资源大小，
 请参阅[调整 Pod CPU 和内存资源](/zh-cn/docs/tasks/configure-pod-container/resize-pod-resources/)。
+{{< /note >}}
+
+{{< note >}}
+{{< feature-state feature_gate_name="InPlacePodVerticalScalingSchedulerPreemption" >}}
+<!--
+When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
+deferred in-place resize requests can trigger `kube-scheduler` to preempt
+lower-priority Pods on the assigned node to make room for the resize.
+For more details, see
+[Preemption for in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
+-->
+当启用 `InPlacePodVerticalScalingSchedulerPreemption`
+特性门控（Feature Gate）时，被延后的就地资源调整请求可以触发
+`kube-scheduler` 在已分配的节点上抢占优先级较低的 Pod，以为资源调整腾出空间。
+更多细节请参见[就地 Pod 资源调整的抢占](/zh-cn/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize)。
 {{< /note >}}
 
 <!--
@@ -633,6 +705,18 @@ kubelet 会将 Pod 的资源使用情况作为 Pod
 ### Considerations for memory backed `emptyDir` volumes {#memory-backed-emptydir}
 -->
 ### 使用内存作为介质的 `emptyDir` 卷的注意事项 {#memory-backed-emptydir}
+
+{{< note >}}
+{{< feature-state feature_gate_name="InPlacePodVerticalScalingMemoryBackedVolumes" >}}
+
+<!--
+When the `InPlacePodVerticalScalingMemoryBackedVolumes` feature gate is enabled, you can dynamically adjust the `sizeLimit` of a memory-backed (`medium: Memory`) `emptyDir` volume n a running Pod without requiring Pod recreation or container restarts. For step-by-step instructions, see [Resize CPU and Memory Resources assigned to Containers](/docs/tasks/onfigure-pod-container/resize-container-resources/#resizing-memory-backed-emptydir-volumes).
+-->
+当启用 `InPlacePodVerticalScalingMemoryBackedVolumes`
+特性门控时，你可以在运行中的 Pod 里动态调整基于内存的（`medium: Memory`）`emptyDir`
+卷的 `sizeLimit`，而无需重建 Pod 或重启容器。有关分步说明，
+请参见[调整分配给容器的 CPU 和内存资源](/zh-cn/docs/tasks/onfigure-pod-container/resize-container-resources/#resizing-memory-backed-emptydir-volumes)。
+{{< /note >}}
 
 {{< caution >}}
 <!--
@@ -692,14 +776,17 @@ If you are administering a cluster or namespace, you can also set
 [ResourceQuota](/docs/concepts/policy/resource-quotas/) that limits memory use;
 you may also want to define a [LimitRange](/docs/concepts/policy/limit-range/)
 for additional enforcement.
-If you specify a `spec.containers[].resources.limits.memory` for each Pod,
-then the maximum size of an `emptyDir` volume will be the pod's memory limit.
+If every container in a Pod specifies a memory limit, or the Pod itself specifies one, then
+the maximum size of a memory-backed `emptyDir` volume is the Pod's memory limit. Otherwise
+the volume can grow up to the node's allocatable memory.
 -->
 如果你在管理集群或命名空间，还可以设置限制内存使用的
 [ResourceQuota](/zh-cn/docs/concepts/policy/resource-quotas/)；
 你可能还希望定义一个 [LimitRange](/zh-cn/docs/concepts/policy/limit-range/)
-以施加额外的限制。如果为每个 Pod 指定 `spec.containers[].resources.limits.memory`，
-那么 `emptyDir` 卷的最大尺寸将是 Pod 的内存限制。
+以施加额外的限制。
+如果 Pod 中的每个容器都指定了内存限制，或者 Pod 本身指定了内存限制，
+那么基于内存的 `emptyDir` 卷的最大大小就是该 Pod 的内存限制。
+否则，该卷最多可增长到节点可分配内存的大小。
 
 <!--
 As an alternative, a cluster administrator can enforce size limits for
@@ -931,14 +1018,14 @@ extender.
 Extended resources allocation by DRA allows cluster administrators to specify an `extendedResourceName`
 in DeviceClass, then the devices matching the DeviceClass can be requested from a pod's extended
 resource requests. Read more about
-[Extended Resource allocation by DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource).
+[Extended Resource allocation by DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource).
 -->
 #### DRA 扩展资源分配
 
 DRA 扩展资源分配允许集群管理员在 DeviceClass 中指定一个
 `extendedResourceName`，然后与所指定 DeviceClass 匹配的设备可以使用
 Pod 的扩展资源请求来获取。
-进一步阅读关于[使用 DRA 进行扩展资源分配](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource)的内容。
+进一步阅读关于[使用 DRA 进行扩展资源分配](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource)的内容。
 
 <!--
 ### Consuming extended resources
@@ -1116,7 +1203,7 @@ Non-terminated Pods:        (5 in total)
   Namespace    Name                                  CPU Requests  CPU Limits  Memory Requests  Memory Limits
   ---------    ----                                  ------------  ----------  ---------------  -------------
   kube-system  fluentd-gcp-v1.38-28bv1               100m (5%)     0 (0%)      200Mi (2%)       200Mi (2%)
-  kube-system  kube-dns-3297075139-61lj3             260m (13%)    0 (0%)      100Mi (1%)       170Mi (2%)
+  kube-system  coredns-3297075139-61lj3              260m (13%)    0 (0%)      100Mi (1%)       170Mi (2%)
   kube-system  kube-proxy-e2e-test-...               100m (5%)     0 (0%)      0 (0%)           0 (0%)
   kube-system  monitoring-influxdb-grafana-v4-z1m12  200m (10%)    200m (10%)  600Mi (8%)       600Mi (8%)
   kube-system  node-problem-detector-v0.1-fj7m3      20m (1%)      200m (10%)  20Mi (0%)        100Mi (1%)
@@ -1134,7 +1221,8 @@ or more than 6.23Gi of memory, that Pod will not fit on the node.
 By looking at the “Pods” section, you can see which Pods are taking up space on
 the node.
 -->
-在上面的输出中，你可以看到如果 Pod 请求超过 1.120 CPU 或者 6.23Gi 内存，节点将无法满足。
+在上面的输出中，你可以看到如果 Pod 请求超过 1.120 CPU 或者
+6.23Gi 内存，节点将无法满足。
 
 通过查看 "Pods" 部分，你将看到哪些 Pod 占用了节点上的资源。
 
@@ -1189,7 +1277,6 @@ Your container might get terminated because it is resource-starved. To check
 whether a container is being killed because it is hitting a resource limit, call
 `kubectl describe pod` on the Pod of interest:
 -->
-
 ### 我的容器被终止了  {#my-container-is-terminated}
 
 你的容器可能因为资源紧张而被终止。要查看容器是否因为遇到资源限制而被杀死，
@@ -1243,7 +1330,7 @@ Events:
 ```
 
 <!--
-In the preceding example, the `Restart Count:  5` indicates that the `simmemleak`
+In the preceding example, the `Restart Count: 5` indicates that the `simmemleak`
 container in the Pod was terminated and restarted five times (so far).
 The `OOMKilled` reason shows that the container tried to use more memory than its limit.
 -->
@@ -1270,7 +1357,7 @@ memory limit (and possibly request) for that container.
 * Read more about the [local ephemeral storage](/docs/concepts/storage/ephemeral-storage/)
 * Read more about the [kube-scheduler configuration reference (v1)](/docs/reference/config-api/kube-scheduler-config.v1/)
 * Read more about [Quality of Service classes for Pods](/docs/concepts/workloads/pods/pod-qos/)
-* Read more about [Extended Resource allocation by DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource)
+* Read more about [Extended Resource allocation by DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource)
 -->
 * 获取[分配内存资源给容器和 Pod](/zh-cn/docs/tasks/configure-pod-container/assign-memory-resource/)
   的实践经验
@@ -1281,4 +1368,4 @@ memory limit (and possibly request) for that container.
 * 阅读更多关于[本地临时存储](/zh-cn/docs/concepts/storage/ephemeral-storage/)的内容。
 * 进一步阅读 [kube-scheduler 配置参考（v1）](/zh-cn/docs/reference/config-api/kube-scheduler-config.v1/)
 * 进一步阅读 [Pod 的服务质量等级](/zh-cn/docs/concepts/workloads/pods/pod-qos/)
-* 进一步阅读[使用 DRA 进行扩展资源分配](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource)
+* 进一步阅读[使用 DRA 进行扩展资源分配](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource)

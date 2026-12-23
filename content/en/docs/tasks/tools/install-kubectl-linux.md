@@ -187,13 +187,13 @@ To upgrade kubectl to another minor release, you'll need to bump the version in 
    ```
 
 {{< note >}}
-To upgrade kubectl to another minor release, you'll need to bump the version in `/etc/yum.repos.d/kubernetes.repo` before running `yum update`. This procedure is described in more detail in [Changing The Kubernetes Package Repository](/docs/tasks/administer-cluster/kubeadm/change-package-repository/).
+To upgrade kubectl to another minor release, you'll need to bump the version in `/etc/yum.repos.d/kubernetes.repo` before running `dnf update`. This procedure is described in more detail in [Changing The Kubernetes Package Repository](/docs/tasks/administer-cluster/kubeadm/change-package-repository/).
 {{< /note >}}
 
-2. Install kubectl using `yum`:
+2. Install kubectl using `dnf`:
 
    ```bash
-   sudo yum install -y kubectl
+   sudo dnf install -y kubectl
    ```
 
 {{% /tab %}}
@@ -312,6 +312,9 @@ Below are the procedures to set up autocompletion for Bash, Fish, and Zsh.
 ### Configure kuberc
 
 See [kuberc](/docs/reference/kubectl/kuberc) for more information.
+
+For step-by-step instructions, see
+[Configure kubectl With a kuberc File](/docs/tasks/extend-kubectl/configure-kuberc/).
 
 ### Install `kubectl convert` plugin
 

@@ -398,7 +398,7 @@ settings for the proxy server to use when communicating with the apiserver.</p>
 <tr><td><code>DebuggingConfiguration</code> <B>[Required]</B><br/>
 <a href="#DebuggingConfiguration"><code>DebuggingConfiguration</code></a>
 </td>
-<td>(Members of <code>DebuggingConfiguration</code> are embedded into this type.)
+<td>
    <p>DebuggingConfiguration holds configuration for Debugging related features
 TODO: We might wanna make this a substruct like Debugging componentbaseconfigv1alpha1.DebuggingConfiguration</p>
 </td>
@@ -415,6 +415,25 @@ Example: if the cluster size is 500 nodes and the value of this flag is 30,
 then scheduler stops finding further feasible nodes once it finds 150 feasible ones.
 When the value is 0, default percentage (5%--50% based on the size of the cluster) of the
 nodes will be scored. It is overridden by profile level PercentageOfNodesToScore.</p>
+</td>
+</tr>
+<tr><td><code>percentageOfPlacementsToScore</code><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>PercentageOfPlacementsToScore is the percentage of generated placements that the scheduler
+tries to find feasible for a PodGroup or CompositePodGroup before it stops searching and
+scores them. Valid values are from 0 to 100.
+The scheduler always tries to find at least one feasible placement.
+Example: if 500 placements are generated and the value is 30, the scheduler stops after
+finding 150 feasible placements.
+When unset or 0, the scheduler calculates an adaptive percentage based on the sum of node
+counts across all generated placements. If placements overlap, a node present in multiple
+placements is counted once per placement. The adaptive percentage decreases linearly from
+100% at 0 summed nodes to 10% at 5000 summed nodes, and continues decreasing for larger
+sums down to a minimum of 5%.
+It is overridden by profile level PercentageOfPlacementsToScore.
+This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.</p>
 </td>
 </tr>
 <tr><td><code>podInitialBackoffSeconds</code> <B>[Required]</B><br/>
@@ -482,7 +501,7 @@ Defaults to false.</p>
     
   
 <tr><td><code>addedAffinity</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.36/#nodeaffinity-v1-core"><code>core/v1.NodeAffinity</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#nodeaffinity-v1-core"><code>core/v1.NodeAffinity</code></a>
 </td>
 <td>
    <p>AddedAffinity is applied to all Pods additionally to the NodeAffinity
@@ -581,7 +600,7 @@ The default strategy is LeastAllocated with an equal &quot;cpu&quot; and &quot;m
     
   
 <tr><td><code>defaultConstraints</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.36/#topologyspreadconstraint-v1-core"><code>[]core/v1.TopologySpreadConstraint</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#topologyspreadconstraint-v1-core"><code>[]core/v1.TopologySpreadConstraint</code></a>
 </td>
 <td>
    <p>DefaultConstraints defines topology spread constraints to be applied to
@@ -930,6 +949,26 @@ nodes will be scored. It will override global PercentageOfNodesToScore. If it is
 global PercentageOfNodesToScore will be used.</p>
 </td>
 </tr>
+<tr><td><code>percentageOfPlacementsToScore</code><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>PercentageOfPlacementsToScore is the percentage of generated placements that the scheduler
+tries to find feasible for a PodGroup or CompositePodGroup before it stops searching and
+scores them. Valid values are from 0 to 100.
+The scheduler always tries to find at least one feasible placement.
+Example: if 500 placements are generated and the value is 30, the scheduler stops after
+finding 150 feasible placements.
+When the value is 0, the scheduler calculates an adaptive percentage based on the sum of node
+counts across all generated placements. If placements overlap, a node present in multiple
+placements is counted once per placement. The adaptive percentage decreases linearly from
+100% at 0 summed nodes to 10% at 5000 summed nodes, and continues decreasing for larger
+sums down to a minimum of 5%.
+It overrides global PercentageOfPlacementsToScore. If empty, the global
+PercentageOfPlacementsToScore is used.
+This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.</p>
+</td>
+</tr>
 <tr><td><code>plugins</code> <B>[Required]</B><br/>
 <a href="#kubescheduler-config-k8s-io-v1-Plugins"><code>Plugins</code></a>
 </td>
@@ -1203,6 +1242,21 @@ plugin through MultiPoint. This follows the same behavior as all other extension
 </td>
 <td>
    <p>PlacementScore is a list of plugins that should be invoked during workload scheduling cycle when ranking pod group assignments.</p>
+</td>
+</tr>
+<tr><td><code>placementFeasible</code> <B>[Required]</B><br/>
+<a href="#kubescheduler-config-k8s-io-v1-PluginSet"><code>PluginSet</code></a>
+</td>
+<td>
+   <p>PlacementFeasible is a list of plugins that should be invoked when evaluating if a placement is feasible for a pod group.</p>
+</td>
+</tr>
+<tr><td><code>podGroupPostFilter</code> <B>[Required]</B><br/>
+<a href="#kubescheduler-config-k8s-io-v1-PluginSet"><code>PluginSet</code></a>
+</td>
+<td>
+   <p>PodGroupPostFilter is a list of plugins that are invoked after the workload scheduling phase,
+but only when the PodGroup cannot be scheduled (equivalent to PostFilter for single pods).</p>
 </td>
 </tr>
 </tbody>

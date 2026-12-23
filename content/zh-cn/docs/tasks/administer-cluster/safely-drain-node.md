@@ -74,14 +74,14 @@ before the drain can proceed.
 You can use `kubectl drain` to safely evict all of your pods from a
 node before you perform maintenance on the node (e.g. kernel upgrade,
 hardware maintenance, etc.). Safe evictions allow the pod's containers
-to [gracefully terminate](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
+to [gracefully terminate](/docs/concepts/workloads/pods/pod-termination/)
 and will respect the `PodDisruptionBudgets` you have specified.
 -->
 ## 使用 `kubectl drain` 从服务中删除一个节点 {#use-kubectl-drain-to-remove-a-node-from-service}
 
 在对节点执行维护（例如内核升级、硬件维护等）之前，
 可以使用 `kubectl drain` 从节点安全地逐出所有 Pod。
-安全的驱逐过程允许 Pod 的容器[体面地终止](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)，
+安全的驱逐过程允许 Pod 的容器[体面地终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/)，
 并确保满足指定的 `PodDisruptionBudgets`。
 
 {{< note >}}
@@ -159,6 +159,21 @@ taints, which allows the new Pods to launch onto a node that you are draining.
 `kubectl drain` 子命令自身实际上不清空节点上的 DaemonSet Pod 集合：
 DaemonSet 控制器（作为控制平面的一部分）会立即用新的等效 Pod 替换缺少的 Pod。
 DaemonSet 控制器还会创建忽略不可调度污点的 Pod，这种污点允许在你正在清空的节点上启动新的 Pod。
+
+<!--
+DaemonSet Pods are typically node-local services such as networking, storage, or
+log collection that need to remain on the node for as long as the node itself is
+running. Because the DaemonSet controller pins each Pod to a specific node and
+ignores the unschedulable taint, evicting these Pods would only cause them to be
+recreated on the same node. `--ignore-daemonsets` skips them so that drain can
+complete; the Pods continue to run while you perform maintenance and are removed
+when the node is removed from the cluster.
+-->
+DaemonSet Pod 通常用于运行节点本地服务，例如网络、存储或日志收集服务。
+这些服务需要在节点运行期间始终驻留在该节点上。由于 DaemonSet 控制器会将每个 Pod 固定到特定节点，
+并忽略节点上的不可调度污点，因此，即使驱逐这些 Pod，它们也只会在同一节点上被重新创建。
+`--ignore-daemonsets` 参数用于在执行节点排空操作时跳过这些 Pod，以确保排空操作能够完成。
+在节点维护期间，这些 Pod 会继续运行；当节点从集群中移除时，这些 Pod 也会随之被删除。
 
 <!--
 Once it returns (without giving an error), you can power down the node

@@ -31,7 +31,7 @@ tutorial, you will go through how to load seccomp profiles into a local
 Kubernetes cluster, how to apply them to a Pod, and how you can begin to craft
 profiles that give only the necessary privileges to your container processes.
 -->
-Seccomp 代表安全计算（Secure Computing）模式，自 2.6.12 版本以来，一直是 Linux 内核的一个特性。
+seccomp 代表安全计算（Secure Computing）模式，自 2.6.12 版本以来，一直是 Linux 内核的一个特性。
 它可以用来沙箱化进程的权限，限制进程从用户态到内核态的调用。
 Kubernetes 能使你自动将加载到{{< glossary_tooltip text="节点" term_id="node" >}}上的
 seccomp 配置文件应用到你的 Pod 和容器。
@@ -50,6 +50,7 @@ seccomp 配置文件应用到你的 Pod 和容器。
 * Observe a violation of a seccomp profile
 * Learn how to create fine-grained seccomp profiles
 * Learn how to apply a container runtime default seccomp profile
+* Learn how to use a seccomp profile from an OCI registry
 -->
 * 了解如何在节点上加载 seccomp 配置文件
 * 了解如何将 seccomp 配置文件应用到容器上
@@ -58,6 +59,7 @@ seccomp 配置文件应用到你的 Pod 和容器。
 * 观察违反 seccomp 配置文件的行为
 * 了解如何创建细粒度的 seccomp 配置文件
 * 了解如何应用容器运行时所默认的 seccomp 配置文件
+* 了解如何使用来自 OCI 镜像仓库的 seccomp 配置文件
 
 ## {{% heading "prerequisites" %}}
 
@@ -97,7 +99,7 @@ You can adapt the steps to use a different tool if you prefer.
 本篇教程也使用了 `curl` 工具来下载示例到你的计算机上。
 你可以使用其他自己偏好的工具来自适应这些步骤。
 
-{{< note >}}
+{{< alert color="info" title="Note" >}}
 <!-- 
 It is not possible to apply a seccomp profile to a container running with
 `privileged: true` set in the container's `securityContext`. Privileged containers always
@@ -105,7 +107,7 @@ run as `Unconfined`.
 -->
 无法将 seccomp 配置文件应用于在容器的 `securityContext` 中设置了 `privileged: true` 的容器。
 特权容器始终以 `Unconfined` 的方式运行。
-{{< /note >}}
+{{< /alert >}}
 
 <!-- steps -->
 
@@ -166,7 +168,8 @@ onto a node.
 -->
 ## 使用 kind 创建本地 Kubernetes 集群 {#create-a-local-kubernetes-cluster-with-kind}
 
-为简单起见，[kind](https://kind.sigs.k8s.io/) 可用来创建加载了 seccomp 配置文件的单节点集群。
+为简单起见，[kind](https://kind.sigs.k8s.io/)
+可用来创建加载了 seccomp 配置文件的单节点集群。
 Kind 在 Docker 中运行 Kubernetes，因此集群的每个节点都是一个容器。
 这允许将文件挂载到每个容器的文件系统中，类似于将文件加载到节点上。
 
@@ -274,7 +277,7 @@ type in the security context of a pod or container to `RuntimeDefault`.
 你可以通过将 Pod 或容器的安全上下文中的 seccomp 类型设置为 `RuntimeDefault`
 来为你的工作负载采用这些默认值。
 
-{{< note >}}
+{{< alert color="info" title="Note" >}}
 <!-- 
 If you have the `seccompDefault` [configuration](/docs/reference/config-api/kubelet-config.v1beta1/)
 enabled, then Pods use the `RuntimeDefault` seccomp profile whenever
@@ -283,7 +286,7 @@ no other seccomp profile is specified. Otherwise, the default is `Unconfined`.
 如果你已经启用了 `seccompDefault` [配置](/zh-cn/docs/reference/config-api/kubelet-config.v1beta1/)，
 只要没有指定其他 seccomp 配置文件，那么 Pod 就会使用 `RuntimeDefault` seccomp 配置文件。
 否则，默认值为 `Unconfined`。
-{{< /note >}}
+{{< /alert >}}
 
 <!-- 
 Here's a manifest for a Pod that requests the `RuntimeDefault` seccomp profile
@@ -341,7 +344,7 @@ Here's a manifest for that Pod:
 
 {{% code_sample file="pods/security/seccomp/ga/audit-pod.yaml" %}}
 
-{{< note >}}
+{{< alert color="info" title="Note" >}}
 <!-- 
 Older versions of Kubernetes allowed you to configure seccomp
 behavior using {{< glossary_tooltip text="annotations" term_id="annotation" >}}.
@@ -352,7 +355,7 @@ approach.
 旧版本的 Kubernetes 允许你使用{{< glossary_tooltip text="注解" term_id="annotation" >}}配置
 seccomp 行为。Kubernetes {{< skew currentVersion >}} 仅支持使用位于 `.spec.securityContext`
 内的字段来配置 seccomp。本教程将阐述这个方法。
-{{< /note >}}
+{{< /alert >}}
 
 <!--
 Create the Pod in the cluster:
@@ -415,7 +418,7 @@ Now you can use `curl` to access that endpoint from inside the kind control plan
 at the port exposed by this Service. Use `docker exec` to run the `curl` command within the
 container belonging to that control plane container:
 -->
-现在，你可以使用 `curl` 从 kind 控制平面容器内部访问该端点，位于该服务所公开的端口上。
+现在，你可以使用 `curl` 从 kind 控制平面容器内部访问该端点，位于该 Service 所公开的端口上。
 使用 `docker exec` 在属于该控制平面容器的容器中运行 `curl` 命令：
 
 <!--
@@ -702,7 +705,7 @@ To use seccomp profile defaulting, you must run the kubelet with the
 [command line flag](/docs/reference/command-line-tools-reference/kubelet)
 enabled for each node where you want to use it. 
 -->
-要采用为 Seccomp（安全计算模式）设置默认配置文件这一行为，你必须使用在想要启用此行为的每个节点上启用
+要采用为 seccomp（安全计算模式）设置默认配置文件这一行为，你必须使用在想要启用此行为的每个节点上启用
 `--seccomp-default`
 [命令行标志](/zh-cn/docs/reference/command-line-tools-reference/kubelet)来运行 kubelet。
 
@@ -720,7 +723,7 @@ release versions, for example when comparing those from CRI-O and containerd.
 不同容器运行时及其不同发布版本之间的默认配置文件可能有所不同，
 例如在比较来自 CRI-O 和 containerd 的配置文件时。
 
-{{< note >}}
+{{< alert color="info" title="Note" >}}
 <!-- 
 Enabling the feature will neither change the Kubernetes
 `securityContext.seccompProfile` API field nor add the deprecated annotations of
@@ -734,7 +737,7 @@ verify which seccomp profile is being used by a container.
 这样用户可以随时回滚，而且无需实际更改工作负载配置。
 [`crictl inspect`](https://github.com/kubernetes-sigs/cri-tools)
 之类的工具可用于检查容器正在使用哪个 seccomp 配置文件。
-{{< /note >}}
+{{< /alert >}}
 
 <!-- 
 Some workloads may require a lower amount of syscall restrictions than others.
@@ -769,7 +772,7 @@ Kubernetes 项目建议你在部分节点上启用此特性门控，
 
 你可以在相关的 Kubernetes 增强提案（KEP）
 中找到可能的升级和降级策略的更详细信息:
-[默认启用 Seccomp](https://github.com/kubernetes/enhancements/tree/9a124fd29d1f9ddf2ff455c49a630e3181992c25/keps/sig-node/2413-seccomp-by-default#upgrade--downgrade-strategy)。
+[默认启用 seccomp](https://github.com/kubernetes/enhancements/tree/9a124fd29d1f9ddf2ff455c49a630e3181992c25/keps/sig-node/2413-seccomp-by-default#upgrade--downgrade-strategy)。
 
 <!--
 Kubernetes {{< skew currentVersion >}} lets you configure the seccomp profile
@@ -777,8 +780,8 @@ that applies when the spec for a Pod doesn't define a specific seccomp profile.
 However, you still need to enable this defaulting for each node where you would
 like to use it.
 -->
-Kubernetes {{< skew currentVersion >}} 允许你配置 Seccomp 配置文件，
-当 Pod 的规约未定义特定的 Seccomp 配置文件时应用该配置文件。
+Kubernetes {{< skew currentVersion >}} 允许你配置 seccomp 配置文件，
+当 Pod 的规约未定义特定的 seccomp 配置文件时应用该配置文件。
 但是，你仍然需要为合适的节点启用这种设置默认配置的能力。
 
 <!--
@@ -855,6 +858,112 @@ docker exec -it kind-worker bash -c \
 }
 ```
 
+<!--
+## Create a Pod with a seccomp profile from an OCI registry {#seccomp-oci}
+-->
+## 从 OCI 仓库创建带有 seccomp 配置文件的 Pod {#seccomp-oci}
+
+{{< feature-state feature_gate_name="SecurityProfileOCI" >}}
+
+<!--
+Instead of copying a profile to every node, you can publish it to an OCI
+registry and reference it by digest. This needs the `SecurityProfileOCI`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
+enabled on the API server and on the kubelet, and a container runtime that
+implements the security profile calls of the
+{{< glossary_tooltip text="CRI" term_id="cri" >}}. The cluster that `kind`
+creates in this tutorial does not support it, because its container runtime
+cannot pull seccomp profiles yet.
+
+Publish the `fine-grained.json` profile from the earlier steps as an OCI
+artifact, for example with [ORAS](https://oras.land/):
+-->
+与其把配置文件复制到每个节点，你也可以将其发布到 OCI 注册表，并通过摘要来引用。
+这需要在 API 服务器和 kubelet 上启用 `SecurityProfileOCI`
+[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)，
+并使用实现了安全配置文件相关调用的容器运行时，即 {{< glossary_tooltip text="CRI" term_id="cri" >}}。
+本教程中 `kind` 创建的集群并不支持该特性，因为其容器运行时还不能拉取 seccomp 配置文件。
+
+将前面步骤中的 `fine-grained.json` 配置文件发布为 OCI 制品，例如使用 [ORAS](https://oras.land/)：
+
+```shell
+oras push registry.example.com/profiles/fine-grained:v1 \
+  --config /dev/null:application/vnd.cncf.seccomp-profile.config.v1+json \
+  profiles/fine-grained.json:application/json
+```
+
+<!--
+The artifact holds the profile as its only layer, stored as is, and the config
+media type tells the container runtime that the artifact is a seccomp profile
+(see [seccomp profiles from OCI registries](/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci)
+for the format). ORAS prints the digest of the pushed artifact. The Pod
+references the profile by that digest, because tags are not accepted:
+-->
+该制品以原样存储的形式将配置文件作为其唯一图层保存，而 config 媒体类型会告知容器运行时该制品是一个
+seccomp 配置文件（格式参见[来自 OCI 注册表的 seccomp 配置文件](/zh-cn/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci)）。
+ORAS 会打印已推送制品的摘要。Pod 通过该摘要来引用配置文件，因为标签不被接受：
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oci-pod
+  labels:
+    app: oci-pod
+spec:
+  securityContext:
+    seccompProfile:
+      type: OCI
+      oci:
+        ref: registry.example.com/profiles/fine-grained@sha256:<digest>
+  containers:
+  - name: test-container
+    image: hashicorp/http-echo:1.0
+    args:
+    - "-text=just made some syscalls!"
+    securityContext:
+      allowPrivilegeEscalation: false
+```
+
+<!--
+Before the kubelet creates the Pod, it asks the container runtime to pull the
+profile with the same credentials that it uses for the Pod's container images,
+and records a `SecurityProfilePulled` event on the Pod. The runtime merges the
+pulled profile with its default seccomp profile, so the effective profile can
+only be stricter than the default. If the profile cannot be pulled, the Pod
+stays `Pending` with a `SecurityProfilePullFailed` event and the kubelet
+retries; a profile that the runtime rejects as invalid fails the Pod instead,
+with the reason `SecurityProfileRejected`.
+
+To merge the pulled profile with a profile on the node instead of the runtime
+default, set `oci.baseProfile`:
+-->
+在 kubelet 创建 Pod 之前，它会请求容器运行时使用与拉取 Pod 容器镜像相同的凭据来拉取该配置文件，
+并在该 Pod 上记录一条 `SecurityProfilePulled` 事件。运行时会将拉取到的配置文件与其默认 seccomp
+配置文件合并，因此生效的配置文件只会比默认配置更严格。如果配置文件无法拉取，Pod 会保持 `Pending`
+状态，并带有 `SecurityProfilePullFailed` 事件，kubelet 会持续重试；
+如果运行时判定该配置文件无效而拒绝接受，则 Pod 会直接失败，失败原因为 `SecurityProfileRejected`。
+
+若要以节点上的某个配置文件而非运行时默认配置为基准进行合并，请设置 `oci.baseProfile`：
+
+```yaml
+    seccompProfile:
+      type: OCI
+      oci:
+        ref: registry.example.com/profiles/fine-grained@sha256:<digest>
+        baseProfile:
+          type: Localhost
+          localhostProfile: profiles/audit.json
+```
+
+<!--
+The `localhostProfile` path is relative to the kubelet's seccomp profile
+directory, like for `type: Localhost`. A `Localhost` base profile takes the
+place of the runtime default in the merge.
+-->
+`localhostProfile` 路径相对于 kubelet 的 seccomp 配置文件目录，与
+`type: Localhost` 的情形相同。在合并时，`Localhost` 基础配置文件将取代运行时默认配置。
+
 ## {{% heading "whatsnext" %}}
 
 <!-- 
@@ -866,4 +975,4 @@ You can learn more about Linux seccomp:
 你可以了解有关 Linux seccomp 的更多信息：
 
 * [seccomp 概述](https://lwn.net/Articles/656307/)
-* [Docker 的 Seccomp 安全配置文件](https://docs.docker.com/engine/security/seccomp/)
+* [Docker 的 seccomp 安全配置文件](https://docs.docker.com/engine/security/seccomp/)

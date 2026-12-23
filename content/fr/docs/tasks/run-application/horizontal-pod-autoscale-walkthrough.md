@@ -55,7 +55,7 @@ Deployment qui exécute un conteneur utilisant l'image `hpa-example`
 et l'expose en tant que {{< glossary_tooltip term_id="service">}} en utilisant le 
 manifeste suivant:
 
-{{% codenew file="application/php-apache.yaml" %}} 
+{{% code_sample file="application/php-apache.yaml" %}} 
 
 Pour créer les ressources, exécutez la commande suivante:
 ```shell
@@ -175,7 +175,7 @@ peut varier par rapport à l'exemple présenté.
 
 ## Arrêt de la charge {#stop-load}
 
-Pour finir cet exemple, nous allons arrêter d'envoyer des requètes.
+Pour finir cet exemple, nous allons arrêter d'envoyer des requêtes.
 
 Dans le terminal utilisé pour créer le Pod qui exécute une image `busybox`, arrêtez la charge en entrant `<Ctrl> +C`.
 
@@ -507,7 +507,7 @@ Cela signifie que vous pouvez voir la valeur de votre métrique fluctuer entre `
 Au lieu d'utiliser la commande `kubectl autoscale` pour créer un HorizontalPodAutoscaler de manière impérative, 
 nous pouvons utiliser le manifeste suivant pour le créer de manière déclarative :
 
-{{% codenew file=application/hpa/php-apache.yaml %}}
+{{% code_sample file=application/hpa/php-apache.yaml %}}
 
 Ensuite, créez l'autoscaler en exécutant la commande suivante :
 

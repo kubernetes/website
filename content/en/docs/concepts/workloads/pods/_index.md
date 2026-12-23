@@ -126,20 +126,21 @@ the name should follow the more restrictive rules for a
 
 {{< feature-state state="stable" for_k8s_version="v1.25" >}}
 
-You should set the `.spec.os.name` field to either `windows` or `linux` to indicate the OS on
-which you want the pod to run. These two are the only operating systems supported for now by
-Kubernetes. In the future, this list may be expanded.
+You should set the `.spec.os.name` field to either `windows` or `linux` to indicate the
+operating system that the containers in that Pod require. These two are the only operating
+systems supported for now by Kubernetes. In the future, this list may be expanded.
 
-In Kubernetes v{{< skew currentVersion >}}, the value of `.spec.os.name` does not affect
+The kubelet refuses to run a Pod if the value of `.spec.os.name` does not match the
+operating system of the node. However, in Kubernetes
+v{{< skew currentVersion >}}, the value of `.spec.os.name` does not affect
 how the {{< glossary_tooltip text="kube-scheduler" term_id="kube-scheduler" >}}
 picks a node for the Pod to run on. In any cluster where there is more than one operating system for
 running nodes, you should set the
 [kubernetes.io/os](/docs/reference/labels-annotations-taints/#kubernetes-io-os)
 label correctly on each node, and define pods with a `nodeSelector` based on the operating system
-label. The kube-scheduler assigns your pod to a node based on other criteria and may or may not
-succeed in picking a suitable node placement where the node OS is right for the containers in that Pod.
-The [Pod security standards](/docs/concepts/security/pod-security-standards/) also use this
-field to avoid enforcing policies that aren't relevant to the operating system.
+label. If you do not specify an OS-based `nodeSelector`, the kube-scheduler may assign the Pod
+to a node whose OS is unsuitable for its containers.
+The [Pod security standards](/docs/concepts/security/pod-security-standards/) also use the `.spec.os.name` field to avoid enforcing policies that aren't relevant to the operating system.
 
 ### Pods and controllers
 
@@ -262,6 +263,9 @@ The above update rules apply to regular pod updates, but other pod fields can be
   {{< glossary_tooltip text="ephemeral containers" term_id="ephemeral-container" >}}
   to be added to a Pod.
   See [Ephemeral Containers](/docs/concepts/workloads/pods/ephemeral-containers/) for more details.
+- **Dynamic:** The `dynamic` subresource allows app containers (`spec.containers`) to be added
+  to or removed from a running Pod, in addition to the changes allowed by a Pod update and by `resize`.
+  See [Dynamic Containers](/docs/concepts/workloads/pods/dynamic-containers/) for more details.
 - **Status:** The `status` subresource allows the pod status to be updated.
   This is typically only used by the Kubelet and other system controllers.
 - **Binding:** The `binding` subresource allows setting the pod's `spec.nodeName` via a `Binding` request.
@@ -349,6 +353,50 @@ use IP networking to communicate.
 Containers within the Pod see the system hostname as being the same as the configured
 `name` for the Pod. There's more about this in the [networking](/docs/concepts/cluster-administration/networking/)
 section.
+
+#### Network isolated Pods {#network-isolated-pods}
+
+{{< feature-state feature_gate_name="NetworkIsolatedPods" >}}
+
+The Pod's attachment to the pod network is controlled by the `podNetwork` field of
+the Pod spec. If the field is unset, or set to `Default`, then the Pod will be
+attached to the pod network as described above.
+
+To run a Pod that is not attached to the pod network, set `podNetwork` to `Isolated`:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: isolated-worker
+spec:
+  podNetwork: Isolated
+  containers:
+  - name: worker
+    image: busybox:1.28
+    command: ["sleep", "3600"]
+```
+
+A network isolated Pod has its own network namespace, and that namespace contains
+only a loopback interface. The containers in the Pod still share the network namespace
+and can communicate with each other using `localhost`, but the Pod has no Pod IP
+addresses: `.status.podIP` and `.status.podIPs` stay empty.
+
+Because the Pod has no Pod IP addresses, it is never selected as a backend of a Service,
+and its containers cannot have ports with `hostPort` set. You also cannot use `httpGet`,
+`tcpSocket` or `grpc` [probes](/docs/concepts/workloads/pods/probes/), or `httpGet` or
+`tcpSocket` [lifecycle hook handlers](/docs/concepts/containers/container-lifecycle-hooks/).
+Use `exec` probes and handlers instead.
+
+To run network isolated Pods, the `NetworkIsolatedPods`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/#NetworkIsolatedPods)
+must be enabled on the kube-apiserver and on the kubelet, and the
+{{< glossary_tooltip text="container runtime" term_id="container-runtime" >}} of the node
+must support Pods that are not attached to the pod network. The scheduler only places
+network isolated Pods on nodes that meet these requirements.
+
+You cannot set `podNetwork` on a Pod that sets `hostNetwork: true`, and you cannot
+change the field after the Pod is created.
 
 ## Pod security settings {#pod-security}
 

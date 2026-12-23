@@ -11,16 +11,16 @@ feature:
 
 <!-- overview -->
 
-When you specify a {{< glossary_tooltip term_id="pod" >}}, you can optionally specify how much of each resource a 
-{{< glossary_tooltip text="container" term_id="container" >}} needs. The most common resources to specify are CPU and memory 
+When you specify a {{< glossary_tooltip term_id="pod" >}}, you can optionally specify how much of each resource a
+{{< glossary_tooltip text="container" term_id="container" >}} or Pod needs. The most common resources to specify are CPU and memory
 (RAM); there are others.
 
-When you specify the resource _request_ for containers in a Pod, the
-{{< glossary_tooltip text="kube-scheduler" term_id="kube-scheduler" >}} uses this information to decide which node to place the Pod on. 
-When you specify a resource _limit_ for a container, the {{< glossary_tooltip text="kubelet" term_id="kubelet" >}} enforces those 
-limits so that the running container is not allowed to use more of that resource 
-than the limit you set. The kubelet also reserves at least the _request_ amount of 
-that system resource specifically for that container to use.
+When you specify the resource _request_ for a Pod or its containers, the
+{{< glossary_tooltip text="kube-scheduler" term_id="kube-scheduler" >}} uses this information to decide which node to place the Pod on.
+When you specify a resource _limit_ for a Pod or container, the {{< glossary_tooltip text="kubelet" term_id="kubelet" >}} enforces those
+limits so that the running workload is not allowed to use more of that resource
+than the limit you set. The kubelet also reserves at least the _request_ amount of
+that system resource specifically for that Pod or container to use.
 
 <!-- body -->
 
@@ -53,8 +53,8 @@ container that over allocates memory may not be immediately killed. This means
 its `memory` limit, but if it does, it may get killed.
 
 {{< note >}}
-There is an alpha feature `MemoryQoS` which adds memory throttling and optional
-tiered memory reservation on Linux nodes using cgroup v2. For details, see
+There is a feature `MemoryQoS` which adds memory throttling and optional
+memory reservation on Linux nodes using cgroup v2. For details, see
 [Memory QoS with cgroup v2](/docs/concepts/workloads/pods/pod-qos/#memory-qos-with-cgroup-v2).
 {{< /note >}}
 
@@ -116,34 +116,83 @@ including the following:
 * `spec.containers[].resources.requests.ephemeral-storage`
 * `spec.containers[].resources.requests.hugepages-<size>`
 
-Although you can only specify requests and limits for individual containers,
-it is also useful to think about the overall resource requests and limits for
+Even when you specify requests and limits only for individual containers,
+it is useful to think about the overall resource requests and limits for
 a Pod.
-For a particular resource, a *Pod resource request/limit* is the sum of the
-resource requests/limits of that type for each container in the Pod.
+For a particular resource, the Pod's *effective request/limit* aggregates that resource across
+its containers. Because init containers run before the other containers, this is not a plain
+sum; see
+[Resource sharing within containers](/docs/concepts/workloads/pods/init-containers/#resource-sharing-within-containers)
+for how it is calculated. Any [Pod overhead](/docs/concepts/scheduling-eviction/pod-overhead/) is added
+on top, and [Pod-level resources](#pod-level-resource-specification), if you set them, replace
+the aggregate for the resources they name.
+
+### Unspecified and zero limits {#unspecified-and-zero-limits}
+
+When a container's limit is left unspecified or set to `0`, the behavior depends on the
+resource:
+
+* For `cpu` and `memory`, the kubelet treats a limit of `0` the same as not specifying a
+  limit at all.
+  If the Pod sets a Pod-level limit for that resource, the kubelet gives the container the
+  Pod-level limit. If not, nothing limits that container.
+* For `hugepages-<size>`, not specifying a limit means the same as a limit of `0`, and the
+  container cannot allocate huge pages of that size — unless the Pod specifies a
+  [Pod-level](#pod-level-resource-specification) `hugepages-<size>` limit, which the container
+  then inherits. You cannot overcommit huge pages, so a container that needs them must have a
+  limit, either its own or the Pod's.
+
+The kubelet also sets cgroup limits for the Pod as a whole. If you do not specify
+Pod-level limits, it derives them from the container limits:
+
+* For `cpu` and `memory`, the aggregate of the container limits applies only if every init
+  container and every regular container specifies a limit for that resource. If any of them
+  leaves the limit unspecified or sets it to `0`, that container can use as much as the node
+  allows, so the Pod as a whole is not limited for that resource either.
+* For `hugepages-<size>`, the Pod gets the aggregate amount for that page size. Huge pages
+  cannot be overcommitted, so every container's request and limit are equal and there is no
+  partially specified case.
 
 ## Pod-level resource specification
 
 {{< feature-state feature_gate_name="PodLevelResources" >}}
 
-Provided your cluster has the `PodLevelResources`
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) enabled,
-you can specify resource requests and limits at
-the Pod level. At the Pod level, Kubernetes {{< skew currentVersion >}}
-only supports resource requests or limits for specific resource types: `cpu` and /
-or `memory` and / or `hugepages`. With this feature, Kubernetes allows you to declare an overall resource
-budget for the Pod, which is especially helpful when dealing with a large number of
-containers where it can be difficult to accurately gauge individual resource needs.
-Additionally, it enables containers within a Pod to share idle resources with each
-other, improving resource utilization.
+You can specify resource requests and limits at the Pod level for `cpu`,
+`memory`, and `hugepages-<size>`. Defining a shared resource pool for a Pod
+is useful when a Pod runs multiple containers whose individual resource needs
+fluctuate, because containers can share unused capacity within the Pod's limits.
 
-For a Pod, you can specify resource limits and requests for CPU and memory by including the following:
+Pod-level resources can be configured using the following fields in `spec.resources`:
+
 * `spec.resources.limits.cpu`
 * `spec.resources.limits.memory`
 * `spec.resources.limits.hugepages-<size>`
 * `spec.resources.requests.cpu`
 * `spec.resources.requests.memory`
 * `spec.resources.requests.hugepages-<size>`
+
+When you set Pod-level resources, Kubernetes applies the following rules:
+
+* **Precedence:** Pod-level requests and limits take precedence over
+  container-level settings for scheduling, Pod QoS classification, and
+  Pod-level cgroup enforcement.
+* **Requests:** A Pod-level request must be greater than or equal to the
+  [effective aggregate request](/docs/concepts/resource-management/effective-pod-requests-limits/)
+  of the Pod's containers, including regular, init, and sidecar containers.
+* **Limits:** For `cpu` and `memory`, no individual container (including init
+  and sidecar containers) may have a limit greater than the Pod-level limit,
+  though the sum of container limits may exceed the Pod-level limit. For
+  `hugepages-<size>`, the Pod-level limit must be greater than or equal to
+  the aggregate container limit because huge pages cannot be overcommitted.
+* **Defaulting:** When `spec.resources` is set, omitted Pod-level `cpu` and
+  `memory` requests default to the aggregate container requests, or to the
+  Pod-level limit if no container requests that resource; omitted Pod-level
+  `hugepages-<size>` requests default to the Pod-level huge page limit. Omitted
+  Pod-level `cpu` and `memory` limits default to the greater of the aggregate
+  container limits and the Pod-level request, provided every regular and init
+  container specifies a limit for that resource. Omitted Pod-level huge page
+  limits default to the aggregate container huge page limits when neither a
+  Pod-level request nor limit is set for that huge page size.
 
 ## Resource units in Kubernetes
 
@@ -234,8 +283,6 @@ spec:
 
 {{< feature-state feature_gate_name="PodLevelResources" >}}
 
-This feature can be enabled by setting the `PodLevelResources` 
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates/).
 The following Pod has an explicit request of 1 CPU and 100 MiB of memory, and an
 explicit limit of 1 CPU and 200 MiB of memory. The `pod-resources-demo-ctr-1`
 container has explicit requests and limits set. However, the
@@ -251,7 +298,7 @@ When you create a Pod, the Kubernetes scheduler selects a node for the Pod to
 run on. Each node has a maximum capacity for each of the resource types: the
 amount of CPU and memory it can provide for Pods. The scheduler ensures that,
 for each resource type, the sum of the resource requests of the scheduled
-containers is less than the capacity of the node.
+Pods is less than the capacity of the node.
 Note that although actual memory
 or CPU resource usage on nodes is very low, the scheduler still refuses to place
 a Pod on a node if the capacity check fails. This protects against a resource
@@ -312,8 +359,19 @@ specifications using the Pod's `/resize` subresource. You can control whether a 
 restart is required by setting the `resizePolicy` field in the container specification.
 
 {{< note >}}
-In-place resize currently applies to container-level resources. For resizing Pod-level
-resources, see [Resize Pod CPU and Memory Resources](/docs/tasks/configure-pod-container/resize-pod-resources/).
+In-place resize supports both container-level and Pod-level CPU and memory resources.
+For resizing Pod-level resources, see
+[Resize CPU and Memory Resources assigned to Pods](/docs/tasks/configure-pod-container/resize-pod-resources/).
+{{< /note >}}
+
+{{< note >}}
+{{< feature-state feature_gate_name="InPlacePodVerticalScalingSchedulerPreemption" >}}
+
+When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled,
+deferred in-place resize requests can trigger `kube-scheduler` to preempt
+lower-priority Pods on the assigned node to make room for the resize.
+For more details, see
+[Preemption for in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
 {{< /note >}}
 
 #### Resizing by launching replacement Pods
@@ -341,12 +399,19 @@ directly or from your monitoring tools.
 
 ### Considerations for memory backed `emptyDir` volumes {#memory-backed-emptydir}
 
+{{< note >}}
+{{< feature-state feature_gate_name="InPlacePodVerticalScalingMemoryBackedVolumes" >}}
+
+When the `InPlacePodVerticalScalingMemoryBackedVolumes` feature gate is enabled, you can dynamically add, modify, or remove the `sizeLimit` of a memory-backed (`medium: Memory`) `emptyDir` volume on a running Pod via the Pod `/resize` subresource without requiring Pod recreation or container restarts. For step-by-step instructions, see [Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/#resizing-memory-backed-emptydir-volumes).
+{{< /note >}}
+
 {{< caution >}}
 If you do not specify a `sizeLimit` for an `emptyDir` volume, that volume may
-consume up to that pod's memory limit (`Pod.spec.containers[].resources.limits.memory`).
+consume up to that pod's memory limit (`Pod.spec.resources.limits.memory` or
+`Pod.spec.containers[].resources.limits.memory`).
 If you do not set a memory limit, the pod has no upper bound on memory consumption,
 and can consume all available memory on the node. Kubernetes schedules pods based
-on resource requests (`Pod.spec.containers[].resources.requests`) and will not
+on resource requests (`Pod.spec.resources.requests` or `Pod.spec.containers[].resources.requests`) and will not
 consider memory usage above the request when deciding if another pod can fit on
 a given node. This can result in a denial of service and cause the OS to do
 out-of-memory (OOM) handling. It is possible to create any number of `emptyDir`s
@@ -376,8 +441,9 @@ If you are administering a cluster or namespace, you can also set
 [ResourceQuota](/docs/concepts/policy/resource-quotas/) that limits memory use;
 you may also want to define a [LimitRange](/docs/concepts/policy/limit-range/)
 for additional enforcement.
-If you specify a `spec.containers[].resources.limits.memory` for each Pod,
-then the maximum size of an `emptyDir` volume will be the pod's memory limit.
+If every container in a Pod specifies a memory limit, or the Pod itself specifies one, then
+the maximum size of a memory-backed `emptyDir` volume is the Pod's memory limit. Otherwise
+the volume can grow up to the node's allocatable memory.
 
 As an alternative, a cluster administrator can enforce size limits for
 `emptyDir` volumes in new Pods using a policy mechanism such as
@@ -499,7 +565,7 @@ extender.
 Extended resources allocation by DRA allows cluster administrators to specify an `extendedResourceName`
 in DeviceClass, then the devices matching the DeviceClass can be requested from a pod's extended
 resource requests. Read more about
-[Extended Resource allocation by DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource).
+[Extended Resource allocation by DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource).
 
 ### Consuming extended resources
 
@@ -611,7 +677,7 @@ Non-terminated Pods:        (5 in total)
   Namespace    Name                                  CPU Requests  CPU Limits  Memory Requests  Memory Limits
   ---------    ----                                  ------------  ----------  ---------------  -------------
   kube-system  fluentd-gcp-v1.38-28bv1               100m (5%)     0 (0%)      200Mi (2%)       200Mi (2%)
-  kube-system  kube-dns-3297075139-61lj3             260m (13%)    0 (0%)      100Mi (1%)       170Mi (2%)
+  kube-system  coredns-3297075139-61lj3              260m (13%)    0 (0%)      100Mi (1%)       170Mi (2%)
   kube-system  kube-proxy-e2e-test-...               100m (5%)     0 (0%)      0 (0%)           0 (0%)
   kube-system  monitoring-influxdb-grafana-v4-z1m12  200m (10%)    200m (10%)  600Mi (8%)       600Mi (8%)
   kube-system  node-problem-detector-v0.1-fj7m3      20m (1%)      200m (10%)  20Mi (0%)        100Mi (1%)
@@ -717,4 +783,4 @@ memory limit (and possibly request) for that container.
 * Read more about the [local ephemeral storage](/docs/concepts/storage/ephemeral-storage/)
 * Read more about the [kube-scheduler configuration reference (v1)](/docs/reference/config-api/kube-scheduler-config.v1/)
 * Read more about [Quality of Service classes for Pods](/docs/concepts/workloads/pods/pod-qos/)
-* Read more about [Extended Resource allocation by DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource)
+* Read more about [Extended Resource allocation by DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource)

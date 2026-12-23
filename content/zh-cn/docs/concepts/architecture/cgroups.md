@@ -25,7 +25,7 @@ the new generation of the `cgroup` API.
 -->
 在 Linux 上，{{< glossary_tooltip text="控制组" term_id="cgroup" >}}约束分配给进程的资源。
 
-{{< glossary_tooltip text="kubelet" term_id="kubelet" >}} 和底层容器运行时都需要对接 cgroup
+{{< glossary_tooltip text="kubelet" term_id="kubelet" >}} 和底层容器运行时都需要对接 CGroup
 来强制执行[为 Pod 和容器管理资源](/zh-cn/docs/concepts/configuration/manage-resources-containers/)，
 这包括为容器化工作负载配置 CPU/内存请求和限制。
 
@@ -87,9 +87,9 @@ enables and uses cgroup v2 by default.
 
 To check if your distribution uses cgroup v2, refer to [Identify cgroup version on Linux nodes](#check-cgroup-version).
 -->
-## 使用 cgroup v2  {#using-cgroupv2}
+## 使用 CGroup v2  {#using-cgroupv2}
 
-使用 cgroup v2 的推荐方法是使用一个默认启用 CGroup v2 的 Linux 发行版。
+使用 CGroup v2 的推荐方法是使用一个默认启用 CGroup v2 的 Linux 发行版。
 
 要检查你的发行版是否使用 CGroup v2，请参阅[识别 Linux 节点上的 CGroup 版本](#check-cgroup-version)。
 
@@ -124,10 +124,11 @@ For a list of Linux distributions that use cgroup v2, refer to the [cgroup v2 do
 -->
 ### Linux 发行版 CGroup v2 支持  {#linux-distribution-cgroup-v2-support}
 
-有关使用 CGroup v2 的 Linux 发行版的列表，
-请参阅 [CGroup v2 文档](https://github.com/opencontainers/runc/blob/main/docs/cgroup-v2.md)。
+有关使用 CGroup v2 的 Linux 发行版的列表，请参阅
+[CGroup v2 文档](https://github.com/opencontainers/runc/blob/main/docs/cgroup-v2.md)。
 
 <!-- the list should be kept in sync with https://github.com/opencontainers/runc/blob/main/docs/cgroup-v2.md -->
+  
 <!--
 * Container Optimized OS (since M97)
 * Ubuntu (since 21.10, 22.04+ recommended)
@@ -150,7 +151,7 @@ documentation or follow the instructions in [Identify the cgroup version on Linu
 You can also enable cgroup v2 manually on your Linux distribution by modifying
 the kernel cmdline boot arguments. If your distribution uses GRUB,
 `systemd.unified_cgroup_hierarchy=1` should be added in `GRUB_CMDLINE_LINUX`
-under `/etc/default/grub`, followed by `sudo update-grub`.  However, the
+under `/etc/default/grub`, followed by `sudo update-grub`. However, the
 recommended approach is to use a distribution that already enables cgroup v2 by
 default.
 -->
@@ -173,7 +174,8 @@ performs accordingly with no additional configuration required.
 -->
 ### 迁移到 CGroup v2   {#migrating-cgroupv2}
 
-要迁移到 CGroup v2，需确保满足[要求](#requirements)，然后升级到一个默认启用 CGroup v2 的内核版本。
+要迁移到 CGroup v2，需确保满足[要求](#requirements)，然后升级到一个默认启用
+CGroup v2 的内核版本。
 
 kubelet 能够自动检测操作系统是否运行在 CGroup v2 上并相应调整其操作，无需额外配置。
 
@@ -204,15 +206,33 @@ CGroup v2 使用一个与 CGroup v1 不同的 API，因此如果有任何应用�
 * If you are using the [uber-go/automaxprocs](https://github.com/uber-go/automaxprocs) package, make sure
   the version you use is v1.5.1 or higher.
 -->
-* 一些第三方监控和安全代理可能依赖于 cgroup 文件系统。你要将这些代理更新到支持 CGroup v2 的版本。
-* 如果以独立的 DaemonSet 的形式运行 [cAdvisor](https://github.com/google/cadvisor) 以监控 Pod 和容器，
-  需将其更新到 v0.43.0 或更高版本。
+* 一些第三方监控和安全代理可能依赖于 CGroup 文件系统。你要将这些代理更新到支持 CGroup v2 的版本。
+* 如果以独立的 DaemonSet 的形式运行 [cAdvisor](https://github.com/google/cadvisor)
+  以监控 Pod 和容器，需将其更新到 v0.43.0 或更高版本。
 * 如果你部署 Java 应用程序，最好使用完全支持 CGroup v2 的版本：
-    * [OpenJDK / HotSpot](https://bugs.openjdk.org/browse/JDK-8230305)：jdk8u372、11.0.16、15 及更高的版本
-    * [IBM Semeru Runtimes](https://www.ibm.com/support/pages/apar/IJ46681)：8.0.382.0、11.0.20.0、17.0.8.0 及更高的版本
-    * [IBM Java](https://www.ibm.com/support/pages/apar/IJ46681)：8.0.8.6 及更高的版本
+    * [OpenJDK / HotSpot](https://bugs.openjdk.org/browse/JDK-8230305)：jdk8u372、11.0.16、15
+      及更高的版本
+    * [IBM Semeru Runtimes](https://www.ibm.com/support/pages/apar/IJ46681)：8.0.382.0、11.0.20.0、17.0.8.0
+      及更高的版本
+    * [IBM Java](https://www.ibm.com/support/pages/apar/IJ46681)：8.0.8.6
+      及更高的版本
 * 如果你正在使用 [uber-go/automaxprocs](https://github.com/uber-go/automaxprocs) 包，
   确保你使用的版本是 v1.5.1 或者更高。
+<!--
+* If you deploy [Node.js](https://nodejs.org/) applications, prefer to use versions that detect cgroup v2
+  memory limits. Node.js reads cgroup v2 memory limits (through [libuv](https://libuv.org/))
+  starting with Node.js v20.3.0. The v18 release line does not reliably detect cgroup v2 memory limits.
+  Versions without this support may read the host's total memory instead of the
+  limit applied to the pod, which can lead to an incorrectly sized heap and out-of-memory (OOM)
+  terminations. On affected versions, set the heap size explicitly, for example with the
+  `--max-old-space-size` flag.
+-->
+* 如果你部署 [Node.js](https://nodejs.org/) 应用，建议使用能够检测 CGroup v2 
+  内存限制的版本。从 Node.js v20.3.0 开始，Node.js 通过 [libuv](https://libuv.org/)
+  读取 CGroup v2 内存限制。v18 发行线不能可靠地检测 CGroup v2 内存限制。
+  没有此支持的版本可能会读取主机的总内存，而不是应用于 Pod 的限制，
+  这可能导致堆大小不正确和内存不足（OOM）终止。在受影响的版本上，明确设置堆大小，
+  例如使用 `--max-old-space-size` 标志。
 
 <!--
 ## Identify the cgroup version on Linux Nodes  {#check-cgroup-version}
@@ -225,7 +245,8 @@ the node:
 ## 识别 Linux 节点上的 CGroup 版本 {#check-cgroup-version}
 
 CGroup 版本取决于正在使用的 Linux 发行版和操作系统上配置的默认 CGroup 版本。
-要检查你的发行版使用的是哪个 CGroup 版本，请在该节点上运行 `stat -fc %T /sys/fs/cgroup/` 命令：
+要检查你的发行版使用的是哪个 CGroup 版本，请在该节点上运行
+`stat -fc %T /sys/fs/cgroup/` 命令：
 
 ```shell
 stat -fc %T /sys/fs/cgroup/
@@ -257,8 +278,7 @@ To disable this setting a cluster admin should set `failCgroupV1` to false in th
 Kubernetes 已弃用 CGroup v1。
 移除将遵循 [Kubernetes 弃用策略](/zh-cn/docs/reference/using-api/deprecation-policy/)。
 
-默认情况下，kubelet 将不再在 CGroup v1 节点上启动。
-要禁用此设置，集群管理员应在
+默认情况下，kubelet 将不再在 CGroup v1 节点上启动。要禁用此设置，集群管理员应在
 [kubelet 配置文件](/zh-cn/docs/tasks/administer-cluster/kubelet-config-file/)中将
 `failCgroupV1` 设置为 false。
 
@@ -266,9 +286,9 @@ Kubernetes 已弃用 CGroup v1。
 
 <!--
 - Learn more about [cgroups](https://man7.org/linux/man-pages/man7/cgroups.7.html)
-- Learn more about [container runtime](/docs/concepts/architecture/cri)
+- Learn more about [container runtime](/docs/concepts/containers/cri/)
 - Learn more about [cgroup drivers](/docs/setup/production-environment/container-runtimes#cgroup-drivers)
 -->
 - 进一步了解 [CGroup](https://man7.org/linux/man-pages/man7/cgroups.7.html)
-- 进一步了解[容器运行时](/zh-cn/docs/concepts/architecture/cri)
+- 进一步了解[容器运行时](/zh-cn/docs/concepts/containers/cri/)
 - 进一步了解 [CGroup 驱动](/zh-cn/docs/setup/production-environment/container-runtimes#cgroup-drivers)
