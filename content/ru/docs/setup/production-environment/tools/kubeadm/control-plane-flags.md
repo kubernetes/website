@@ -182,6 +182,8 @@ node:
 
 Каталог должен содержать файлы с именами `target[suffix][+patchtype].extension`.
 Например, `kube-apiserver0+merge.yaml` или просто `etcd.json`.
+Файлы патчей в подкаталогах также считываются рекурсивно, в лексикографическом
+порядке, с обходом в глубину.
 
 - `target` может быть `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `etcd`,
   `kubeletconfiguration` или `corednsdeployment`.
