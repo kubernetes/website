@@ -21,16 +21,6 @@ Note that markdown can be used in the description.
 
     <h2 class="k8s-features-heading">{{ T "main_kubernetes_features" }}</h2>
     <div>
-        {{/* Localized summaries for docs that do not yet provide a feature card. */}}
-        {{ range .Page.Params.feature_fallbacks }}
-            {{ $page := site.GetPage .path }}
-            {{ if not (and $page $page.Params.feature) }}
-                <div class="feature-box">
-                    <h3><a href="{{ with $page }}{{ .RelPermalink }}{{ else }}{{ .path }}{{ end }}">{{ .title }}</a></h3>
-                    {{ .description | markdownify }}
-                </div>
-            {{ end }}
-        {{ end }}
         {{ $pages := where site.Pages ".Params.feature" "!=" nil }}
         {{ range $i, $p := $pages }}
             <div class="feature-box">
