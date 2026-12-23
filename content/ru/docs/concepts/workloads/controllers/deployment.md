@@ -19,8 +19,8 @@ hide_summary: true # Listed separately in section index
 
 <!-- overview -->
 
-_Deployment_ позволяет декларативно обновлять {{< glossary_tooltip text="поды" term_id="pod" >}} и
-{{< glossary_tooltip term_id="replica-set" text="объекты ReplicaSet" >}}.
+_Deployment_ позволяет декларативно обновлять [поды](/docs/concepts/workloads/pods/) и
+[объекты ReplicaSet](/docs/concepts/workloads/controllers/replicaset/).
 
 Вы описываете _желаемое состояние_ в Deployment, а его
 {{< glossary_tooltip text="контроллер" term_id="controller" >}} приводит фактическое состояние
@@ -597,7 +597,7 @@ Deployment создаёт ревизию при запуске развёрты�
    ```
 
    Подробнее о связанных командах см. в справке
-   [`kubectl rollout`](/docs/reference/generated/kubectl/kubectl-commands#rollout).
+   [`kubectl rollout`](/docs/reference/kubectl/generated/kubectl_rollout/).
 
    Deployment вернулся к предыдущей стабильной ревизии. Контроллер Deployment
    сгенерировал событие `DeploymentRollback` об откате к ревизии 2.
@@ -687,6 +687,36 @@ kubectl autoscale deployment/nginx-deployment --min=10 --max=15 --cpu-percent=80
 ```
 deployment.apps/nginx-deployment scaled
 ```
+
+{{< alert color="info" title="Примечание" >}}
+Если включён [функциональный переключатель](/docs/reference/command-line-tools-reference/feature-gates/)
+`WorkloadWithDeployment` и Deployment использует
+[групповое планирование](#automatic-podgroup-management), размер группы задаётся полем
+`schedulingPolicy.gang.minCount`. Если поле `minCount` не задано, размер группы равен `.spec.replicas`.
+
+Изменить размер группы можно двумя способами.
+
+- Задайте, измените или удалите значение `.spec.scheduling.schedulingPolicy.gang.minCount`.
+- Если `minCount` не задано, измените `.spec.replicas`.
+
+Контроллер Deployment обновляет шаблон Workload. Прежде чем перейти к управлению
+подами, контроллер ReplicaSet обновляет минимальное число подов в PodGroup
+согласно шаблону. Если число реплик больше нуля, изменения применяются в следующих циклах
+планирования. При этом PodGroup не создаётся заново, а работающие поды не вытесняются.
+Если выполнить требования планирования невозможно, дополнительные поды остаются
+в состоянии `Pending`.
+
+При положительном числе реплик значение `gang.minCount` не должно превышать `.spec.replicas`.
+Таким образом, явно заданное значение `minCount` определяет нижнюю границу как при
+ручном масштабировании, так и при горизонтальном автомасштабировании подов.
+Если не задавать `minCount`, размер группы будет меняться вместе с числом реплик.
+
+Даже при явно заданном `minCount` можно уменьшить число реплик до нуля.
+При этом PodGroup удаляется, а в Workload сохраняется указанное значение `minCount`
+или 1, если значение не задано. При увеличении числа реплик с нуля контроллер
+заново создаёт PodGroup до создания подов. Если запрошенное число реплик больше нуля,
+но меньше явно заданного `minCount`, запрос отклоняется.
+{{< /alert >}}
 
 ### Пропорциональное масштабирование {#proportional-scaling}
 
@@ -862,7 +892,7 @@ nginx-deployment-618515232    11        11        11        7m
   deployment.apps/nginx-deployment resumed
   ```
 
-* {{< glossary_tooltip text="Наблюдайте" term_id="watch" >}} за ходом развёртывания до его завершения.
+* [Наблюдайте](/docs/reference/using-api/api-concepts/#api-verbs) за ходом развёртывания до его завершения.
   ```shell
   kubectl get rs --watch
   ```
@@ -1158,6 +1188,143 @@ Kubernetes начинает очистку только **после** того,
 Пошаговый пример приведён в руководстве
 [Выпуск новой версии с помощью канареечного развёртывания](/docs/tutorials/stateless-application/canary-deployment/).
 
+## Автоматическое управление PodGroup {#automatic-podgroup-management}
+
+{{< feature-state feature_gate_name="WorkloadWithDeployment" >}}
+
+Если включён [функциональный переключатель](/docs/reference/command-line-tools-reference/feature-gates/)
+`WorkloadWithDeployment`, контроллер Deployment использует настройки из поля
+`.spec.scheduling` для создания объекта
+[Workload](/docs/concepts/workloads/workload-api/).
+Для каждой активной ревизии ReplicaSet контроллер ReplicaSet создаёт объект
+[PodGroup](/docs/concepts/workloads/podgroup-api/) до создания подов этой ревизии.
+Так можно явно задать требования к планированию, в том числе
+[групповое планирование (gang scheduling)](/docs/concepts/scheduling-eviction/gang-scheduling/),
+совместное размещение подов с учётом топологии и поведение при прерывании их работы.
+
+Для этой возможности необходимо включить функциональные переключатели
+`WorkloadWithDeployment` и `GenericWorkload`, а также
+[группу API](/ru/docs/concepts/overview/kubernetes-api/#api-группы) `scheduling.k8s.io/v1beta1`.
+Для совместного размещения с учётом топологии дополнительно требуется
+`TopologyAwareWorkloadScheduling`, а для совместного использования заявок на ресурсы —
+`DRAWorkloadResourceClaims`.
+
+Если поле `.spec.scheduling` отсутствует, контроллеры не создают объекты Workload
+и PodGroup. В этом случае планировщик размещает каждый под Deployment по отдельности.
+
+### Настройка планирования {#scheduling-configuration}
+
+В поле `.spec.scheduling` можно указать следующие параметры.
+
+- `schedulingPolicy` — политика планирования. Если вы задаёте её явно,
+  укажите только один вариант — `basic` или `gang`.
+  Если поле `.spec.scheduling` задано, но политика не указана, применяется `basic`.
+  При групповом планировании `minCount` задаёт минимальное число подов, для которых
+  планировщик должен найти место одновременно. Если число реплик больше нуля
+  и `gang.minCount` не задано, используется значение `.spec.replicas` объекта Deployment.
+  Подробнее см. в разделе [Политики планирования PodGroup](/docs/concepts/workloads/workload-api/policies/).
+- `schedulingConstraints` — ограничения на совместное размещение подов Deployment
+  с учётом [топологии](/docs/concepts/workloads/workload-api/topology-aware-scheduling/).
+- `disruptionMode` — определяет, вытесняет ли планировщик поды по отдельности
+  (`single`) или всей группой (`all`). Подробнее см. в разделе
+  [Прерывание работы и приоритет](/docs/concepts/workloads/workload-api/disruption-and-priority/).
+- `resourceClaims` — заявки на динамически выделяемые ресурсы, которыми совместно
+  пользуются поды в каждой PodGroup.
+
+После создания Deployment нельзя добавить или удалить поле `.spec.scheduling`.
+Из его полей можно менять только `schedulingPolicy.gang.minCount`.
+Чтобы изменить размер группы, задайте, измените или удалите значение этого поля.
+
+### Пример группового планирования {#example-gang-scheduling}
+
+В следующем примере Deployment запрашивает групповое планирование для трёх подов.
+Их нужно разместить в одной зоне и при необходимости вытеснять вместе.
+
+{{% code_sample file="controllers/deployment-gang-scheduling.yaml" %}}
+
+На стадии альфа-тестирования для Deployment с групповым планированием требуется
+стратегия `Recreate`. Сервер API отклоняет такие Deployment со стратегией `RollingUpdate`.
+
+При обработке этого Deployment контроллеры Deployment и ReplicaSet выполняют следующие действия.
+
+1. Создают в том же пространстве имён объект [Workload](/docs/concepts/workloads/workload-api/)
+   с шаблоном `podGroupTemplate`, сформированным на основе `.spec.scheduling`.
+   В этом примере используется [политика `gang`](/docs/concepts/workloads/workload-api/policies/)
+   со значением `minCount: 3`.
+1. Создают ReplicaSet для этой ревизии Deployment.
+1. Создают по шаблону объект PodGroup. Он служит единицей планирования во время
+   выполнения и содержит копию политики.
+1. Создают поды, указывая имя PodGroup в поле `.spec.schedulingGroup.podGroupName`
+   каждого пода. Так каждый под связывается со своей группой планирования.
+
+Объект Workload принадлежит Deployment и сохраняется между развёртываниями.
+Каждый объект PodGroup принадлежит своему ReplicaSet и ссылается на Workload через
+`spec.workloadRef`. У каждой ревизии ReplicaSet свой контекст планирования.
+При удалении Deployment сборщик мусора удаляет связанные с ним объекты Workload,
+ReplicaSet, PodGroup и поды.
+
+### Пример планирования по умолчанию {#example-default-scheduling}
+
+Если в Deployment отсутствует `.spec.scheduling`, планировщик размещает поды по отдельности.
+Deployment создаёт ReplicaSet с описанием всех требуемых подов. ReplicaSet создаёт поды,
+а планировщик для каждого нового пода отдельно решает, где его запустить.
+Объекты Workload и PodGroup при этом не создаются.
+
+Пример Deployment с планированием по умолчанию.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+spec:
+  replicas: 3
+  # .spec.scheduling omitted → no Workload or PodGroup objects are created.
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-server
+    spec:
+      containers:
+      - name: server
+        image: server-image:v1
+```
+
+Если же задать `.spec.scheduling: {}`, по умолчанию применяется базовая политика
+планирования. Контроллеры создают объекты Workload и PodGroup, но не требуют
+одновременного размещения минимального числа подов.
+
+### Ограничения на стадии альфа-тестирования {#workload-integration-limitations}
+
+- Каждому активному ReplicaSet соответствует ровно один объект PodGroup.
+  Если `gang.minCount` меньше `.spec.replicas`, реплики по-прежнему входят
+  в одну группу и не планируются как несколько независимых групп.
+- Для группового планирования требуется стратегия `Recreate`.
+  Запросы на использование `RollingUpdate` с групповым планированием отклоняются.
+- После создания Deployment из всех полей `.spec.scheduling` можно изменить
+  только `schedulingPolicy.gang.minCount`.
+- При управлении планированием через контроллеры нельзя использовать объекты
+  Workload или PodGroup под внешним управлением. Запросы, в которых одновременно
+  заданы `.spec.scheduling` и `.spec.template.spec.schedulingGroup`, отклоняются.
+- Привязка к домену топологии сохраняется на всё время существования PodGroup.
+  Если в выбранном домене не хватает ресурсов, поды, созданные на замену,
+  могут оставаться в состоянии `Pending`, даже если в другом домене есть свободные ресурсы.
+- Поле `disruptionMode` влияет только на вытеснение подов планировщиком.
+  При добровольном вытеснении через API действуют отдельные ограничения
+  PodDisruptionBudget. Они не препятствуют развёртываниям со стратегией
+  `Recreate` или масштабированию по инициативе контроллера.
+- Для совместного использования заявок на ресурсы нужен функциональный переключатель
+  `DRAWorkloadResourceClaims`. Если он отключён, сервер API сохраняет поле
+  `.spec.scheduling.resourceClaims` в Deployment, но удаляет его из PodGroup.
+- Если отключить `WorkloadWithDeployment`, пока работают поды Deployment с настроенным
+  планированием, у части подов могут остаться ссылки на группу планирования,
+  а у других таких ссылок не будет. После повторного включения этой возможности
+  для восстановления согласованности может потребоваться заново создать затронутые
+  поды или их ReplicaSet.
+
 ## Описание спецификации Deployment {#writing-a-deployment-spec}
 
 Как и для других объектов Kubernetes, в манифесте Deployment нужны поля `apiVersion`,
@@ -1180,7 +1347,7 @@ Deployment также требует [раздел `.spec`](https://git.k8s.io/c
 У `.spec` два обязательных поля — `.spec.template` и `.spec.selector`.
 
 `.spec.template` — это [шаблон пода](/ru/docs/concepts/workloads/pods/#pod-templates).
-У него та же схема, что у {{< glossary_tooltip text="пода" term_id="pod" >}}. Шаблон
+У него та же схема, что у [пода](/docs/concepts/workloads/pods/). Шаблон
 вложен в Deployment, поэтому у него нет собственных полей `apiVersion` и `kind`.
 
 Помимо обязательных полей пода, в шаблоне Deployment нужно указать подходящие метки
