@@ -55,9 +55,6 @@ kubectl explain TYPE [--recursive=FALSE|TRUE] [--api-version=api-version-group] 
   
   # Get the documentation of a specific field of a resource
   kubectl explain pods.spec.containers
-  
-  # Get the documentation of resources in different format
-  kubectl explain deployment --output=plaintext-openapiv2
 ```
 
 ## {{% heading "options" %}}
@@ -94,7 +91,7 @@ kubectl explain TYPE [--recursive=FALSE|TRUE] [--api-version=api-version-group] 
 <td colspan="2">-o, --output string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Default: "plaintext"</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;"><p>Format in which to render the schema (plaintext, plaintext-openapiv2)</p></td>
+<td></td><td style="line-height: 130%; word-wrap: break-word;"><p>Format in which to render the schema (plaintext, or the deprecated plaintext-openapiv2)</p></td>
 </tr>
 
 <tr>

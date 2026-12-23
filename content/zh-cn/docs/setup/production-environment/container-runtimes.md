@@ -255,16 +255,16 @@ the documentation for your container runtime for instructions. For example:
 *  [CRI-O](#cri-o)
 
 <!--
-In Kubernetes {{< skew currentVersion >}}, with the `KubeletCgroupDriverFromCRI`
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-enabled and a container runtime that supports the `RuntimeConfig` CRI RPC,
-the kubelet automatically detects the appropriate cgroup driver from the runtime,
-and ignores the `cgroupDriver` setting within the kubelet configuration.
+Kubernetes expects that you're using a container runtime with support for
+the `RuntimeConfig` CRI RPC. If so, the kubelet automatically detects the appropriate
+cgroup driver from the runtime. Before the `RuntimeConfig` CRI RPC was defined,
+old versions of Kubernetes instead set the cgroup driver using the `cgroupDriver`
+setting within the kubelet configuration.
 -->
-在 Kubernetes {{< skew currentVersion >}} 中，启用 `KubeletCgroupDriverFromCRI`
-[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)结合支持
-`RuntimeConfig` CRI RPC 的容器运行时，kubelet 会自动从运行时检测适当的 CGroup
-驱动程序，并忽略 kubelet 配置中的 `cgroupDriver` 设置。
+Kubernetes 要求你使用支持 `RuntimeConfig` CRI RPC 的容器运行时。
+在这种情况下，kubelet 会自动从运行时中检测出合适的 cgroup 驱动。
+在 `RuntimeConfig` CRI RPC 定义之前，Kubernetes 的旧版本则通过 kubelet
+配置中的 `cgroupDriver` 设置项来指定 cgroup 驱动。
 
 <!--
 However, older versions of container runtimes (specifically,
@@ -272,15 +272,15 @@ containerd 1.y and below) do not support the `RuntimeConfig` CRI RPC, and
 may not respond correctly to this query, and thus the Kubelet falls back to using the
 value in its own `--cgroup-driver` flag.
 
-In Kubernetes 1.38, this fallback behavior will be dropped, and older versions
-of containerd will fail with newer kubelets.
+In a future release of Kubernetes, this fallback behavior will be dropped, and
+older versions of containerd will fail with newer kubelets.
 -->
 然而，较旧版本的容器运行时（特别是 containerd 1.y 及以下版本）
 不支持 `RuntimeConfig` CRI RPC，可能无法正确响应此查询。
 因此，kubelet 会回退到使用其自身的 `--cgroup-driver` 标志中的值。
 
-在 Kubernetes 1.38 中，这种回退行为将被移除，旧版本的 containerd
-将无法与新版本的 kubelet 一起工作。
+在 Kubernetes 的未来版本中，这种回退行为将被移除；
+届时，较旧版本的 containerd 将无法与较新版本的 kubelet 配合使用。
 
 {{< caution >}}
 <!--
@@ -441,27 +441,26 @@ sudo systemctl restart containerd
 ```
 
 <!--
-In Kubernetes v1.28, you can enable automatic detection of the
-cgroup driver as an alpha feature. See [systemd cgroup driver](#systemd-cgroup-driver)
-for more details.
+The kubelet detects the cgroup driver automatically. See [systemd cgroup driver](#systemd-cgroup-driver) for more details.
 -->
-在 Kubernetes v1.28 中，你可以启用 CGroup 驱动程序的自动检测的 Alpha 级别特性。
-详情参阅 [systemd CGroup 驱动](#systemd-cgroup-driver)。
+kubelet 会自动检测 CGroup 驱动程序。有关更多详细信息，请参阅
+[systemd CGroup 驱动](#systemd-cgroup-driver)。
 
 <!--
 #### Overriding the sandbox (pause) image {#override-pause-image-containerd}
 
 In your [containerd config](https://github.com/containerd/containerd/blob/main/docs/cri/config.md) you can overwrite the
-sandbox image by setting the following config:
+sandbox image by setting the following config. This uses the config `version = 3` format introduced in containerd 2.0:
 -->
 #### 重载沙箱（pause）镜像    {#override-pause-image-containerd}
 
 在你的 [containerd 配置](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)中，
-你可以通过设置以下选项重载沙箱镜像：
+你可以通过设置以下选项重载沙箱镜像，这使用了 containerd 2.0 中引入的
+`version = 3` 配置格式：
 
 ```toml
-[plugins."io.containerd.grpc.v1.cri"]
-  sandbox_image = "registry.k8s.io/pause:3.10"
+[plugins.'io.containerd.cri.v1.images'.pinned_images]
+  sandbox = 'registry.k8s.io/pause:3.10'
 ```
 
 <!--
@@ -490,7 +489,7 @@ for you. To switch to the `cgroupfs` cgroup driver, either edit
 `/etc/crio/crio.conf` or place a drop-in configuration in
 `/etc/crio/crio.conf.d/02-cgroup-manager.conf`, for example: 
 -->
-#### cgroup 驱动   {#cgroup-driver}
+#### CGroup 驱动   {#cgroup-driver}
 
 CRI-O 默认使用 systemd CGroup 驱动，这对你来说可能工作得很好。
 要切换到 `cgroupfs` CGroup 驱动，请编辑 `/etc/crio/crio.conf` 或在
@@ -508,16 +507,15 @@ You should also note the changed `conmon_cgroup`, which has to be set to the val
 cgroup driver configuration of the kubelet (usually done via kubeadm) and CRI-O
 in sync.
 -->
-你还应该注意当使用 CRI-O 时，并且 CRI-O 的 CGroup 设置为 `cgroupfs` 时，必须将 `conmon_cgroup` 设置为值 `pod`。
+你还应该注意当使用 CRI-O 时，并且 CRI-O 的 CGroup 设置为 `cgroupfs`
+时，必须将 `conmon_cgroup` 设置为值 `pod`。
 通常需要保持 kubelet 的 CGroup 驱动配置（通常通过 kubeadm 完成）和 CRI-O 同步。
 
 <!--
-In Kubernetes v1.28, you can enable automatic detection of the
-cgroup driver as an alpha feature. See [systemd cgroup driver](#systemd-cgroup-driver)
-for more details.
+The kubelet detects the cgroup driver automatically. See [systemd cgroup driver](#systemd-cgroup-driver) for more details.
 -->
-在 Kubernetes v1.28 中，你可以启用 CGroup 驱动程序的自动检测的 Alpha 级别特性。
-详情参阅 [systemd CGroup 驱动](#systemd-cgroup-driver)。
+kubelet 会自动检测 CGroup 驱动程序。详情参阅
+[systemd CGroup 驱动](#systemd-cgroup-driver)。
 
 <!-- 
 For CRI-O, the CRI socket is `/var/run/crio/crio.sock` by default.

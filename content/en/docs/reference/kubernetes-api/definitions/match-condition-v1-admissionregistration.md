@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "MatchCondition represents a condition which must by fulfilled for a request to be sent to a webhook."
 title: "MatchCondition"
-weight: 230
+weight: 260
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -45,6 +46,11 @@ MatchCondition represents a condition which must by fulfilled for a request to b
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

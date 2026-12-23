@@ -1,7 +1,7 @@
 ---
 title: DeviceClass
 id: deviceclass
-full_link: /zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#deviceclass
+full_link: /zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#deviceclass
 short_description: >
   集群中设备的一种分类。使用户可以申领 DeviceClass 中的特定设备。
 tags:
@@ -10,7 +10,7 @@ tags:
 <!--
 title: DeviceClass
 id: deviceclass
-full_link: /docs/concepts/scheduling-eviction/dynamic-resource-allocation/#deviceclass
+full_link: /docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#deviceclass
 short_description: >
   A category of devices in the cluster. Users can claim specific
   devices in a DeviceClass.
@@ -33,11 +33,11 @@ that can be claimed and used in workloads. Devices are claimed by creating
 that filter for specific device parameters in a DeviceClass.
 
 For more information, see
-[Dynamic Resource Allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#deviceclass)
+[Dynamic Resource Allocation](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#deviceclass)
 -->
 管理员或设备所有者使用 DeviceClass 来定义一组可以被申领并用于工作负载的设备。
 申领设备的方式为创建
 {{< glossary_tooltip text="ResourceClaims" term_id="resourceclaim" >}}，
 并针对 DeviceClass 中特定的设备参数进行筛选。
 
-更多信息请参见[动态资源分配](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#deviceclass)。
+更多信息请参见[动态资源分配](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#deviceclass)。

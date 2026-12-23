@@ -22,15 +22,6 @@ description: >-
 
 <!-- overview -->
 
-{{< feature-state for_k8s_version="v1.23" state="beta" >}}
-
-{{< note >}}
-<!--
-Prior to Kubernetes 1.27, this feature was known as _Topology Aware Hints_.
--->
-在 Kubernetes 1.27 之前，此特性称为**拓扑感知提示（Topology Aware Hint）**。
-{{</ note >}}
-
 <!--
 _Topology Aware Routing_ adjusts routing behavior to prefer keeping traffic in
 the zone it originated from. In some cases this can help reduce costs or improve
@@ -65,27 +56,18 @@ EndpointSlice 控制器考虑每个端点的物理拓扑（地区和区域），
 
 <!--
 ## Enabling Topology Aware Routing
--->
-## 启用拓扑感知路由   {#enabling-topology-aware-routing}
 
-{{< note >}}
-<!--
-Prior to Kubernetes 1.27, this behavior was controlled using the
-`service.kubernetes.io/topology-aware-hints` annotation.
--->
-在 Kubernetes 1.27 之前，此行为是通过 `service.kubernetes.io/topology-aware-hints` 注解来控制的。
-{{</ note >}}
-
-<!--
 You can enable Topology Aware Routing for a Service by setting the
 `service.kubernetes.io/topology-mode` annotation to `Auto`. When there are
 enough endpoints available in each zone, Topology Hints will be populated on
 EndpointSlices to allocate individual endpoints to specific zones, resulting in
 traffic being routed closer to where it originated from.
 -->
-你可以通过将 `service.kubernetes.io/topology-mode` 注解设置为 `Auto` 来启用 Service 的拓扑感知路由。
-当每个区域中有足够的端点可用时，系统将为 EndpointSlices 填充拓扑提示，把每个端点分配给特定区域，
-从而使流量被路由到更接近其来源的位置。
+## 启用拓扑感知路由   {#enabling-topology-aware-routing}
+
+你可以通过将 `service.kubernetes.io/topology-mode` 注解设置为 `Auto`
+来启用 Service 的拓扑感知路由。当每个区域中有足够的端点可用时，系统将为 EndpointSlices
+填充拓扑提示，把每个端点分配给特定区域，从而使流量被路由到更接近其来源的位置。
 
 <!--
 ## When it works best
@@ -117,10 +99,11 @@ In a three zone cluster, this means 9 or more endpoints. If there are fewer than
 controller will not be able to allocate endpoints evenly and instead will fall
 back to the default cluster-wide routing approach.
 -->
-### 2. 服务在每个区域具有至少 3 个端点 {#three-or-more-endpoints-per-zone}
+### 2. Service 在每个区域具有至少 3 个端点 {#three-or-more-endpoints-per-zone}
 
 在一个三区域的集群中，这意味着有至少 9 个端点。如果每个区域的端点少于 3 个，
-则 EndpointSlice 控制器很大概率（约 50％）无法平均分配端点，而是回退到默认的集群范围的路由方法。
+则 EndpointSlice 控制器很大概率（约 50％）无法平均分配端点，
+而是回退到默认的集群范围的路由方法。
 
 <!--
 ## How It Works
@@ -197,19 +180,19 @@ kube-proxy 组件依据 EndpointSlice 控制器设置的提示，过滤由它负
 有时，控制器在另一不同的区域中分配端点，以确保在多个区域之间更平均地分配端点。
 这会导致部分流量被路由到其他区域。
 
-<!-- 
-## Safeguards
--->
-## 保护措施 {#safeguards}
-
 <!--
+## Safeguards
+
 The Kubernetes control plane and the kube-proxy on each node apply some
 safeguard rules before using Topology Aware Hints. If these don't check out,
 the kube-proxy selects endpoints from anywhere in your cluster, regardless of the
 zone.
 -->
-Kubernetes 控制平面和每个节点上的 kube-proxy 在使用拓扑感知提示信息前，会应用一些保护措施规则。
-如果规则无法顺利通过，kube-proxy 将无视区域限制，从集群中的任意位置选择端点。
+## 保护措施 {#safeguards}
+
+Kubernetes 控制平面和每个节点上的 kube-proxy 在使用拓扑感知提示信息前，
+会应用一些保护措施规则。如果规则无法顺利通过，kube-proxy 将无视区域限制，
+从集群中的任意位置选择端点。
 
 <!--
 1. **Insufficient number of endpoints:** If there are less endpoints than zones
@@ -262,16 +245,15 @@ Kubernetes 控制平面和每个节点上的 kube-proxy 在使用拓扑感知提
 5. **提示中不存在某区域：** 如果 kube-proxy 无法找到提示中指向它当前所在的区域的端点，
    它将回退到使用来自所有区域的端点。当你向现有集群新增新的区域时，这种情况发生概率很高。
 
-<!-- 
-## Constraints
--->
-## 限制 {#constraints}
-
 <!--
+## Constraints
+
 * Topology Aware Hints are not used when `internalTrafficPolicy` is set to `Local`
   on a Service. It is possible to use both features in the same cluster on different
   Services, just not on the same Service.
 -->
+## 限制 {#constraints}
+
 * 当 Service 的 `internalTrafficPolicy` 值设置为 `Local` 时，
   系统将不使用拓扑感知提示信息。你可以在同一集群中的不同 Service 上使用这两个特性，
   但不能在同一个 Service 上这么做。
@@ -300,7 +282,8 @@ Kubernetes 控制平面和每个节点上的 kube-proxy 在使用拓扑感知提
   nodes.
 -->
 * EndpointSlice 控制器忽略设置了 `node-role.kubernetes.io/control-plane` 或
-  `node-role.kubernetes.io/master` 标签的节点。如果工作负载也在这些节点上运行，也可能会产生问题。
+  `node-role.kubernetes.io/master` 标签的节点。如果工作负载也在这些节点上运行，
+  也可能会产生问题。
 
 <!--
 * The EndpointSlice controller does not take into account {{< glossary_tooltip
@@ -310,7 +293,8 @@ Kubernetes 控制平面和每个节点上的 kube-proxy 在使用拓扑感知提
 -->
 * EndpointSlice 控制器在分派或计算各区域的比例时，并不会考虑
   {{< glossary_tooltip text="容忍度" term_id="toleration" >}}。
-  如果 Service 背后的各 Pod 被限制只能运行在集群节点的一个子集上，计算比例时不会考虑这点。
+  如果 Service 背后的各 Pod 被限制只能运行在集群节点的一个子集上，
+  计算比例时不会考虑这点。
 
 <!--
 * This may not work well with autoscaling. For example, if a lot of traffic is
@@ -327,10 +311,7 @@ Kubernetes 控制平面和每个节点上的 kube-proxy 在使用拓扑感知提
 
 <!--
 ## Custom heuristics
--->
-## 自定义启发方式   {#custom-heuristics}
 
-<!--
 Kubernetes is deployed in many different ways, there is no single heuristic for
 allocating endpoints to zones will work for every use case. A key goal of this
 feature is to enable custom heuristics to be developed if the built in heuristic
@@ -338,6 +319,8 @@ does not work for your use case. The first steps to enable custom heuristics
 were included in the 1.27 release. This is a limited implementation that may not
 yet cover some relevant and plausible situations.
 -->
+## 自定义启发方式   {#custom-heuristics}
+
 Kubernetes 的部署方式有很多种，没有一种按区域分配端点的启发式方法能够适用于所有场景。
 此特性的一个关键目标是：如果内置的启发方式不能满足你的使用场景，则可以开发自定义的启发方式。
 启用自定义启发方式的第一步包含在了 1.27 版本中。
@@ -355,4 +338,5 @@ Kubernetes 的部署方式有很多种，没有一种按区域分配端点的启
 -->
 * 参阅[使用 Service 连接到应用](/zh-cn/docs/tutorials/services/connect-applications-service/)教程。
 * 进一步了解 [trafficDistribution](/zh-cn/docs/concepts/services-networking/service/#traffic-distribution)字段，
-  该字段与 `service.kubernetes.io/topology-mode` 注解密切相关，并为 Kubernetes 中的流量路由提供灵活的配置选项。
+  该字段与 `service.kubernetes.io/topology-mode` 注解密切相关，并为 Kubernetes
+  中的流量路由提供灵活的配置选项。

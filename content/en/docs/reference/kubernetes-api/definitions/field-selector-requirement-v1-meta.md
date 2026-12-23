@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "FieldSelectorRequirement is a selector that contains values, a key, and an operator that relates the key and values."
 title: "FieldSelectorRequirement"
-weight: 120
+weight: 150
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -49,6 +50,11 @@ FieldSelectorRequirement is a selector that contains values, a key, and an opera
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

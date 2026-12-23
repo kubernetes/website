@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: batch/v1`
 
 `import "k8s.io/api/batch/v1"`
@@ -45,19 +46,18 @@ Job represents the configuration of a single job.
     </tr>
     <tr>
       <td><code>metadata</code><br/><em><a href="{{< ref "../definitions/object-meta-v1-meta#ObjectMeta" >}}">ObjectMeta</a></em></td>
-      <td>Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
+      <td>metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
     </tr>
     <tr>
-      <td><code>spec</code><br/><em><a href="{{< ref "#JobSpec" >}}">JobSpec</a></em></td>
-      <td>Specification of the desired behavior of a job. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
+      <td><code>spec</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#JobSpec" >}}">JobSpec</a></em></td>
+      <td>spec is the specification of the desired behavior of a job. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
     </tr>
     <tr>
       <td><code>status</code><br/><em><a href="{{< ref "#JobStatus" >}}">JobStatus</a></em></td>
-      <td>Current status of a job. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
+      <td>status is the current status of a job. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
     </tr>
   </tbody>
 </table>
-
 
 ## JobSpec {#JobSpec}
 
@@ -70,15 +70,15 @@ JobSpec describes how the job execution will look like.
   <tbody>
     <tr>
       <td><code>activeDeadlineSeconds</code><br/><em>integer</em></td>
-      <td>Specifies the duration in seconds relative to the startTime that the job may be continuously active before the system tries to terminate it; value must be positive integer. If a Job is suspended (at creation or through an update), this timer will effectively be stopped and reset when the Job is resumed again.</td>
+      <td>activeDeadlineSeconds specifies the duration in seconds relative to the startTime that the job may be continuously active before the system tries to terminate it; value must be positive integer. If a Job is suspended (at creation or through an update), this timer will effectively be stopped and reset when the Job is resumed again.</td>
     </tr>
     <tr>
       <td><code>backoffLimit</code><br/><em>integer</em></td>
-      <td>Specifies the number of retries before marking this job failed. Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified. When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.</td>
+      <td>backoffLimit specifies the number of retries before marking this job failed. Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified. When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.</td>
     </tr>
     <tr>
       <td><code>backoffLimitPerIndex</code><br/><em>integer</em></td>
-      <td>Specifies the limit for the number of retries within an index before marking this index as failed. When enabled the number of failures per index is kept in the pod's batch.kubernetes.io/job-index-failure-count annotation. It can only be set when Job's completionMode=Indexed, and the Pod's restart policy is Never. The field is immutable.</td>
+      <td>backoffLimitPerIndex specifies the limit for the number of retries within an index before marking this index as failed. When enabled the number of failures per index is kept in the pod's batch.kubernetes.io/job-index-failure-count annotation. It can only be set when Job's completionMode=Indexed, and the Pod's restart policy is Never. The field is immutable.</td>
     </tr>
     <tr>
       <td><code>completionMode</code><br/><em>string</em></td>
@@ -86,11 +86,11 @@ JobSpec describes how the job execution will look like.
     </tr>
     <tr>
       <td><code>completions</code><br/><em>integer</em></td>
-      <td>Specifies the desired number of successfully finished pods the job should be run with.  Setting to null means that the success of any pod signals the success of all pods, and allows parallelism to have any positive value.  Setting to 1 means that parallelism is limited to 1 and the success of that pod signals the success of the job. More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/</td>
+      <td>completions specifies the desired number of successfully finished pods the job should be run with.  Setting to null means that the success of any pod signals the success of all pods, and allows parallelism to have any positive value.  Setting to 1 means that parallelism is limited to 1 and the success of that pod signals the success of the job. More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/</td>
     </tr>
     <tr>
       <td><code>managedBy</code><br/><em>string</em></td>
-      <td>ManagedBy field indicates the controller that manages a Job. The k8s Job controller reconciles jobs which don't have this field at all or the field value is the reserved string `kubernetes.io/job-controller`, but skips reconciling Jobs with a custom value for this field. The value must be a valid domain-prefixed path (e.g. acme.io/foo) - all characters before the first "/" must be a valid subdomain as defined by RFC 1123. All characters trailing the first "/" must be valid HTTP Path characters as defined by RFC 3986. The value cannot exceed 63 characters. This field is immutable.</td>
+      <td>managedBy field indicates the controller that manages a Job. The k8s Job controller reconciles jobs which don't have this field at all or the field value is the reserved string `kubernetes.io/job-controller`, but skips reconciling Jobs with a custom value for this field. The value must be a valid domain-prefixed path (e.g. acme.io/foo) - all characters before the first "/" must be a valid subdomain as defined by RFC 1123. All characters trailing the first "/" must be valid HTTP Path characters as defined by RFC 3986. The value cannot exceed 63 characters. This field is immutable.</td>
     </tr>
     <tr>
       <td><code>manualSelector</code><br/><em>boolean</em></td>
@@ -98,15 +98,15 @@ JobSpec describes how the job execution will look like.
     </tr>
     <tr>
       <td><code>maxFailedIndexes</code><br/><em>integer</em></td>
-      <td>Specifies the maximal number of failed indexes before marking the Job as failed, when backoffLimitPerIndex is set. Once the number of failed indexes exceeds this number the entire Job is marked as Failed and its execution is terminated. When left as null the job continues execution of all of its indexes and is marked with the `Complete` Job condition. It can only be specified when backoffLimitPerIndex is set. It can be null or up to completions. It is required and must be less than or equal to 10^4 when is completions greater than 10^5.</td>
+      <td>maxFailedIndexes specifies the maximal number of failed indexes before marking the Job as failed, when backoffLimitPerIndex is set. Once the number of failed indexes exceeds this number the entire Job is marked as Failed and its execution is terminated. When left as null the job continues execution of all of its indexes and is marked with the `Complete` Job condition. It can only be specified when backoffLimitPerIndex is set. It can be null or up to completions. It is required and must be less than or equal to 10^4 when is completions greater than 10^5.</td>
     </tr>
     <tr>
       <td><code>parallelism</code><br/><em>integer</em></td>
-      <td>Specifies the maximum desired number of pods the job should run at any given time. The actual number of pods running in steady state will be less than this number when ((.spec.completions - .status.successful) \< .spec.parallelism), i.e. when the work left to do is less than max parallelism. More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/</td>
+      <td>parallelism specifies the maximum desired number of pods the job should run at any given time. The actual number of pods running in steady state will be less than this number when ((.spec.completions - .status.successful) \< .spec.parallelism), i.e. when the work left to do is less than max parallelism. More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/</td>
     </tr>
     <tr>
       <td><code>podFailurePolicy</code><br/><em><a href="{{< ref "#PodFailurePolicy" >}}">PodFailurePolicy</a></em></td>
-      <td>Specifies the policy of handling failed pods. In particular, it allows to specify the set of actions and conditions which need to be satisfied to take the associated action. If empty, the default behaviour applies - the counter of failed pods, represented by the jobs's .status.failed field, is incremented and it is checked against the backoffLimit. This field cannot be used in combination with restartPolicy=OnFailure.</td>
+      <td>podFailurePolicy specifies the policy of handling failed pods. In particular, it allows to specify the set of actions and conditions which need to be satisfied to take the associated action. If empty, the default behaviour applies - the counter of failed pods, represented by the jobs's .status.failed field, is incremented and it is checked against the backoffLimit. This field cannot be used in combination with restartPolicy=OnFailure.</td>
     </tr>
     <tr>
       <td><code>podReplacementPolicy</code><br/><em>string</em></td>
@@ -114,11 +114,11 @@ JobSpec describes how the job execution will look like.
     </tr>
     <tr>
       <td><code>scheduling</code><br/><em><a href="{{< ref "#JobSchedulingConfiguration" >}}">JobSchedulingConfiguration</a></em></td>
-      <td>scheduling defines the Workload-aware Scheduling configuration for this Job. When set, it specifies the scheduling policy (basic or gang), topology constraints, disruption mode, and shared resource claims. When omitted, the Job defaults to the basic scheduling policy, which behaves as standard pod-by-pod scheduling. This field is alpha-level and requires the WorkloadWithJob feature gate. This field is immutable, including whether it is set at all, only policy.gang.minCount may be changed after creation.</td>
+      <td>scheduling defines the Workload-aware Scheduling configuration for this Job. When set, it specifies the scheduling policy (basic or gang), topology constraints, disruption mode, and shared resource claims. When omitted, the Job defaults to the basic scheduling policy, which behaves as standard pod-by-pod scheduling. This field is gated by the WorkloadWithJob feature gate.  This field is immutable, including whether it is set at all, only policy.gang.minCount may be changed after creation.</td>
     </tr>
     <tr>
       <td><code>selector</code><br/><em><a href="{{< ref "../definitions/label-selector-v1-meta#LabelSelector" >}}">LabelSelector</a></em></td>
-      <td>A label query over pods that should match the pod count. Normally, the system sets this field for you. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors</td>
+      <td>selector is a label query over pods that should match the pod count. Normally, the system sets this field for you. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors</td>
     </tr>
     <tr>
       <td><code>successPolicy</code><br/><em><a href="{{< ref "#SuccessPolicy" >}}">SuccessPolicy</a></em></td>
@@ -130,7 +130,7 @@ JobSpec describes how the job execution will look like.
     </tr>
     <tr>
       <td><code>template</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../core/pod-template-v1#PodTemplateSpec" >}}">PodTemplateSpec</a></em></td>
-      <td>Describes the pod that will be created when executing a job. The only allowed template.spec.restartPolicy values are "Never" or "OnFailure". More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/</td>
+      <td>template describes the pod that will be created when executing a job. The only allowed template.spec.restartPolicy values are "Never" or "OnFailure". More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/</td>
     </tr>
     <tr>
       <td><code>ttlSecondsAfterFinished</code><br/><em>integer</em></td>
@@ -138,7 +138,6 @@ JobSpec describes how the job execution will look like.
     </tr>
   </tbody>
 </table>
-
 
 ## JobStatus {#JobStatus}
 
@@ -196,7 +195,6 @@ JobStatus represents the current state of a Job.
   </tbody>
 </table>
 
-
 ## JobList {#JobList}
 
 JobList is a collection of jobs.
@@ -225,7 +223,6 @@ JobList is a collection of jobs.
   </tbody>
 </table>
 
-
 ## JobCondition {#JobCondition}
 
 JobCondition describes current state of a job.
@@ -237,31 +234,30 @@ JobCondition describes current state of a job.
   <tbody>
     <tr>
       <td><code>lastProbeTime</code><br/><em><a href="{{< ref "../definitions/time-v1-meta#Time" >}}">Time</a></em></td>
-      <td>Last time the condition was checked.</td>
+      <td>lastProbeTime is the last time the condition was checked.</td>
     </tr>
     <tr>
       <td><code>lastTransitionTime</code><br/><em><a href="{{< ref "../definitions/time-v1-meta#Time" >}}">Time</a></em></td>
-      <td>Last time the condition transit from one status to another.</td>
+      <td>lastTransitionTime is the last time the condition transit from one status to another.</td>
     </tr>
     <tr>
       <td><code>message</code><br/><em>string</em></td>
-      <td>Human readable message indicating details about last transition.</td>
+      <td>message is human readable message indicating details about last transition.</td>
     </tr>
     <tr>
       <td><code>reason</code><br/><em>string</em></td>
-      <td>(brief) reason for the condition's last transition.</td>
+      <td>reason is the brief reason for the condition's last transition.</td>
     </tr>
     <tr>
-      <td><code>status</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Status of the condition, one of True, False, Unknown.</td>
+      <td><code>status</code><br/><em>string</em></td>
+      <td>status is the status of the condition, one of True, False, Unknown.</td>
     </tr>
     <tr>
-      <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Type of job condition, Complete or Failed.</td>
+      <td><code>type</code><br/><em>string</em></td>
+      <td>type is the type of job condition, Complete or Failed.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## JobSchedulingConfiguration {#JobSchedulingConfiguration}
 
@@ -273,24 +269,23 @@ JobSchedulingConfiguration composes the reusable workload-aware scheduling build
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>disruptionMode</code><br/><em><a href="{{< ref "#WorkloadPodGroupDisruptionMode" >}}">WorkloadPodGroupDisruptionMode</a></em></td>
-      <td>DisruptionMode defines the mode in which the Job's pods can be disrupted. One of Single, All. This field is immutable after creation: it may not be added or removed, and the selected mode may not be changed.</td>
+      <td><code>disruptionMode</code><br/><em><a href="{{< ref "../definitions/workload-pod-group-disruption-mode-v1-scheduling#WorkloadPodGroupDisruptionMode" >}}">WorkloadPodGroupDisruptionMode</a></em></td>
+      <td>disruptionMode defines the mode in which the Job's pods can be disrupted. One of Single, All. This field is immutable after creation: it may not be added or removed, and the selected mode may not be changed.</td>
     </tr>
     <tr>
-      <td><code>resourceClaims</code><br/><em><a href="{{< ref "#WorkloadPodGroupResourceClaim" >}}">WorkloadPodGroupResourceClaim array</a></em><br/><em>patch strategy: merge on key <code>name</code></em></td>
-      <td>ResourceClaims defines which ResourceClaims may be shared among Pods in the Job. Pods consume the devices allocated to a PodGroup's claim by defining a claim in its own Spec.ResourceClaims that matches the PodGroup's claim exactly. The claim must have the same name and refer to the same ResourceClaim or ResourceClaimTemplate. At most 4 claims may be set, matching the limit on the resulting PodGroup. This list is immutable after creation: entries may neither be added, removed, nor modified.</td>
+      <td><code>resourceClaims</code><br/><em><a href="{{< ref "../definitions/workload-pod-group-resource-claim-v1-scheduling#WorkloadPodGroupResourceClaim" >}}">WorkloadPodGroupResourceClaim array</a></em><br/><em>patch strategy: merge on key <code>name</code></em></td>
+      <td>resourceClaims defines which ResourceClaims may be shared among Pods in the Job. Pods consume the devices allocated to a PodGroup's claim by defining a claim in its own Spec.ResourceClaims that matches the PodGroup's claim exactly. The claim must have the same name and refer to the same ResourceClaim or ResourceClaimTemplate. At most 4 claims may be set, matching the limit on the resulting PodGroup. This list is immutable after creation: entries may neither be added, removed, nor modified.</td>
     </tr>
     <tr>
-      <td><code>schedulingConstraints</code><br/><em><a href="{{< ref "#WorkloadPodGroupSchedulingConstraints" >}}">WorkloadPodGroupSchedulingConstraints</a></em></td>
-      <td>SchedulingConstraints defines scheduling constraints (e.g. topology) for the Job's pods. This field is immutable after creation.</td>
+      <td><code>schedulingConstraints</code><br/><em><a href="{{< ref "../definitions/workload-pod-group-scheduling-constraints-v1-scheduling#WorkloadPodGroupSchedulingConstraints" >}}">WorkloadPodGroupSchedulingConstraints</a></em></td>
+      <td>schedulingConstraints defines scheduling constraints (e.g. topology) for the Job's pods. This field is immutable after creation.</td>
     </tr>
     <tr>
-      <td><code>schedulingPolicy</code><br/><em><a href="{{< ref "#WorkloadPodGroupSchedulingPolicy" >}}">WorkloadPodGroupSchedulingPolicy</a></em></td>
-      <td>SchedulingPolicy defines the scheduling policy for this Job. Exactly one of Basic or Gang must be set. This field is immutable after creation: the policy may not be added or removed. The policy variant (basic/gang) is frozen by hand-written validation; only schedulingPolicy.gang.minCount may be changed.</td>
+      <td><code>schedulingPolicy</code><br/><em><a href="{{< ref "../definitions/workload-pod-group-scheduling-policy-v1-scheduling#WorkloadPodGroupSchedulingPolicy" >}}">WorkloadPodGroupSchedulingPolicy</a></em></td>
+      <td>schedulingPolicy defines the scheduling policy for this Job. Exactly one of Basic or Gang must be set. This field is immutable after creation: the policy may not be added or removed. The policy variant (basic/gang) is frozen by hand-written validation; only schedulingPolicy.gang.minCount may be changed.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PodFailurePolicy {#PodFailurePolicy}
 
@@ -302,12 +297,11 @@ PodFailurePolicy describes how failed pods influence the backoffLimit.
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>rules</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#PodFailurePolicyRule" >}}">PodFailurePolicyRule array</a></em></td>
-      <td>A list of pod failure policy rules. The rules are evaluated in order. Once a rule matches a Pod failure, the remaining of the rules are ignored. When no rule matches the Pod failure, the default handling applies - the counter of pod failures is incremented and it is checked against the backoffLimit. At most 20 elements are allowed.</td>
+      <td><code>rules</code><br/><em><a href="{{< ref "#PodFailurePolicyRule" >}}">PodFailurePolicyRule array</a></em></td>
+      <td>rules is a list of pod failure policy rules. The rules are evaluated in order. Once a rule matches a Pod failure, the remaining of the rules are ignored. When no rule matches the Pod failure, the default handling applies - the counter of pod failures is incremented and it is checked against the backoffLimit. At most 20 elements are allowed.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PodFailurePolicyOnExitCodesRequirement {#PodFailurePolicyOnExitCodesRequirement}
 
@@ -320,19 +314,18 @@ PodFailurePolicyOnExitCodesRequirement describes the requirement for handling a 
   <tbody>
     <tr>
       <td><code>containerName</code><br/><em>string</em></td>
-      <td>Restricts the check for exit codes to the container with the specified name. When null, the rule applies to all containers. When specified, it should match one the container or initContainer names in the pod template.</td>
+      <td>containerName restricts the check for exit codes to the container with the specified name. When null, the rule applies to all containers. When specified, it should match one the container or initContainer names in the pod template.</td>
     </tr>
     <tr>
       <td><code>operator</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Represents the relationship between the container exit code(s) and the specified values. Containers completed with success (exit code 0) are excluded from the requirement check. Possible values are:  - In: the requirement is satisfied if at least one container exit code   (might be multiple if there are multiple containers not restricted   by the 'containerName' field) is in the set of specified values. - NotIn: the requirement is satisfied if at least one container exit code   (might be multiple if there are multiple containers not restricted   by the 'containerName' field) is not in the set of specified values. Additional values are considered to be added in the future. Clients should react to an unknown operator by assuming the requirement is not satisfied.<br/><br/>Possible enum values:<br/> - `"In"`<br/> - `"NotIn"`</td>
+      <td>operator represents the relationship between the container exit code(s) and the specified values. Containers completed with success (exit code 0) are excluded from the requirement check. Possible values are:  - In: the requirement is satisfied if at least one container exit code   (might be multiple if there are multiple containers not restricted   by the 'containerName' field) is in the set of specified values. - NotIn: the requirement is satisfied if at least one container exit code   (might be multiple if there are multiple containers not restricted   by the 'containerName' field) is not in the set of specified values. Additional values are considered to be added in the future. Clients should react to an unknown operator by assuming the requirement is not satisfied.<br/><br/>Possible enum values:<br/> - `"In"`<br/> - `"NotIn"`</td>
     </tr>
     <tr>
       <td><code>values</code>&nbsp;<strong>*</strong><br/><em>integer array</em></td>
-      <td>Specifies the set of values. Each returned container exit code (might be multiple in case of multiple containers) is checked against this set of values with respect to the operator. The list of values must be ordered and must not contain duplicates. Value '0' cannot be used for the In operator. At least one element is required. At most 255 elements are allowed.</td>
+      <td>values specifies the set of values. Each returned container exit code (might be multiple in case of multiple containers) is checked against this set of values with respect to the operator. The list of values must be ordered and must not contain duplicates. Value '0' cannot be used for the In operator. At least one element is required. At most 255 elements are allowed.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PodFailurePolicyOnPodConditionsPattern {#PodFailurePolicyOnPodConditionsPattern}
 
@@ -345,15 +338,14 @@ PodFailurePolicyOnPodConditionsPattern describes a pattern for matching an actua
   <tbody>
     <tr>
       <td><code>status</code><br/><em>string</em></td>
-      <td>Specifies the required Pod condition status. To match a pod condition it is required that the specified status equals the pod condition status. Defaults to True.</td>
+      <td>status specifies the required Pod condition status. To match a pod condition it is required that the specified status equals the pod condition status. Defaults to True.</td>
     </tr>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Specifies the required Pod condition type. To match a pod condition it is required that specified type equals the pod condition type.</td>
+      <td>type specifies the required Pod condition type. To match a pod condition it is required that specified type equals the pod condition type.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PodFailurePolicyRule {#PodFailurePolicyRule}
 
@@ -366,19 +358,22 @@ PodFailurePolicyRule describes how a pod failure is handled when the requirement
   <tbody>
     <tr>
       <td><code>action</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Specifies the action taken on a pod failure when the requirements are satisfied. Possible values are:  - FailJob: indicates that the pod's job is marked as Failed and all   running pods are terminated. - FailIndex: indicates that the pod's index is marked as Failed and will   not be restarted. - Ignore: indicates that the counter towards the .backoffLimit is not   incremented and a replacement pod is created. - Count: indicates that the pod is handled in the default way - the   counter towards the .backoffLimit is incremented. Additional values are considered to be added in the future. Clients should react to an unknown action by skipping the rule.<br/><br/>Possible enum values:<br/> - `"Count"` This is an action which might be taken on a pod failure - the pod failure is handled in the default way - the counter towards .backoffLimit, represented by the job's .status.failed field, is incremented.<br/> - `"FailIndex"` This is an action which might be taken on a pod failure - mark the Job's index as failed to avoid restarts within this index. This action can only be used when backoffLimitPerIndex is set.<br/> - `"FailJob"` This is an action which might be taken on a pod failure - mark the pod's job as Failed and terminate all running pods.<br/> - `"Ignore"` This is an action which might be taken on a pod failure - the counter towards .backoffLimit, represented by the job's .status.failed field, is not incremented and a replacement pod is created.</td>
+      <td>action specifies the action taken on a pod failure when the requirements are satisfied. Possible values are:  - FailJob: indicates that the pod's job is marked as Failed and all   running pods are terminated. - FailIndex: indicates that the pod's index is marked as Failed and will   not be restarted. - Ignore: indicates that the counter towards the .backoffLimit is not   incremented and a replacement pod is created. - Count: indicates that the pod is handled in the default way - the   counter towards the .backoffLimit is incremented. Additional values are considered to be added in the future. Clients should react to an unknown action by skipping the rule.<br/><br/>Possible enum values:<br/> - `"Count"` This is an action which might be taken on a pod failure - the pod failure is handled in the default way - the counter towards .backoffLimit, represented by the job's .status.failed field, is incremented.<br/> - `"FailIndex"` This is an action which might be taken on a pod failure - mark the Job's index as failed to avoid restarts within this index. This action can only be used when backoffLimitPerIndex is set.<br/> - `"FailJob"` This is an action which might be taken on a pod failure - mark the pod's job as Failed and terminate all running pods.<br/> - `"Ignore"` This is an action which might be taken on a pod failure - the counter towards .backoffLimit, represented by the job's .status.failed field, is not incremented and a replacement pod is created.</td>
+    </tr>
+    <tr>
+      <td><code>name</code><br/><em>string</em></td>
+      <td>name of the pod failure policy rule. When a rule with the FailJob action fails the Job, its name is included in the Job failure condition message. The condition reason remains PodFailurePolicy. Unnamed rules are identified by their zero-based index in the message. The name must be a non-empty DNS label of at most 63 characters, containing only lowercase alphanumeric characters or hyphens, starting and ending with an alphanumeric character, and must be unique within the Job. This field is alpha-level and is only honored by servers that enable the PodFailurePolicyName feature gate.</td>
     </tr>
     <tr>
       <td><code>onExitCodes</code><br/><em><a href="{{< ref "#PodFailurePolicyOnExitCodesRequirement" >}}">PodFailurePolicyOnExitCodesRequirement</a></em></td>
-      <td>Represents the requirement on the container exit codes.</td>
+      <td>onExitCodes represents the requirement on the container exit codes.</td>
     </tr>
     <tr>
       <td><code>onPodConditions</code><br/><em><a href="{{< ref "#PodFailurePolicyOnPodConditionsPattern" >}}">PodFailurePolicyOnPodConditionsPattern array</a></em></td>
-      <td>Represents the requirement on the pod conditions. The requirement is represented as a list of pod condition patterns. The requirement is satisfied if at least one pattern matches an actual pod condition. At most 20 elements are allowed.</td>
+      <td>onPodConditions represents the requirement on the pod conditions. The requirement is represented as a list of pod condition patterns. The requirement is satisfied if at least one pattern matches an actual pod condition. At most 20 elements are allowed.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## SuccessPolicy {#SuccessPolicy}
 
@@ -396,10 +391,9 @@ SuccessPolicy describes when a Job can be declared as succeeded based on the suc
   </tbody>
 </table>
 
-
 ## SuccessPolicyRule {#SuccessPolicyRule}
 
-SuccessPolicyRule describes rule for declaring a Job as succeeded. Each rule must have at least one of the &#34;succeededIndexes&#34; or &#34;succeededCount&#34; specified.
+SuccessPolicyRule describes rule for declaring a Job as succeeded. Each rule must have at least one of the "succeededIndexes" or "succeededCount" specified.
 
 <hr>
 
@@ -417,10 +411,9 @@ SuccessPolicyRule describes rule for declaring a Job as succeeded. Each rule mus
   </tbody>
 </table>
 
-
 ## UncountedTerminatedPods {#UncountedTerminatedPods}
 
-UncountedTerminatedPods holds UIDs of Pods that have terminated but haven&#39;t been accounted in Job status counters.
+UncountedTerminatedPods holds UIDs of Pods that have terminated but haven't been accounted in Job status counters.
 
 <hr>
 
@@ -437,132 +430,6 @@ UncountedTerminatedPods holds UIDs of Pods that have terminated but haven&#39;t 
     </tr>
   </tbody>
 </table>
-
-
-## WorkloadPodGroupAllDisruptionMode {#WorkloadPodGroupAllDisruptionMode}
-
-WorkloadPodGroupAllDisruptionMode indicates that all pods in the group must be disrupted together.
-
-<hr>
-
-
-
-## WorkloadPodGroupBasicSchedulingPolicy {#WorkloadPodGroupBasicSchedulingPolicy}
-
-WorkloadPodGroupBasicSchedulingPolicy indicates standard Kubernetes scheduling behavior.
-
-<hr>
-
-
-
-## WorkloadPodGroupDisruptionMode {#WorkloadPodGroupDisruptionMode}
-
-WorkloadPodGroupDisruptionMode defines how individual pods within a group can be disrupted. Exactly one mode must be set.
-
-<hr>
-
-<table>
-  <thead><tr><th>Field</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><code>all</code><br/><em><a href="{{< ref "#WorkloadPodGroupAllDisruptionMode" >}}">WorkloadPodGroupAllDisruptionMode</a></em></td>
-      <td>all specifies that all pods in the group must be disrupted together.</td>
-    </tr>
-    <tr>
-      <td><code>single</code><br/><em><a href="{{< ref "#WorkloadPodGroupSingleDisruptionMode" >}}">WorkloadPodGroupSingleDisruptionMode</a></em></td>
-      <td>single specifies that pods can be disrupted independently from each other.</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## WorkloadPodGroupGangSchedulingPolicy {#WorkloadPodGroupGangSchedulingPolicy}
-
-WorkloadPodGroupGangSchedulingPolicy defines the parameters for gang (all-or-nothing) scheduling.
-
-<hr>
-
-<table>
-  <thead><tr><th>Field</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><code>minCount</code><br/><em>integer</em></td>
-      <td>minCount is the minimum number of pods that must be scheduled at the same time for the scheduler to admit the entire group. This field is optional. If it is not specified, the controller should inject a context-specific sane default (e.g., parallelism for a Job). If set, it must be a positive integer.</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## WorkloadPodGroupResourceClaim {#WorkloadPodGroupResourceClaim}
-
-WorkloadPodGroupResourceClaim references a dynamic resource claim that is shared across pods in the group.
-
-<hr>
-
-<table>
-  <thead><tr><th>Field</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>name uniquely identifies this resource claim inside the group. This field is required. It must be a DNS_LABEL.</td>
-    </tr>
-    <tr>
-      <td><code>resourceClaimName</code><br/><em>string</em></td>
-      <td>resourceClaimName is the name of a ResourceClaim object in the same namespace. This field is optional. If it is not specified, no resource claim is used. If set, it must be a DNS subdomain.</td>
-    </tr>
-    <tr>
-      <td><code>resourceClaimTemplateName</code><br/><em>string</em></td>
-      <td>resourceClaimTemplateName is the name of a ResourceClaimTemplate object in the same namespace. This field is optional. If it is not specified, no resource claim template is used. If set, it must be a DNS subdomain.</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## WorkloadPodGroupSchedulingConstraints {#WorkloadPodGroupSchedulingConstraints}
-
-WorkloadPodGroupSchedulingConstraints defines leaf-level scheduling constraints, such as topology.
-
-<hr>
-
-<table>
-  <thead><tr><th>Field</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><code>topology</code><br/><em><a href="{{< ref "../scheduling/pod-group-v1beta1#TopologyConstraint" >}}">TopologyConstraint array</a></em></td>
-      <td>topology specifies desired topological placements for all pods within the pod group. If unset, no topology placement is requested.</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## WorkloadPodGroupSchedulingPolicy {#WorkloadPodGroupSchedulingPolicy}
-
-WorkloadPodGroupSchedulingPolicy defines the scheduling policy for a group of pods managed by a workload controller. Exactly one policy must be set.
-
-<hr>
-
-<table>
-  <thead><tr><th>Field</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><code>basic</code><br/><em><a href="{{< ref "#WorkloadPodGroupBasicSchedulingPolicy" >}}">WorkloadPodGroupBasicSchedulingPolicy</a></em></td>
-      <td>basic specifies that standard, pod-by-pod Kubernetes scheduling behavior should be used.</td>
-    </tr>
-    <tr>
-      <td><code>gang</code><br/><em><a href="{{< ref "#WorkloadPodGroupGangSchedulingPolicy" >}}">WorkloadPodGroupGangSchedulingPolicy</a></em></td>
-      <td>gang specifies all-or-nothing scheduling semantics.</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## WorkloadPodGroupSingleDisruptionMode {#WorkloadPodGroupSingleDisruptionMode}
-
-WorkloadPodGroupSingleDisruptionMode indicates that individual pods can be disrupted independently.
-
-<hr>
-
-
 
 
 ## Operations {#Operations}
@@ -1031,7 +898,7 @@ DELETE /apis/batch/v1/namespaces/{namespace}/jobs
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1199,7 +1066,7 @@ GET /apis/batch/v1/namespaces/{namespace}/jobs
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1291,7 +1158,7 @@ GET /apis/batch/v1/jobs
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1401,7 +1268,7 @@ GET /apis/batch/v1/watch/namespaces/{namespace}/jobs/{name}
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1506,7 +1373,7 @@ GET /apis/batch/v1/watch/namespaces/{namespace}/jobs
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1598,7 +1465,7 @@ GET /apis/batch/v1/watch/jobs
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1863,6 +1730,12 @@ PUT /apis/batch/v1/namespaces/{namespace}/jobs/{name}/status
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

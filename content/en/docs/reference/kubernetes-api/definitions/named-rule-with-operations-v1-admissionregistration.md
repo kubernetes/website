@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "NamedRuleWithOperations is a tuple of Operations and Resources with ResourceNames."
 title: "NamedRuleWithOperations"
-weight: 260
+weight: 300
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -61,6 +62,11 @@ NamedRuleWithOperations is a tuple of Operations and Resources with ResourceName
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

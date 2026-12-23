@@ -55,9 +55,16 @@ management policies to determine some placement preferences on the node.
 
 {{< feature-state feature_gate_name="WindowsCPUAndMemoryAffinity" >}}
 
-CPU Manager support can be enabled on Windows by using the `WindowsCPUAndMemoryAffinity` feature gate
-and it requires support in the container runtime.
-Once the feature gate is enabled, follow the steps below to configure the [CPU manager policy](#configuration).
+In Kubernetes v1.38 and later, the `WindowsCPUAndMemoryAffinity` feature gate is enabled by default.
+The default CPU Manager policy is still set to `none`, so enabling the feature gate alone does not change
+workload behavior. To assign exclusive CPUs to eligible containers, configure the
+[`static` policy](#static-policy-configuration).
+
+Windows CPU affinity requires CRI v1 with the `WindowsCpuGroupAffinity` field and containerd v2.3.5
+or later with its paired runhcs release. Containerd v2.3.5 uses
+[runhcs v0.15.0-rc.4](https://github.com/containerd/containerd/blob/v2.3.5/script/setup/runhcs-version).
+The kubelet does not check the container runtime version or query its affinity capabilities. If the
+runtime does not support CPU affinity, the container starts without CPU affinity.
 
 ## Configuration
 
@@ -134,6 +141,13 @@ core ID.  This shared pool is the set of CPUs on which any containers in
 CPU `requests` also run on CPUs in the shared pool. Only containers that are
 both part of a `Guaranteed` pod and have integer CPU `requests` are assigned
 exclusive CPUs.
+
+By default, the kubelet rejects as infeasible any in-place CPU resize of a `Guaranteed`
+pod on a node that uses this policy, including pods with fractional CPU `requests`.
+When the `InPlacePodVerticalScalingExclusiveCPUs` feature gate is enabled, the kubelet
+can resize the exclusive CPUs of containers in `Guaranteed` pods in place, subject to
+limitations. For details, see
+[Resize CPU Resources of Pods with Exclusive CPUs](/docs/tasks/configure-pod-container/resize-exclusive-cpus/).
 
 {{< note >}}
 The kubelet requires a CPU reservation greater than zero be made

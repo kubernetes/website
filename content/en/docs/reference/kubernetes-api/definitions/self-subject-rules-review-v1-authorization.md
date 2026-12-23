@@ -4,9 +4,9 @@ api_metadata:
   import: "k8s.io/api/authorization/v1"
   kind: "SelfSubjectRulesReview"
 content_type: "api_reference"
-description: "SelfSubjectRulesReview enumerates the set of actions the current user can perform within a namespace. The returned list of actions may be incomplete depending on the server&#39;s authorization mode, and any errors experienced during the evaluation. SelfSubjectRulesReview should be used by UIs to show/hide actions, or to quickly let an end user reason about their permissions. It should NOT Be used by external systems to drive authorization decisions as this raises confused deputy, cache lifetime/revocation, and correctness concerns. SubjectAccessReview, and LocalAccessReview are the correct way to defer authorization decisions to the API server."
+description: "SelfSubjectRulesReview enumerates the set of actions the current user can perform within a namespace. The returned list of actions may be incomplete depending on the server's authorization mode, and any errors experienced during the evaluation. SelfSubjectRulesReview should be used by UIs to show/hide actions, or to quickly let an end user reason about their permissions. It should NOT Be used by external systems to drive authorization decisions as this raises confused deputy, cache lifetime/revocation, and correctness concerns. SubjectAccessReview, and LocalAccessReview are the correct way to defer authorization decisions to the API server."
 title: "SelfSubjectRulesReview"
-weight: 470
+weight: 510
 auto_generated: true
 ---
 
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: authorization.k8s.io/v1`
 
 `import "k8s.io/api/authorization/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## SelfSubjectRulesReview {#SelfSubjectRulesReview}
 
-SelfSubjectRulesReview enumerates the set of actions the current user can perform within a namespace. The returned list of actions may be incomplete depending on the server&#39;s authorization mode, and any errors experienced during the evaluation. SelfSubjectRulesReview should be used by UIs to show/hide actions, or to quickly let an end user reason about their permissions. It should NOT Be used by external systems to drive authorization decisions as this raises confused deputy, cache lifetime/revocation, and correctness concerns. SubjectAccessReview, and LocalAccessReview are the correct way to defer authorization decisions to the API server.
+SelfSubjectRulesReview enumerates the set of actions the current user can perform within a namespace. The returned list of actions may be incomplete depending on the server's authorization mode, and any errors experienced during the evaluation. SelfSubjectRulesReview should be used by UIs to show/hide actions, or to quickly let an end user reason about their permissions. It should NOT Be used by external systems to drive authorization decisions as this raises confused deputy, cache lifetime/revocation, and correctness concerns. SubjectAccessReview, and LocalAccessReview are the correct way to defer authorization decisions to the API server.
 
 <hr>
 
@@ -58,7 +59,6 @@ SelfSubjectRulesReview enumerates the set of actions the current user can perfor
   </tbody>
 </table>
 
-
 ## SelfSubjectRulesReviewSpec {#SelfSubjectRulesReviewSpec}
 
 SelfSubjectRulesReviewSpec defines the specification for SelfSubjectRulesReview.
@@ -69,11 +69,16 @@ SelfSubjectRulesReviewSpec defines the specification for SelfSubjectRulesReview.
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>namespace</code><br/><em>string</em></td>
+      <td><code>namespace</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
       <td>namespace to evaluate rules for. Required.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

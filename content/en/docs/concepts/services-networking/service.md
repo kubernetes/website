@@ -264,13 +264,13 @@ For an EndpointSlice that you create yourself, or in your own code,
 you should also pick a value to use for the label
 [`endpointslice.kubernetes.io/managed-by`](/docs/reference/labels-annotations-taints/#endpointslicekubernetesiomanaged-by).
 If you create your own controller code to manage EndpointSlices, consider using a
-value similar to `"my-domain.example/name-of-controller"`. If you are using a third
+value similar to `my-domain.example/name-of-controller`. If you are using a third
 party tool, use the name of the tool in all-lowercase and change spaces and other
 punctuation to dashes (`-`).
 If people are directly using a tool such as `kubectl` to manage EndpointSlices,
-use a name that describes this manual management, such as `"staff"` or
-`"cluster-admins"`. You should
-avoid using the reserved value `"controller"`, which identifies EndpointSlices
+use a name that describes this manual management, such as _staff_ or
+_cluster-admins_. You should
+avoid using the reserved value _controller_, which identifies EndpointSlices
 managed by Kubernetes' own control plane.
 
 #### Accessing a Service without a selector {#service-no-selector-access}
@@ -314,7 +314,7 @@ information about this API.
 {{< feature-state for_k8s_version="v1.33" state="deprecated" >}}
 
 The EndpointSlice API is the evolution of the older
-[Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+[Endpoints](/docs/reference/kubernetes-api/core/endpoints-v1/)
 API. The deprecated Endpoints API has several problems relative to
 EndpointSlice:
 
@@ -1110,6 +1110,6 @@ For more context, read the following:
 
 * [Virtual IPs and Service Proxies](/docs/reference/networking/virtual-ips/)
 * [EndpointSlices](/docs/concepts/services-networking/endpoint-slices/)
-* [Service API reference](/docs/reference/kubernetes-api/service-resources/service-v1/)
-* [EndpointSlice API reference](/docs/reference/kubernetes-api/service-resources/endpoint-slice-v1/)
-* [Endpoint API reference (legacy)](/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+* [Service API reference](/docs/reference/kubernetes-api/core/service-v1/)
+* [EndpointSlice API reference](/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/)
+* [Endpoint API reference (legacy)](/docs/reference/kubernetes-api/core/endpoints-v1/)

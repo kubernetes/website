@@ -98,6 +98,13 @@ kubeadm join phase control-plane-join all [flags]
 <td></td><td style="line-height: 130%; word-wrap: break-word;"><p>The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.</p></td>
 </tr>
 
+<tr>
+<td colspan="2">-v, --v int</td>
+</tr>
+<tr>
+<td></td><td style="line-height: 130%; word-wrap: break-word;"><p>number for the log level verbosity</p></td>
+</tr>
+
 </tbody>
 </table>
 
