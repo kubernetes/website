@@ -39,17 +39,8 @@ pods in place of the evicted pods.
 
 ### Self healing for static pods
 
-If you are running a [static pod](/docs/concepts/workloads/pods/#static-pods)
-on a node that is under resource pressure, the kubelet may evict that static
-Pod. The kubelet then tries to create a replacement, because static Pods always
-represent an intent to run a Pod on that node.
-
-The kubelet takes the _priority_ of the static pod into account when creating
-a replacement. If the static pod manifest specifies a low priority, and there
-are higher-priority Pods defined within the cluster's control plane, and the
-node is under resource pressure, the kubelet may not be able to make room for
-that static pod. The kubelet continues to attempt to run all static pods even
-when there is resource pressure on a node.
+The kubelet doesn't evict static Pods to relieve node pressure. For details, see
+[Pod selection for kubelet eviction](#pod-selection-for-kubelet-eviction).
 
 ## Eviction signals and thresholds
 
