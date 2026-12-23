@@ -101,14 +101,15 @@ Pod 级别的限制也无法保护节点代理任务自身不会受到 PID 耗�
 <!--
 PID limiting is an important sibling to [compute
 resource](/docs/concepts/configuration/manage-resources-containers/) requests
-and limits. However, you specify it in a different way: rather than defining a
-Pod's resource limit in the `.spec` for a Pod, you configure the limit as a
-setting on the kubelet. Pod-defined PID limits are not currently supported.
+and limits. You can limit PIDs at the node level (via kubelet configuration) or,
+with the `PerPodPIDLimit` feature gate enabled on cgroup v2 nodes, at the
+individual Pod level using `spec.resources.limits.pids`.
 -->
 PID 限制是与[计算资源](/zh-cn/docs/concepts/configuration/manage-resources-containers/)
-请求和限制相辅相成的一种机制。不过，你需要用一种不同的方式来设置这一限制：
-你需要将其设置到 kubelet 上而不是在 Pod 的 `.spec` 中为 Pod 设置资源限制。
-目前还不支持在 Pod 级别设置 PID 限制。
+请求和限制相辅相成的一种机制。
+你可以在节点级别（通过 kubelet 配置）限制 PID 数量；在启用了 `PerPodPIDLimit`
+特性门控的 cgroup v2 节点上，还可以在单个 Pod 级别通过
+`spec.resources.limits.pids` 进行限制。
 
 {{< caution >}}
 <!--
@@ -140,20 +141,128 @@ kubelet 的 `--system-reserved` 和 `--kube-reserved` 命令行选项中的参�
 <!--
 ## Pod PID limits
 
-Kubernetes allows you to limit the number of processes running in a Pod. You
-specify this limit at the node level, rather than configuring it as a resource
-limit for a particular Pod. Each Node can have a different PID limit.  
+Kubernetes allows you to limit the number of processes running in a Pod.
+You set this limit at the node level, and each Node can have a different PID limit.
 To configure the limit, you can specify the command line parameter `--pod-max-pids`
 to the kubelet, or set `PodPidsLimit` in the kubelet
 [configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).
 -->
 ## Pod 级别 PID 限制   {#pod-pid-limits}
 
-Kubernetes 允许你限制 Pod 中运行的进程个数。你可以在节点级别设置这一限制，
-而不是为特定的 Pod 来将其设置为资源限制。每个节点都可以有不同的 PID 限制设置。
+Kubernetes 允许你限制 Pod 中运行的进程个数。你可以在节点层面设置此限制，且每个节点都可以有不同的
+PID 限制。每个节点都可以有不同的 PID 限制设置。
 要设置限制值，你可以设置 kubelet 的命令行参数 `--pod-max-pids`，或者在 kubelet
 的[配置文件](/zh-cn/docs/tasks/administer-cluster/kubelet-config-file/)中设置
 `PodPidsLimit`。
+
+<!--
+## Per-pod PID limits
+-->
+## 每个 Pod 的 PID 限制
+
+{{< feature-state feature_gate_name="PerPodPIDLimit" >}}
+
+<!--
+In addition to the node-level limit set by the kubelet, you can set a PID limit
+for an individual Pod using `spec.resources.limits.pids`. All containers in the
+Pod share this limit, which the kubelet applies to the Pod's cgroup.
+-->
+除 kubelet 设置的节点级限制之外，你还可以使用 `spec.resources.limits.pids`
+为单个 Pod 设置 PID 限制。Pod 中的所有容器共享这一限制，kubelet 会将其应用到该 Pod 的 cgroup 上。
+
+{{< note >}}
+<!--
+Per-pod PID limits require the `PerPodPIDLimit`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
+to be enabled on the API server and on the kubelet, and the node must use
+[cgroup v2](/docs/concepts/architecture/cgroups/).
+-->
+按 Pod 设置的 PID 限制要求在 API 服务器和 kubelet 上启用 `PerPodPIDLimit`
+[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)，
+并且节点必须使用 [cgroup v2](/zh-cn/docs/concepts/architecture/cgroups/)。
+{{< /note >}}
+
+<!--
+When the node has a positive `podPidsLimit`, the kubelet enforces the lower of
+the two limits:
+-->
+当节点设置了正值的 `podPidsLimit` 时，kubelet 会执行这两个限制值中较小的那一个：
+
+```
+min(node podPidsLimit, pod pids limit)
+```
+
+<!--
+A Pod can only restrict its PID limit further. It cannot exceed the node's
+`podPidsLimit`. If the Pod's limit is higher than the node's `podPidsLimit`, the
+kubelet applies the node's limit and emits a `PIDLimitCapped` warning event on
+the Pod, for example:
+-->
+Pod 只能进一步收紧其 PID 限制，不能超过节点的 `podPidsLimit`。
+如果 Pod 的限制高于节点的 `podPidsLimit`，kubelet 会采用节点的限制，
+并在该 Pod 上发出 `PIDLimitCapped` 警告事件，例如：
+
+```
+Requested PID limit 8192 exceeds node podPidsLimit; capped to 4096
+```
+
+<!--
+If the node's `podPidsLimit` is `-1` (no node limit), the Pod's limit is
+applied directly without capping.
+
+If a Pod does not set `limits.pids`, the node's `podPidsLimit` applies
+(or no limit if `podPidsLimit` is `-1`).
+-->
+如果节点的 `podPidsLimit` 为 `-1`（表示无节点级限制），则直接应用 Pod 的限制，不进行封顶。
+
+如果 Pod 未设置 `limits.pids`，则适用节点的 `podPidsLimit`（若 `podPidsLimit`
+为 `-1`，则无限制）。
+
+<!--
+### Constraints
+
+- `pids` can only be set at the Pod level, under `spec.resources.limits`.
+  You cannot set it in a container's `resources`, and you cannot set `requests.pids`.
+- The value must be an integer from 128 to 16384.
+- `pids` does not affect the Pod's QoS class or resource quota, and the
+  scheduler does not count it as a resource request.
+- You cannot change `pids` with in-place Pod resize.
+- `pids` is not supported in [LimitRange](/docs/concepts/policy/limit-range/).
+- The kubelet rejects a Pod that sets `limits.pids` if the node does not use
+  cgroup v2, if the `PerPodPIDLimit` feature gate is disabled on that node, or
+  if the node runs Windows.
+- The scheduler does not place a Pod that sets `limits.pids` on a node where
+  the `PerPodPIDLimit` feature gate is disabled. This uses
+  [Node Declared Features](/docs/concepts/scheduling-eviction/node-declared-features/),
+  which is enabled by default. The scheduler does not check the node's cgroup
+  version, so a Pod can still be scheduled to a cgroup v1 node with the feature
+  gate enabled, where the kubelet rejects it.
+- If the kubelet runs with `cgroupsPerQOS: false`, it does not create Pod-level
+  cgroups, so the per-pod PID limit is not enforced. The Pod is still admitted
+  and runs without the limit.
+-->
+### 约束
+
+- `pids` 只能在 Pod 级别设置，位于 `spec.resources.limits` 之下。
+  你不能将其设置在容器的 `resources` 中，也不能设置 `requests.pids`。
+- 取值必须为 128 到 16384 之间的整数。
+- `pids` 不影响 Pod 的 QoS 类别或资源配额，调度器也不会将其计为资源请求。
+- 你不能通过 Pod 就地扩容来更改 `pids`。
+- [LimitRange](/zh-cn/docs/concepts/policy/limit-range/) 不支持 `pids`。
+- 如果节点未使用 cgroup v2、该节点上未启用 `PerPodPIDLimit` 特性门控，
+  或该节点运行 Windows，kubelet 会拒绝设置了 `limits.pids` 的 Pod。
+- 调度器不会将设置了 `limits.pids` 的 Pod 放置到未启用 `PerPodPIDLimit`
+  特性门控的节点上。这依赖[节点声明特性](/zh-cn/docs/concepts/scheduling-eviction/node-declared-features/)机制，
+  该机制默认启用。调度器不会检查节点的 cgroup 版本，因此即使启用了特性门控，
+  Pod 仍可能被调度到 cgroup v1 节点上，而该节点上的 kubelet 会拒绝它。
+- 如果 kubelet 以 `cgroupsPerQOS: false` 运行，它不会创建 Pod 级别的 cgroup，
+  因此按 Pod 设置的 PID 限制不会被强制执行。该 Pod 仍会被准入并运行，只是没有该限制。
+
+<!--
+See [Assign a PID limit to a Pod](/docs/tasks/configure-pod-container/assign-pod-pid-limit/)
+for step-by-step instructions.
+-->
+有关分步操作说明，请参阅[为 Pod 分配 PID 限制](/zh-cn/docs/tasks/configure-pod-container/assign-pod-pid-limit/)。
 
 <!--
 ## PID based eviction

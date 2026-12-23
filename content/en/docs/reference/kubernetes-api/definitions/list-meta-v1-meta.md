@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ListMeta describes metadata that synthetic resources must have, including lists and various status objects. A resource may have only one of {ObjectMeta, ListMeta}."
 title: "ListMeta"
-weight: 190
+weight: 220
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -53,10 +54,15 @@ ListMeta describes metadata that synthetic resources must have, including lists 
     </tr>
     <tr>
       <td><code>shardInfo</code><br/><em><a href="{{< ref "shard-info-v1-meta#ShardInfo" >}}">ShardInfo</a></em></td>
-      <td>shardInfo is set when the list is a filtered subset of the full collection, as selected by a shard selector on the request. It echoes back the selector so clients can verify which shard they received and merge sharded responses. Clients should not cache sharded list responses as a full representation of the collection.  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardInfo is set when the list is a filtered subset of the full collection, as selected by a shard selector on the request. It echoes back the selector so clients can verify which shard they received and merge sharded responses. Clients should not cache sharded list responses as a full representation of the collection.  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values."
 title: "LabelSelectorRequirement"
-weight: 180
+weight: 210
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -49,6 +50,11 @@ A label selector requirement is a selector that contains values, a key, and an o
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

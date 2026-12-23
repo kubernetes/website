@@ -47,6 +47,9 @@ kubectl top pod [NAME | -l label]
   
   # Show metrics for the pods defined by label name=myLabel
   kubectl top pod -l name=myLabel
+  
+  # Show metrics for all pods on a specific node
+  kubectl top pod -A --field-selector spec.nodeName=NODE_NAME
 ```
 
 ## {{% heading "options" %}}

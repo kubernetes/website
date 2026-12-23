@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Variable is the definition of a variable that is used for composition. A variable is defined as a named expression."
 title: "Variable"
-weight: 630
+weight: 690
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -45,6 +46,11 @@ Variable is the definition of a variable that is used for composition. A variabl
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

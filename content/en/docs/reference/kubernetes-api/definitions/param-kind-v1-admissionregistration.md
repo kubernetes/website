@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ParamKind is a tuple of Group Kind and Version."
 title: "ParamKind"
-weight: 340
+weight: 380
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -45,6 +46,11 @@ ParamKind is a tuple of Group Kind and Version.
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

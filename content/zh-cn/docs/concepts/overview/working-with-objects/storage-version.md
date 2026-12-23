@@ -274,6 +274,48 @@ it can be used as a storage version.
 只要所存储的内容能够以某种方式转换为 API 对象，就可以将其用作存储版本。
 
 <!--
+## How storage versions are relevant to compression
+-->
+## 存储版本与压缩的关系   {#how-storage-versions-are-relevant-to-compression}
+  
+{{< feature-state for_k8s_version="v1.38" state="alpha" >}}
+
+<!--
+The API server can also [compress stored
+data](/docs/tasks/administer-cluster/compress-data/) for resources you select.
+Compression runs on the serialized object before any encryption at rest, so when
+encryption is configured, the encrypted value wraps the compressed one and the
+`k8s:enc:` prefix stays outermost in etcd. A compressed value starts with a short
+header that marks it, so a kube-apiserver at v1.38 or later reads both forms,
+whatever its own compression configuration says. Older releases can't read
+compressed values.
+-->
+API 服务器还可以对你选择的资源[压缩存储数据](/zh-cn/docs/tasks/administer-cluster/compress-data/)。
+压缩在静态加密之前作用于序列化后的对象，因此配置了加密时，加密后的值会包裹压缩后的值，
+`k8s:enc:` 前缀在 etcd 中始终位于最外层。压缩值以一段标识自身的短头部开头，
+因此 v1.38 或更高版本的 kube-apiserver 无论自身的压缩配置如何，都能读取这两种形式。
+较旧的版本无法读取压缩值。
+
+<!--
+Changing the compression configuration only changes how the API server writes
+values from then on. Objects already in etcd keep the form they were written in
+until something rewrites them, just as they do after a change of storage version
+or encryption key. A [storage version
+migration](/docs/tasks/manage-kubernetes-objects/storage-version-migration/)
+rewrites each object of a resource that isn't in the form the configuration
+asks for. See
+[Roll back to a release older than v1.38](/docs/tasks/administer-cluster/compress-data/#downgrade)
+for why that matters before a downgrade.
+-->
+更改压缩配置只会影响 API 服务器此后写入值的方式。
+etcd 中已有的对象会保持写入时的形式，直到有操作重新写入它们，
+这与更改存储版本或加密密钥后的情形相同。
+[存储版本迁移](/zh-cn/docs/tasks/manage-kubernetes-objects/storage-version-migration/)
+会重写该资源中所有不符合配置要求形式的对象。
+降级前请参阅[回滚到 v1.38 之前的版本](/zh-cn/docs/tasks/administer-cluster/compress-data/#downgrade)，
+了解为何这一点很重要。
+
+<!--
 ## Migrating to a different storage version
 
 Multiple storage versions for a single resource can pose problems for cluster
@@ -300,12 +342,19 @@ above. Since a resource must be actively in use to update the storage version,
 when a key rotation is done, both the old encryption key and the new encryption
 key must remain in use until the administrator is sure all objects have been
 written to at least once. This poses both security risks and usability issues,
-since a key cannot be fully removed from use until then. 
+since a key cannot be fully removed from use until then.
+[Storage compression](/docs/tasks/administer-cluster/compress-data/) has a
+smaller version of this problem. Each object keeps its compressed or
+uncompressed form until it's next written, so you can't roll back below v1.38
+until every compressed object has been rewritten.
 -->
 另一个重要问题是上文提到的加密密钥的使用。由于必须主动使用资源才能更新其存储版本，
 当进行密钥轮换时，旧加密密钥和新加密密钥都必须保持在使用状态，
 直到管理员确信所有对象至少被写入过一次。
 这同时带来安全风险和可用性问题，因为在此之前密钥无法被完全停用。
+[存储压缩](/zh-cn/docs/tasks/administer-cluster/compress-data/)存在一个程度较轻的同类问题。
+每个对象都会保持其压缩或未压缩的形式，直到下一次被写入，
+因此在所有压缩对象都被重写之前，你无法回滚到 v1.38 以下的版本。
 
 <!--
 See [storage version

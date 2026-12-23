@@ -496,7 +496,7 @@ A Pod is not terminating if the `.spec.activeDeadlineSeconds` field is unset.
 
 You can use a ResourceQuota with this scope to manage the following resources:
 
-* `count.pods`
+* `count/pods`
 * `pods`
 * `cpu`
 * `memory`
@@ -514,7 +514,7 @@ A Pod is considered as _terminating_ if the `.spec.activeDeadlineSeconds` field 
 
 You can use a ResourceQuota with this scope to manage the following resources:
 
-* `count.pods`
+* `count/pods`
 * `pods`
 * `cpu`
 * `memory`

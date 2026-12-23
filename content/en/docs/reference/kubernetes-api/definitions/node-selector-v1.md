@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A node selector represents the union of the results of one or more label queries over a set of nodes; that is, it represents the OR of the selectors represented by the node selector terms."
 title: "NodeSelector"
-weight: 270
+weight: 310
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: v1`
 
@@ -37,10 +38,15 @@ A node selector represents the union of the results of one or more label queries
   <tbody>
     <tr>
       <td><code>nodeSelectorTerms</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "node-selector-term-v1#NodeSelectorTerm" >}}">NodeSelectorTerm array</a></em></td>
-      <td>Required. A list of node selector terms. The terms are ORed.</td>
+      <td>nodeSelectorTerms is a list of node selector terms. The terms are ORed. Required. A list of node selector terms. The terms are ORed.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

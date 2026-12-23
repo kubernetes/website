@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Preconditions must be fulfilled before an operation (update, delete, etc.) is carried out."
 title: "Preconditions"
-weight: 380
+weight: 420
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -45,6 +46,11 @@ Preconditions must be fulfilled before an operation (update, delete, etc.) is ca
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

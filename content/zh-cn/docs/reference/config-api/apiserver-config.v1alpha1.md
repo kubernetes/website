@@ -26,6 +26,7 @@ Package v1alpha1 is the v1alpha1 version of the API.
 - [AuthenticationConfiguration](#apiserver-k8s-io-v1alpha1-AuthenticationConfiguration)
 - [AuthorizationConfiguration](#apiserver-k8s-io-v1alpha1-AuthorizationConfiguration)
 - [EgressSelectorConfiguration](#apiserver-k8s-io-v1alpha1-EgressSelectorConfiguration)
+- [StorageCompressionConfiguration](#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration)
 - [TracingConfiguration](#apiserver-k8s-io-v1alpha1-TracingConfiguration)
 
 ## `TracingConfiguration`     {#TracingConfiguration}
@@ -241,6 +242,45 @@ connectionServices contains a list of egress selection client configurations
 -->
 <code>connectionServices</code> 包含一组 Egress 选择算符客户端配置选项。
 </p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## `StorageCompressionConfiguration`     {#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration}
+    
+<p> 
+<!--  
+StorageCompressionConfiguration chooses which resources are compressed as
+they're written to etcd, ahead of any encryption at rest. Entries are checked
+in order and the first match wins, so a selector already covered by an earlier
+one is rejected. Wildcards never match secrets; name secrets to compress them.
+-->    
+StorageCompressionConfiguration 用于选择哪些资源在写入 etcd 时会被压缩，
+该压缩发生在静态加密之前。各条目按顺序检查，第一个匹配项即生效，
+因此已被前面条目覆盖的选择器会被拒绝。通配符绝不匹配 Secret；如果要压缩 Secret，
+请按名称显式列出。
+</p> 
+   
+<table class="table">
+<thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
+<tbody>
+    
+<tr><td><code>apiVersion</code><br/>string</td><td><code>apiserver.k8s.io/v1alpha1</code></td></tr>
+<tr><td><code>kind</code><br/>string</td><td><code>StorageCompressionConfiguration</code></td></tr>
+    
+<tr><td><code>compressionResources</code><br/>
+<a href="#apiserver-k8s-io-v1alpha1-CompressionResourceConfiguration"><code>[]CompressionResourceConfiguration</code></>
+</td>
+<td>
+<p>    
+<!--    
+compressionResources is the ordered list of resources and how to store each.
+An empty or missing list compresses nothing.
+-->    
+compressionResources 是资源及其存储方式的有序列表。
+列表为空或缺失时，不压缩任何内容。
+</p>    
 </td>
 </tr>
 </tbody>
@@ -857,6 +897,95 @@ Mutually exclusive with claim and requiredValue.
    message 是一个文本字符串。
    与 claim 和 requiredValue 互斥。
    </p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## `CompressionAlgorithm`     {#apiserver-k8s-io-v1alpha1-CompressionAlgorithm}
+    
+<!--  
+(Alias of `string`)
+
+**Appears in:**
+-->
+（`string` 的别名）
+
+**出现于：**
+  
+- [CompressionResourceConfiguration](#apiserver-k8s-io-v1alpha1-CompressionResourceConfiguration)
+  
+<p>
+<!--  
+CompressionAlgorithm names how a resource's values are written.
+-->
+CompressionAlgorithm 指定了资源值以何种方式进行写入。
+</p>
+  
+## `CompressionResourceConfiguration`     {#apiserver-k8s-io-v1alpha1-CompressionResourceConfiguration}
+     
+<!--
+**Appears in:**
+-->
+**出现于：**
+  
+- [StorageCompressionConfiguration](#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration)
+
+<p>   
+<!--   
+CompressionResourceConfiguration applies one algorithm and threshold to a list
+of resources.
+-->   
+CompressionResourceConfiguration 将一种算法和一个阈值应用于一组资源。
+</p>
+
+<table class="table">
+<thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
+<tbody>
+    
+<tr><td><code>resources</code> <B><!--[Required]-->[必需]</B><br/>
+<code>[]string</code>
+</td>
+<td>
+<p>
+<!--
+resources lists resources as <!-- raw HTML omitted --> or <!-- raw HTML omitted -->.<!-- raw HTML omitted -->. <em><!-- raw HTML omitted -->'
+selects a group, '</em>.' the core group and '<em>.</em>' every group. No wildcard
+selects secrets.
+-->
+resources 以 <!-- raw HTML omitted --> 或 <!-- raw HTML omitted -->
+的形式列出资源。<!-- raw HTML omitted --> <em><!-- raw HTML omitted -->'
+选择一个组，'</em>.' 表示核心组以及'<em>每一个组</em>'。没有通配符能匹配 Secret。
+</p>
+</td>
+</tr>
+<tr><td><code>algorithm</code> <B><!--[Required]-->[必需]</B><br/>
+<a href="#apiserver-k8s-io-v1alpha1-CompressionAlgorithm"><code>CompressionAlgorithm</code></a>
+</td>
+<td>
+<p>
+<!--
+algorithm is Deflate or None. None keeps resources out of a later wildcard.
+-->
+algorithm 为 Deflate 或 None。若设为 None，则资源不会被纳入后续的通配符匹配范围。
+</p>
+</td>
+</tr>
+<tr><td><code>minSize</code><br/>
+<a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/api/resource#Quantity"><code>k8s.io/apimachinery/pkg/api/resource.uantity</code></a>
+</td>
+<td>
+<p>
+<!--
+minSize is the smallest serialized value that is compressed, as a quantity
+of bytes such as 512 or 4Ki. It defaults to 1Ki, and a fraction rounds up. It
+must be at least 64 and less than 1472Ki. DEFLATE rarely shrinks anything
+under 64 bytes, and 1472Ki is the largest value that's ever compressed.
+-->
+minSize 是会被压缩的最小序列化值，以字节数表示，例如 512 或 4Ki。
+默认值为 1Ki，小于 1 的部分向上取整。它必须大于等于 64 且小于 1472Ki。
+DEFLATE 几乎无法压缩小于 64 字节的内容，而 1472Ki 是实际会被压缩的最大值。
+</p>
 </td>
 </tr>
 </tbody>

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Condition contains details for one aspect of the current state of this API Resource."
 title: "Condition"
-weight: 70
+weight: 80
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -40,7 +41,7 @@ Condition contains details for one aspect of the current state of this API Resou
       <td>lastTransitionTime is the last time the condition transitioned from one status to another. This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.</td>
     </tr>
     <tr>
-      <td><code>message</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
+      <td><code>message</code><br/><em>string</em></td>
       <td>message is a human readable message indicating details about the transition. This may be an empty string.</td>
     </tr>
     <tr>
@@ -61,6 +62,11 @@ Condition contains details for one aspect of the current state of this API Resou
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 
