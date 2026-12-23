@@ -14,6 +14,7 @@ auto_generated: true
 - [AuthenticationConfiguration](#apiserver-k8s-io-v1alpha1-AuthenticationConfiguration)
 - [AuthorizationConfiguration](#apiserver-k8s-io-v1alpha1-AuthorizationConfiguration)
 - [EgressSelectorConfiguration](#apiserver-k8s-io-v1alpha1-EgressSelectorConfiguration)
+- [StorageCompressionConfiguration](#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration)
 - [TracingConfiguration](#apiserver-k8s-io-v1alpha1-TracingConfiguration)
   
     
@@ -179,6 +180,35 @@ Must be at least one.</p>
 </td>
 <td>
    <p>connectionServices contains a list of egress selection client configurations</p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## `StorageCompressionConfiguration`     {#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration}
+    
+
+
+<p>StorageCompressionConfiguration chooses which resources are compressed as
+they're written to etcd, ahead of any encryption at rest. Entries are checked
+in order and the first match wins, so a selector already covered by an earlier
+one is rejected. Wildcards never match secrets; name secrets to compress them.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+<tr><td><code>apiVersion</code><br/>string</td><td><code>apiserver.k8s.io/v1alpha1</code></td></tr>
+<tr><td><code>kind</code><br/>string</td><td><code>StorageCompressionConfiguration</code></td></tr>
+    
+  
+<tr><td><code>compressionResources</code><br/>
+<a href="#apiserver-k8s-io-v1alpha1-CompressionResourceConfiguration"><code>[]CompressionResourceConfiguration</code></a>
+</td>
+<td>
+   <p>compressionResources is the ordered list of resources and how to store each.
+An empty or missing list compresses nothing.</p>
 </td>
 </tr>
 </tbody>
@@ -570,6 +600,66 @@ Must return true for the validation to pass.</li>
    <p>message customizes the returned error message when expression returns false.
 message is a literal string.
 Mutually exclusive with claim and requiredValue.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## `CompressionAlgorithm`     {#apiserver-k8s-io-v1alpha1-CompressionAlgorithm}
+    
+(Alias of `string`)
+
+**Appears in:**
+
+- [CompressionResourceConfiguration](#apiserver-k8s-io-v1alpha1-CompressionResourceConfiguration)
+
+
+<p>CompressionAlgorithm names how a resource's values are written.</p>
+
+
+
+
+## `CompressionResourceConfiguration`     {#apiserver-k8s-io-v1alpha1-CompressionResourceConfiguration}
+    
+
+**Appears in:**
+
+- [StorageCompressionConfiguration](#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration)
+
+
+<p>CompressionResourceConfiguration applies one algorithm and threshold to a list
+of resources.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>resources</code> <B>[Required]</B><br/>
+<code>[]string</code>
+</td>
+<td>
+   <p>resources lists resources as <!-- raw HTML omitted --> or <!-- raw HTML omitted -->.<!-- raw HTML omitted -->. '<em>.<!-- raw HTML omitted -->'
+selects a group, '</em>.' the core group and '<em>.</em>' every group. No wildcard
+selects secrets.</p>
+</td>
+</tr>
+<tr><td><code>algorithm</code> <B>[Required]</B><br/>
+<a href="#apiserver-k8s-io-v1alpha1-CompressionAlgorithm"><code>CompressionAlgorithm</code></a>
+</td>
+<td>
+   <p>algorithm is Deflate or None. None keeps resources out of a later wildcard.</p>
+</td>
+</tr>
+<tr><td><code>minSize</code><br/>
+<a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/api/resource#Quantity"><code>k8s.io/apimachinery/pkg/api/resource.Quantity</code></a>
+</td>
+<td>
+   <p>minSize is the smallest serialized value that is compressed, as a quantity
+of bytes such as 512 or 4Ki. It defaults to 1Ki, and a fraction rounds up. It
+must be at least 64 and less than 1472Ki. DEFLATE rarely shrinks anything
+under 64 bytes, and 1472Ki is the largest value that's ever compressed.</p>
 </td>
 </tr>
 </tbody>

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "LocalObjectReference contains enough information to let you locate the referenced object inside the same namespace."
 title: "LocalObjectReference"
-weight: 200
+weight: 230
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: v1`
 
@@ -37,10 +38,15 @@ LocalObjectReference contains enough information to let you locate the reference
   <tbody>
     <tr>
       <td><code>name</code><br/><em>string</em></td>
-      <td>Name of the referent. This field is effectively required, but due to backwards compatibility is allowed to be empty. Instances of this type with an empty value here are almost certainly wrong. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</td>
+      <td>name of the referent. This field is effectively required, but due to backwards compatibility is allowed to be empty. Instances of this type with an empty value here are almost certainly wrong. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "StatusDetails is a set of additional properties that MAY be set by the server to provide additional information about a response. The Reason field of a Status object defines what attributes will be set. Clients must ignore fields that do not match the defined type of each attribute, and should assume that any attribute may be empty, invalid, or under defined."
 title: "StatusDetails"
-weight: 530
+weight: 570
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -61,6 +62,11 @@ StatusDetails is a set of additional properties that MAY be set by the server to
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

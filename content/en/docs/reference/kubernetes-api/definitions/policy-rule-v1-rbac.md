@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "PolicyRule holds information that describes a policy rule, but does not contain information about who the rule applies to or which namespace the rule applies to."
 title: "PolicyRule"
-weight: 370
+weight: 410
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: rbac.authorization.k8s.io/v1`
 
@@ -57,6 +58,11 @@ PolicyRule holds information that describes a policy rule, but does not contain 
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

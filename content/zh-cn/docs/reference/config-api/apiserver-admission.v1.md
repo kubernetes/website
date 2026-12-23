@@ -80,13 +80,12 @@ AdmissionRequest describes the admission.Attributes for the admission request.
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
     
-  
 <tr><td><code>uid</code> <br/>
 <a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/types#UID"><code>k8s.io/apimachinery/pkg/types.UID</code></a>
 </td>
 <td>
 <p>
- <!--
+<!--
 uid is an identifier for the individual request/response. It allows us to distinguish instances of requests which are
 otherwise identical (parallel requests, requests when earlier requests did not modify etc)
 The UID is meant to track the round trip (request/response) between the KAS and the WebHook, not the user request.
@@ -94,7 +93,8 @@ It is suitable for correlating log entries between the webhook and apiserver, fo
 -->
 <code>uid</code> 是用于标识单个请求/响应的标识符。它允许我们区分在其他情况下完全相同的请求实例（并行请求、在先前请求未修改时的请求等）。
 <code>uid</code> 的目的是跟踪 KAS（Kubernetes Admission Server）和 Webhook 之间的轮询（请求/响应），而不是用户请求。
-它适用于在 Webhook 和 API 服务器之间建立日志条目上的关联，从而服务于审计或调试目的。</p>
+它适用于在 Webhook 和 API 服务器之间建立日志条目上的关联，从而服务于审计或调试目的。
+</p>
 
 </td>
 </tr>
@@ -106,7 +106,8 @@ It is suitable for correlating log entries between the webhook and apiserver, fo
 <!--
 kind is the fully-qualified type of object being submitted (for example, v1.Pod or autoscaling.v1.Scale)
 -->
-<code>kind</code> 是正被提交的对象的全限定类别名称（例如 <code>v1.Pod</code> 或 <code>autoscaling.v1.Scale</code>）。
+<code>kind</code> 是正被提交的对象的全限定类别名称（例如 <code>v1.Pod</code>
+或 <code>autoscaling.v1.Scale</code>）。
 </p>
 </td>
 </tr>
@@ -138,8 +139,8 @@ subResource is the subresource being requested, if any (for example, &quot;statu
 <a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#GroupVersionKind"><code>meta/v1.GroupVersionKind</code></a>
 </td>
 <td>
-   <!--
-   <p>requestKind is the fully-qualified type of the original API request (for example, v1.Pod or autoscaling.v1.Scale).
+<!--
+<p>requestKind is the fully-qualified type of the original API request (for example, v1.Pod or autoscaling.v1.Scale).
 If this is specified and differs from the value in &quot;kind&quot;, an equivalent match and conversion was performed.</p>
 <p>For example, if deployments can be modified via apps/v1 and apps/v1beta1, and a webhook registered a rule of
 <code>apiGroups:[&quot;apps&quot;], apiVersions:[&quot;v1&quot;], resources: [&quot;deployments&quot;]</code> and <code>matchPolicy: Equivalent</code>,
@@ -147,8 +148,8 @@ an API request to apps/v1beta1 deployments would be converted and sent to the we
 with <code>kind: {group:&quot;apps&quot;, version:&quot;v1&quot;, kind:&quot;Deployment&quot;}</code> (matching the rule the webhook registered for),
 and <code>requestKind: {group:&quot;apps&quot;, version:&quot;v1beta1&quot;, kind:&quot;Deployment&quot;}</code> (indicating the kind of the original API request).</p>
 <p>See documentation for the &quot;matchPolicy&quot; field in the webhook configuration type for more details.</p>
-   -->
-   <p><code>requestKind</code> 是原始 API 请求的完全限定类别名称（例如 v1.Pod 或 autoscaling.v1.Scale）。
+-->
+<p><code>requestKind</code> 是原始 API 请求的完全限定类别名称（例如 v1.Pod 或 autoscaling.v1.Scale）。
 如果此字段被指定且不同于 &quot;kind&quot; 中的值，则执行等效的匹配和转换。</p>
 <p>例如，如果 Deployment 可以通过 apps/v1 和 apps/v1beta1 进行修改，并且 Webhook 注册了
 <code>apiGroups:[&quot;apps&quot;], apiVersions:[&quot;v1&quot;], resources: [&quot;deployments&quot;]</code>
@@ -163,8 +164,8 @@ and <code>requestKind: {group:&quot;apps&quot;, version:&quot;v1beta1&quot;, kin
 <a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#GroupVersionResource"><code>meta/v1.GroupVersionResource</code></a>
 </td>
 <td>
-   <!--
-   <p>requestResource is the fully-qualified resource of the original API request (for example, v1.pods).
+<!--
+<p>requestResource is the fully-qualified resource of the original API request (for example, v1.pods).
 If this is specified and differs from the value in &quot;resource&quot;, an equivalent match and conversion was performed.</p>
 <p>For example, if deployments can be modified via apps/v1 and apps/v1beta1, and a webhook registered a rule of
 <code>apiGroups:[&quot;apps&quot;], apiVersions:[&quot;v1&quot;], resources: [&quot;deployments&quot;]</code> and <code>matchPolicy: Equivalent</code>,
@@ -172,8 +173,8 @@ an API request to apps/v1beta1 deployments would be converted and sent to the we
 with <code>resource: {group:&quot;apps&quot;, version:&quot;v1&quot;, resource:&quot;deployments&quot;}</code> (matching the resource the webhook registered for),
 and <code>requestResource: {group:&quot;apps&quot;, version:&quot;v1beta1&quot;, resource:&quot;deployments&quot;}</code> (indicating the resource of the original API request).</p>
 <p>See documentation for the &quot;matchPolicy&quot; field in the webhook configuration type.</p>
-   -->
-   <p><code>requestResource</code> 是原始 API 请求的全限定资源名称（例如 v1.pods）。
+-->
+<p><code>requestResource</code> 是原始 API 请求的全限定资源名称（例如 v1.pods）。
 如果此字段被指定且不同于 &quot;resource&quot; 中的值，则执行等效的匹配和转换。</p>
 <p>例如，如果 Deployment 可以通过 apps/v1 和 apps/v1beta1 修改，并且 Webhook 注册了
 <code>apiGroups:[&quot;apps&quot;], apiVersions:[&quot;v1&quot;], resources: [&quot;deployments&quot;]</code> 和
@@ -193,7 +194,8 @@ requestSubResource is the name of the subresource of the original API request, i
 If this is specified and differs from the value in &quot;subResource&quot;, an equivalent match and conversion was performed.
 See documentation for the &quot;matchPolicy&quot; field in the webhook configuration type.
 -->
-<code>requestSubResource</code> 是可能存在的、原始 API 所请求的子资源（例如 &quot;status&quot; 或 &quot;scale&quot;）。
+<code>requestSubResource</code> 是可能存在的、原始 API 所请求的子资源（例如
+&quot;status&quot; 或 &quot;scale&quot;）。
 如果此字段被指定且不同于 &quot;subResource&quot; 中的值，则执行等效的匹配和转换。
 参阅文档了解 Webhook 配置类型中的 &quot;matchPolicy&quot; 字段。
 </p>
@@ -208,7 +210,8 @@ See documentation for the &quot;matchPolicy&quot; field in the webhook configura
 name is the name of the object as presented in the request.  On a CREATE operation, the client may omit name and
 rely on the server to generate the name.  If that is the case, this field will contain an empty string.
 -->
-<code>name</code> 是出现在请求中的对象的名称。客户端在执行 CREATE 操作时，可以忽略此命令并依赖服务器生成此名称。
+<code>name</code> 是出现在请求中的对象的名称。客户端在执行 CREATE 操作时，
+可以忽略此命令并依赖服务器生成此名称。
 如果是这种情况，此字段将包含一个空白字符串。
 </p>
 </td>
@@ -240,7 +243,7 @@ requested. e.g. a patch can result in either a CREATE or UPDATE Operation.
 </td>
 </tr>
 <tr><td><code>userInfo</code> <br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#userinfo-v1-authentication-k8s-io"><code>authentication/v1.UserInfo</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#userinfo-v1-authentication-k8s-io"><code>authentication/v1.UserInfo</code></a>
 </td>
 <td>
    <p>
@@ -357,7 +360,7 @@ This must be copied over from the corresponding AdmissionRequest.
 </td>
 </tr>
 <tr><td><code>status</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#status-v1-meta"><code>meta/v1.Status</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#status-v1-meta"><code>meta/v1.Status</code></a>
 </td>
 <td>
 <p>

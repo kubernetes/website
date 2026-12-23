@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "SubjectAccessReview checks whether or not a user or group can perform an action."
 title: "SubjectAccessReview"
-weight: 550
+weight: 590
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: authorization.k8s.io/v1`
 
@@ -58,7 +59,6 @@ SubjectAccessReview checks whether or not a user or group can perform an action.
   </tbody>
 </table>
 
-
 ## SubjectAccessReviewSpec {#SubjectAccessReviewSpec}
 
 SubjectAccessReviewSpec is a description of the access request.  Exactly one of resourceAttributes and nonResourceAttributes must be set
@@ -68,6 +68,10 @@ SubjectAccessReviewSpec is a description of the access request.  Exactly one of 
 <table>
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
+    <tr>
+      <td><code>authorizationOptions</code><br/><em><a href="{{< ref "authorization-options-v1-authorization#AuthorizationOptions" >}}">AuthorizationOptions</a></em></td>
+      <td>authorizationOptions contains options for specifying the client's authorization abilities. If unset, only unconditional authorization is supported, for backwards-compatibility. Requires the ConditionalAuthorization feature to be enabled.</td>
+    </tr>
     <tr>
       <td><code>extra</code><br/><em>object</em></td>
       <td>extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer it needs a reflection here.</td>
@@ -95,7 +99,6 @@ SubjectAccessReviewSpec is a description of the access request.  Exactly one of 
   </tbody>
 </table>
 
-
 ## SubjectAccessReviewStatus {#SubjectAccessReviewStatus}
 
 SubjectAccessReviewStatus
@@ -106,12 +109,16 @@ SubjectAccessReviewStatus
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>allowed</code>&nbsp;<strong>*</strong><br/><em>boolean</em></td>
-      <td>allowed is required. True if the action would be allowed, false otherwise.</td>
+      <td><code>allowed</code><br/><em>boolean</em></td>
+      <td>allowed is true if the action would be allowed, false otherwise. allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.</td>
+    </tr>
+    <tr>
+      <td><code>conditionalDecision</code><br/><em><a href="{{< ref "conditions-aware-decision-v1-authorization#ConditionsAwareDecision" >}}">ConditionsAwareDecision</a></em></td>
+      <td>conditionalDecision represents a conditional decision returned by the authorizer. When conditionalDecision is set, allowed, denied, reason and evaluationError must have their zero values. The top-level decision type should be ConditionsAwareDecisionTypeConditionsMap or ConditionsAwareDecisionTypeUnion, as Allow/Deny/NoOpinion decisions can be represented with SubjectAccessReviewStatus.Allowed and SubjectAccessReviewStatus.Denied alone. May only be set if spec.authorizationOptions.handledDecisionTypes includes `ConditionsMap` and `Union`. Requires the ConditionalAuthorization feature to be enabled.</td>
     </tr>
     <tr>
       <td><code>denied</code><br/><em>boolean</em></td>
-      <td>denied is optional. True if the action would be denied, otherwise false. If both allowed is false and denied is false, then the authorizer has no opinion on whether to authorize the action. Denied may not be true if Allowed is true.</td>
+      <td>denied is optional. True if the action would be denied, otherwise false If allowed is false, denied is false, and conditionalDecision is unset, then the authorizer has no opinion on whether to authorize the action. denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.</td>
     </tr>
     <tr>
       <td><code>evaluationError</code><br/><em>string</em></td>
@@ -123,6 +130,11 @@ SubjectAccessReviewStatus
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

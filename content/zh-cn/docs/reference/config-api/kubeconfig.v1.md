@@ -65,10 +65,14 @@ Legacy field from pkg/api/types.go TypeMeta. TODO(jlowdermilk): remove this afte
 <td>
 <p>
 <!--
-Preferences holds general information to be use for cli interactions.
-Deprecated: this field is deprecated in v1.34. It is not used by any of the Kubernetes components.
+Preferences holds general information to be use for cli interactions
 -->
 <code>preferences</code>保存用于 CLI 交互的一般信息。
+</p>
+<p>
+<!--  
+Deprecated: this field is deprecated in v1.34. It is not used by any of the Kubernetes components.
+-->  
 已弃用：此字段在 v1.34 中被弃用。所有 Kubernetes 组件都没有使用这个字段。
 </p>
 </td>
@@ -484,6 +488,26 @@ Cluster contains information about how to communicate with a kubernetes cluster.
   https://github.com/kubernetes/kubernetes/issues/112296。</p>
 </td>
 </tr>
+<tr><td><code>min-connection-pool-size</code><br/>
+<code>int32</code>
+</td>
+<td>
+<p>
+<!--
+MinConnectionPoolSize, if greater than 1, spreads requests to the server across at least this many independent
+transports, each with its own connections, preferring the one with fewer requests in flight. More connections may be
+opened, for example when a connection reaches the server's limit of concurrent HTTP/2 streams. 0 and 1 keep the
+default of a single shared transport. Values below 0 or above 100 are invalid. Ignored if the
+ClientsAllowConnectionPool feature gate is disabled.
+-->
+MinConnectionPoolSize 若大于 1，则会将发往服务器的请求分散到至少这么多个彼此独立的传输上，
+每个传输拥有各自的连接，并优先选择正在处理中请求更少的那个。
+可能会打开更多连接，例如当某个连接达到服务器的并发 HTTP/2 流上限时。
+取值为 0 或 1 时，保持默认的单个共享传输。小于 0 或大于 100 的取值无效。
+如果 ClientsAllowConnectionPool 特性门控被禁用，则忽略此设置。
+</p>
+</td>
+</tr>
 <tr><td><code>extensions</code><br/>
 <a href="#NamedExtension"><code>[]NamedExtension</code></a>
 </td>
@@ -503,15 +527,17 @@ Cluster contains information about how to communicate with a kubernetes cluster.
 <!--
 **Appears in:**
 -->
-**出现在:**
+**出现在：**
 
 - [NamedContext](#NamedContext)
 
+<p>
 <!--
 Context is a tuple of references to a cluster (how do I communicate with a kubernetes cluster), a user (how do I identify myself), and a namespace (what subset of resources do I want to work with)
 -->
-<p>Context 是一个元组，包含对集群 (我如何与某 Kubernetes 集群通信)、用户 (我如何标识自己）
-和名字空间（我想要使用哪些资源子集）的引用。</p>
+Context 是一个元组，包含对集群 (我如何与某 Kubernetes 集群通信)、用户 (我如何标识自己）
+和名字空间（我想要使用哪些资源子集）的引用。
+</p>
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -521,41 +547,49 @@ Context is a tuple of references to a cluster (how do I communicate with a kuber
 <code>string</code>
 </td>
 <td>
-  <!--
-  Cluster is the name of the cluster for this context
-  -->
-  <p><code>cluster</code> 是此上下文中的集群名称。</p>
+<p>
+<!--
+Cluster is the name of the cluster for this context
+-->
+<code>cluster</code> 是此上下文中的集群名称。
+</p>
 </td>
 </tr>
 <tr><td><code>user</code><B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
 <td>
-  <!--
-  AuthInfo is the name of the authInfo for this context
-  -->
-  <p><code>user</code> 是此上下文的 authInfo 名称。</p>
+<p>
+<!--
+AuthInfo is the name of the authInfo for this context
+-->
+<code>user</code> 是此上下文的 authInfo 名称。
+</p>
 </td>
 </tr>
 <tr><td><code>namespace</code><br/>
 <code>string</code>
 </td>
 <td>
-  <!--
-  Namespace is the default namespace to use on unspecified requests
-  -->
-  <p><code>namespace</code> 是在请求中未明确指定时使用的默认名字空间。</p>
+<p>
+<!--
+Namespace is the default namespace to use on unspecified requests
+-->
+<code>namespace</code> 是在请求中未明确指定时使用的默认名字空间。
+</p>
 </td>
 </tr>
 <tr><td><code>extensions</code><br/>
 <a href="#NamedExtension"><code>[]NamedExtension</code></a>
 </td>
 <td>
-  <!--
-  Extensions holds additional information. This is useful for extenders so that reads and writes don't clobber unknown fields
-  -->
-  <p><code>extensions</code> 保存一些额外信息。
-  这些信息对于扩展程序是有用的，目的是确保读写操作不会破坏未知字段。</p>
+<p>
+<!--
+Extensions holds additional information. This is useful for extenders so that reads and writes don't clobber unknown fields
+-->
+<code>extensions</code> 保存一些额外信息。
+这些信息对于扩展程序是有用的，目的是确保读写操作不会破坏未知字段。
+</p>
 </td>
 </tr>
 </tbody>
@@ -566,24 +600,27 @@ Context is a tuple of references to a cluster (how do I communicate with a kuber
 <!--
 **Appears in:**
 -->
-**出现在:**
+**出现在：**
 
 - [AuthInfo](#AuthInfo)
 
+<p>
 <!--
 ExecConfig specifies a command to provide client credentials. The command is exec'd and outputs structured stdout holding credentials.
 See the client.authentication.k8s.io API group for specifications of the exact input and output format
 -->
+<code>ExecConfig</code> 指定提供客户端凭证的命令。这个命令被执行（以 exec 方式）
+并输出结构化的标准输出（<code>stdout</code>），其中包含了凭据。
+</p>
 
-<p><code>ExecConfig</code> 指定提供客户端凭证的命令。这个命令被执行（以 exec 方式）
-并输出结构化的标准输出（<code>stdout</code>），其中包含了凭据。</p>
-
+<p>
 <!--
 See the client.authentication.k8s.io API group for specifications of the exact input
 and output format
 -->
-<p>查看 <code>client.authentication.k8s.io</code> API
-组以获取输入和输出的确切格式规范。</p>
+查看 <code>client.authentication.k8s.io</code> API
+组以获取输入和输出的确切格式规范。
+</p>
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -593,10 +630,12 @@ and output format
 <code>string</code>
 </td>
 <td>
-  <!--
-  Command to execute.
-  -->
-  <p>command 是要执行的命令。</p>
+<p>
+<!--
+Command to execute.
+-->
+command 是要执行的命令。
+</p>
 </td>
 </tr>
 <tr><td><code>args</code><br/>

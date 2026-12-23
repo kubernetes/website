@@ -136,7 +136,7 @@ kubectl proxy [--port=PORT] [--www=static-dir] [--www-prefix=prefix] [--api-pref
 </tr>
 
 <tr>
-<td colspan="2">--reject-paths string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Default: "^/api/.*/pods/.*/exec,<br />^/api/.*/pods/.*/attach"</td>
+<td colspan="2">--reject-paths string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Default: "^/api/.*/pods/.*/exec,<br />^/api/.*/pods/.*/attach,<br />^/api/.*/nodes/.*/proxy/run"</td>
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;"><p>Regular expression for paths that the proxy should reject. Paths specified here will be rejected even accepted by --accept-paths.</p></td>

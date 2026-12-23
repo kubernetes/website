@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "Scale represents a scaling request for a resource."
 title: "Scale"
-weight: 440
+weight: 480
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: autoscaling/v1`
 
@@ -58,7 +59,6 @@ Scale represents a scaling request for a resource.
   </tbody>
 </table>
 
-
 ## ScaleSpec {#ScaleSpec}
 
 ScaleSpec describes the attributes of a scale subresource.
@@ -74,7 +74,6 @@ ScaleSpec describes the attributes of a scale subresource.
     </tr>
   </tbody>
 </table>
-
 
 ## ScaleStatus {#ScaleStatus}
 
@@ -95,6 +94,11 @@ ScaleStatus represents the current status of a scale subresource.
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

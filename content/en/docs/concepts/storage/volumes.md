@@ -72,6 +72,12 @@ volume type used.
 To use a volume, specify the volumes to provide for the Pod in `.spec.volumes`
 and declare where to mount those volumes into containers in `.spec.containers[*].volumeMounts`.
 
+{{< note >}}
+{{< feature-state feature_gate_name="DynamicNodeLocalEphemeralVolumes" >}}
+
+When the `DynamicNodeLocalEphemeralVolumes` feature gate is enabled, you can dynamically add and remove node-local ephemeral volumes (`emptyDir`, `configMap`, `secret`, `projected`, and `image`) on a running Pod via the Pod `/dynamic` subresource without recreating the Pod. For details, see [Dynamically Add and Remove Ephemeral Volumes](/docs/tasks/configure-pod-container/configure-dynamic-volumes/).
+{{< /note >}}
+
 When a Pod is launched, a process in the container sees a filesystem view composed from the initial contents of
 the {{< glossary_tooltip text="container image" term_id="image" >}}, plus volumes
 (if defined) mounted inside the container.
@@ -626,19 +632,12 @@ the `.status.containerStatuses[*].volumeMounts[*].recursiveReadOnly` field is se
 
 ## File owner
 
-### Group ownership (GID)
-
-Volume file group ownership (GID) is controlled by the pod's `spec.securityContext.fsGroup`.
-
-For detailed configuration steps, refer to
-[Configure a Security Context for a Pod or Container](/docs/tasks/configure-pod-container/security-context/).
-
 ### User ownership (UID)
 
 {{< feature-state feature_gate_name="AtomicWriteVolumeUserFields" >}}
 
-Setting the `AtomicWriteVolumeUserFields` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-enables file user ownership (UID) fields of `configMap`, `secret`, `downwardAPI` and `projected` volumes.
+For `configMap`, `secret`, `downwardAPI` and `projected` volumes, file user ownership (UID) can be configured
+using the `defaultUser` and `user` fields.
 
 When `defaultUser` is specified at the volume level, it sets the owner UID for all its data files at creation time.
 At the item level, the `user` field controls owner UID of an individual file and takes precedence over `defaultUser`.
@@ -689,6 +688,13 @@ spec:
             path: baa
             user: 1000
 ```
+
+### Group ownership (GID)
+
+Volume file group ownership (GID) is controlled by the pod's `spec.securityContext.fsGroup`.
+
+For detailed configuration steps, refer to
+[Configure a Security Context for a Pod or Container](/docs/tasks/configure-pod-container/security-context/).
 
 #### Implementations {#implementations-rro}
 

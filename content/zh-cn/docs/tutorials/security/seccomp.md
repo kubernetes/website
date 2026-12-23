@@ -50,6 +50,7 @@ seccomp 配置文件应用到你的 Pod 和容器。
 * Observe a violation of a seccomp profile
 * Learn how to create fine-grained seccomp profiles
 * Learn how to apply a container runtime default seccomp profile
+* Learn how to use a seccomp profile from an OCI registry
 -->
 * 了解如何在节点上加载 seccomp 配置文件
 * 了解如何将 seccomp 配置文件应用到容器上
@@ -58,6 +59,7 @@ seccomp 配置文件应用到你的 Pod 和容器。
 * 观察违反 seccomp 配置文件的行为
 * 了解如何创建细粒度的 seccomp 配置文件
 * 了解如何应用容器运行时所默认的 seccomp 配置文件
+* 了解如何使用来自 OCI 镜像仓库的 seccomp 配置文件
 
 ## {{% heading "prerequisites" %}}
 
@@ -855,6 +857,112 @@ docker exec -it kind-worker bash -c \
   ]
 }
 ```
+
+<!--
+## Create a Pod with a seccomp profile from an OCI registry {#seccomp-oci}
+-->
+## 从 OCI 仓库创建带有 seccomp 配置文件的 Pod {#seccomp-oci}
+
+{{< feature-state feature_gate_name="SecurityProfileOCI" >}}
+
+<!--
+Instead of copying a profile to every node, you can publish it to an OCI
+registry and reference it by digest. This needs the `SecurityProfileOCI`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
+enabled on the API server and on the kubelet, and a container runtime that
+implements the security profile calls of the
+{{< glossary_tooltip text="CRI" term_id="cri" >}}. The cluster that `kind`
+creates in this tutorial does not support it, because its container runtime
+cannot pull seccomp profiles yet.
+
+Publish the `fine-grained.json` profile from the earlier steps as an OCI
+artifact, for example with [ORAS](https://oras.land/):
+-->
+与其把配置文件复制到每个节点，你也可以将其发布到 OCI 注册表，并通过摘要来引用。
+这需要在 API 服务器和 kubelet 上启用 `SecurityProfileOCI`
+[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)，
+并使用实现了安全配置文件相关调用的容器运行时，即 {{< glossary_tooltip text="CRI" term_id="cri" >}}。
+本教程中 `kind` 创建的集群并不支持该特性，因为其容器运行时还不能拉取 seccomp 配置文件。
+
+将前面步骤中的 `fine-grained.json` 配置文件发布为 OCI 制品，例如使用 [ORAS](https://oras.land/)：
+
+```shell
+oras push registry.example.com/profiles/fine-grained:v1 \
+  --config /dev/null:application/vnd.cncf.seccomp-profile.config.v1+json \
+  profiles/fine-grained.json:application/json
+```
+
+<!--
+The artifact holds the profile as its only layer, stored as is, and the config
+media type tells the container runtime that the artifact is a seccomp profile
+(see [seccomp profiles from OCI registries](/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci)
+for the format). ORAS prints the digest of the pushed artifact. The Pod
+references the profile by that digest, because tags are not accepted:
+-->
+该制品以原样存储的形式将配置文件作为其唯一图层保存，而 config 媒体类型会告知容器运行时该制品是一个
+seccomp 配置文件（格式参见[来自 OCI 注册表的 seccomp 配置文件](/zh-cn/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci)）。
+ORAS 会打印已推送制品的摘要。Pod 通过该摘要来引用配置文件，因为标签不被接受：
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oci-pod
+  labels:
+    app: oci-pod
+spec:
+  securityContext:
+    seccompProfile:
+      type: OCI
+      oci:
+        ref: registry.example.com/profiles/fine-grained@sha256:<digest>
+  containers:
+  - name: test-container
+    image: hashicorp/http-echo:1.0
+    args:
+    - "-text=just made some syscalls!"
+    securityContext:
+      allowPrivilegeEscalation: false
+```
+
+<!--
+Before the kubelet creates the Pod, it asks the container runtime to pull the
+profile with the same credentials that it uses for the Pod's container images,
+and records a `SecurityProfilePulled` event on the Pod. The runtime merges the
+pulled profile with its default seccomp profile, so the effective profile can
+only be stricter than the default. If the profile cannot be pulled, the Pod
+stays `Pending` with a `SecurityProfilePullFailed` event and the kubelet
+retries; a profile that the runtime rejects as invalid fails the Pod instead,
+with the reason `SecurityProfileRejected`.
+
+To merge the pulled profile with a profile on the node instead of the runtime
+default, set `oci.baseProfile`:
+-->
+在 kubelet 创建 Pod 之前，它会请求容器运行时使用与拉取 Pod 容器镜像相同的凭据来拉取该配置文件，
+并在该 Pod 上记录一条 `SecurityProfilePulled` 事件。运行时会将拉取到的配置文件与其默认 seccomp
+配置文件合并，因此生效的配置文件只会比默认配置更严格。如果配置文件无法拉取，Pod 会保持 `Pending`
+状态，并带有 `SecurityProfilePullFailed` 事件，kubelet 会持续重试；
+如果运行时判定该配置文件无效而拒绝接受，则 Pod 会直接失败，失败原因为 `SecurityProfileRejected`。
+
+若要以节点上的某个配置文件而非运行时默认配置为基准进行合并，请设置 `oci.baseProfile`：
+
+```yaml
+    seccompProfile:
+      type: OCI
+      oci:
+        ref: registry.example.com/profiles/fine-grained@sha256:<digest>
+        baseProfile:
+          type: Localhost
+          localhostProfile: profiles/audit.json
+```
+
+<!--
+The `localhostProfile` path is relative to the kubelet's seccomp profile
+directory, like for `type: Localhost`. A `Localhost` base profile takes the
+place of the runtime default in the merge.
+-->
+`localhostProfile` 路径相对于 kubelet 的 seccomp 配置文件目录，与
+`type: Localhost` 的情形相同。在合并时，`Localhost` 基础配置文件将取代运行时默认配置。
 
 ## {{% heading "whatsnext" %}}
 

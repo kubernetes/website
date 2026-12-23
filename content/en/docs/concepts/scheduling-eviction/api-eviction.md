@@ -8,19 +8,26 @@ weight: 110
 
 You can request eviction by calling the Eviction API directly, or programmatically
 using a client of the {{<glossary_tooltip term_id="kube-apiserver" text="API server">}}, like the `kubectl drain` command. This
-creates an `Eviction` object, which causes the API server to terminate the Pod.
+posts an `Eviction` object to the `pods/<name>/eviction` subresource, which causes the API server to terminate the Pod.
 
 API-initiated evictions respect your configured [`PodDisruptionBudgets`](/docs/tasks/run-application/configure-pdb/)
 and [`terminationGracePeriodSeconds`](/docs/concepts/workloads/pods/pod-termination/).
 
-Using the API to create an Eviction object for a Pod is like performing a
-policy-controlled [`DELETE` operation](/docs/reference/kubernetes-api/workload-resources/pod-v1/#delete-delete-a-pod)
-on the Pod.
+Using the API to evict a Pod is like performing a policy-controlled
+[`DELETE` operation](/docs/reference/kubernetes-api/workload-resources/pod-v1/#delete-delete-a-pod) on the Pod.
+
+{{< note >}}
+The [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/) is an alternative approach
+that lets you request an eviction declaratively and asynchronously. The application can use it to prepare for the
+termination of its Pod and to report the progress of the eviction.  See
+[Comparison with API-initiated eviction and PodDisruptionBudgets](/docs/concepts/scheduling-eviction/evictionrequest-api/#comparison-with-api-initiated-eviction-and-poddisruptionbudgets)
+for details.
+{{< /note >}}
 
 ## Calling the Eviction API
 
 You can use a [Kubernetes language client](/docs/tasks/administer-cluster/access-cluster-api/#programmatic-access-to-the-api)
-to access the Kubernetes API and create an `Eviction` object. To do this, you
+to access the Kubernetes API and submit an `Eviction` object against the Eviction subresource. To do this, you
 POST the attempted operation, similar to the following example:
 
 ```json
@@ -46,8 +53,8 @@ curl -v -H 'Content-type: application/json' https://your-cluster-api-endpoint.ex
 When you request an eviction using the API, the API server performs admission
 checks and responds in one of the following ways:
 
-* `200 OK`: the eviction is allowed, the `Eviction` subresource is created, and
-  the Pod is deleted, similar to sending a `DELETE` request to the Pod URL.
+* `200 OK`: the eviction is allowed and the API server deletes the Pod, similar to
+  sending a `DELETE` request to the Pod URL.
 * `429 Too Many Requests`: the eviction is not currently allowed because of the
   configured {{<glossary_tooltip term_id="pod-disruption-budget" text="PodDisruptionBudget">}}.
   You may be able to attempt the eviction again later. You might also see this
@@ -90,8 +97,14 @@ If you notice stuck evictions, try one of the following solutions:
 * Wait a while, then directly delete the Pod from your cluster control plane
   instead of using the Eviction API.
 
+{{< note >}}
+To avoid stuck evictions of applications that need to run their own logic before termination, for example
+to start a replacement Pod first, consider using the [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/).
+{{< /note >}}
+
 ## {{% heading "whatsnext" %}}
 
 * Learn how to protect your applications with a [Pod Disruption Budget](/docs/tasks/run-application/configure-pdb/).
 * Learn about [Node-pressure Eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/).
 * Learn about [Pod Priority and Preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/).
+* Learn about [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/).

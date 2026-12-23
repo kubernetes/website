@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "SelfSubjectReview contains the user information that the kube-apiserver has about the user making this request. When using impersonation, users will receive the user info of the user being impersonated.  If impersonation or request header authentication is used, any extra keys will have their case ignored and returned as lowercase."
 title: "SelfSubjectReview"
-weight: 460
+weight: 500
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: authentication.k8s.io/v1`
 
@@ -54,7 +55,6 @@ SelfSubjectReview contains the user information that the kube-apiserver has abou
   </tbody>
 </table>
 
-
 ## SelfSubjectReviewStatus {#SelfSubjectReviewStatus}
 
 SelfSubjectReviewStatus is filled by the kube-apiserver and sent back to a user.
@@ -70,6 +70,11 @@ SelfSubjectReviewStatus is filled by the kube-apiserver and sent back to a user.
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

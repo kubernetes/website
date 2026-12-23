@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ServiceReference holds a reference to Service.legacy.k8s.io"
 title: "ServiceReference"
-weight: 490
+weight: 530
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -53,6 +54,11 @@ ServiceReference holds a reference to Service.legacy.k8s.io
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

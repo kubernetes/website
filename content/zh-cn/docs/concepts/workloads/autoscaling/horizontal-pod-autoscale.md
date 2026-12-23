@@ -51,7 +51,8 @@ or other similar resource) to scale back down.
 垂直扩缩意味着将更多资源（例如：内存或 CPU）分配给已经为工作负载运行的 Pod。
 
 如果负载减少，并且 Pod 的数量高于配置的最小值，
-HorizontalPodAutoscaler 会指示工作负载资源（Deployment、StatefulSet 或其他类似资源）缩减。
+HorizontalPodAutoscaler 会指示工作负载资源（Deployment、StatefulSet
+或其他类似资源）缩减。
 
 <!--
 Horizontal pod autoscaling does not apply to objects that can't be scaled (for example:
@@ -144,26 +145,34 @@ or the custom metrics API (for all other metrics).
   Then, if a target utilization value is set, the controller calculates the utilization
   value as a percentage of the equivalent
   [resource request](/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)
-  on the containers in each Pod. If a target raw value is set, the raw metric values are used directly.
+  for each Pod (using the
+  [Pod-level resource request](/docs/concepts/configuration/manage-resources-containers/#pod-level-resource-specification)
+  in `spec.resources.requests` if set, or the sum of requests on the Pod's regular
+  and sidecar containers otherwise). If a target raw value is set, the raw metric values are used directly.
   The controller then takes the mean of the utilization or the raw value (depending on the type
   of target specified) across all targeted Pods, and produces a ratio used to scale
   the number of desired replicas.
 -->
-* 对于按 Pod 统计的资源指标（如 CPU），控制器从资源指标 API 中获取每一个
-  HorizontalPodAutoscaler 指定的 Pod 的度量值，如果设置了目标使用率，控制器获取每个 Pod
-  中的容器[资源请求使用](/zh-cn/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)情况，
-  并计算资源使用率。如果设置了目标原始值，将直接使用原始度量值（不再计算百分比）。
-  接下来，控制器根据平均的资源使用率或原始值（取决于指定的目标的类型）计算出扩缩的比例，进而计算出目标副本数。
+* 对于按 Pod 统计的资源指标（例如 CPU），控制器会针对 HorizontalPodAutoscaler
+  所面向的每个 Pod，从资源指标 API 获取指标值。随后，如果设置了目标利用率，
+  控制器会将利用率计算为每个 Pod
+  对应[资源请求](/zh-cn/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)的百分比（若设置了
+  `spec.resources.requests` 中的 [Pod 级资源请求](/zh-cn/docs/concepts/configuration/manage-resources-containers/#pod-level-resource-specification)，
+  则使用该值，否则使用 Pod 上常规容器与边车容器的请求之和）。
+  如果设置了目标原始值，则直接使用原始指标值。控制器随后会对所有目标 Pod
+  取利用率或原始值（取决于所指定的目标类型）的平均值，并据此得出一个用于扩缩期望副本数的比例。
 
   <!--
-  Please note that if some of the Pod's containers do not have the relevant resource request set,
-  CPU utilization for the Pod will not be defined and the autoscaler will
-  not take any action for that metric. See the [algorithm details](#algorithm-details) section below
+  If the Pod does not set a Pod-level request for the resource and some of the Pod's
+  regular or sidecar containers do not have the relevant resource request set,
+  utilization for the Pod is undefined and the autoscaler takes no action for that
+  metric. See the [algorithm details](#algorithm-details) section below
   for more information about how the autoscaling algorithm works.
   -->
 
-  需要注意的是，如果 Pod 某些容器未设置相关的资源请求，那么此 Pod 的 CPU 利用率将不会被定义。
-  自动扩缩器将不会为该指标采取任何操作。下面的[算法细节](#algorithm-details)章节将会介绍自动扩缩的详细算法。
+  如果 Pod 未为该资源设置 Pod 级请求，且 Pod 的部分常规容器或边车容器也未设置相应的资源请求，
+  则该 Pod 的利用率未定义，自动扩缩器对该指标不执行任何操作。
+  有关自动扩缩算法如何工作的更多信息，请参阅下文的[算法详情](#algorithm-details)章节。
 
 <!--
 * For per-pod custom metrics, the controller functions similarly to per-pod resource metrics,
@@ -247,7 +256,7 @@ action if the ratio is sufficiently close to 1.0 (within a
 -->
 例如，如果当前指标值为 `200m`，而期望值为 `100m`，则副本数将加倍，
 因为 \\( { 200.0 \div 100.0 } = 2.0 \\)。如果当前值为 `50m`，则副本数将减半，
-因为  \\( { 50.0 \div 100.0 } = 0.5 \\)。如果比率足够接近 1.0（在[可配置的容差范围内](#tolerance)，默认为 0.1），
+因为 \\( { 50.0 \div 100.0 } = 0.5 \\)。如果比率足够接近 1.0（在[可配置的容差范围内](#tolerance)，默认为 0.1），
 则控制平面会跳过扩缩操作。
 
 <!--
@@ -259,8 +268,8 @@ Before checking the tolerance and deciding on the final values, the control
 plane also considers whether any metrics are missing, and how many Pods
 are [`Ready`](/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions).
 -->
-如果 HorizontalPodAutoscaler 指定的是 `targetAverageValue` 或 `targetAverageUtilization`，
-那么将会把指定 Pod 度量值的平均值做为 `currentMetricValue`。
+如果 HorizontalPodAutoscaler 指定的是 `targetAverageValue` 或
+`targetAverageUtilization`，那么将会把指定 Pod 度量值的平均值做为 `currentMetricValue`。
 
 在检查容差并决定最终值之前，控制平面还会考虑是否缺少任何指标，
 以及有多少 Pod [`Ready`](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions)。
@@ -276,9 +285,10 @@ continue to count toward that total.
 If a particular Pod is missing metrics, it is set aside for later; Pods
 with missing metrics will be used to adjust the final scaling amount.
 -->
-对于 Pod 级资源指标，所有设置了删除时间戳（即正在终止或删除中的对象）的 Pod 都会被忽略，
-同时会剔除所有处于 Failed 状态的 Pod。对于外部指标和对象指标，副本数基于处于 Running 且
-Ready 状态的 Pod 数量进行计算；对于已进入终止流程但仍处于 Ready 状态的 Pod，仍会被计入副本总数。
+对于 Pod 级资源指标，所有设置了删除时间戳（即正在终止或删除中的对象）的 Pod
+都会被忽略，同时会剔除所有处于 `Failed` 状态的 Pod。对于外部指标和对象指标，
+副本数基于处于 `Running` 且 `Ready` 状态的 Pod 数量进行计算；
+对于已进入终止流程但仍处于 `Ready` 状态的 Pod，仍会被计入副本总数。
 
 如果某个 Pod 缺失度量值，它将会被搁置，只在最终确定扩缩数量时再考虑。
 
@@ -304,11 +314,12 @@ since it started. This value is configured with the
 `--horizontal-pod-autoscaler-cpu-initialization-period` command line option,
 and its default is 5 minutes.
 -->
-由于技术限制，HorizontalPodAutoscaler 控制器在确定是否保留某些 CPU 指标时无法准确确定 Pod 首次就绪的时间。
-相反，如果 Pod 未准备好并在其启动后的一个可配置的短时间窗口内转换为准备好，它会认为 Pod “尚未准备好”。
-此值使用 `--horizontal-pod-autoscaler-initial-readiness-delay` 命令行选项配置，默认值为 30 秒。
-一旦 Pod 准备就绪，如果它发生在自启动后较长的、可配置的时间内，它就会认为任何向准备就绪的转换都是第一个。
-此值由 `--horizontal-pod-autoscaler-cpu-initialization-period` 命令行选项配置，默认值为 5 分钟。
+由于技术限制，HorizontalPodAutoscaler 控制器在确定是否保留某些 CPU
+指标时无法准确确定 Pod 首次就绪的时间。相反，如果 Pod 未准备好并在其启动后的一个可配置的短时间窗口内转换为准备好，
+它会认为 Pod "尚未准备好"。此值使用 `--horizontal-pod-autoscaler-initial-readiness-delay`
+命令行选项配置，默认值为 30 秒。一旦 Pod 准备就绪，如果它发生在自启动后较长的、可配置的时间内，
+它就会认为任何向准备就绪的转换都是第一个。此值由 `--horizontal-pod-autoscaler-cpu-initialization-period`
+命令行选项配置，默认值为 5 分钟。
 
 <!--
 The \\( currentMetricValue \over desiredMetricValue \\) base scale ratio is then
@@ -323,8 +334,9 @@ conservatively, assuming those pods were consuming 100% of the desired
 value in case of a scale down, and 0% in case of a scale up. This dampens
 the magnitude of any potential scale.
 -->
-如果缺失某些度量值，控制平面会更保守地重新计算平均值，在需要缩小时假设这些 Pod 消耗了目标值的 100%，
-在需要放大时假设这些 Pod 消耗了 0% 目标值。这可以在一定程度上抑制扩缩的幅度。
+如果缺失某些度量值，控制平面会更保守地重新计算平均值，在需要缩小时假设这些 Pod
+消耗了目标值的 100%，在需要放大时假设这些 Pod 消耗了 0% 目标值。
+这可以在一定程度上抑制扩缩的幅度。
 
 <!--
 Furthermore, if any not-yet-ready pods were present, and the workload would have
@@ -463,9 +475,11 @@ And ideally also set `--horizontal-pod-autoscaler-cpu-initialization-period` to 
 ### Pod 就绪的良好实践  {#pod-readiness-good-practices}
 
 - 配置 `startupProbe`，使其在高 CPU 使用率结束之前不会传递，或
-- 使用 `initialDelaySeconds`，确保你的 `readinessProbe` **在 CPU 峰值过后**才报告为 `Ready`。
+- 使用 `initialDelaySeconds`，确保你的 `readinessProbe`
+  **在 CPU 峰值过后**才报告为 `Ready`。
 
-理想情况下，还应设置 `--horizontal-pod-autoscaler-cpu-initialization-period`，以**覆盖启动持续时间**。
+理想情况下，还应设置 `--horizontal-pod-autoscaler-cpu-initialization-period`，
+以**覆盖启动持续时间**。
 
 <!--
 ## API object
@@ -796,7 +810,8 @@ under the `behavior` field.
 
 如果你使用 `v2` HorizontalPodAutoscaler API，你可以使用 `behavior` 字段
 （请参阅 [API 参考](/zh-cn/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/#HorizontalPodAutoscalerSpec)）
-来配置单独的放大和缩小行为。你可以通过在行为字段下设置 `scaleUp` 和/或 `scaleDown` 来指定这些行为。
+来配置单独的放大和缩小行为。你可以通过在行为字段下设置 `scaleUp` 和/或 `scaleDown`
+来指定这些行为。
 
 <!--
 Scaling policies let you control the rate of change of replicas while scaling.
@@ -1265,13 +1280,13 @@ For more information on HorizontalPodAutoscaler:
 
 <!--
 * Read a [walkthrough example](/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) for horizontal pod autoscaling.
-* Read documentation for [`kubectl autoscale`](/docs/reference/generated/kubectl/kubectl-commands/#autoscale).
+* Read documentation for [`kubectl autoscale`](/docs/reference/kubectl/generated/kubectl_autoscale/).
 * If you would like to write your own custom metrics adapter, check out the
   [boilerplate](https://github.com/kubernetes-sigs/custom-metrics-apiserver) to get started.
 * Read the [API reference](/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/) for HorizontalPodAutoscaler.
 -->
 * 阅读水平 Pod 自动扩缩的[演练示例](/zh-cn/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/)。
-* 阅读 [`kubectl autoscale`](/zh-cn/docs/reference/generated/kubectl/kubectl-commands/#autoscale) 的文档。
+* 阅读 [`kubectl autoscale`](/zh-cn/docs/reference/kubectl/generated/kubectl_autoscale/) 的文档。
 * 如果你想编写自己的自定义指标适配器，
   请查看 [boilerplate](https://github.com/kubernetes-sigs/custom-metrics-apiserver) 以开始使用。
 * 阅读 [API 参考](/zh-cn/docs/reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2/)。
