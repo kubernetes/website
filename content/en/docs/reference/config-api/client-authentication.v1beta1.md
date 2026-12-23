@@ -116,6 +116,16 @@ to speed up requests (specifically lists) when client-server network bandwidth i
 compression (server-side) and decompression (client-side): https://github.com/kubernetes/kubernetes/issues/112296.</p>
 </td>
 </tr>
+<tr><td><code>min-connection-pool-size</code><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>MinConnectionPoolSize, if greater than 1, spreads requests to the server across at least this many independent
+transports, each with its own connections, preferring the one with fewer requests in flight. More connections may be
+opened, for example when a connection reaches the server's limit of concurrent HTTP/2 streams. Values &lt;= 1 keep the
+default of a single shared transport. Ignored if the ClientsAllowConnectionPool feature gate is disabled.</p>
+</td>
+</tr>
 <tr><td><code>config</code><br/>
 <a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/runtime/#RawExtension"><code>k8s.io/apimachinery/pkg/runtime.RawExtension</code></a>
 </td>
@@ -205,7 +215,7 @@ itself should at least be protected via file permissions.</p>
     
   
 <tr><td><code>expirationTimestamp</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
    <p>ExpirationTimestamp indicates a time when the provided credentials expire.</p>

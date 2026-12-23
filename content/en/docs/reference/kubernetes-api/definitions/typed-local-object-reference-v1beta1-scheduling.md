@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "TypedLocalObjectReference allows to reference typed object inside the same namespace."
 title: "TypedLocalObjectReference"
-weight: 610
+weight: 660
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: scheduling.k8s.io/v1beta1`
 
@@ -49,6 +50,11 @@ TypedLocalObjectReference allows to reference typed object inside the same names
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

@@ -87,14 +87,12 @@ To complete this tutorial, you need:
 - 拥有 `kubectl` 访问权限，且具备创建名字空间和 Pod 的权限。
 
 <!--
-Ensure the following
-[feature gates](/docs/reference/command-line-tools-reference/feature-gates/) are
-enabled for your control plane and for the worker nodes:
+Ensure the `PodLevelResourceManagers`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is
+enabled for your control plane and for the worker nodes.
 -->
-确保为控制平面和工作节点启用了以下[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)：
-
-- `PodLevelResources`
-- `PodLevelResourceManagers`
+请确保为控制平面和工作节点启用 `PodLevelResourceManagers`
+[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)。
 
 <!--
 ## Create a namespace {#create-namespace}
@@ -150,9 +148,9 @@ topologyManagerPolicy: "single-numa-node"
 ```
 
 <!--
--   For `topologyManagerPolicy`, the valid values are
-    `single-numa-node`, `restricted`, or `best-effort`. You cannot specify
-    any other value when using Pod-level resource management.
+- For `topologyManagerPolicy`, the valid values are
+  `single-numa-node`, `restricted`, or `best-effort`. You cannot specify
+  any other value when using Pod-level resource management.
 -->
 - 对于 `topologyManagerPolicy`，有效值为 `single-numa-node`、`restricted` 或 `best-effort`。
   使用 Pod 级资源管理时，你不能指定其他任何值。
@@ -176,15 +174,15 @@ Consider the following example Pod manifest. The Pod requests a total budget of
 请求总计 4 个 CPU 的预算。在该 Pod 内部：
 
 <!--
--   the `main-app` container requests an exclusive allocation of 2 entire CPU
-    cores (`requests` = `limits` = 2 CPU).
--   because `metrics-sidecar` and `logging-sidecar` do not specify
-    container-level requests, those two sidecar containers share the CPU cores
-    that remain from the pod-level shared pool: 2 CPU cores.
+- the `main-app` container requests an exclusive allocation of 2 entire CPU
+  cores (`requests` = `limits` = 2 CPU).
+- because `metrics-sidecar` and `logging-sidecar` do not specify
+  container-level requests, those two sidecar containers share the CPU cores
+  that remain from the pod-level shared pool: 2 CPU cores.
 -->
 - `main-app` 容器请求 2 个完整 CPU 核心的独占分配
   （`requests` = `limits` = 2 CPU）。
-- 由于 `metrics-sidecar` 和 `logging-sidecar` 未指定容器级别的 requests，
+- 由于 `metrics-sidecar` 和 `logging-sidecar` 未指定容器级别的 `requests`，
   这两个边车容器共享 Pod 级共享池中剩余的 CPU 核心：2 个 CPU 核心。
 
 {{% code_sample file="pods/resource/pod-level-resource-managers-pod-scope-mixed.yaml" %}}
@@ -201,7 +199,7 @@ kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-manage
 <!--
 ### Step 3: Verify and inspect resource partitioning
 
-1.  Check that the Pod is running successfully:
+1. Check that the Pod is running successfully:
 -->
 ### 第 3 步：验证和检查资源划分 {#step-3-verify-and-inspect-resource-partitioning}
 
@@ -212,7 +210,7 @@ kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-manage
    ```
 
 <!--
-2.  Understand what happened behind the scenes:
+2. Understand what happened behind the scenes:
 -->
 2. 了解背后发生了什么：
 
@@ -229,11 +227,11 @@ kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-manage
     ```
 
    <!--
-   -   Pod Alignment: The Topology Manager evaluated the 4 CPU pod request
-        (`spec.resources`) and assigned the entire Pod to a single NUMA node.
-   -   Exclusive Allocation: The CPU Manager allocated a dedicated 2 CPU slice
-        to `main-app`. CPU CFS quota throttling is disabled for `main-app`,
-        giving it unthrottled access to those exclusive cores.
+   - Pod Alignment: The Topology Manager evaluated the 4 CPU pod request
+      (`spec.resources`) and assigned the entire Pod to a single NUMA node.
+   - Exclusive Allocation: The CPU Manager allocated a dedicated 2 CPU slice
+      to `main-app`. CPU CFS quota throttling is disabled for `main-app`,
+      giving it unthrottled access to those exclusive cores.
    -->
 
    - **Pod 对齐：** 拓扑管理器评估了 4 个 CPU 的 Pod 请求
@@ -296,7 +294,7 @@ resources and requires a shared pool, but 0 CPUs remain:
 <!--
 ### Step 5: Attempt deployment and observe rejection
 
-1.  Apply the manifest:
+1. Apply the manifest:
 -->
 ### 第 5 步：尝试部署并观察拒绝 {#step-5-attempt-deployment-and-observe-rejection}
 
@@ -307,7 +305,7 @@ resources and requires a shared pool, but 0 CPUs remain:
    ```
 
 <!--
-2.  Inspect the Pod events to observe the admission error:
+2. Inspect the Pod events to observe the admission error:
 -->
 2. 查看 Pod 事件以观察准入错误：
 
@@ -324,7 +322,7 @@ resources and requires a shared pool, but 0 CPUs remain:
    请注意事件消息，它说明 `kubelet` 拒绝该 Pod 的原因是：
    对于需要共享资源的容器而言，Pod 级共享池将为空：
 
-    ```
+    ```yaml
     Status:           Failed
     Reason:           TopologyAffinityError
     Message:          Pod was rejected: Pod Scope pod with pod-level resources failed admission under pod-scope topology manager
@@ -367,7 +365,8 @@ the target worker node(s) for the `container` scope:
 ### 第 6 步：为 container 作用域配置 kubelet {#step-6-configure-kubelet-for-container-scope}
 
 在目标工作节点上更新你的
-[kubelet 配置](/zh-cn/docs/reference/config-api/kubelet-config.v1beta1/)，以使用 `container` 作用域：
+[kubelet 配置](/zh-cn/docs/reference/config-api/kubelet-config.v1beta1/)，
+以使用 `container` 作用域：
 
 ```yaml
 apiVersion: kubelet.config.k8s.io/v1beta1
@@ -396,10 +395,10 @@ CPUs:
 请考虑以下示例 Pod 清单。该 Pod 的总预算为 4 个 CPU：
 
 <!--
--   `infrastructure-sidecar` requests an exclusive 2 CPU slice (`requests` =
-    `limits` = 2 CPU).
--   `worker-1` and `worker-2` do not specify container-level requests and run in
-    the general, node-wide shared pool.
+- `infrastructure-sidecar` requests an exclusive 2 CPU slice (`requests` =
+  `limits` = 2 CPU).
+- `worker-1` and `worker-2` do not specify container-level requests and run in
+  the general, node-wide shared pool.
 -->
 - `infrastructure-sidecar` 请求独占的 2 个 CPU 切片（`requests` = `limits` = 2 CPU）。
 - `worker-1` 和 `worker-2` 未指定容器级别的 requests，而是在常规的节点级共享池中运行。
@@ -418,7 +417,7 @@ kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-manage
 <!--
 ### Step 8: Verify the deployment
 
-1.  Check that the Pod is running:
+1. Check that the Pod is running:
 -->
 ### 第 8 步：验证部署 {#step-8-verify-the-deployment}
 
@@ -429,7 +428,7 @@ kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-manage
    ```
 
 <!--
-2.  Understand what happened behind the scenes:
+2. Understand what happened behind the scenes:
 -->
 2. 了解背后发生了什么：
 

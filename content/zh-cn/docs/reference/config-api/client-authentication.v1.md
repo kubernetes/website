@@ -172,16 +172,36 @@ cluster.
 <code>bool</code>
 </td>
 <td>
-   <p>
-   <!--
-   DisableCompression allows client to opt-out of response compression for all requests to the server. This is useful
-   to speed up requests (specifically lists) when client-server network bandwidth is ample, by saving time on
-   compression (server-side) and decompression (client-side): https://github.com/kubernetes/kubernetes/issues/112296.
-   -->
-   <code>disable-compression</code> 允许客户端针对到服务器的所有请求选择取消响应压缩。
-   当客户端服务器网络带宽充足时，这有助于通过节省压缩（服务器端）和解压缩（客户端）时间来加快请求（特别是列表）的速度：
-   https://github.com/kubernetes/kubernetes/issues/112296。
-   </p>
+<p>
+<!--
+DisableCompression allows client to opt-out of response compression for all requests to the server. This is useful
+to speed up requests (specifically lists) when client-server network bandwidth is ample, by saving time on
+compression (server-side) and decompression (client-side): https://github.com/kubernetes/kubernetes/issues/112296.
+-->
+<code>disable-compression</code> 允许客户端针对到服务器的所有请求选择取消响应压缩。
+当客户端服务器网络带宽充足时，这有助于通过节省压缩（服务器端）和解压缩（客户端）时间来加快请求（特别是列表）的速度：
+https://github.com/kubernetes/kubernetes/issues/112296。
+</p>
+</td>
+</tr>
+
+<tr><td><code>min-connection-pool-size</code><br/>
+<code>int32</code>
+</td>
+<td>
+<p>
+<!--
+MinConnectionPoolSize, if greater than 1, spreads requests to the server across at least this many independent
+transports, each with its own connections, preferring the one with fewer requests in flight. More connections may be
+opened, for example when a connection reaches the server's limit of concurrent HTTP/2 streams. Values &lt;= 1 keep the
+default of a single shared transport. Ignored if the ClientsAllowConnectionPool feature gate is disabled.
+-->
+MinConnectionPoolSize 若大于 1，则会将发往服务器的请求分散到至少这么多个彼此独立的传输上，
+每个传输拥有各自的连接，并优先选择正在处理中请求更少的那个。
+可能会打开更多连接，例如当某个连接达到服务器的并发 HTTP/2 流上限时。
+取值小于等于 1 时，保持默认的单个共享传输。
+如果 ClientsAllowConnectionPool 特性门控被禁用，则忽略此设置。
+</p>
 </td>
 </tr>
 
@@ -189,21 +209,21 @@ cluster.
 <a href="https://godoc.org/k8s.io/apimachinery/pkg/runtime/#RawExtension"><code>k8s.io/apimachinery/pkg/runtime.RawExtension</code></a>
 </td>
 <td>
-   <p>
-   <!--
-   Config holds additional config data that is specific to the exec
-   plugin with regards to the cluster being authenticated to.
-   -->
-   此字段包含一些额外的、特定于 exec 插件和所连接的集群的数据。
-   </p>
-   <p>
-   <!--
-   This data is sourced from the clientcmd Cluster object's
-   extensions[client.authentication.k8s.io/exec] field:
-   -->
-   此字段来自于 clientcmd 集群对象的 <code>extensions[client.authentication.k8s.io/exec]</code>
-   字段：
-   </p>
+<p>
+<!--
+Config holds additional config data that is specific to the exec
+plugin with regards to the cluster being authenticated to.
+-->
+此字段包含一些额外的、特定于 exec 插件和所连接的集群的数据。
+</p>
+<p>
+<!--
+This data is sourced from the clientcmd Cluster object's
+extensions[client.authentication.k8s.io/exec] field:
+-->
+此字段来自于 clientcmd 集群对象的 <code>extensions[client.authentication.k8s.io/exec]</code>
+字段：
+</p>
 <pre>
 <!--
 clusters:
@@ -225,21 +245,21 @@ clusters:
         audience: 06e3fbd18de8  # 任意配置信息
 </pre>
 
-   <p>
-   <!--
-   In some environments, the user config may be exactly the same across many clusters
-   (i.e. call this exec plugin) minus some details that are specific to each cluster
-   such as the audience.  This field allows the per cluster config to be directly
-   specified with the cluster info.  Using this field to store secret data is not
-   recommended as one of the prime benefits of exec plugins is that no secrets need
-   to be stored directly in the kubeconfig.
-   -->
-   在某些环境中，用户配置可能对很多集群而言都完全一样（即调用同一个 exec 插件），
-   只是针对不同集群会有一些细节上的差异，例如 audience。
-   此字段使得特定于集群的配置可以直接使用集群信息来设置。
-   不建议使用此字段来保存 Secret 数据，因为 exec 插件的主要优势之一是不需要在
-   kubeconfig 中保存 Secret 数据。
-   </p>
+<p>
+<!--
+In some environments, the user config may be exactly the same across many clusters
+(i.e. call this exec plugin) minus some details that are specific to each cluster
+such as the audience.  This field allows the per cluster config to be directly
+specified with the cluster info.  Using this field to store secret data is not
+recommended as one of the prime benefits of exec plugins is that no secrets need
+to be stored directly in the kubeconfig.
+-->
+在某些环境中，用户配置可能对很多集群而言都完全一样（即调用同一个 exec 插件），
+只是针对不同集群会有一些细节上的差异，例如 audience。
+此字段使得特定于集群的配置可以直接使用集群信息来设置。
+不建议使用此字段来保存 Secret 数据，因为 exec 插件的主要优势之一是不需要在
+kubeconfig 中保存 Secret 数据。
+</p>
 </td>
 </tr>
 </tbody>
@@ -329,7 +349,7 @@ itself should at least be protected via file permissions.
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
 <tr><td><code>expirationTimestamp</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
    <p>

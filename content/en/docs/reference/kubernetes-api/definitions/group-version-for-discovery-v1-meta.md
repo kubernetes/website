@@ -4,9 +4,9 @@ api_metadata:
   import: "k8s.io/apimachinery/pkg/apis/meta/v1"
   kind: "GroupVersionForDiscovery"
 content_type: "api_reference"
-description: "GroupVersion contains the &#34;group/version&#34; and &#34;version&#34; string of a version. It is made a struct to keep extensibility."
+description: "GroupVersion contains the \"group/version\" and \"version\" string of a version. It is made a struct to keep extensibility."
 title: "GroupVersionForDiscovery"
-weight: 150
+weight: 180
 auto_generated: true
 ---
 
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: meta/v1`
 
 `import "k8s.io/apimachinery/pkg/apis/meta/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## GroupVersionForDiscovery {#GroupVersionForDiscovery}
 
-GroupVersion contains the &#34;group/version&#34; and &#34;version&#34; string of a version. It is made a struct to keep extensibility.
+GroupVersion contains the "group/version" and "version" string of a version. It is made a struct to keep extensibility.
 
 <hr>
 
@@ -45,6 +46,11 @@ GroupVersion contains the &#34;group/version&#34; and &#34;version&#34; string o
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

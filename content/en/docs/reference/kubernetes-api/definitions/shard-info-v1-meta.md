@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ShardInfo describes the shard selector that was applied to produce a list response. Its presence on a list response indicates the list is a filtered subset."
 title: "ShardInfo"
-weight: 500
+weight: 540
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -41,6 +42,11 @@ ShardInfo describes the shard selector that was applied to produce a list respon
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

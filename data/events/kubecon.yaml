@@ -3,32 +3,96 @@
 # To update, run:
 #   python3 scripts/fetch_kubecon_events.py
 #
-# Last updated: 2026-06-28 08:40:28
+# Last updated: 2026-12-03 23:42:11
 # Source: https://events.linuxfoundation.org/about/calendar/?_sf_s=kubecon
 
+display_limit: 2
 events:
+- name: KubeCon + CloudNativeCon Europe
+  start_date: '2027-03-15'
+  end_date: '2027-03-18'
+  location:
+    announced: true
+    city: Barcelona
+    country: Spain
+  url: https://events.linuxfoundation.org/kubecon-cloudnativecon-europe/
+  colors:
+  - '#ed9085'
+  - '#f8e79e'
+  region: Europe
+- name: 'Open Nexus China Featuring: AGNTSummit + KubeCon + CloudNativeCon + PyTorch
+    Conference'
+  start_date: '2027-05-12'
+  end_date: '2027-05-13'
+  location:
+    announced: true
+    city: Shanghai
+    country: China
+  url: https://www.lfopensource.cn/open-nexus-china/
+  colors:
+  - '#7b287d'
+  - '#4a1942'
+  region: China
 - name: KubeCon + CloudNativeCon Japan
-  start_date: '2026-07-28'
-  end_date: '2026-07-30'
+  start_date: '2027-08-25'
+  end_date: '2027-08-26'
   location:
     announced: true
     city: Yokohama
     country: Japan
   url: https://events.linuxfoundation.org/kubecon-cloudnativecon-japan/
   colors:
-  - '#ffffff'
-  - '#ffaebf'
+  - '#7b287d'
+  - '#4a1942'
   region: Japan
-- name: KubeCon + CloudNativeCon North America
-  start_date: '2026-11-09'
-  end_date: '2026-11-12'
+- name: 'Open Nexus India Featuring: AGNTSummit + KubeCon + CloudNativeCon + ONE Summit
+    + Open Source Summit + PyTorch Conference'
+  start_date: '2027-09-09'
+  end_date: '2027-09-10'
   location:
     announced: true
-    city: Salt Lake City
-    country: United States
-  url: https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/
+    city: Bengaluru
+    country: India
+  url: https://events.linuxfoundation.org/open-nexus-india/
   colors:
-  - '#113e82'
+  - '#7b287d'
+  - '#4a1942'
+  region: India
+- name: KubeCon + CloudNativeCon North America 2027
+  start_date: '2027-11-08'
+  end_date: '2027-11-11'
+  location:
+    announced: true
+    city: New Orleans
+    country: United States
+  url: https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america-2027/
+  colors:
+  - '#000066'
+  - '#111245'
   region: North America
-last_updated: '2026-06-28 08:40:28'
+- name: KubeCon + CloudNativeCon Europe 2028
+  start_date: '2028-04-24'
+  end_date: '2028-04-27'
+  location:
+    announced: true
+    city: Berlin
+    country: Germany
+  url: https://events.linuxfoundation.org/kubecon-cloudnativecon-europe-2028/
+  colors:
+  - '#000066'
+  - '#111245'
+  region: Europe
+- name: KubeCon + CloudNativeCon North America 2028
+  start_date: '2028-12-11'
+  end_date: '2028-12-14'
+  location:
+    announced: true
+    city: Denver
+    country: United States
+  url: https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america-2028/
+  colors:
+  - '#2f5d8a'
+  - '#1a365d'
+  region: North America
+last_updated: '2026-12-03 23:42:11'
 source: https://events.linuxfoundation.org/about/calendar/?_sf_s=kubecon

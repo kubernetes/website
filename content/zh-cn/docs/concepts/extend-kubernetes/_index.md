@@ -129,7 +129,7 @@ users will not need to install extensions and even fewer users will need to auth
 -->
 ## 扩展    {#extensions}
 
-扩展（Extensions）是一些扩充 Kubernetes 能力并与之深度集成的软件组件。
+扩展（Extension）是一些扩充 Kubernetes 能力并与之深度集成的软件组件。
 它们调整 Kubernetes 的工作方式使之支持新的类型和新的硬件种类。
 
 大多数集群管理员会使用一种托管的 Kubernetes 服务或者其某种发行版本。
@@ -255,7 +255,8 @@ clients that access it.
    [Changing built-in resources](#changing-built-in-resources) to learn more.
 -->
 4. Kubernetes 调度器负责[决定](/zh-cn/docs/concepts/scheduling-eviction/assign-pod-node/)
-   Pod 要放置到哪些节点上执行。有几种方式来扩展调度行为，这些方法将在[调度器扩展](#scheduling-extensions)节中展开说明。
+   Pod 要放置到哪些节点上执行。有几种方式来扩展调度行为，
+   这些方法将在[调度器扩展](#scheduling-extensions)节中展开说明。
 
 5. Kubernetes 中的很多行为都是通过称为{{< glossary_tooltip term_id="controller" text="控制器（Controller）" >}}的程序来实现的，
    这些程序也都是 API 服务器的客户端。控制器常常与定制资源结合使用。
@@ -345,13 +346,14 @@ For more about Custom Resources, see the
 ### API aggregation layer
 
 You can use Kubernetes' [API Aggregation Layer](/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation/)
-to integrate the Kubernetes API with additional services such as for [metrics](/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/).
+to integrate the Kubernetes API with additional services such as the
+[Metrics API](/docs/concepts/cluster-administration/observability/#metrics-api).
 -->
 ### API 聚合层   {#api-aggregation-layer}
 
 你可以使用 Kubernetes 的
 [API 聚合层](/zh-cn/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation/)将
-Kubernetes API 与其他服务集成，例如[指标](/zh-cn/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/)。
+Kubernetes API 与其他服务集成，例如[指标 API](/zh-cn/docs/concepts/cluster-administration/observability/#metrics-api)。
 
 <!--
 ### Combining new APIs with automation
@@ -455,7 +457,14 @@ allows calling out to custom code that makes an authorization decision.
 After a request is authorized, if it is a write operation, it also goes through
 [Admission Control](/docs/reference/access-authn-authz/admission-controllers/) steps.
 In addition to the built-in steps, there are several extensions:
-
+-->
+### 动态准入控制  {#dynamic-admission-control}
+  
+请求的鉴权操作结束之后，如果请求的是写操作，
+还会经过[准入控制](/zh-cn/docs/reference/access-authn-authz/admission-controllers/)处理步骤。
+除了内置的处理步骤，还存在一些扩展点：
+  
+<!--
 * The [Image Policy webhook](/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook)
   restricts what images can be run in containers.
 * To make arbitrary admission control decisions, a general
@@ -463,12 +472,6 @@ In addition to the built-in steps, there are several extensions:
   can be used. Admission webhooks can reject creations or updates.
   Some admission webhooks modify the incoming request data before it is handled further by Kubernetes.
 -->
-### 动态准入控制  {#dynamic-admission-control}
-
-请求的鉴权操作结束之后，如果请求的是写操作，
-还会经过[准入控制](/zh-cn/docs/reference/access-authn-authz/admission-controllers/)处理步骤。
-除了内置的处理步骤，还存在一些扩展点：
-
 * [镜像策略 Webhook](/zh-cn/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook)
   能够限制容器中可以运行哪些镜像。
 * 为了执行任意的准入控制决定，
@@ -505,7 +508,7 @@ which are deprecated since Kubernetes v1.23 (in favour of CSI).
 -->
 ### 存储插件  {#storage-plugins}
 
-{{< glossary_tooltip text="容器存储接口" term_id="csi" >}} (CSI) 插件提供了一种扩展
+{{< glossary_tooltip text="容器存储接口" term_id="csi" >}}（CSI） 插件提供了一种扩展
 Kubernetes 的方式使其支持新类别的卷。
 这些卷可以由持久的外部存储提供支持，可以提供临时存储，还可以使用文件系统范型为信息提供只读接口。
 
@@ -553,7 +556,14 @@ Kubernetes 使用不同的网络拓扑和技术。
 Kubelet image credential providers are plugins for the kubelet to dynamically retrieve image registry
 credentials. The credentials are then used when pulling images from container image registries that
 match the configuration.
+-->
+### kubelet 镜像凭据提供程序插件   {#kubelet-image-credential-provider-plugins}
+  
+{{< feature-state for_k8s_version="v1.26" state="stable" >}}
+kubelet 镜像凭据提供程序是 kubelet 动态检索镜像仓库凭据的插件。
+当你从与配置匹配的容器镜像仓库中拉取镜像时，这些凭据将被使用。
 
+<!--  
 The plugins can communicate with external services or use local files to obtain credentials. This way,
 the kubelet does not need to have static credentials for each registry, and can support various
 authentication methods and protocols.
@@ -561,17 +571,11 @@ authentication methods and protocols.
 For plugin configuration details, see
 [Configure a kubelet image credential provider](/docs/tasks/administer-cluster/kubelet-credential-provider/).
 -->
-### kubelet 镜像凭据提供程序插件   {#kubelet-image-credential-provider-plugins}
-
-{{< feature-state for_k8s_version="v1.26" state="stable" >}}
-kubelet 镜像凭据提供程序是 kubelet 动态检索镜像仓库凭据的插件。
-当你从与配置匹配的容器镜像仓库中拉取镜像时，这些凭据将被使用。
-
 这些插件可以与外部服务通信或使用本地文件来获取凭据。这样，kubelet
 就不需要为每个仓库都设置静态凭据，并且可以支持各种身份验证方法和协议。
 
-有关插件配置的详细信息，请参阅
-[配置 kubelet 镜像凭据提供程序](/zh-cn/docs/tasks/administer-cluster/kubelet-credential-provider/)。
+有关插件配置的详细信息，
+请参阅[配置 kubelet 镜像凭据提供程序](/zh-cn/docs/tasks/administer-cluster/kubelet-credential-provider/)。
 
 <!--
 ## Scheduling extensions

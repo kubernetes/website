@@ -41,8 +41,7 @@ A single metric value is identified by metric name and a set of string labels.
 For one metric there can be multiple values with different sets of labels.
 -->
 ExternalMetricValue 是外部指标的一个度量值。
-单个度量值由指标名称和一组字符串标签标识。
-对于一个指标，可以有多个具有不同标签集的值。
+单个度量值由指标名称和一组字符串标签标识。对于一个指标，可以有多个具有不同标签集的值。
 </p>
 
 <table class="table">
@@ -51,8 +50,7 @@ ExternalMetricValue 是外部指标的一个度量值。
 
 <tr><td><code>apiVersion</code><br/>string</td><td><code>external.metrics.k8s.io/v1beta1</code></td></tr>
 <tr><td><code>kind</code><br/>string</td><td><code>ExternalMetricValue</code></td></tr>
-   
-  
+
 <tr><td><code>metricName</code> <B><!--[Required]-->[必需]</B><br/>
 <code>string</code>
 </td>
@@ -78,7 +76,7 @@ a set of labels that identify a single time series for the metric
 </td>
 </tr>
 <tr><td><code>timestamp</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
 <p>
@@ -101,7 +99,7 @@ metrics calculated from cumulative metrics (or zero for
 non-calculated instantaneous metrics).
 -->
 当返回根据累积度量计算的速率度量值时，此字段标明计算这些度量值的时间窗口
-（[Timestamp-Window, Timestamp]）（或对于非计算的瞬时度量值为零）。
+（[Timestamp-Window、Timestamp]）（或对于非计算的瞬时度量值为零）。
 </p>
 </td>
 </tr>
@@ -132,13 +130,12 @@ ExternalMetricValueList 是某个给定指标的某些标签集的数值列表�
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
-   
+ 
 <tr><td><code>apiVersion</code><br/>string</td><td><code>external.metrics.k8s.io/v1beta1</code></td></tr>
 <tr><td><code>kind</code><br/>string</td><td><code>ExternalMetricValueList</code></td></tr>
    
-  
 <tr><td><code>metadata</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/37/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
 </td>
 <td>
 <span class="text-muted">
@@ -146,7 +143,8 @@ ExternalMetricValueList 是某个给定指标的某些标签集的数值列表�
 No description provided.
 -->
 无描述。
-</span></td>
+</span>
+</td>
 </tr>
 <tr><td><code>items</code> <B><!--[Required]-->[必需]</B><br/>
 <a href="#external-metrics-k8s-io-v1beta1-ExternalMetricValue"><code>[]ExternalMetricValue</code></a>

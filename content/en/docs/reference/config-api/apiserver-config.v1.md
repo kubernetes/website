@@ -645,6 +645,49 @@ Mutually exclusive with claim and requiredValue.</p>
 </tbody>
 </table>
 
+## `ConditionsReviewConfiguration`     {#apiserver-config-k8s-io-v1-ConditionsReviewConfiguration}
+    
+
+**Appears in:**
+
+- [WebhookConfiguration](#apiserver-config-k8s-io-v1-WebhookConfiguration)
+
+
+<p>ConditionsReviewConfiguration configures the connection to the conditions
+review endpoint for conditional authorization.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>version</code> <B>[Required]</B><br/>
+<code>string</code>
+</td>
+<td>
+   <p>version is the API version of AuthorizationConditionsReview to use.
+Valid values: v1alpha1
+Required.</p>
+</td>
+</tr>
+<tr><td><code>kubeConfigContextName</code><br/>
+<code>string</code>
+</td>
+<td>
+   <p>kubeConfigContextName is the name of the context within the webhook's
+kubeconfig file to use for conditions review requests.
+Can only be specified when connectionInfo.type = KubeConfigFile.
+If unset and connectionInfo.type = KubeConfigFile, the default kubeconfig
+context is used, which means the API server sends both SubjectAccessReview and
+AuthorizationConditionsReview payloads to the same HTTP endpoint, and the
+caller must distinguish between these through TypeMeta information.
+Optional.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
 ## `EgressSelectorType`     {#apiserver-config-k8s-io-v1-EgressSelectorType}
     
 (Alias of `string`)
@@ -1316,6 +1359,17 @@ There are a maximum of 64 match conditions allowed.</p>
 </ul>
 </li>
 </ol>
+</td>
+</tr>
+<tr><td><code>conditionsReview</code><br/>
+<a href="#apiserver-config-k8s-io-v1-ConditionsReviewConfiguration"><code>ConditionsReviewConfiguration</code></a>
+</td>
+<td>
+   <p>conditionsReview defines the configuration for evaluating authorization
+conditions via AuthorizationConditionsReview. When set, enables
+conditional authorization support for this webhook authorizer.
+The conditions review endpoint is reached via the given context
+within the same kubeconfig file specified in connectionInfo.</p>
 </td>
 </tr>
 </tbody>

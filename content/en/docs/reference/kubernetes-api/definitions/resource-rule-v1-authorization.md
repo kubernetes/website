@@ -4,9 +4,9 @@ api_metadata:
   import: "k8s.io/api/authorization/v1"
   kind: "ResourceRule"
 content_type: "api_reference"
-description: "ResourceRule is the list of actions the subject is allowed to perform on resources. The list ordering isn&#39;t significant, may contain duplicates, and possibly be incomplete."
+description: "ResourceRule is the list of actions the subject is allowed to perform on resources. The list ordering isn't significant, may contain duplicates, and possibly be incomplete."
 title: "ResourceRule"
-weight: 410
+weight: 450
 auto_generated: true
 ---
 
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: authorization.k8s.io/v1`
 
 `import "k8s.io/api/authorization/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## ResourceRule {#ResourceRule}
 
-ResourceRule is the list of actions the subject is allowed to perform on resources. The list ordering isn&#39;t significant, may contain duplicates, and possibly be incomplete.
+ResourceRule is the list of actions the subject is allowed to perform on resources. The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
 
 <hr>
 
@@ -48,11 +49,16 @@ ResourceRule is the list of actions the subject is allowed to perform on resourc
       <td>resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.  "*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.</td>
     </tr>
     <tr>
-      <td><code>verbs</code>&nbsp;<strong>*</strong><br/><em>string array</em></td>
+      <td><code>verbs</code><br/><em>string array</em></td>
       <td>verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

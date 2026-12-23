@@ -4,9 +4,9 @@ api_metadata:
   import: "k8s.io/apimachinery/pkg/apis/meta/v1"
   kind: "Status"
 content_type: "api_reference"
-description: "Status is a return value for calls that don&#39;t return other objects."
+description: "Status is a return value for calls that don't return other objects."
 title: "Status"
-weight: 510
+weight: 550
 auto_generated: true
 ---
 
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: meta/v1`
 
 `import "k8s.io/apimachinery/pkg/apis/meta/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## Status {#Status}
 
-Status is a return value for calls that don&#39;t return other objects.
+Status is a return value for calls that don't return other objects.
 
 <hr>
 
@@ -69,6 +70,11 @@ Status is a return value for calls that don&#39;t return other objects.
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

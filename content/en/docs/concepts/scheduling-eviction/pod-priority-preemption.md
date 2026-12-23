@@ -202,8 +202,9 @@ When the `CompositePodGroup` feature gate is enabled, the scheduler treats the f
 units of scheduling that can be enqueued:
 
 - Standalone Pods - Pods that are not part of any PodGroup,
-- Standalone PodGroups - PodGroups that do not specify `ParentCompositePodGroup`,
-- Root CompositePodGroups - CompositePodGroups that do not specify `ParentCompositePodGroup`.
+- Standalone PodGroups - PodGroups that do not specify `spec.parentCompositePodGroupName`,
+- Root CompositePodGroups - CompositePodGroups that do not specify
+  `spec.parentCompositePodGroupName`.
 
 These objects specify a `priority` field value of which is used to determine their position in the
 active scheduling queue.
@@ -343,27 +344,100 @@ on that node to free up the required capacity.
 Preemption for in-place Pod resize differs from standard Pod placement
 preemption in several key ways:
 
-* **Node restriction**: Preemption is strictly restricted to the Pod's currently
-  assigned node. The scheduler does not evaluate other candidate nodes across
-  the cluster.
-* **Resource delta calculation**: Required preemption capacity is calculated
-  based on the resource delta (the difference between the desired resources and
-  currently allocated resources), rather than the total Pod request.
-* **Resource blocking**: The requested resources of the resizing Pod are
-  considered already consumed for scheduler resource accounting on that node,
-  blocking other lower-priority Pods from using them until the resize is
-  eventually performed or the deferred status is removed by the Kubelet.
-* **Nominated node status**: The `nominatedNodeName` field in the Pod's status
-  is not set, because the Pod is already assigned to and running on its target node.
-* **Kubelet actuation**: The scheduler triggers preemption to free up node
-  capacity, but does not re-bind the Pod. The Kubelet detects the newly freed
-  capacity on the node and performs the actual in-place resize actuation.
+* **Assigned-node evaluation**: Because the resizing Pod remains on its
+  currently assigned node, `kube-scheduler` evaluates only that node and
+  bypasses placement constraints unrelated to resource fit (such as node
+  affinity or topology spread constraints). Candidate victims are selected
+  from lower-priority Pods running on that node; however, if workload-aware
+  scheduling (`GenericWorkload`) is enabled and a multi-node `PodGroup` is
+  selected as a victim, evicting that group can also preempt its member Pods
+  on other nodes.
+* **Resource delta and deferred-resize accounting**: On every resource fit
+  check for a resizing Pod (both initial evaluation and candidate victim
+  reprieval), `kube-scheduler` evaluates the resizing Pod at
+  `max(desired, allocated, actual)` so only the resource delta above its
+  current footprint needs to be freed, while evaluating other `Deferred`
+  Pods on the node at `max(allocated, actual)` (ignoring their unfulfilled
+  desired resize requests) to match kubelet admission and avoid preempting
+  more lower-priority Pods than physically necessary.
+* **Resource blocking**: For newly scheduled Pods, the desired resources of a
+  resizing Pod are considered already consumed on its node, blocking any
+  incoming Pod that cannot preempt the resizing Pod (not only lower-priority
+  Pods) from using that capacity until the resize is performed or the `Deferred`
+  status is removed by the kubelet. In contrast, as noted above, other
+  `Deferred` resizes on the same node ignore this Pod's unfulfilled desired
+  resize request.
+* **Duplicate preemption suppression without `nominatedNodeName`**: The
+  `nominatedNodeName` field in the Pod's status is not set because the Pod is
+  already bound to its target node. Instead, `kube-scheduler` inspects the
+  resizing Pod's `spec.nodeName`: while any lower-priority Pod on that node is
+  already terminating due to scheduler preemption (marked with the
+  `DisruptionTarget` condition), duplicate preemption attempts are suppressed
+  across victim termination grace periods and scheduler restarts.
+* **Scheduler evaluation completion (`SchedulerEvaluationCompleted`)**: Once
+  `kube-scheduler` determines that the resize fits on the node (either
+  immediately or on a subsequent scheduling cycle after preempted victims finish
+  terminating and are deleted), it sets the `SchedulerEvaluationCompleted` Pod
+  condition (`status: "True"`, `reason: DeferredPodResize`) and removes the Pod
+  from the scheduling queue without re-binding it. The kubelet does not wait for
+  this condition and can accept the resize as soon as node capacity becomes
+  available. When the kubelet accepts the resize (setting
+  `PodResizeInProgress`) or the resize is reverted, it clears both
+  `PodResizePending` and `SchedulerEvaluationCompleted`. If freed capacity was
+  consumed before acceptance (for example, by a higher-priority resize or static
+  Pod), the kubelet keeps `PodResizePending` (`reason: Deferred`) and clears
+  `SchedulerEvaluationCompleted`, prompting `kube-scheduler` to re-enqueue the
+  Pod for another evaluation cycle.
+* **Unified preemption authority**: Node-local kubelet admission preemption
+  applies only to system-critical Pods. When this feature gate is enabled, the
+  kubelet bypasses node-local admission preemption for critical-Pod resize
+  requests and marks insufficient-capacity resizes as `Deferred`, centralizing
+  and unifying resize preemption logic across all Pods (both critical and
+  non-critical) in `kube-scheduler` (honoring `PriorityClass` rules, graceful
+  termination, `PodDisruptionBudget`s, and node-level preemption policies).
+* **Workload-aware scheduling interaction**: Deferred resize Pods belonging to a
+  `PodGroup` are evaluated and trigger preemption individually on their assigned
+  node, while candidate victim selection honors workload-aware preemption rules
+  (such as preferring standalone Pods for eviction over disrupting an entire
+  `PodGroup`).
 * **Node-level preemption policy**: Preemption can be disabled specifically for
   in-place resizes on specific nodes using the Node spec's
   `spec.podPreemptionPolicy.disableResizePreemption` field.
   Unlike standard preemption, which can only be disabled per-priority-class
   using `preemptionPolicy: Never`, this allows operators or autoscaling systems
   to disable preemption on individual nodes.
+
+{{< note >}}
+Enable the `InPlacePodVerticalScalingSchedulerPreemption` feature gate
+consistently across both `kube-scheduler` and nodes (kubelet). During version
+skew or mismatched enablement:
+
+* If enabled on `kube-scheduler` but disabled on a node, the kubelet does not
+  clear the `SchedulerEvaluationCompleted` condition, so `kube-scheduler` will
+  not re-evaluate a deferred resize if freed capacity is claimed by another
+  workload before acceptance.
+* If enabled on a node but disabled on `kube-scheduler`, the kubelet still
+  bypasses node-local admission preemption for critical Pod resizes, leaving
+  those resizes without preemption.
+{{< /note >}}
+
+#### Observability for in-place resize preemption {#observability-for-in-place-resize-preemption}
+
+* **Events**: `kube-scheduler` emits `FailedScheduling` warning events on the
+  resizing Pod whenever a scheduling cycle cannot immediately fit the resize—both
+  when preemption is triggered and in progress (reporting the number of victims
+  being preempted) and when preemption cannot proceed (for example, when resize
+  preemption is disabled on the node or evicting lower-priority Pods still
+  cannot satisfy the deficit). Preempted victim Pods receive a `Preempted` event
+  and the `DisruptionTarget` condition (`reason: PreemptionByScheduler`).
+* **Metrics**: `kube-scheduler` exposes dedicated metrics for deferred resize
+  cycles (`scheduler_resize_preemption_attempts_total`,
+  `scheduler_resize_preemption_victims`, and
+  `scheduler_resize_scheduling_algorithm_duration_seconds`), labels queueing and
+  preemption metrics (such as `scheduler_queued_entities` and
+  `scheduler_preemption_evaluation_duration_seconds`) with
+  `operation="pod_resize"` versus `operation="initial_placement"`, and records
+  `event="AssignedPodResize"` on incoming queue metrics.
 
 For more details on in-place Pod resizing, see
 [Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/).
@@ -404,6 +478,21 @@ Constraints and validation rules:
   list contains at least one entry.
   If the list is empty or the `podPreemptionPolicy` field is omitted,
   preemption for in-place resize is enabled on the node.
+
+### Preemption for Dynamic Resource Allocation (DRA) {#dra-preemption}
+
+{{< feature-state feature_gate_name="DRAPreemption" >}}
+
+By default, `kube-scheduler` does not preempt lower-priority Pods to free
+devices allocated through
+[Dynamic Resource Allocation (DRA)](/docs/concepts/resource-management/dynamic-resource-allocation/).
+When the `DRAPreemption` feature gate is enabled on `kube-scheduler`, the
+scheduler can preempt lower-priority Pods that hold exclusively allocated,
+node-local DRA devices using Pod-owned ResourceClaims (such as claims generated
+from a ResourceClaimTemplate).
+
+For more details and limitations, see
+[Preemption for DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#preemption).
 
 ## Troubleshooting
 
@@ -495,4 +584,5 @@ that exceeds its requests may be evicted.
 * Read about using ResourceQuotas in connection with PriorityClasses: [limit Priority Class consumption by default](/docs/concepts/policy/resource-quotas/#limit-priority-class-consumption-by-default)
 * Learn about [Pod Disruption](/docs/concepts/workloads/pods/disruptions/)
 * Learn about [API-initiated Eviction](/docs/concepts/scheduling-eviction/api-eviction/)
+* Learn about [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/)
 * Learn about [Node-pressure Eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/)
