@@ -137,6 +137,42 @@ you can view processes in other containers.
 启用[进程名字空间共享](/zh-cn/docs/tasks/configure-pod-container/share-process-namespace/)很有帮助，
 可以查看其他容器中的进程。
 
+<!--
+## Access control {#access-control}
+
+Adding an ephemeral container to a running Pod uses the Pod's
+`ephemeralcontainers` subresource rather than being writable via `pod.spec`.
+This is a deliberate design choice. Some admission plugins and security policies don't recognize ephemeral containers, and reating
+ephemeral container creation as a distinct API surface lets cluster
+administrators make an explicit decision about who may add containers to
+already-running Pods.
+-->
+## 访问控制 {#access-control}
+
+向运行中的 Pod 添加临时容器时，使用的是该 Pod 的 `ephemeralcontainers`
+子资源，而不是通过 `pod.spec` 写入。这是一项有意为之的设计决策。
+部分准入插件和安全策略并不识别临时容器，而将临时容器创建视为独立的 API 接口，
+可以让集群管理员明确决定谁可以向已在运行的 Pod 中添加容器。
+
+<!--
+For the same reason, the `pods/ephemeralcontainers` subresource is **not**
+included in the default `admin` and `edit`
+[user-facing ClusterRoles](/docs/reference/access-authn-authz/rbac/#user-facing-roles).
+To allow users to add ephemeral containers (for example, by running
+[`kubectl debug`](/docs/reference/kubectl/generated/kubectl_debug/)),
+cluster administrators must grant the `patch` (and typically `update`) verb
+on `pods/ephemeralcontainers` explicitly. See
+[Debug Running Pods: Permissions for ephemeral containers](/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container-permissions)
+for recommended approaches.
+-->
+出于同样的原因，`pods/ephemeralcontainers` 子资源**未**包含在默认的
+`admin` 和 `edit` [面向用户的 ClusterRole](/zh-cn/docs/reference/access-authn-authz/rbac/#user-facing-roles)
+中。若要允许用户添加临时容器（例如通过运行
+[`kubectl debug`](/zh-cn/docs/reference/kubectl/generated/kubectl_debug/)），
+集群管理员必须显式授予对 `pods/ephemeralcontainers` 的
+`patch`（通常还有 `update`）操作权限。
+推荐做法请参见[调试运行中的 Pod：临时容器的权限](/zh-cn/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container-permissions)。
+
 {{% heading "whatsnext" %}}
 
 <!--

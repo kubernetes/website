@@ -51,6 +51,13 @@ min-kubernetes-server-version: 1.33
 `InPlacePodVerticalScaling` [기능 게이트](/docs/reference/command-line-tools-reference/feature-gates/)가
 활성화되어 있어야 한다.
 
+지연된 리사이즈 요청에 대해 스케줄러의 자동 선점을 활성화하려면,
+`InPlacePodVerticalScalingSchedulerPreemption`
+[기능 게이트](/docs/reference/command-line-tools-reference/feature-gates/)도
+컨트롤 플레인에서 활성화되어 있어야 한다.
+
+메모리 기반(`medium: Memory`) `emptyDir` 볼륨을 동적으로 리사이즈하려면, 컨트롤 플레인과 노드에서 `InPlacePodVerticalScalingMemoryBackedVolumes` [기능 게이트](/docs/reference/command-line-tools-reference/feature-gates/)도 활성화되어 있어야 하며, 파드가 실행되는 노드는 cgroup v2를 사용해야 한다.
+
 `--subresource=resize` 플래그를 사용하려면 `kubectl` 클라이언트 버전이 최소 v1.32 이상이어야 한다.
 
 ## 파드 리사이즈 상태
@@ -69,10 +76,24 @@ kubelet은 리사이즈 요청의 상태를 나타내기 위해 파드의 상태
   이는 보통 짧은 시간이지만 리소스 유형과 런타임 동작에 따라 더 오래 걸릴 수 있다.
   실행 중 오류는 `message` 필드에 (`reason: Error`와 함께) 보고된다.
 
-### Kubelet의 지연된 리사이즈 재시도 방식
+### 지연된 리사이즈의 재시도 및 선점 방식
 
 요청된 리사이즈가 _Deferred_ 으로 표시되면, kubelet은 주기적으로 리사이즈를 재시도한다.
-예를 들어, 다른 파드가 제거되거나 스케일 다운되는 경우에 해당한다. 지연된 리사이즈가
+예를 들어, 다른 파드가 제거되거나 스케일 다운되는 경우에 해당한다.
+
+{{< note >}}
+{{< feature-state feature_gate_name="InPlacePodVerticalScalingSchedulerPreemption" >}}
+
+`InPlacePodVerticalScalingSchedulerPreemption` 기능 게이트가 활성화되면,
+`kube-scheduler`는 리사이즈 상태가 `Deferred`인 파드를 감시한다.
+노드에 우선순위가 더 높은 파드의 리사이즈 요청을 충족할 용량이 부족하면,
+스케줄러는 해당 노드에서 우선순위가 더 낮은 파드를 선점(축출)하여
+필요한 CPU 또는 메모리 용량을 확보할 수 있다.
+자세한 내용은
+[인플레이스 파드 리사이즈를 위한 선점](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize)을 참고한다.
+{{< /note >}}
+
+지연된 리사이즈가
 여러 개인 경우, 다음 우선순위에 따라 재시도를 한다.
 
 * 우선순위가 높은 파드(PriorityClass 기준)의 리사이즈 요청이 먼저 재시도된다.
@@ -124,6 +145,23 @@ CPU에 대해 `restartPolicy: NotRequired`로, 메모리에 대해 `restartPolic
 * 메모리 리소스만 변경된 경우, 컨테이너가 재시작된다.
 * CPU와 메모리 리소스가 *동시에* 변경된 경우, (메모리 정책으로 인해) 컨테이너가 재시작된다.
 
+## 메모리 기반 emptyDir 볼륨 리사이즈
+
+{{< feature-state feature_gate_name="InPlacePodVerticalScalingMemoryBackedVolumes" >}}
+
+`InPlacePodVerticalScalingMemoryBackedVolumes` 기능 게이트가 활성화되면, 파드 `/resize` 서브리소스를 통해 컨테이너를 재시작하거나 파드를 재생성하지 않고도 실행 중인 파드에 있는 메모리 기반(`medium: Memory`) `emptyDir` 볼륨의 `sizeLimit`을 업데이트할 수 있다.
+
+`/resize` 서브리소스를 통해 볼륨의 `sizeLimit`이 업데이트되면, kubelet은 컨테이너 중단 없이 볼륨의 기반이 되는 `tmpfs` 마운트를 동적으로 업데이트하며, 메모리 부족(out-of-memory) 오류나 오탐(false-positive)으로 인한 축출을 안전하게 방지한다.
+
+메모리 기반 `emptyDir` 볼륨을 리사이즈하려면, 파드의 `resize` 서브리소스를 대상으로 `spec.volumes[].emptyDir.sizeLimit`을 업데이트한다.
+
+```shell
+kubectl patch pod <pod-name> --subresource resize --patch \
+  '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":"200Mi"}}]}}'
+```
+
+파드의 상태 조건(`PodResizePending` 및 `PodResizeInProgress`)을 사용하여 리사이즈 진행 상황을 모니터링할 수 있다. 완료된 후에는 실행 중인 컨테이너 내부에서 실제 볼륨 용량을 확인할 수 있다(예: `kubectl exec`를 사용하여 `df -h` 실행).
+
 ## 제한사항
 
 쿠버네티스 {{< skew currentVersion >}}에서 파드 리소스의 인플레이스 리사이즈에는 다음 제한사항이 있다.
@@ -142,9 +180,10 @@ CPU에 대해 `restartPolicy: NotRequired`로, 메모리에 대해 `restartPolic
       (이는 Guaranteed로 변경될 것이므로).
     * *BestEffort*: 리소스 요구사항(`requests` 또는 `limits`)을 추가할 수 없다
       (이는 Burstable 또는 Guaranteed로 변경될 것이므로).
-* **컨테이너 유형:** 재시작할 수 없는 {{< glossary_tooltip text="초기화 컨테이너" term_id="init-container" >}}와
-  {{< glossary_tooltip text="임시 컨테이너" term_id="ephemeral-container" >}}는 크기를 조정할 수 없다.
+* **컨테이너 유형:** {{< glossary_tooltip text="임시 컨테이너" term_id="ephemeral-container" >}}는 크기를 조정할 수 없다.
   [사이드카 컨테이너](/docs/concepts/workloads/pods/sidecar-containers/)는 크기를 조정할 수 있다.
+  재시작할 수 없는 {{< glossary_tooltip text="초기화 컨테이너" term_id="init-container" >}}는 실행 중일 때
+  크기를 조정할 수 있으며, 해당 컨테이너의 `resizePolicy`는 `RestartContainer`로 설정할 수 없다.
 * **리소스 제거:** 리소스 요청량과 제한량은 한 번 설정되면
   완전히 제거할 수 없으며, 다른 값으로만 변경할 수 있다.
 * **운영 체제:** 윈도우 파드는 인플레이스 리사이즈를 지원하지 않는다.
@@ -152,6 +191,7 @@ CPU에 대해 `restartPolicy: NotRequired`로, 메모리에 대해 `restartPolic
   인플레이스에서 크기를 조정할 수 없다.
 * **스왑:** [스왑 메모리](/docs/concepts/architecture/nodes/#swap-memory)를 활용하는 파드는 메모리에 대한
   `resizePolicy`가 `RestartContainer`가 아닌 경우 메모리 요청량을 리사이즈할 수 없다.
+* **메모리 기반 볼륨 리사이즈:** 메모리 기반(`medium: Memory`) `emptyDir` 볼륨을 인플레이스에서 리사이즈하려면 노드가 cgroup v2를 사용해야 한다. cgroup v1 노드에서는 인플레이스 볼륨 리사이즈 요청이 불가능(infeasible)한 것으로 거부된다. 디스크 기반 `emptyDir` 볼륨과 퍼시스턴트 볼륨은 파드 `/resize` 서브리소스를 통해 리사이즈할 수 없다.
 
 이러한 제한사항은 향후 쿠버네티스 버전에서 완화될 수 있다.
 

@@ -17,6 +17,7 @@ auto_generated: true
 
 
 <p>Preference stores elements of KubeRC configuration file</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -126,6 +127,7 @@ at the explicit path <code>/usr/local/bin/my-plugin</code>.</li>
 
 
 <p>AliasOverride stores the alias definitions.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -192,6 +194,7 @@ execution. If multiple fields are specified, then the criteria of all
 specified fields must be met. That is, the result of an individual entry is
 the logical AND of all checks corresponding to the specified fields within
 the entry.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -235,6 +238,7 @@ will be considered a failure.</p>
 
 <p>CommandDefaults stores the commands and their associated option's
 default values.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">
@@ -271,6 +275,7 @@ default values.</p>
 
 <p>CommandOptionDefault stores the name and the specified default
 value of an option.</p>
+<p>Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.</p>
 
 
 <table class="table">

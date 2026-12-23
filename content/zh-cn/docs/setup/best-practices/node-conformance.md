@@ -13,15 +13,14 @@ weight: 30
 
 <!--
 ## Node Conformance Test
--->
-## 节点一致性测试    {#node-conformance-test}
 
-<!--
 *Node conformance test* is a containerized test framework that provides a system
 verification and functionality test for a node. The test validates whether the
 node meets the minimum requirements for Kubernetes; a node that passes the test
 is qualified to join a Kubernetes cluster.
 -->
+## 节点一致性测试    {#node-conformance-test}
+
 **节点一致性测试**是一个容器化的测试框架，提供了针对节点的系统验证和功能测试。
 测试验证节点是否满足 Kubernetes 的最低要求；通过测试的节点有资格加入 Kubernetes 集群。
 
@@ -29,7 +28,8 @@ is qualified to join a Kubernetes cluster.
 The test validates whether the node meets the minimum requirements for Kubernetes;
 a node that passes the testis qualified to join a Kubernetes cluster.
 -->
-该测试主要检测节点是否满足 Kubernetes 的最低要求，通过检测的节点有资格加入 Kubernetes 集群。
+该测试主要检测节点是否满足 Kubernetes 的最低要求，通过检测的节点有资格加入
+Kubernetes 集群。
 
 <!--
 ## Node Prerequisite
@@ -45,10 +45,10 @@ daemons installed:
 节点至少应安装以下守护程序：
 
 <!--
-* CRI-compatible container runtimes such as Docker, Containerd and CRI-O
+* A CRI-compatible container runtime such as containerd or CRI-O
 * kubelet
 -->
-* 与 CRI 兼容的容器运行时，例如 Docker、Containerd 和 CRI-O
+* 与 CRI 兼容的容器运行时，例如 containerd 或 CRI-O
 * kubelet
 
 <!--
@@ -62,19 +62,18 @@ To run the node conformance test, perform the following steps:
 要运行节点一致性测试，请执行以下步骤：
 
 <!--
-1. Work out the value of the `--kubeconfig` option for the kubelet; for example:
-   `--kubeconfig=/var/lib/kubelet/config.yaml`.
-    Because the test framework starts a local control plane to test the kubelet,
-    use `http://localhost:8080` as the URL of the API server.
-    There are some other kubelet command line parameters you may want to use:
-    * `--cloud-provider`: If you are using `--cloud-provider=gce`, you should
-      remove the flag to run the test.
+1. Find the kubeconfig file used by the kubelet by checking its startup command
+   or systemd unit for the path supplied with the `--kubeconfig` flag. This is
+   different from the kubelet configuration file specified with `--config`.
+   The kubeconfig path depends on how the kubelet was installed. Configure the
+   `server` field in that kubeconfig to use `https://127.0.0.1:6443`, the
+   address of the embedded API server started by the test framework.
 -->
-1. 得出 kubelet 的 `--kubeconfig` 的值；例如：`--kubeconfig=/var/lib/kubelet/config.yaml`。
-   由于测试框架启动了本地控制平面来测试 kubelet，因此使用 `http://localhost:8080`
-   作为API 服务器的 URL。
-   一些其他的 kubelet 命令行参数可能会被用到：
-   * `--cloud-provider`：如果使用 `--cloud-provider=gce`，需要移除这个参数来运行测试。
+1. 检查 kubelet 的启动命令或 systemd 单元文件，找出 `--kubeconfig`
+   参数所指定的路径，从而确定 kubelet 使用的 kubeconfig 文件。
+   这与 `--config` 所指定的 kubelet 配置文件不同。kubeconfig 的路径取决于
+   kubelet 的安装方式。请将该 kubeconfig 中的 `server` 字段配置为
+   `https://127.0.0.1:6443`，即测试框架启动的内嵌 API 服务器的地址。
 
 <!--
 1. Run the node conformance test with command:
@@ -124,13 +123,12 @@ Kubernetes 也为其他硬件体系结构的系统提供了节点一致性测试
 
 <!--
 ## Running Selected Test
--->
-## 运行特定的测试    {#running-selected-test}
 
-<!--
 To run specific tests, overwrite the environment variable `FOCUS` with the
 regular expression of tests you want to run.
 -->
+## 运行特定的测试    {#running-selected-test}
+
 要运行特定测试，请使用你希望运行的测试的特定表达式覆盖环境变量 `FOCUS`。
 
 ```shell
@@ -180,15 +178,14 @@ test**, because it requires much more complex configuration to run non-conforman
 
 <!--
 ## Caveats
--->
-## 注意事项    {#caveats}
 
-<!--
 * The test leaves some docker images on the node, including the node conformance
   test image and images of containers used in the functionality
   test.
 * The test leaves dead containers on the node. These containers are created
   during the functionality test.
 -->
+## 注意事项    {#caveats}
+
 * 测试会在节点上遗留一些 Docker 镜像，包括节点一致性测试本身的镜像和功能测试相关的镜像。
 * 测试会在节点上遗留一些死的容器。这些容器是在功能测试的过程中创建的。

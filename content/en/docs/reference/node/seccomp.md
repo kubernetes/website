@@ -66,6 +66,16 @@ profile is verified by the
 on container creation. If the profile does not exist, then the container
 creation will fail with a `CreateContainerError`.
 
+`OCI`
+: The profile that `oci.ref` references is pulled from an OCI registry by the
+{{< glossary_tooltip text="container runtime" term_id="container-runtime" >}}
+and merged with a base profile, so that it can only restrict the workload
+further. This type requires the `SecurityProfileOCI`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
+and a container runtime that supports pulling seccomp profiles. See
+[seccomp profiles from OCI registries](/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci)
+for more details.
+
 ### `Localhost` profiles
 
 Seccomp profiles are JSON files following the scheme defined by the

@@ -232,6 +232,39 @@ If unspecified or 0, ConcurrentNodeSyncs is used instead</p>
 </tbody>
 </table>
 
+## `NodeLifecycleControllerConfiguration`     {#NodeLifecycleControllerConfiguration}
+    
+
+**Appears in:**
+
+- [CloudControllerManagerConfiguration](#cloudcontrollermanager-config-k8s-io-v1alpha1-CloudControllerManagerConfiguration)
+
+
+<p>NodeLifecycleControllerConfiguration contains elements describing CloudNodeLifecycleController.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>NodeMonitorPeriod</code> <B>[Required]</B><br/>
+<a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#Duration"><code>meta/v1.Duration</code></a>
+</td>
+<td>
+   <p>NodeMonitorPeriod is the period for syncing NodeStatus in CloudNodeLifecycleController.</p>
+</td>
+</tr>
+<tr><td><code>ConcurrentNodeLifecycleSyncs</code> <B>[Required]</B><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>ConcurrentNodeLifecycleSyncs is the number of workers for syncing NodeStatus in CloudNodeLifecycleController.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
 ## `ServiceControllerConfiguration`     {#ServiceControllerConfiguration}
     
 
@@ -298,6 +331,14 @@ both in cloud controller manager and kube-controller manager.</p>
 </td>
 <td>
    <p>NodeController holds configuration for node controller
+related features.</p>
+</td>
+</tr>
+<tr><td><code>NodeLifecycleController</code> <B>[Required]</B><br/>
+<a href="#NodeLifecycleControllerConfiguration"><code>NodeLifecycleControllerConfiguration</code></a>
+</td>
+<td>
+   <p>NodeLifecycleController holds configuration for node lifecycle controller
 related features.</p>
 </td>
 </tr>
@@ -413,13 +454,6 @@ individual service account credentials.</p>
 </td>
 <td>
    <p>routeReconciliationPeriod is the period for reconciling routes created for Nodes by cloud provider..</p>
-</td>
-</tr>
-<tr><td><code>NodeMonitorPeriod</code> <B>[Required]</B><br/>
-<a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#Duration"><code>meta/v1.Duration</code></a>
-</td>
-<td>
-   <p>nodeMonitorPeriod is the period for syncing NodeStatus in NodeController.</p>
 </td>
 </tr>
 <tr><td><code>ClusterName</code> <B>[Required]</B><br/>
@@ -647,6 +681,18 @@ settings for the proxy server to use when communicating with the apiserver.</p>
    <p>leaderElection defines the configuration of leader election client.</p>
 </td>
 </tr>
+<tr><td><code>LeaderElectionRecoveryDeadline</code> <B>[Required]</B><br/>
+<a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#Duration"><code>meta/v1.Duration</code></a>
+</td>
+<td>
+   <p>LeaderElectionRecoveryDeadline limits how long a leader keeps trying to
+renew its lease after LeaderElection.RenewDeadline has expired without a
+successful renewal, before it gives up and exits. The deadline starts
+when the renew deadline expires. The zero value, which is the default,
+means no limit. Any other value must be at least one second. Requires
+the LeaderElectionRecovery feature gate.</p>
+</td>
+</tr>
 <tr><td><code>Controllers</code> <B>[Required]</B><br/>
 <code>[]string</code>
 </td>
@@ -746,6 +792,14 @@ related features.</p>
 DeploymentController related features.</p>
 </td>
 </tr>
+<tr><td><code>DisruptionController</code> <B>[Required]</B><br/>
+<a href="#kubecontrollermanager-config-k8s-io-v1alpha1-DisruptionControllerConfiguration"><code>DisruptionControllerConfiguration</code></a>
+</td>
+<td>
+   <p>DisruptionControllerConfiguration holds configuration for
+DisruptionController related features.</p>
+</td>
+</tr>
 <tr><td><code>StatefulSetController</code> <B>[Required]</B><br/>
 <a href="#kubecontrollermanager-config-k8s-io-v1alpha1-StatefulSetControllerConfiguration"><code>StatefulSetControllerConfiguration</code></a>
 </td>
@@ -794,6 +848,14 @@ EndpointSliceMirroringController related features.</p>
 related features.</p>
 </td>
 </tr>
+<tr><td><code>EvictionRequestController</code> <B>[Required]</B><br/>
+<a href="#kubecontrollermanager-config-k8s-io-v1alpha1-EvictionRequestControllerConfiguration"><code>EvictionRequestControllerConfiguration</code></a>
+</td>
+<td>
+   <p>EvictionRequestControllerConfiguration holds configuration for
+EvictionRequestController related features.</p>
+</td>
+</tr>
 <tr><td><code>GarbageCollectorController</code> <B>[Required]</B><br/>
 <a href="#kubecontrollermanager-config-k8s-io-v1alpha1-GarbageCollectorControllerConfiguration"><code>GarbageCollectorControllerConfiguration</code></a>
 </td>
@@ -807,6 +869,14 @@ GarbageCollectorController related features.</p>
 </td>
 <td>
    <p>HPAControllerConfiguration holds configuration for HPAController related features.</p>
+</td>
+</tr>
+<tr><td><code>ImperativeEvictionResponderController</code> <B>[Required]</B><br/>
+<a href="#kubecontrollermanager-config-k8s-io-v1alpha1-ImperativeEvictionResponderControllerConfiguration"><code>ImperativeEvictionResponderControllerConfiguration</code></a>
+</td>
+<td>
+   <p>ImperativeEvictionResponderControllerConfiguration holds configuration for
+ImperativeEvictionResponderController related features.</p>
 </td>
 </tr>
 <tr><td><code>JobController</code> <B>[Required]</B><br/>
@@ -907,6 +977,14 @@ related features.</p>
 <td>
    <p>ServiceControllerConfiguration holds configuration for ServiceController
 related features.</p>
+</td>
+</tr>
+<tr><td><code>ServiceServingSigner</code> <B>[Required]</B><br/>
+<a href="#kubecontrollermanager-config-k8s-io-v1alpha1-ServiceServingSignerConfiguration"><code>ServiceServingSignerConfiguration</code></a>
+</td>
+<td>
+   <p>ServiceServingSigner holds configuration for ServiceServingSigner related
+features.</p>
 </td>
 </tr>
 <tr><td><code>TTLAfterFinishedController</code> <B>[Required]</B><br/>
@@ -1218,6 +1296,34 @@ that will be done concurrently. Larger number = processing, but more CPU (and ne
 </tbody>
 </table>
 
+## `DisruptionControllerConfiguration`     {#kubecontrollermanager-config-k8s-io-v1alpha1-DisruptionControllerConfiguration}
+    
+
+**Appears in:**
+
+- [KubeControllerManagerConfiguration](#kubecontrollermanager-config-k8s-io-v1alpha1-KubeControllerManagerConfiguration)
+
+
+<p>DisruptionControllerConfiguration contains elements describing DisruptionController.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>ConcurrentDisruptionSyncs</code> <B>[Required]</B><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>concurrentDisruptionSyncs is the number of PodDisruptionBudget objects that
+are allowed to sync concurrently. Larger number = more responsive PDB
+updates, but more CPU (and network) load.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
 ## `EndpointControllerConfiguration`     {#kubecontrollermanager-config-k8s-io-v1alpha1-EndpointControllerConfiguration}
     
 
@@ -1379,6 +1485,33 @@ but more CPU (and network) load.</p>
 </tbody>
 </table>
 
+## `EvictionRequestControllerConfiguration`     {#kubecontrollermanager-config-k8s-io-v1alpha1-EvictionRequestControllerConfiguration}
+    
+
+**Appears in:**
+
+- [KubeControllerManagerConfiguration](#kubecontrollermanager-config-k8s-io-v1alpha1-KubeControllerManagerConfiguration)
+
+
+<p>EvictionRequestControllerConfiguration contains elements describing EvictionRequestController.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>ConcurrentEvictionRequestSyncs</code> <B>[Required]</B><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>ConcurrentEvictionRequestSyncs is the number of eviction requests and evictions that are
+allowed to sync concurrently.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
 ## `GarbageCollectorControllerConfiguration`     {#kubecontrollermanager-config-k8s-io-v1alpha1-GarbageCollectorControllerConfiguration}
     
 
@@ -1519,6 +1652,35 @@ might be skipped.</p>
 changes are treated as readiness being set for the first time. The only effect of this is that
 HPA will disregard CPU samples from unready pods that had last readiness change during that
 period.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## `ImperativeEvictionResponderControllerConfiguration`     {#kubecontrollermanager-config-k8s-io-v1alpha1-ImperativeEvictionResponderControllerConfiguration}
+    
+
+**Appears in:**
+
+- [KubeControllerManagerConfiguration](#kubecontrollermanager-config-k8s-io-v1alpha1-KubeControllerManagerConfiguration)
+
+
+<p>ImperativeEvictionResponderControllerConfiguration contains elements configuring
+the imperative eviction responder controller.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>ConcurrentImperativeEvictionResponderSyncs</code> <B>[Required]</B><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>ConcurrentImperativeEvictionResponderSyncs is the number of eviction object syncing and imperative
+eviction operations that will be done concurrently. Larger number = bigger throughput of imperative eviction
+calls (pods/<!-- raw HTML omitted -->/eviction subresource) and faster Eviction status updating, but more CPU (and network) load.</p>
 </td>
 </tr>
 </tbody>
@@ -1737,6 +1899,13 @@ HTTP2_PING_TIMEOUT_SECONDS and HTTP2_READ_IDLE_TIMEOUT_SECONDS.</p>
 <td>
    <p>Zone is treated as unhealthy in nodeEvictionRate and secondaryNodeEvictionRate when at least
 unhealthyZoneThreshold (no less than 3) of Nodes in the zone are NotReady</p>
+</td>
+</tr>
+<tr><td><code>NodeMonitorPeriod</code> <B>[Required]</B><br/>
+<a href="https://pkg.go.dev/k8s.io/apimachinery/pkg/apis/meta/v1#Duration"><code>meta/v1.Duration</code></a>
+</td>
+<td>
+   <p>NodeMonitorPeriod is the period for syncing NodeStatus in NodeLifecycleController.</p>
 </td>
 </tr>
 </tbody>
@@ -2041,6 +2210,58 @@ that will be done concurrently.</p>
 <td>
    <p>rootCAFile is the root certificate authority will be included in service
 account's token secret. This must be a valid PEM-encoded CA bundle.</p>
+</td>
+</tr>
+</tbody>
+</table>
+
+## `ServiceServingSignerConfiguration`     {#kubecontrollermanager-config-k8s-io-v1alpha1-ServiceServingSignerConfiguration}
+    
+
+**Appears in:**
+
+- [KubeControllerManagerConfiguration](#kubecontrollermanager-config-k8s-io-v1alpha1-KubeControllerManagerConfiguration)
+
+
+<p>ServiceServingSignerConfiguration contains configuration knobs for a generic PodCertsSigner
+controller.</p>
+
+
+<table class="table">
+<thead><tr><th width="30%">Field</th><th>Description</th></tr></thead>
+<tbody>
+    
+  
+<tr><td><code>CACertPath</code> <B>[Required]</B><br/>
+<code>string</code>
+</td>
+<td>
+   <p>CACertPath is the path to the signer's signing certificate file. The certificate
+is expected to be PEM-formatted.</p>
+</td>
+</tr>
+<tr><td><code>CAKeyPath</code> <B>[Required]</B><br/>
+<code>string</code>
+</td>
+<td>
+   <p>CAKeyPath is the path to the signner's signing key file. The key is expected
+to be PEM-formatted.</p>
+</td>
+</tr>
+<tr><td><code>CABundlePath</code> <B>[Required]</B><br/>
+<code>string</code>
+</td>
+<td>
+   <p>CABundlePath is the path to the trust bundle file for the signer. Expects
+PEM formatted content.</p>
+</td>
+</tr>
+<tr><td><code>ClusterDomain</code> <B>[Required]</B><br/>
+<code>string</code>
+</td>
+<td>
+   <p>ClusterDomain is the service domain for the cluster. Required for
+DNS SANs of the issued certificates.</p>
 </td>
 </tr>
 </tbody>

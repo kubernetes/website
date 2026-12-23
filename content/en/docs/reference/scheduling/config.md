@@ -60,6 +60,11 @@ extension points:
    nodes) where a considered PodGroup could be scheduled. This extension point
    is only applicable to PodGroup scheduling and requires Workload scheduling
    to be enabled.
+1. `placementFeasible`: These plugins evaluate whether a placement is feasible
+   for a PodGroup—whether it is already schedulable, may still become
+   schedulable as more Pods or child groups are evaluated, or is unschedulable
+   so evaluation can stop early. This extension point is only applicable to
+   PodGroup scheduling and requires Workload scheduling to be enabled.
 1. `placementScore`: These plugins score the placements proposed by
    `placementGenerate`, to pick the optimal placement for the considered
     PodGroup.
@@ -72,7 +77,17 @@ extension points:
    nodes pass all the filters.
 1. `postFilter`: These plugins are called in their configured order when no
    feasible nodes were found for the pod. If any `postFilter` plugin marks the
-   Pod _schedulable_, the remaining plugins are not called.
+   Pod _schedulable_, the remaining plugins are not called. These plugins are not
+   applicable for pods being scheduled as part of PodGroup scheduling.
+   When the `GenericWorkload` feature gate is enabled, `kube-scheduler` logs an
+   error at startup for each plugin enabled at `postFilter` that is not also
+   enabled at `podGroupPostFilter` (for example, because it does not implement
+   `PodGroupPostFilterPlugin`).
+1. `podGroupPostFilter`: These plugins are called in their configured order when no
+   feasible placement is found for the pod group. If any `podGroupPostFilter` plugin marks
+   the pod group as _schedulable_, the remaining plugins are not called. This extension point
+   is only applicable to PodGroup scheduling and requires Workload scheduling
+   to be enabled.
 1. `preScore`: This is an informational extension point that can be used
    for doing pre-scoring work.
 1. `score`: These plugins provide a score to each node that has passed the
@@ -184,13 +199,33 @@ extension points:
 - `DefaultBinder`: Provides the default binding mechanism.
   Extension points: `bind`.
 - `DefaultPreemption`: Provides the default preemption mechanism.
-  Extension points: `postFilter`.
-- `TopologyPlacement`: Provides the default placement generation mechanism for PodGroup's topology
+  Extension points: `postFilter`, `podGroupPostFilter`, `reserve`.
+  {{< note >}}
+  The `reserve` extension point is enabled when the `GenericWorkload` feature
+  gate is enabled. It tracks victims condemned during workload-aware preemption
+  to guide victim-aware node ranking.
+  {{< /note >}}
+- `DeferredPodScheduling`: Evaluates deferred
+  [in-place Pod resize](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize)
+  requests on their assigned node, enforces node-level resize preemption
+  policies (`spec.podPreemptionPolicy.disableResizePreemption`), and sets the
+  `SchedulerEvaluationCompleted` Pod condition once evaluation completes without
+  re-binding the Pod. Requires the
+  `InPlacePodVerticalScalingSchedulerPreemption` feature gate (enabled by
+  default). Disabling this plugin in a scheduling profile at `filter` or `bind`
+  opts that profile out of evaluating deferred Pod resizes and logs an
+  informational message at `kube-scheduler` startup.
+  Extension points: `preFilter`, `filter`, `bind`.
+- `TopologyPlacementGenerator`: Provides the default placement generation mechanism for PodGroup's topology
   constraints.
   Extension points: `placementGenerate`.
 - `PodGroupPodsCount`: Provides the placement scoring algorithm based on the number of pods that
   can be scheduled in the given placement.
   Extension points: `placementScore`.
+- `GangScheduling`: Implements
+  [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/).
+  Enabled when the `GenericWorkload` feature gate is enabled.
+  Extension points: `preEnqueue`, `placementFeasible`.
 
 You can also enable the following plugins, through the component config APIs,
 that are not enabled by default:
@@ -415,7 +450,6 @@ profiles:
         enabled:
         - name: 'CustomPlugin1'
         - name: 'CustomPlugin2'
-        - name: 'DefaultPlugin2'
         disabled:
         - name: 'DefaultPlugin1'
 
@@ -425,60 +459,15 @@ profiles:
         - name: 'DefaultPlugin2'
           weight: 1
         - name: 'DefaultPlugin1'
+          weight: 1
+        - name: 'CustomPlugin1'
           weight: 3
+        - name: 'CustomPlugin2'
+          weight: 1
 ```
 
 While this is a complicated example, it demonstrates the flexibility of `MultiPoint` config
 as well as its seamless integration with the existing methods for configuring extension points.
-
-## Scheduler configuration migrations
-
-{{< tabs name="tab_with_md" >}}
-{{% tab name="v1beta1 → v1beta2" %}}
-* With the v1beta2 configuration version, you can use a new score extension for the
-  `NodeResourcesFit` plugin.
-  The new extension combines the functionalities of the `NodeResourcesLeastAllocated`,
-  `NodeResourcesMostAllocated` and `RequestedToCapacityRatio` plugins.
-  For example, if you previously used the `NodeResourcesMostAllocated` plugin, you
-  would instead use `NodeResourcesFit` (enabled by default) and add a `pluginConfig`
-  with a `scoreStrategy` that is similar to:
-  ```yaml
-  apiVersion: kubescheduler.config.k8s.io/v1beta2
-  kind: KubeSchedulerConfiguration
-  profiles:
-  - pluginConfig:
-    - args:
-        scoringStrategy:
-          resources:
-          - name: cpu
-            weight: 1
-          type: MostAllocated
-      name: NodeResourcesFit
-  ```
-
-* The scheduler plugin `NodeLabel` is deprecated; instead, use the [`NodeAffinity`](/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity) plugin (enabled by default) to achieve similar behavior.
-
-* The scheduler plugin `ServiceAffinity` is deprecated; instead, use the [`InterPodAffinity`](/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity) plugin (enabled by default) to achieve similar behavior.
-
-* The scheduler plugin `NodePreferAvoidPods` is deprecated; instead, use [node taints](/docs/concepts/scheduling-eviction/taint-and-toleration/) to achieve similar behavior.
-
-* A plugin enabled in a v1beta2 configuration file takes precedence over the default configuration for that plugin.
-
-* Invalid `host` or `port` configured for scheduler healthz and metrics bind address will cause validation failure.
-{{% /tab %}}
-
-{{% tab name="v1beta2 → v1beta3" %}}
-* Three plugins' weight are increased by default:
-  * `InterPodAffinity` from 1 to 2
-  * `NodeAffinity` from 1 to 2
-  * `TaintToleration` from 1 to 3
-{{% /tab %}}
-
-{{% tab name="v1beta3 → v1" %}}
-* The scheduler plugin `SelectorSpread` is removed, instead, use the `PodTopologySpread` plugin (enabled by default)
-to achieve similar behavior.
-{{% /tab %}}
-{{< /tabs >}}
 
 ## {{% heading "whatsnext" %}}
 
