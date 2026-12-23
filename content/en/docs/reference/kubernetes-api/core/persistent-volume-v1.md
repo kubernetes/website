@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: v1`
 
 `import "k8s.io/api/core/v1"`
@@ -45,7 +46,7 @@ PersistentVolume (PV) is a storage resource provisioned by an administrator. It 
     </tr>
     <tr>
       <td><code>metadata</code><br/><em><a href="{{< ref "../definitions/object-meta-v1-meta#ObjectMeta" >}}">ObjectMeta</a></em></td>
-      <td>Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
+      <td>metadata is the standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
     </tr>
     <tr>
       <td><code>spec</code><br/><em><a href="{{< ref "#PersistentVolumeSpec" >}}">PersistentVolumeSpec</a></em></td>
@@ -57,7 +58,6 @@ PersistentVolume (PV) is a storage resource provisioned by an administrator. It 
     </tr>
   </tbody>
 </table>
-
 
 ## PersistentVolumeSpec {#PersistentVolumeSpec}
 
@@ -74,15 +74,15 @@ PersistentVolumeSpec is the specification of a persistent volume.
     </tr>
     <tr>
       <td><code>awsElasticBlockStore</code><br/><em><a href="{{< ref "#AWSElasticBlockStoreVolumeSource" >}}">AWSElasticBlockStoreVolumeSource</a></em></td>
-      <td>awsElasticBlockStore represents an AWS Disk resource that is attached to a kubelet's host machine and then exposed to the pod. Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver. More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore</td>
+      <td>awsElasticBlockStore represents an AWS Disk resource that is attached to a kubelet's host machine and then exposed to the pod.  Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver. More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore</td>
     </tr>
     <tr>
       <td><code>azureDisk</code><br/><em><a href="{{< ref "#AzureDiskVolumeSource" >}}">AzureDiskVolumeSource</a></em></td>
-      <td>azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod. Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type are redirected to the disk.csi.azure.com CSI driver.</td>
+      <td>azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.  Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type are redirected to the disk.csi.azure.com CSI driver.</td>
     </tr>
     <tr>
       <td><code>azureFile</code><br/><em><a href="{{< ref "#AzureFilePersistentVolumeSource" >}}">AzureFilePersistentVolumeSource</a></em></td>
-      <td>azureFile represents an Azure File Service mount on the host and bind mount to the pod. Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type are redirected to the file.csi.azure.com CSI driver.</td>
+      <td>azureFile represents an Azure File Service mount on the host and bind mount to the pod.  Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type are redirected to the file.csi.azure.com CSI driver.</td>
     </tr>
     <tr>
       <td><code>capacity</code><br/><em>object</em></td>
@@ -90,11 +90,11 @@ PersistentVolumeSpec is the specification of a persistent volume.
     </tr>
     <tr>
       <td><code>cephfs</code><br/><em><a href="{{< ref "#CephFSPersistentVolumeSource" >}}">CephFSPersistentVolumeSource</a></em></td>
-      <td>cephFS represents a Ceph FS mount on the host that shares a pod's lifetime. Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.</td>
+      <td>cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.  Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.</td>
     </tr>
     <tr>
       <td><code>cinder</code><br/><em><a href="{{< ref "#CinderPersistentVolumeSource" >}}">CinderPersistentVolumeSource</a></em></td>
-      <td>cinder represents a cinder volume attached and mounted on kubelets host machine. Deprecated: Cinder is deprecated. All operations for the in-tree cinder type are redirected to the cinder.csi.openstack.org CSI driver. More info: https://examples.k8s.io/mysql-cinder-pd/README.md</td>
+      <td>cinder represents a cinder volume attached and mounted on kubelets host machine.  Deprecated: Cinder is deprecated. All operations for the in-tree cinder type are redirected to the cinder.csi.openstack.org CSI driver. More info: https://examples.k8s.io/mysql-cinder-pd/README.md</td>
     </tr>
     <tr>
       <td><code>claimRef</code><br/><em><a href="{{< ref "../definitions/object-reference-v1#ObjectReference" >}}">ObjectReference</a></em></td>
@@ -110,19 +110,19 @@ PersistentVolumeSpec is the specification of a persistent volume.
     </tr>
     <tr>
       <td><code>flexVolume</code><br/><em><a href="{{< ref "#FlexPersistentVolumeSource" >}}">FlexPersistentVolumeSource</a></em></td>
-      <td>flexVolume represents a generic volume resource that is provisioned/attached using an exec based plugin. Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.</td>
+      <td>flexVolume represents a generic volume resource that is provisioned/attached using an exec based plugin.  Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.</td>
     </tr>
     <tr>
       <td><code>flocker</code><br/><em><a href="{{< ref "#FlockerVolumeSource" >}}">FlockerVolumeSource</a></em></td>
-      <td>flocker represents a Flocker volume attached to a kubelet's host machine and exposed to the pod for its usage. This depends on the Flocker control service being running. Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.</td>
+      <td>flocker represents a Flocker volume attached to a kubelet's host machine and exposed to the pod for its usage. This depends on the Flocker control service being running.  Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.</td>
     </tr>
     <tr>
       <td><code>gcePersistentDisk</code><br/><em><a href="{{< ref "#GCEPersistentDiskVolumeSource" >}}">GCEPersistentDiskVolumeSource</a></em></td>
-      <td>gcePersistentDisk represents a GCE Disk resource that is attached to a kubelet's host machine and then exposed to the pod. Provisioned by an admin. Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver. More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk</td>
+      <td>gcePersistentDisk represents a GCE Disk resource that is attached to a kubelet's host machine and then exposed to the pod. Provisioned by an admin.  Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver. More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk</td>
     </tr>
     <tr>
       <td><code>glusterfs</code><br/><em><a href="{{< ref "#GlusterfsPersistentVolumeSource" >}}">GlusterfsPersistentVolumeSource</a></em></td>
-      <td>glusterfs represents a Glusterfs volume that is attached to a host and exposed to the pod. Provisioned by an admin. Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported. More info: https://examples.k8s.io/volumes/glusterfs/README.md</td>
+      <td>glusterfs represents a Glusterfs volume that is attached to a host and exposed to the pod. Provisioned by an admin.  Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported. More info: https://examples.k8s.io/volumes/glusterfs/README.md</td>
     </tr>
     <tr>
       <td><code>hostPath</code><br/><em><a href="{{< ref "#HostPathVolumeSource" >}}">HostPathVolumeSource</a></em></td>
@@ -154,23 +154,23 @@ PersistentVolumeSpec is the specification of a persistent volume.
     </tr>
     <tr>
       <td><code>photonPersistentDisk</code><br/><em><a href="{{< ref "#PhotonPersistentDiskVolumeSource" >}}">PhotonPersistentDiskVolumeSource</a></em></td>
-      <td>photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine. Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.</td>
+      <td>photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.  Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.</td>
     </tr>
     <tr>
       <td><code>portworxVolume</code><br/><em><a href="{{< ref "#PortworxVolumeSource" >}}">PortworxVolumeSource</a></em></td>
-      <td>portworxVolume represents a portworx volume attached and mounted on kubelets host machine. Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type are redirected to the pxd.portworx.com CSI driver.</td>
+      <td>portworxVolume represents a portworx volume attached and mounted on kubelets host machine.  Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type are redirected to the pxd.portworx.com CSI driver.</td>
     </tr>
     <tr>
       <td><code>quobyte</code><br/><em><a href="{{< ref "#QuobyteVolumeSource" >}}">QuobyteVolumeSource</a></em></td>
-      <td>quobyte represents a Quobyte mount on the host that shares a pod's lifetime. Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.</td>
+      <td>quobyte represents a Quobyte mount on the host that shares a pod's lifetime.  Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.</td>
     </tr>
     <tr>
       <td><code>rbd</code><br/><em><a href="{{< ref "#RBDPersistentVolumeSource" >}}">RBDPersistentVolumeSource</a></em></td>
-      <td>rbd represents a Rados Block Device mount on the host that shares a pod's lifetime. Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported. More info: https://examples.k8s.io/volumes/rbd/README.md</td>
+      <td>rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.  Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported. More info: https://examples.k8s.io/volumes/rbd/README.md</td>
     </tr>
     <tr>
       <td><code>scaleIO</code><br/><em><a href="{{< ref "#ScaleIOPersistentVolumeSource" >}}">ScaleIOPersistentVolumeSource</a></em></td>
-      <td>scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes. Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.</td>
+      <td>scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.  Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.</td>
     </tr>
     <tr>
       <td><code>storageClassName</code><br/><em>string</em></td>
@@ -178,11 +178,11 @@ PersistentVolumeSpec is the specification of a persistent volume.
     </tr>
     <tr>
       <td><code>storageos</code><br/><em><a href="{{< ref "#StorageOSPersistentVolumeSource" >}}">StorageOSPersistentVolumeSource</a></em></td>
-      <td>storageOS represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod. Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported. More info: https://examples.k8s.io/volumes/storageos/README.md</td>
+      <td>storageos represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.  Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported. More info: https://examples.k8s.io/volumes/storageos/README.md</td>
     </tr>
     <tr>
       <td><code>volumeAttributesClassName</code><br/><em>string</em></td>
-      <td>Name of VolumeAttributesClass to which this persistent volume belongs. Empty value is not allowed. When this field is not set, it indicates that this volume does not belong to any VolumeAttributesClass. This field is mutable and can be changed by the CSI driver after a volume has been updated successfully to a new class. For an unbound PersistentVolume, the volumeAttributesClassName will be matched with unbound PersistentVolumeClaims during the binding process.</td>
+      <td>volumeAttributesClassName is the name of VolumeAttributesClass to which this persistent volume belongs. Empty value is not allowed. When this field is not set, it indicates that this volume does not belong to any VolumeAttributesClass. This field is mutable and can be changed by the CSI driver after a volume has been updated successfully to a new class. For an unbound PersistentVolume, the volumeAttributesClassName will be matched with unbound PersistentVolumeClaims during the binding process.</td>
     </tr>
     <tr>
       <td><code>volumeMode</code><br/><em>string</em></td>
@@ -190,11 +190,10 @@ PersistentVolumeSpec is the specification of a persistent volume.
     </tr>
     <tr>
       <td><code>vsphereVolume</code><br/><em><a href="{{< ref "#VsphereVirtualDiskVolumeSource" >}}">VsphereVirtualDiskVolumeSource</a></em></td>
-      <td>vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine. Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type are redirected to the csi.vsphere.vmware.com CSI driver.</td>
+      <td>vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.  Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type are redirected to the csi.vsphere.vmware.com CSI driver.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## PersistentVolumeStatus {#PersistentVolumeStatus}
 
@@ -224,7 +223,6 @@ PersistentVolumeStatus is the current status of a persistent volume.
   </tbody>
 </table>
 
-
 ## PersistentVolumeList {#PersistentVolumeList}
 
 PersistentVolumeList is a list of PersistentVolume items.
@@ -252,7 +250,6 @@ PersistentVolumeList is a list of PersistentVolume items.
     </tr>
   </tbody>
 </table>
-
 
 ## AWSElasticBlockStoreVolumeSource {#AWSElasticBlockStoreVolumeSource}
 
@@ -283,7 +280,6 @@ An AWS EBS disk must exist before mounting to a container. The disk must also be
     </tr>
   </tbody>
 </table>
-
 
 ## AzureDiskVolumeSource {#AzureDiskVolumeSource}
 
@@ -321,7 +317,6 @@ AzureDisk represents an Azure Data Disk mount on the host and bind mount to the 
   </tbody>
 </table>
 
-
 ## AzureFilePersistentVolumeSource {#AzureFilePersistentVolumeSource}
 
 AzureFile represents an Azure File Service mount on the host and bind mount to the pod.
@@ -349,7 +344,6 @@ AzureFile represents an Azure File Service mount on the host and bind mount to t
     </tr>
   </tbody>
 </table>
-
 
 ## CSIPersistentVolumeSource {#CSIPersistentVolumeSource}
 
@@ -403,7 +397,6 @@ Represents storage that is managed by an external CSI volume driver
   </tbody>
 </table>
 
-
 ## CephFSPersistentVolumeSource {#CephFSPersistentVolumeSource}
 
 Represents a Ceph Filesystem mount that lasts the lifetime of a pod Cephfs volumes do not support ownership management or SELinux relabeling.
@@ -440,7 +433,6 @@ Represents a Ceph Filesystem mount that lasts the lifetime of a pod Cephfs volum
   </tbody>
 </table>
 
-
 ## CinderPersistentVolumeSource {#CinderPersistentVolumeSource}
 
 Represents a cinder volume resource in Openstack. A Cinder volume must exist before mounting to a container. The volume must also be in the same region as the kubelet. Cinder volumes support ownership management and SELinux relabeling.
@@ -468,7 +460,6 @@ Represents a cinder volume resource in Openstack. A Cinder volume must exist bef
     </tr>
   </tbody>
 </table>
-
 
 ## FCVolumeSource {#FCVolumeSource}
 
@@ -502,7 +493,6 @@ Represents a Fibre Channel volume. Fibre Channel volumes can only be mounted as 
   </tbody>
 </table>
 
-
 ## FlexPersistentVolumeSource {#FlexPersistentVolumeSource}
 
 FlexPersistentVolumeSource represents a generic persistent volume resource that is provisioned/attached using an exec based plugin.
@@ -535,7 +525,6 @@ FlexPersistentVolumeSource represents a generic persistent volume resource that 
   </tbody>
 </table>
 
-
 ## FlockerVolumeSource {#FlockerVolumeSource}
 
 Represents a Flocker volume mounted by the Flocker agent. One and only one of datasetName and datasetUUID should be set. Flocker volumes do not support ownership management or SELinux relabeling.
@@ -555,7 +544,6 @@ Represents a Flocker volume mounted by the Flocker agent. One and only one of da
     </tr>
   </tbody>
 </table>
-
 
 ## GCEPersistentDiskVolumeSource {#GCEPersistentDiskVolumeSource}
 
@@ -587,7 +575,6 @@ A GCE PD must exist before mounting to a container. The disk must also be in the
   </tbody>
 </table>
 
-
 ## GlusterfsPersistentVolumeSource {#GlusterfsPersistentVolumeSource}
 
 Represents a Glusterfs mount that lasts the lifetime of a pod. Glusterfs volumes do not support ownership management or SELinux relabeling.
@@ -616,7 +603,6 @@ Represents a Glusterfs mount that lasts the lifetime of a pod. Glusterfs volumes
   </tbody>
 </table>
 
-
 ## HostPathVolumeSource {#HostPathVolumeSource}
 
 Represents a host path mapped into a pod. Host path volumes do not support ownership management or SELinux relabeling.
@@ -636,7 +622,6 @@ Represents a host path mapped into a pod. Host path volumes do not support owner
     </tr>
   </tbody>
 </table>
-
 
 ## ISCSIPersistentVolumeSource {#ISCSIPersistentVolumeSource}
 
@@ -672,7 +657,7 @@ ISCSIPersistentVolumeSource represents an ISCSI disk. ISCSI volumes can only be 
       <td>iscsiInterface is the interface Name that uses an iSCSI transport. Defaults to 'default' (tcp).</td>
     </tr>
     <tr>
-      <td><code>lun</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
+      <td><code>lun</code><br/><em>integer</em></td>
       <td>lun is iSCSI Target Lun number.</td>
     </tr>
     <tr>
@@ -694,7 +679,6 @@ ISCSIPersistentVolumeSource represents an ISCSI disk. ISCSI volumes can only be 
   </tbody>
 </table>
 
-
 ## LocalVolumeSource {#LocalVolumeSource}
 
 Local represents directly-attached storage with node affinity
@@ -714,7 +698,6 @@ Local represents directly-attached storage with node affinity
     </tr>
   </tbody>
 </table>
-
 
 ## NFSVolumeSource {#NFSVolumeSource}
 
@@ -740,7 +723,6 @@ Represents an NFS mount that lasts the lifetime of a pod. NFS volumes do not sup
   </tbody>
 </table>
 
-
 ## PhotonPersistentDiskVolumeSource {#PhotonPersistentDiskVolumeSource}
 
 Represents a Photon Controller persistent disk resource.
@@ -761,7 +743,6 @@ Represents a Photon Controller persistent disk resource.
   </tbody>
 </table>
 
-
 ## PortworxVolumeSource {#PortworxVolumeSource}
 
 PortworxVolumeSource represents a Portworx volume resource.
@@ -773,7 +754,7 @@ PortworxVolumeSource represents a Portworx volume resource.
   <tbody>
     <tr>
       <td><code>fsType</code><br/><em>string</em></td>
-      <td>fSType represents the filesystem type to mount Must be a filesystem type supported by the host operating system. Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.</td>
+      <td>fsType represents the filesystem type to mount Must be a filesystem type supported by the host operating system. Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.</td>
     </tr>
     <tr>
       <td><code>readOnly</code><br/><em>boolean</em></td>
@@ -785,7 +766,6 @@ PortworxVolumeSource represents a Portworx volume resource.
     </tr>
   </tbody>
 </table>
-
 
 ## QuobyteVolumeSource {#QuobyteVolumeSource}
 
@@ -822,7 +802,6 @@ Represents a Quobyte mount that lasts the lifetime of a pod. Quobyte volumes do 
     </tr>
   </tbody>
 </table>
-
 
 ## RBDPersistentVolumeSource {#RBDPersistentVolumeSource}
 
@@ -868,7 +847,6 @@ Represents a Rados Block Device mount that lasts the lifetime of a pod. RBD volu
   </tbody>
 </table>
 
-
 ## ScaleIOPersistentVolumeSource {#ScaleIOPersistentVolumeSource}
 
 ScaleIOPersistentVolumeSource represents a persistent ScaleIO volume
@@ -895,7 +873,7 @@ ScaleIOPersistentVolumeSource represents a persistent ScaleIO volume
       <td>readOnly defaults to false (read/write). ReadOnly here will force the ReadOnly setting in VolumeMounts.</td>
     </tr>
     <tr>
-      <td><code>secretRef</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#SecretReference" >}}">SecretReference</a></em></td>
+      <td><code>secretRef</code><br/><em><a href="{{< ref "#SecretReference" >}}">SecretReference</a></em></td>
       <td>secretRef references to the secret for ScaleIO user and other sensitive information. If this is not provided, Login operation will fail.</td>
     </tr>
     <tr>
@@ -915,12 +893,11 @@ ScaleIOPersistentVolumeSource represents a persistent ScaleIO volume
       <td>system is the name of the storage system as configured in ScaleIO.</td>
     </tr>
     <tr>
-      <td><code>volumeName</code><br/><em>string</em></td>
+      <td><code>volumeName</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
       <td>volumeName is the name of a volume already created in the ScaleIO system that is associated with this volume source.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## SecretReference {#SecretReference}
 
@@ -941,7 +918,6 @@ SecretReference represents a Secret Reference. It has enough information to retr
     </tr>
   </tbody>
 </table>
-
 
 ## StorageOSPersistentVolumeSource {#StorageOSPersistentVolumeSource}
 
@@ -965,7 +941,7 @@ Represents a StorageOS persistent volume resource.
       <td>secretRef specifies the secret to use for obtaining the StorageOS API credentials.  If not specified, default values will be attempted.</td>
     </tr>
     <tr>
-      <td><code>volumeName</code><br/><em>string</em></td>
+      <td><code>volumeName</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
       <td>volumeName is the human-readable name of the StorageOS volume.  Volume names are only unique within a namespace.</td>
     </tr>
     <tr>
@@ -974,7 +950,6 @@ Represents a StorageOS persistent volume resource.
     </tr>
   </tbody>
 </table>
-
 
 ## VolumeNodeAffinity {#VolumeNodeAffinity}
 
@@ -986,12 +961,11 @@ VolumeNodeAffinity defines constraints that limit what nodes this volume can be 
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>required</code><br/><em><a href="{{< ref "../definitions/node-selector-v1#NodeSelector" >}}">NodeSelector</a></em></td>
+      <td><code>required</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../definitions/node-selector-v1#NodeSelector" >}}">NodeSelector</a></em></td>
       <td>required specifies hard node constraints that must be met.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## VsphereVirtualDiskVolumeSource {#VsphereVirtualDiskVolumeSource}
 
@@ -1020,7 +994,6 @@ Represents a vSphere volume resource.
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -1448,7 +1421,7 @@ DELETE /api/v1/persistentvolumes
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1598,7 +1571,7 @@ GET /api/v1/persistentvolumes
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1703,7 +1676,7 @@ GET /api/v1/watch/persistentvolumes/{name}
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1795,7 +1768,7 @@ GET /api/v1/watch/persistentvolumes
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -2045,6 +2018,12 @@ PUT /api/v1/persistentvolumes/{name}/status
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

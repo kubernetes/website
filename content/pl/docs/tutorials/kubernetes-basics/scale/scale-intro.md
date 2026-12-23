@@ -102,7 +102,7 @@ kubernetes-bootcamp   1/1     1            1           11m
 Powinniśmy mieć 1 Pod. Jeśli nie, uruchom polecenie ponownie. To pokazuje:
 
 * _NAME_ wyświetla nazwy Deploymentów w klastrze.
-* _READY_ pokazuje stosunek replik bieżących (ang. CURRENT) do oczekiwanych (ang. DESIRED).
+* _READY_ pokazuje stosunek replik gotowych (ang. READY) do oczekiwanych (ang. DESIRED).
 * _UP-TO-DATE_ wyświetla liczbę replik zaktualizowanych w celu osiągnięcia pożądanego stanu.
 * _AVAILABLE_ pokazuje, ile replik aplikacji jest dostępnych dla użytkowników.
 * _AGE_ pokazuje, jak długo aplikacja jest uruchomiona.

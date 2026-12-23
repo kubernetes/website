@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ResourceAttributes includes the authorization attributes available for resource requests to the Authorizer interface"
 title: "ResourceAttributes"
-weight: 400
+weight: 440
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: authorization.k8s.io/v1`
 
@@ -73,6 +74,11 @@ ResourceAttributes includes the authorization attributes available for resource 
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

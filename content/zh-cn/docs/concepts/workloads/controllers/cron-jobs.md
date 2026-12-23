@@ -158,7 +158,7 @@ The format also includes extended "Vixie cron" step values. As explained in the
 A question mark (`?`) in the schedule has the same meaning as an asterisk `*`, that is,
 it stands for any of available value for a given field.
 -->
-时间表中的问号 (`?`) 和星号 `*` 含义相同，它们用来表示给定字段的任何可用值。
+时间表中的问号（`?`）和星号 `*` 含义相同，它们用来表示给定字段的任何可用值。
 {{< /note >}}
 
 <!--
@@ -311,11 +311,12 @@ you unsuspend the CronJob.
 <!--
 Executions that are suspended during their scheduled time count as missed Jobs.
 When `.spec.suspend` changes from `true` to `false` on an existing CronJob without a
-[starting deadline](#starting-deadline), the missed Jobs are scheduled immediately.
+[starting deadline](#starting-deadline), a Job for the most recent missed schedule is
+started immediately. Jobs for the earlier missed schedules are not started.
 -->
-在调度时间内挂起的执行都会被统计为错过的 Job。
 当现有的 CronJob 将 `.spec.suspend` 从 `true` 改为 `false` 时，
-且没有[开始的最后期限](#starting-deadline)，错过的 Job 会被立即调度。
+且没有[开始的最后期限](#starting-deadline)，会立即为最近一次错过的调度创建一个
+Job。更早错过的调度所对应的 Job 不会被创建。
 {{< /caution >}}
 
 <!--
@@ -455,18 +456,19 @@ If `startingDeadlineSeconds` is set to a value less than 10 seconds, the CronJob
 {{< /caution >}}
 
 <!--
-For every CronJob, the CronJob {{< glossary_tooltip term_id="controller" >}} checks how many schedules it missed in the duration from its last scheduled time until now. If there are more than 100 missed schedules, then it does not start the Job and logs the error.
+For every CronJob, the CronJob {{< glossary_tooltip term_id="controller" >}} checks how many schedules it missed in the duration from its last scheduled time until now. If there are more than 100 missed schedules, it records a `TooManyMissedTimes` Warning Event with the message below, and still starts a Job for the most recent missed schedule. Jobs for the earlier missed schedules are never started, however many there are.
 -->
 对于每个 CronJob，CronJob {{< glossary_tooltip term_text="控制器" term_id="controller" >}}
-检查从上一次调度的时间点到现在所错过了调度次数。如果错过的调度次数超过 100 次，
-那么它就不会启动这个 Job，并记录这个错误:
+都会检查从其上次调度时间到当前时间这段时间内错过了多少次调度。如果错过的调度超过 100 次，
+它会记录一条 `TooManyMissedTimes` 警告事件，消息如下，并且仍会为最近一次错过的调度创建一个 Job。
+而更早错过的调度所对应的 Job 则永远不会创建，无论错过多少次。
 
 ```
 too many missed start times. Set or decrease .spec.startingDeadlineSeconds or check clock skew
 ```
 
 <!--
-This behavior is applicable for catch-up scheduling and does not mean the CronJob will stop running.  
+This behavior is applicable for catch-up scheduling and does not mean the CronJob will stop running. 
 
 For example, when using `concurrencyPolicy: Forbid`, long-running Jobs may cause scheduled times to be skipped,
 but a new Job can be created once the previous Job completes.
@@ -481,7 +483,8 @@ It is important to note that if the `startingDeadlineSeconds` field is set (not 
 -->
 需要注意的是，如果 `startingDeadlineSeconds` 字段非空，则控制器会统计从
 `startingDeadlineSeconds` 设置的值到现在而不是从上一个计划时间到现在错过了多少次 Job。
-例如，如果 `startingDeadlineSeconds` 是 `200`，则控制器会统计在过去 200 秒中错过了多少次 Job。
+例如，如果 `startingDeadlineSeconds` 是 `200`，则控制器会统计在过去
+200 秒中错过了多少次 Job。
 
 <!--
 A CronJob is counted as missed if it has failed to be created at its scheduled time. For example, if `concurrencyPolicy` is set to `Forbid` and a CronJob was attempted to be scheduled when there was a previous schedule still running, then it would count as missed.
@@ -493,12 +496,13 @@ A CronJob is counted as missed if it has failed to be created at its scheduled t
 <!--
 For example, suppose a CronJob is set to schedule a new Job every one minute beginning at `08:30:00`, and its
 `startingDeadlineSeconds` field is not set. If the CronJob controller happens to
-be down from `08:29:00` to `10:21:00`, the Job will not start as the number of missed Jobs which missed their schedule is greater than 100.
+be down from `08:29:00` to `10:21:00`, more than 100 schedules are missed. When the controller is back, it records the warning above and starts one Job, for the most recent schedule. The earlier missed schedules do not run.
 -->
 例如，假设一个 CronJob 被设置为从 `08:30:00` 开始每隔一分钟创建一个新的 Job，
 并且它的 `startingDeadlineSeconds` 字段未被设置。如果 CronJob 控制器从
-`08:29:00` 到 `10:21:00` 终止运行，则该 Job 将不会启动，
-因为其错过的调度次数超过了 100。
+`08:29:00` 到 `10:21:00` 终止运行，就会错过 100 次以上的调度。
+控制器恢复后，它会记录上述警告，并启动一个 Job，对应最近一次调度。
+更早错过的调度不会运行。
 
 <!--
 To illustrate this concept further, suppose a CronJob is set to schedule a new Job every one minute beginning at `08:30:00`, and its

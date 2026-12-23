@@ -28,8 +28,9 @@ The examples in this page are provided to jumpstart your experience with Windows
 本文提供了一些参考演示步骤，方便你使用 Kubernetes 运行 Windows 容器。
 本文还重点介绍了 Kubernetes 中专为 Windows 设计的一些特有功能。
 
-需要注意的是，在 Kubernetes 中创建和部署服务与工作负载的行为，对于 Linux 容器和 Windows 容器来说是相同的。
-与集群交互的 [kubectl 命令](/zh-cn/docs/reference/kubectl/)也是完全一致的。
+需要注意的是，在 Kubernetes 中创建和部署服务与工作负载的行为，对于
+Linux 容器和 Windows 容器来说是相同的。与集群交互的
+[kubectl 命令](/zh-cn/docs/reference/kubectl/)也是完全一致的。
 本文中的几个例子旨在帮助你快速开始使用 Windows 容器。
 
 <!-- body -->
@@ -49,7 +50,8 @@ Configure an example deployment to run Windows containers on a Windows node.
 You should already have access to a Kubernetes cluster that includes a
 worker node running Windows Server.
 -->
-你应当已经拥有一个 Kubernetes 集群的访问权限，并且该集群中包含一个运行 Windows Server 的工作节点。
+你应当已经拥有一个 Kubernetes 集群的访问权限，并且该集群中包含一个运行
+Windows Server 的工作节点。
 
 <!-- 
 ## Getting Started: Deploying a Windows workload
@@ -142,7 +144,8 @@ port 80 of the container directly to the Service.
    When the service is deployed correctly both Pods are marked as Ready. To exit the watch command, press Ctrl+C.
    -->
 
-   当 Service 被正确部署时，两个 Pod 都被标记为就绪（Ready）。要退出 watch 命令，请按 Ctrl+C。
+   当 Service 被正确部署时，两个 Pod 都被标记为就绪（Ready）。要退出
+   watch 命令，请按 Ctrl+C。
 
 <!-- 
 1. Check that the deployment succeeded. To verify:
@@ -197,7 +200,7 @@ is the recommended way to monitor configured log sources inside a Windows contai
 LogMonitor supports monitoring event logs, ETW providers, and custom application logs,
 piping them to STDOUT for consumption by `kubectl logs <pod>`.
 -->
-## 可观察性  {#observability}
+## 可观测性  {#observability}
 
 ### 捕捉来自工作负载的日志  {#capturing-logs-from-workloads}
 
@@ -206,7 +209,8 @@ piping them to STDOUT for consumption by `kubectl logs <pod>`.
 例如，Windows 工作负载通常配置为记录到 ETW（Windows 事件跟踪）或向应用程序事件日志推送条目。
 [LogMonitor](https://github.com/microsoft/windows-container-tools/tree/master/LogMonitor)
 是一个微软开源的工具，是监视 Windows 容器内所配置的日志源的推荐方法。
-LogMonitor 支持监视事件日志、ETW 提供程序和自定义应用程序日志，将它们传送到 STDOUT 以供 `kubectl logs <pod>` 使用。
+LogMonitor 支持监视事件日志、ETW 提供程序和自定义应用程序日志，将它们传送到 STDOUT
+以供 `kubectl logs <pod>` 使用。
 
 <!--
 Follow the instructions in the LogMonitor GitHub page to copy its binaries and configuration files
@@ -271,17 +275,6 @@ to `windows`.
 你可以（并且应该）将每个 Pod 的 `.spec.os.name` 设置为 Pod 中的容器设计所用于的操作系统。
 对于运行 Linux 容器的 Pod，将 `.spec.os.name` 设置为 `linux`。
 对于运行 Windows 容器的 Pod，将 `.spec.os.name` 设置为 `windows`。
-
-{{< note >}}
-<!--
-If you are running a version of Kubernetes older than 1.24, you may need to enable
-the `IdentifyPodOS` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-to be able to set a value for `.spec.pod.os`.
--->
-如果你运行的 Kubernetes 版本低于 1.24，你可能需要启用 `IdentifyPodOS`
-[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)，
-才能为 `.spec.pod.os` 设置值。
-{{< /note >}}
 
 <!-- 
 The scheduler does not use the value of `.spec.os.name` when assigning Pods to nodes. You should
@@ -353,13 +346,13 @@ it would need both the `nodeSelector` and the appropriate matching toleration to
 
 ```yaml
 nodeSelector:
-    kubernetes.io/os: windows
-    node.kubernetes.io/windows-build: '10.0.20348'
+  kubernetes.io/os: windows
+  node.kubernetes.io/windows-build: '10.0.20348'
 tolerations:
-    - key: "os"
-      operator: "Equal"
-      value: "windows"
-      effect: "NoSchedule"
+  - key: "os"
+    operator: "Equal"
+    value: "windows"
+    effect: "NoSchedule"
 ```
 
 <!-- 
@@ -412,7 +405,8 @@ A cluster administrator can create a `RuntimeClass` object which is used to enca
 [RuntimeClass] 可用于简化使用污点和容忍度的流程。
 集群管理员可以创建一个用于封装这些污点和容忍度的 `RuntimeClass` 对象。
 
-1. 将此文件保存到 `runtimeClasses.yml`。它包括针对 Windows 操作系统、架构和版本的 `nodeSelector`。
+1. 将此文件保存到 `runtimeClasses.yml`。它包括针对 Windows 操作系统、架构和版本的
+   `nodeSelector`。
 
    ```yaml
    ---
@@ -469,11 +463,11 @@ A cluster administrator can create a `RuntimeClass` object which is used to enca
                cpu: 1
                memory: 800Mi
              requests:
-               cpu: .1
+               cpu: 100m
                memory: 300Mi
            ports:
              - containerPort: 80
-    selector:
+     selector:
        matchLabels:
          app: iis-2019
    ---
@@ -490,4 +484,7 @@ A cluster administrator can create a `RuntimeClass` object which is used to enca
        app: iis-2019
    ```
 
+<!--
+[RuntimeClass]: /docs/concepts/containers/runtime-class/
+-->
 [RuntimeClass]: /zh-cn/docs/concepts/containers/runtime-class/

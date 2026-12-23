@@ -278,8 +278,7 @@ To disable this setting a cluster admin should set `failCgroupV1` to false in th
 Kubernetes 已弃用 CGroup v1。
 移除将遵循 [Kubernetes 弃用策略](/zh-cn/docs/reference/using-api/deprecation-policy/)。
 
-默认情况下，kubelet 将不再在 CGroup v1 节点上启动。
-要禁用此设置，集群管理员应在
+默认情况下，kubelet 将不再在 CGroup v1 节点上启动。要禁用此设置，集群管理员应在
 [kubelet 配置文件](/zh-cn/docs/tasks/administer-cluster/kubelet-config-file/)中将
 `failCgroupV1` 设置为 false。
 
@@ -287,9 +286,9 @@ Kubernetes 已弃用 CGroup v1。
 
 <!--
 - Learn more about [cgroups](https://man7.org/linux/man-pages/man7/cgroups.7.html)
-- Learn more about [container runtime](/docs/concepts/architecture/cri)
+- Learn more about [container runtime](/docs/concepts/containers/cri/)
 - Learn more about [cgroup drivers](/docs/setup/production-environment/container-runtimes#cgroup-drivers)
 -->
 - 进一步了解 [CGroup](https://man7.org/linux/man-pages/man7/cgroups.7.html)
-- 进一步了解[容器运行时](/zh-cn/docs/concepts/architecture/cri)
+- 进一步了解[容器运行时](/zh-cn/docs/concepts/containers/cri/)
 - 进一步了解 [CGroup 驱动](/zh-cn/docs/setup/production-environment/container-runtimes#cgroup-drivers)

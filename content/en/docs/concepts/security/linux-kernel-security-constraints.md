@@ -97,6 +97,76 @@ To learn more about seccomp, see
 [Seccomp BPF](https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html)
 in the Linux kernel documentation.
 
+#### seccomp profiles from OCI registries {#seccomp-oci}
+
+{{< feature-state feature_gate_name="SecurityProfileOCI" >}}
+
+Instead of installing a seccomp profile on every node, you can publish the
+profile to an OCI registry and reference it from the `seccompProfile` of a Pod
+or container by setting `type: OCI`. The `oci.ref` field must be a fully
+qualified reference that names the registry and is pinned by a `sha256`,
+`sha384` or `sha512` digest, such as
+`registry.example.com/profiles/app@sha256:<digest>`. Tags are not accepted, so
+the profile that a workload uses changes only when you change the reference.
+Before the kubelet starts the Pod, it asks the container runtime to pull the
+profile, using the same credentials as for the Pod's container images. After
+the Pod has started, the kubelet pulls a container's profile again right before
+it creates that container, for example on a restart. If that pull fails, only
+that container waits, and the rest of the Pod keeps running.
+
+The container runtime merges the pulled profile with a base profile. A syscall
+is allowed only if both the pulled profile and the base allow it, so a profile
+from a registry can restrict a workload further, but it can never loosen its
+base. The base is the runtime's default seccomp profile, or a different one that
+the node administrator configured in the runtime, unless you set
+`oci.baseProfile` to a `Localhost` profile on the node, which then takes the
+place of the default. Setting `oci.baseProfile` to `RuntimeDefault` selects the
+default explicitly.
+
+To publish a profile, push it as an OCI artifact whose single layer is the
+profile itself: a JSON seccomp profile in the format of the `linux.seccomp`
+section of the
+[OCI runtime specification](https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md#seccomp),
+stored as is rather than in a tar archive. Set the config media type of the
+artifact, or its `artifactType` together with an empty config, to
+`application/vnd.cncf.seccomp-profile.config.v1+json`. This is the format that
+Kubernetes recommends; which formats a container runtime accepts is up to the
+runtime. Use the digest of the pushed artifact in `oci.ref`.
+
+The scheduler places Pods that use `type: OCI` only on nodes whose kubelet has
+the `SecurityProfileOCI` feature gate enabled and whose container runtime
+supports pulling seccomp profiles. A Pod bypasses that check if it sets
+`nodeName`, or if a client other than the scheduler binds it to a node through
+the `binding` subresource. A kubelet of v1.38 or later rejects such a Pod if
+the node cannot run it.
+
+{{< warning >}}
+A kubelet older than v1.38 does not know `type: OCI` and runs the containers
+without any seccomp profile, as `Unconfined`. The scheduler never places these
+Pods on such a node, but a Pod that bypasses the scheduler still runs there.
+The same applies to an ephemeral container with `type: OCI` that is added to a
+Pod already running on such a node. Enable the feature gate only once every
+kubelet in the cluster runs v1.38 or later.
+
+As an additional safeguard, a cluster administrator can use a
+[ValidatingAdmissionPolicy](/docs/reference/access-authn-authz/validating-admission-policy/)
+to reject Pods that set both `spec.nodeName` and a seccomp profile of
+`type: OCI`. Such a policy does not cover the `binding` subresource, because a
+binding request does not contain the Pod; use
+[RBAC](/docs/reference/access-authn-authz/rbac/) to limit who can create
+`pods/binding`.
+{{< /warning >}}
+
+Privileged containers cannot use `type: OCI`, whether the profile is set on the
+container or inherited from the Pod, because container runtimes do not apply
+seccomp profiles to privileged containers. This includes privileged ephemeral
+containers, such as the one that `kubectl debug --profile=sysadmin` adds. While
+the feature is alpha, the `baseline` and `restricted`
+[Pod Security Standards](/docs/concepts/security/pod-security-standards/)
+do not allow `type: OCI`, so
+[Pod Security Admission](/docs/concepts/security/pod-security-admission/)
+rejects such Pods in namespaces that enforce either of these levels.
+
 #### Considerations for seccomp {#seccomp-considerations}
 
 seccomp is a low-level security configuration that you should only configure

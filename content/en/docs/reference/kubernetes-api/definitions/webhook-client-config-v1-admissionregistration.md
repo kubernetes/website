@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "WebhookClientConfig contains the information to make a TLS connection with the webhook"
 title: "WebhookClientConfig"
-weight: 660
+weight: 710
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -49,6 +50,11 @@ WebhookClientConfig contains the information to make a TLS connection with the w
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

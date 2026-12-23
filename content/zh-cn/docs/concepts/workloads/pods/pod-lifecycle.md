@@ -38,7 +38,7 @@ ID ([UID](/docs/concepts/overview/working-with-objects/names/#uids)), and schedu
 to run on nodes where they remain until termination (according to restart policy) or
 deletion.
 If a {{< glossary_tooltip term_id="node" >}} dies, the Pods running on (or scheduled
-to run on) that node are [marked for deletion](#pod-garbage-collection). The control
+to run on) that node are [marked for deletion](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection). The control
 plane marks the Pods for removal after a timeout period.
 -->
 和一个个独立的应用容器一样，Pod 也被认为是相对临时性（而不是长期存在）的实体。
@@ -46,7 +46,7 @@ Pod 会被创建、赋予一个唯一的
 ID（[UID](/zh-cn/docs/concepts/overview/working-with-objects/names/#uids)），
 并被调度到节点，并在终止（根据重启策略）或删除之前一直运行在该节点。
 如果一个{{< glossary_tooltip text="节点" term_id="node" >}}死掉了，调度到该节点的
-Pod 也被计划在给定超时期限结束后[删除](#pod-garbage-collection)。
+Pod 也被计划在给定超时期限结束后[删除](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)。
 
 <!-- body -->
 
@@ -176,7 +176,7 @@ created anew.
 这个相关的对象（例如这里的卷）也会被删除并重建。
 
 <!--
-{{< figure src="/images/docs/pod.svg" title="Figure 1." class="diagram-medium" caption="A multi-container Pod that contains a file puller [sidecar](/docs/concepts/workloads/pods/sidecar-containers/) and a web server. The Pod uses an [ephemeral `emptyDir` volume](/docs/concepts/storage/volumes/#emptydir) for shared storage between the containers." >}}
+{{< figure src="/images/docs/pod.svg" title="Figure 1." class="diagram-medium" caption="A multi-container Pod that contains a file puller [sidecar](/docs/concepts/workloads/pods/sidecar-containers/) and a web server. The Pod uses an [ephemeral `emptyDir` volume](/docs/reference/storage/volume-types/#emptydir) for shared storage between the containers." >}}
 -->
 {{< figure src="/images/docs/pod.svg" title="图 1" class="diagram-medium" caption="一个包含文件拉取程序 [Sidecar（边车）](/zh-cn/docs/concepts/workloads/pods/sidecar-containers/) 和 Web 服务器的多容器 Pod。此 Pod 使用[临时 `emptyDir` 卷](/zh-cn/docs/concepts/storage/volumes/#emptydir)作为容器之间的共享存储。" >}}
 
@@ -254,10 +254,10 @@ alessandras-namespace   alessandras-pod    0/1     CrashLoopBackOff   200       
 
 <!--
 A Pod is granted a term to terminate gracefully, which defaults to 30 seconds.
-You can use the flag `--force` to [terminate a Pod by force](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-forced).
+You can use the flag `--force` to [terminate a Pod by force](/docs/concepts/workloads/pods/pod-termination/#pod-termination-forced).
 -->
 Pod 被赋予一个可以体面终止的期限，默认为 30 秒。
-你可以使用 `--force` 参数来[强制终止 Pod](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-forced)。
+你可以使用 `--force` 参数来[强制终止 Pod](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-termination-forced)。
 {{< /note >}}
 
 <!--
@@ -269,7 +269,7 @@ before their deletion from the API server, with two exceptions:
 managed directly by the kubelet and represented by {{< glossary_tooltip
 text="mirror Pods" term_id="mirror-pod" >}}) 
 *  [force-deleted
-Pods](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-forced)
+Pods](/docs/concepts/workloads/pods/pod-termination/#pod-termination-forced)
 without a finalizer
 -->
 从 Kubernetes 1.27 起，kubelet 会在被删除的 Pod 从 API 服务器移除之前，
@@ -279,7 +279,7 @@ without a finalizer
 * [静态 Pod](/zh-cn/docs/tasks/configure-pod-container/static-pod/)
   （由 kubelet 直接管理，并通过{{</* glossary_tooltip text="镜像 Pod" term_id="mirror-pod" */>}} 来表示）
 * 没有设置 finalizer
-  的[被强制删除的 Pod](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-forced)
+  的[被强制删除的 Pod](/zh-cn/docs/concepts/workloads/pods/pod-termination/#pod-termination-forced)
 
 <!--
 If a node dies or is disconnected from the rest of the cluster, Kubernetes
@@ -769,7 +769,7 @@ restarts them with an exponential backoff delay (10s, 20s, 40s, …), that is ca
 300 seconds (5 minutes). Once a container has executed for 10 minutes without any
 problems, the kubelet resets the restart backoff timer for that container.
 [Sidecar containers and Pod lifecycle](/docs/concepts/workloads/pods/sidecar-containers/#sidecar-containers-and-pod-lifecycle)
-explains the behaviour of `init containers` when specify `restartPolicy` field on it.
+explains the behaviour of `init containers` when you specify the `restartPolicy` field on it.
 -->
 当 kubelet 根据配置的重启策略处理容器重启时，仅适用于同一 Pod
 内替换容器并在同一节点上运行的重启。当 Pod 中的容器退出时，`kubelet`
@@ -1603,8 +1603,8 @@ than being abruptly stopped with a `KILL` signal and having no chance to clean u
 -->
 ## Pod 的终止    {#pod-termination}
 
-由于 Pod 所代表的是在集群中节点上运行的进程，当不再需要这些进程时允许其体面地终止是很重要的。
-一般不应武断地使用 `KILL` 信号终止它们，导致这些进程没有机会完成清理操作。
+Pod 代表的是在集群节点上运行的进程，因此当不再需要这些进程时，让它们体面地终止很重要，
+而不是直接用 `KILL` 信号粗暴地停掉，让它们没有机会完成清理工作。
 
 <!--
 The design aim is for you to be able to request deletion and know when processes
@@ -1614,384 +1614,31 @@ before the Pod is allowed to be forcefully killed. With that forceful shutdown t
 place, the {{< glossary_tooltip text="kubelet" term_id="kubelet" >}} attempts graceful
 shutdown.
 -->
-设计的目标是令你能够请求删除进程，并且知道进程何时被终止，同时也能够确保删除操作终将完成。
-当你请求删除某个 Pod 时，集群会记录并跟踪 Pod 的体面终止周期，
-而不是直接强制地杀死 Pod。在存在强制关闭设施的前提下，
-{{< glossary_tooltip text="kubelet" term_id="kubelet" >}} 会尝试体面地终止
-Pod。
+这样设计的目的是：你既能发起删除请求并知道进程何时终止，也能确保删除操作最终一定会完成。
+当你请求删除某个 Pod 时，集群会记录并跟踪预期的宽限期，在宽限期结束之前不会强制杀死该 Pod。
+在有了这种强制关闭跟踪机制的前提下，
+{{< glossary_tooltip text="kubelet" term_id="kubelet" >}} 会尝试体面地关闭 Pod。
 
 <!--
 Typically, with this graceful termination of the pod, kubelet makes requests to the container runtime
 to attempt to stop the containers in the pod by first sending a TERM (aka. SIGTERM) signal,
 with a grace period timeout, to the main process in each container.
-The requests to stop the containers are processed by the container runtime asynchronously.
-There is no guarantee to the order of processing for these requests.
-Many container runtimes respect the `STOPSIGNAL` value defined in the container image and,
-if different, send the container image configured STOPSIGNAL instead of TERM.
 Once the grace period has expired, the KILL signal is sent to any remaining
 processes, and the Pod is then deleted from the
-{{< glossary_tooltip text="API Server" term_id="kube-apiserver" >}}. If the kubelet or the
-container runtime's management service is restarted while waiting for processes to terminate, the
-cluster retries from the start including the full original grace period.
+{{< glossary_tooltip text="API Server" term_id="kube-apiserver" >}}.
 -->
-通常 Pod 体面终止的过程为：kubelet 先发送一个带有体面超时限期的 TERM（又名 SIGTERM）
-信号到每个容器中的主进程，将请求发送到容器运行时来尝试停止 Pod 中的容器。
-停止容器的这些请求由容器运行时以异步方式处理。
-这些请求的处理顺序无法被保证。许多容器运行时遵循容器镜像内定义的 `STOPSIGNAL` 值，
-如果不同，则发送容器镜像中配置的 STOPSIGNAL，而不是 TERM 信号。
-一旦超出了体面终止限期，容器运行时会向所有剩余进程发送 KILL 信号，之后
-Pod 就会被从 {{< glossary_tooltip text="API 服务器" term_id="kube-apiserver" >}}上移除。
-如果 kubelet 或者容器运行时的管理服务在等待进程终止期间被重启，
-集群会从头开始重试，赋予 Pod 完整的体面终止限期。
+通常，在体面终止 Pod 时，kubelet 会请求容器运行时停止 Pod 中的容器：
+先向每个容器的主进程发送 TERM（即 SIGTERM）信号，并设定一个宽限期超时。
+宽限期结束后，所有仍在运行的进程都会收到 KILL 信号，随后 Pod 会从
+{{< glossary_tooltip text="API 服务器" term_id="kube-apiserver" >}}中删除。
 
 <!--
-### Stop Signals {#pod-termination-stop-signals}
-
-The stop signal used to kill the container can be defined in the container image with the `STOPSIGNAL` instruction.
-If no stop signal is defined in the image, the default signal of the container runtime
-(SIGTERM for both containerd and CRI-O) would be used to kill the container.
+For the full termination process — including custom stop signals, the step-by-step
+termination flow, forced deletion, how sidecar containers are shut down, and garbage
+collection of terminated Pods — see [Termination of Pods](/docs/concepts/workloads/pods/pod-termination/).
 -->
-### 终止信号 {#pod-termination-stop-signals}
-
-用于终止容器的终止信号可以通过容器镜像中的 `STOPSIGNAL` 指令进行定义。
-如果镜像中未定义终止信号，容器运行时（containerd 和 CRI-O 都是 SIGTERM）
-会使用默认的终止信号来终止容器。
-
-<!--
-### Defining custom stop signals
--->
-### 定义自定义终止信号  {#Defining-custom-stop-signals}
-
-{{< feature-state feature_gate_name="ContainerStopSignals" >}}
-
-<!--
-If the `ContainerStopSignals` feature gate is enabled, you can configure a custom stop signal
-for your containers from the container Lifecycle. We require the Pod's `spec.os.name` field
-to be present as a requirement for defining stop signals in the container lifecycle.
-The list of signals that are valid depends on the OS the Pod is scheduled to.
-For Pods scheduled to Windows nodes, we only support SIGTERM and SIGKILL as valid signals.
-
-Here is an example Pod spec defining a custom stop signal:
--->
-如果启用了 `ContainerStopSignals` 特性门控（feature gate），
-你可以通过容器的生命周期（Lifecycle）配置自定义的终止信号。
-在容器生命周期中定义终止信号时，Pod 的 `spec.os.name` 字段必须存在。
-可用的信号列表取决于 Pod 调度到的操作系统。
-对于调度到 Windows 节点的 Pod，仅支持 SIGTERM 和 SIGKILL 信号。
-
-以下是一个定义了自定义终止信号的 Pod 示例：
-
-```yaml
-spec:
-  os:
-    name: linux
-  containers:
-    - name: my-container
-      image: container-image:latest
-      lifecycle:
-        stopSignal: SIGUSR1
-```
-
-<!--
-If a stop signal is defined in the lifecycle, this will override the signal defined in the container image.
-If no stop signal is defined in the container spec, the container would fall back to the default behavior.
--->
-如果在生命周期中定义了终止信号，则会覆盖容器镜像中定义的信号。
-如果容器规约中未定义终止信号，则容器将回退到默认行为。
-
-<!--
-### Pod Termination Flow {#pod-termination-flow}
-
-Pod termination flow, illustrated with an example:
-
-1. You use the `kubectl` tool to manually delete a specific Pod, with the default grace period
-   (30 seconds).
-
-1. The Pod in the API server is updated with the time beyond which the Pod is considered "dead"
-   along with the grace period.
-   If you use `kubectl describe` to check the Pod you're deleting, that Pod shows up as "Terminating".
-   On the node where the Pod is running: as soon as the kubelet sees that a Pod has been marked
-   as terminating (a graceful shutdown duration has been set), the kubelet begins the local Pod
-   shutdown process.
--->
-### Pod 终止流程 {#pod-termination-flow}
-
-Pod 终止流程，如下例所示：
-
-1. 你使用 `kubectl` 工具手动删除某个特定的 Pod，而该 Pod 的体面终止限期是默认值（30 秒）。
-
-2. API 服务器中的 Pod 对象被更新，记录涵盖体面终止限期在内 Pod
-   的最终死期，超出所计算时间点则认为 Pod 已死（dead）。
-   如果你使用 `kubectl describe` 来查验你正在删除的 Pod，该 Pod 会显示为
-   "Terminating" （正在终止）。
-   在 Pod 运行所在的节点上：kubelet 一旦看到 Pod
-   被标记为正在终止（已经设置了体面终止限期），kubelet 即开始本地的 Pod 关闭过程。
-
-   <!--
-   1. If one of the Pod's containers has defined a `preStop`
-      [hook](/docs/concepts/containers/container-lifecycle-hooks) and the `terminationGracePeriodSeconds`
-      in the Pod spec is not set to 0, the kubelet runs that hook inside of the container.
-      The default `terminationGracePeriodSeconds` setting is 30 seconds.
-
-      If the `preStop` hook is still running after the grace period expires, the kubelet requests
-      a small, one-off grace period extension of 2 seconds.
-   -->
-
-   1. 如果 Pod 中的容器之一定义了 `preStop`
-      [回调](/zh-cn/docs/concepts/containers/container-lifecycle-hooks)
-      且 Pod 规约中的 `terminationGracePeriodSeconds` 未设为 0，
-      `kubelet` 开始在容器内运行该回调逻辑。默认的 `terminationGracePeriodSeconds`
-      设置为 30 秒.
-
-      如果 `preStop` 回调在体面期结束后仍在运行，kubelet 将请求短暂的、一次性的体面期延长 2 秒。
-
-   {{< note >}}
-   <!--
-   If the `preStop` hook needs longer to complete than the default grace period allows,
-   you must modify `terminationGracePeriodSeconds` to suit this.
-   -->
-   
-   如果 `preStop` 回调所需要的时间长于默认的体面终止限期，你必须修改
-   `terminationGracePeriodSeconds` 属性值来使其正常工作。
-   {{< /note >}}
-
-   <!--
-   1. The kubelet triggers the container runtime to send a TERM signal to process 1 inside each
-      container.
-   -->
-
-   2. kubelet 接下来触发容器运行时发送 TERM 信号给每个容器中的进程 1。
-
-      <!--
-      There is [special ordering](#termination-with-sidecars) if the Pod has any
-      {{< glossary_tooltip text="sidecar containers" term_id="sidecar-container" >}} defined.
-      Otherwise, the containers in the Pod receive the TERM signal at different times and in
-      an arbitrary order. If the order of shutdowns matters, consider using a `preStop` hook
-      to synchronize (or switch to using sidecar containers).
-      -->
-
-      如果 Pod 中定义了{{< glossary_tooltip text="边车容器" term_id="sidecar-container" >}}，
-      则存在[特殊排序](#termination-with-sidecars)。否则，Pod 中的容器会在不同的时间和任意的顺序接收
-      TERM 信号。如果关闭顺序很重要，考虑使用 `preStop` 钩子进行同步（或者切换为使用边车容器）。
-
-<!--
-1. At the same time as the kubelet is starting graceful shutdown of the Pod, the control plane
-   evaluates whether to remove that shutting-down Pod from EndpointSlice objects,
-   where those objects represent a {{< glossary_tooltip term_id="service" text="Service" >}}
-   with a configured {{< glossary_tooltip text="selector" term_id="selector" >}}.
-   {{< glossary_tooltip text="ReplicaSets" term_id="replica-set" >}} and other workload resources
-   no longer treat the shutting-down Pod as a valid, in-service replica.
-
-   Pods that shut down slowly should not continue to serve regular traffic and should start
-   terminating and finish processing open connections.  Some applications need to go beyond
-   finishing open connections and need more graceful termination, for example, session draining
-   and completion.
--->
-3. 在 kubelet 启动 Pod 的体面关闭逻辑的同时，控制平面会评估是否将关闭的
-   Pod 从对应的 EndpointSlice 对象中移除，过滤条件是 Pod
-   被对应的 {{< glossary_tooltip term_id="service" text="Service" >}} 以某
-   {{< glossary_tooltip text="选择算符" term_id="selector" >}}选定。
-   {{< glossary_tooltip text="ReplicaSet" term_id="replica-set" >}}
-   和其他工作负载资源不再将关闭进程中的 Pod 视为合法的、能够提供服务的副本。
-
-   关闭动作很慢的 Pod 不应继续处理常规服务请求，而应开始终止并完成对打开的连接的处理。
-   一些应用程序不仅需要完成对打开的连接的处理，还需要更进一步的体面终止逻辑 -
-   比如：排空和完成会话。
-
-   <!--
-   Any endpoints that represent the terminating Pods are not immediately removed from
-   EndpointSlices, and a status indicating [terminating state](/docs/concepts/services-networking/endpoint-slices/#conditions)
-   is exposed from the EndpointSlice API.
-   Terminating endpoints always have their `ready` status as `false` (for backward compatibility
-   with versions before 1.26), so load balancers will not use it for regular traffic.
-
-   If traffic draining on terminating Pod is needed, the actual readiness can be checked as a
-   condition `serving`.  You can find more details on how to implement connections draining in the
-   tutorial [Pods And Endpoints Termination Flow](/docs/tutorials/services/pods-and-endpoint-termination-flow/)
-   -->
-   任何正在终止的 Pod 所对应的端点都不会立即从 EndpointSlice
-   中被删除，EndpointSlice API 会公开一个状态来指示其处于
-   [终止状态](/zh-cn/docs/concepts/services-networking/endpoint-slices/#conditions)。
-   正在终止的端点始终将其 `ready` 状态设置为 `false`（为了向后兼容 1.26 之前的版本），
-   因此负载均衡器不会将其用于常规流量。
-
-   如果需要排空正被终止的 Pod 上的流量，可以将 `serving` 状况作为实际的就绪状态。你可以在教程
-   [探索 Pod 及其端点的终止行为](/zh-cn/docs/tutorials/services/pods-and-endpoint-termination-flow/)
-   中找到有关如何实现连接排空的更多详细信息。
-
-   <a id="pod-termination-beyond-grace-period" />
-
-<!--
-1. The kubelet ensures the Pod is shut down and terminated
-   1. When the grace period expires, if there is still any container running in the Pod, the
-      kubelet triggers forcible shutdown.
-      The container runtime sends `SIGKILL` to any processes still running in any container in the Pod.
-      The kubelet also cleans up a hidden `pause` container if that container runtime uses one.
-   1. The kubelet transitions the Pod into a terminal phase (`Failed` or `Succeeded` depending on
-      the end state of its containers).
-   1. The kubelet triggers forcible removal of the Pod object from the API server, by setting grace period
-      to 0 (immediate deletion).
-   1. The API server deletes the Pod's API object, which is then no longer visible from any client.
--->
-4. kubelet 确保 Pod 被关闭和终止
-
-   1. 超出终止宽限期限时，如果 Pod 中仍有容器在运行，kubelet 会触发强制关闭过程。
-      容器运行时会向 Pod 中所有容器内仍在运行的进程发送 `SIGKILL` 信号。
-      kubelet 也会清理隐藏的 `pause` 容器，如果容器运行时使用了这种容器的话。
-
-   1. kubelet 将 Pod 转换到终止阶段（`Failed` 或 `Succeeded`，具体取决于其容器的结束状态）。
-
-   1. kubelet 通过将宽限期设置为 0（立即删除），触发从 API 服务器强制移除 Pod 对象的操作。
-
-   1. API 服务器删除 Pod 的 API 对象，从任何客户端都无法再看到该对象。
-
-<!--
-### Forced Pod termination {#pod-termination-forced}
--->
-### 强制终止 Pod     {#pod-termination-forced}
-
-{{< caution >}}
-<!--
-Forced deletions can be potentially disruptive for some workloads and their Pods.
--->
-对于某些工作负载及其 Pod 而言，强制删除很可能会带来某种破坏。
-{{< /caution >}}
-
-<!--
-By default, all deletes are graceful within 30 seconds. The `kubectl delete` command supports
-the `--grace-period=<seconds>` option which allows you to override the default and specify your
-own value.
--->
-默认情况下，所有的删除操作都会附有 30 秒钟的宽限期限。
-`kubectl delete` 命令支持 `--grace-period=<seconds>` 选项，允许你重载默认值，
-设定自己希望的期限值。
-
-<!--
-Setting the grace period to `0` forcibly and immediately deletes the Pod from the API
-server. If the Pod was still running on a node, that forcible deletion triggers the kubelet to
-begin immediate cleanup.
--->
-将宽限期限强制设置为 `0` 意味着立即从 API 服务器删除 Pod。
-如果 Pod 仍然运行于某节点上，强制删除操作会触发 `kubelet` 立即执行清理操作。
-
-<!--
-Using kubectl, You must specify an additional flag `--force` along with `--grace-period=0`
-in order to perform force deletions.
--->
-使用 kubectl 时，你必须在设置 `--grace-period=0` 的同时额外设置 `--force`
-参数才能发起强制删除请求。
-
-<!--
-When a force deletion is performed, the API server does not wait for confirmation
-from the kubelet that the Pod has been terminated on the node it was running on. It
-removes the Pod in the API immediately so a new Pod can be created with the same
-name. On the node, Pods that are set to terminate immediately will still be given
-a small grace period before being force killed.
--->
-执行强制删除操作时，API 服务器不再等待来自 `kubelet` 的、关于 Pod
-已经在原来运行的节点上终止执行的确认消息。
-API 服务器直接删除 Pod 对象，这样新的与之同名的 Pod 即可以被创建。
-在节点侧，被设置为立即终止的 Pod 仍然会在被强行杀死之前获得一点点的宽限时间。
-
-{{< caution >}}
-<!--
-Immediate deletion does not wait for confirmation that the running resource has been terminated.
-The resource may continue to run on the cluster indefinitely.
--->
-马上删除时不等待确认正在运行的资源已被终止。这些资源可能会无限期地继续在集群上运行。
-{{< /caution >}}
-
-<!--
-If you need to force-delete Pods that are part of a StatefulSet, refer to the task
-documentation for
-[deleting Pods from a StatefulSet](/docs/tasks/run-application/force-delete-stateful-set-pod/).
--->
-如果你需要强制删除 StatefulSet 的 Pod，
-请参阅[从 StatefulSet 中删除 Pod](/zh-cn/docs/tasks/run-application/force-delete-stateful-set-pod/)
-的任务文档。
-
-<!--
-### Pod shutdown and sidecar containers {#termination-with-sidecars}
-
-If your Pod includes one or more
-[sidecar containers](/docs/concepts/workloads/pods/sidecar-containers/)
-(init containers with an `Always` restart policy), the kubelet will delay sending
-the TERM signal to these sidecar containers until the last main container has fully terminated.
-The sidecar containers will be terminated in the reverse order they are defined in the Pod spec.
-This ensures that sidecar containers continue serving the other containers in the Pod until they
-are no longer needed.
--->
-### Pod 关闭和边车容器 {#termination-with-sidecars}
-
-如果你的 Pod 包含一个或多个 [边车容器](/zh-cn/docs/concepts/workloads/pods/sidecar-containers/)
-（重启策略为 `Always` 的 Init 容器），kubelet 将延迟向这些边车容器发送 TERM 信号，
-直到最后一个主容器已完全终止。边车容器将按照它们在 Pod 规约中被定义的相反顺序被终止。
-这样确保了边车容器继续为 Pod 中的其他容器提供服务，直到完全不再需要为止。
-
-<!--
-This means that slow termination of a main container will also delay the termination of the sidecar containers.
-If the grace period expires before the termination process is complete, the Pod may enter [forced termination](#pod-termination-beyond-grace-period).
-In this case, all remaining containers in the Pod will be terminated simultaneously with a short grace period.
-
-Similarly, if the Pod has a `preStop` hook that exceeds the termination grace period, emergency termination may occur.
-In general, if you have used `preStop` hooks to control the termination order without sidecar containers, you can now
-remove them and allow the kubelet to manage sidecar termination automatically.
--->
-这意味着主容器的慢终止也会延迟边车容器的终止。
-如果在终止过程完成之前宽限期已到，Pod 可能会进入[强制终止](#pod-termination-beyond-grace-period)阶段。
-在这种情况下，Pod 中所有剩余的容器将在某个短宽限期内被同时终止。
-
-同样地，如果 Pod 有一个 `preStop` 钩子超过了终止宽限期，可能会发生紧急终止。
-总体而言，如果你以前使用 `preStop` 钩子来控制没有边车容器 的 Pod 中容器的终止顺序，
-你现在可以移除这些钩子，允许 kubelet 自动管理边车容器的终止。
-
-<!--
-### Garbage collection of Pods {#pod-garbage-collection}
-
-For failed Pods, the API objects remain in the cluster's API until a human or
-{{< glossary_tooltip term_id="controller" text="controller" >}} process
-explicitly removes them.
-
-The Pod garbage collector (PodGC), which is a controller in the control plane, cleans up
-terminated Pods (with a phase of `Succeeded` or `Failed`), when the number of Pods exceeds the
-configured threshold (determined by `terminated-pod-gc-threshold` in the kube-controller-manager).
-This avoids a resource leak as Pods are created and terminated over time.
--->
-### Pod 的垃圾收集    {#pod-garbage-collection}
-
-对于已失败的 Pod 而言，对应的 API 对象仍然会保留在集群的 API 服务器上，
-直到用户或者{{< glossary_tooltip term_id="controller" text="控制器" >}}进程显式地将其删除。
-
-Pod 的垃圾收集器（PodGC）是控制平面的控制器，它会在 Pod 个数超出所配置的阈值
-（根据 `kube-controller-manager` 的 `terminated-pod-gc-threshold` 设置）时删除已终止的
-Pod（阶段值为 `Succeeded` 或 `Failed`）。
-这一行为会避免随着时间演进不断创建和终止 Pod 而引起的资源泄露问题。
-
-<!--
-Additionally, PodGC cleans up any Pods which satisfy any of the following conditions:
-
-1. are orphan Pods - bound to a node which no longer exists,
-1. are unscheduled terminating Pods,
-1. are terminating Pods, bound to a non-ready node tainted with
-   [`node.kubernetes.io/out-of-service`](/docs/reference/labels-annotations-taints/#node-kubernetes-io-out-of-service).
--->
-此外，PodGC 会清理满足以下任一条件的所有 Pod：
-
-1. 孤儿 Pod - 绑定到不再存在的节点，
-2. 计划外终止的 Pod
-3. 终止过程中的 Pod，绑定到有
-   [`node.kubernetes.io/out-of-service`](/zh-cn/docs/reference/labels-annotations-taints/#node-kubernetes-io-out-of-service)
-   污点的未就绪节点。
-
-<!--
-Along with cleaning up the Pods, PodGC will also mark them as failed if they are in a non-terminal
-phase. Also, PodGC adds a Pod disruption condition when cleaning up an orphan Pod.
-See [Pod disruption conditions](/docs/concepts/workloads/pods/disruptions#pod-disruption-conditions)
-for more details.
--->
-在清理 Pod 的同时，如果它们处于非终止状态阶段，PodGC 也会将它们标记为失败。
-此外，PodGC 在清理孤儿 Pod 时会添加 Pod 干扰状况。参阅
-[Pod 干扰状况](/zh-cn/docs/concepts/workloads/pods/disruptions#pod-disruption-conditions)了解更多详情。
+完整的终止过程，包括自定义终止信号、逐步的终止流程、强制删除、边车容器如何关闭，
+以及已终止 Pod 的垃圾收集，请参阅 [Pod 的终止](/zh-cn/docs/concepts/workloads/pods/pod-termination/)。
 
 <!--
 ## Pod behavior during kubelet restarts {#kubelet-restarts}
