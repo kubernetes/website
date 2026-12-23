@@ -165,6 +165,13 @@ The `kubectl auth reconcile` command-line utility creates or updates a manifest 
 and handles deleting and recreating binding objects if required to change the role they refer to.
 See [command usage and examples](#kubectl-auth-reconcile) for more information.
 
+### When changes take effect
+
+Each `kube-apiserver` instance reads RBAC objects from its own cache, so a
+change takes effect on that instance once its cache has seen it, not when the
+write returns. A client that uses a permission right after you grant it can get
+a 403 and should retry the request.
+
 ### Referring to resources
 
 In the Kubernetes API, most resources are represented and accessed using a string representation of
