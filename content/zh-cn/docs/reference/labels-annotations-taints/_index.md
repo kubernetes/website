@@ -566,14 +566,14 @@ Used on: ResourceClaim
 <!--
 This annotation is assigned to generated ResourceClaims.
 Its value corresponds to the name of the resource claim in the `.spec` of any Pod(s) for which the ResourceClaim was created.
-Within [dynamic resource allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/), the
+Within [dynamic resource allocation](/docs/concepts/resource-management/dynamic-resource-allocation/), the
 discoverable device metadata feature uses this annotation to map a generated ResourceClaim
 back to the Pod claim name (`pod.spec.resourceClaims[].name`) for template-based claims.
 Kubernetes manages this annotation, so you should not modify it.
 -->
 该注解被赋予自动生成的 ResourceClaim。
 注解的值对应于触发 ResourceClaim 创建的 Pod 在 `.spec` 中的资源声明名称。
-在[动态资源分配](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)中，
+在[动态资源分配](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/)中，
 可发现设备元数据特性使用此注解将生成的 ResourceClaim 映射回基于模板的资源申领的
 Pod 申领名称（`pod.spec.resourceClaims[].name`）。
 Kubernetes 管理此注解，因此你不应修改它。
@@ -1746,6 +1746,100 @@ kubelet 使用主机名填充此标签。请注意，可以通过将 `--hostname
 此标签也用作拓扑层次结构的一部分。有关详细信息，请参阅 [topology.kubernetes.io/zone](#topologykubernetesiozone)。
 
 <!--
+### pod.alpha.kubernetes.io/init-containers (deprecated) {#pod-alpha-kubernetes-io-init-containers}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during early prototyping of init containers to specify
+container definitions that must run to completion before the Pod's main containers start.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+[`initContainers`](/docs/concepts/workloads/pods/init-containers/) field in the Pod spec.
+The API server drops this annotation from any Pod on which it is set.
+-->
+### pod.alpha.kubernetes.io/init-containers（已弃用） {#pod-alpha-kubernetes-io-init-containers}
+
+类型：注解
+
+用于：Pod
+
+此注解曾在 Init 容器早期原型阶段使用，用于指定那些必须运行完成之后 Pod 的主容器才能启动的容器定义。
+Kubernetes v1.8 已移除对此注解的支持，转而使用 Pod spec 中的
+[`initContainers`](/zh-cn/docs/concepts/workloads/pods/init-containers/)
+字段。API 服务器会从设置了该注解的任何 Pod 中丢弃它。
+
+<!--
+### pod.alpha.kubernetes.io/init-container-statuses (deprecated) {#pod-alpha-kubernetes-io-init-container-statuses}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during early prototyping of init containers to report the
+status of a Pod's init containers.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+`initContainerStatuses` field of Pod `.status`.
+The API server drops this annotation from any Pod on which it is set.
+-->
+### pod.alpha.kubernetes.io/init-container-statuses（已弃用） {#pod-alpha-kubernetes-io-init-container-statuses}
+
+类型：注解
+
+用于：Pod
+
+此注解曾在 Init 容器早期原型阶段使用，用于上报 Pod 的 Init 容器状态。
+Kubernetes v1.8 已移除对此注解的支持，转而使用 Pod `.status` 中的
+`initContainerStatuses` 字段。API 服务器会从设置了此注解的任何 Pod 中丢弃它。
+
+<!--
+### pod.beta.kubernetes.io/init-containers (deprecated) {#pod-beta-kubernetes-io-init-containers}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during the beta stage of init containers to specify
+container definitions that must run to completion before the Pod's main containers start.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+[`initContainers`](/docs/concepts/workloads/pods/init-containers/) field in the Pod spec.
+The API server drops this annotation from any Pod on which it is set.
+-->
+### pod.beta.kubernetes.io/init-containers（已弃用） {#pod-beta-kubernetes-io-init-containers}
+
+类型：注解
+
+用于：Pod
+
+此注解曾在 Init 容器的 Beta 阶段使用，用于指定那些必须运行完成之后 Pod
+的主容器才能启动的容器定义。Kubernetes v1.8 已移除对此注解的支持，转而使用
+Pod spec 中的 [`initContainers`](/zh-cn/docs/concepts/workloads/pods/init-containers/)
+字段。API 服务器会从设置了此注解的任何 Pod 中丢弃它。
+
+<!--
+### pod.beta.kubernetes.io/init-container-statuses (deprecated) {#pod-beta-kubernetes-io-init-container-statuses}
+
+Type: Annotation
+
+Used on: Pod
+
+This annotation was used during the beta stage of init containers to report the
+status of a Pod's init containers.
+Support for this annotation was removed in Kubernetes v1.8 in favor of the
+`initContainerStatuses` field of Pod `.status`.
+The API server drops this annotation from any Pod on which it is set.
+-->
+### pod.beta.kubernetes.io/init-container-statuses（已弃用） {#pod-beta-kubernetes-io-init-container-statuses}
+
+类型：注解
+
+用于：Pod
+
+此注解曾在 Init 容器的 Beta 阶段使用，用于上报 Pod 的 Init 容器状态。
+Kubernetes v1.8 已移除对此注解的支持，转而使用 Pod `.status` 中的
+`initContainerStatuses` 字段。API 服务器会从设置了此注解的任何 Pod 中丢弃它。
+
+<!--
 ### kubernetes.io/change-cause {#change-cause}
 
 Type: Annotation
@@ -2295,6 +2389,104 @@ uses this annotation key to assign node selectors to pods in namespaces.
 
 [PodNodeSelector](/zh-cn/docs/reference/access-authn-authz/admission-controllers/#podnodeselector)
 使用此注解键为名字空间中的 Pod 设置节点选择算符。
+
+### scheduling.k8s.io/workload-name {#scheduling-k8s-io-workload-name}
+
+<!--
+Type: Annotation
+
+Example: `scheduling.k8s.io/workload-name: "trainer-workload"`
+
+Used on: Job, Deployment, ReplicaSet
+
+A parent controller sets this annotation on an object it creates for a lower-level controller.
+The value is the name of a [Workload](/docs/concepts/workloads/workload-api/) in the same
+namespace that holds the template the lower-level controller uses. When this annotation is
+set, `scheduling.k8s.io/group-template-name` must also be set, and both values must be
+non-empty. The object must not also set `spec.scheduling`. The annotation cannot change after
+the object is created.
+
+See [Delegating PodGroup creation to a lower-level controller](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)
+for more details.
+-->
+类型：注解
+
+示例：`scheduling.k8s.io/workload-name: "trainer-workload"`
+
+用于：Job、Deployment、ReplicaSet
+
+父控制器会在它为下层控制器所创建的对象上设置该注解。其值是同一命名空间中某个
+[Workload](/zh-cn/docs/concepts/workloads/workload-api/) 的名称，该 Workload
+保存了下层控制器所使用的模板。设置该注解时，必须同时设置 `scheduling.k8s.io/group-template-name`，
+且两个值均不得为空。该对象不得同时设置 `spec.scheduling`。该注解在对象创建后不能更改。
+
+更多详情请参见[将 PodGroup 创建委托给下层控制器](/zh-cn/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)。
+
+### scheduling.k8s.io/group-template-name {#scheduling-k8s-io-group-template-name}
+
+<!--
+Type: Annotation
+
+Example: `scheduling.k8s.io/group-template-name: "trainer-pgt-0"`
+
+Used on: Job, Deployment, ReplicaSet
+
+A parent controller sets this annotation on an object it creates for a lower-level controller.
+The value is the name of a `PodGroupTemplate` or `CompositePodGroupTemplate` inside the
+Workload named by `scheduling.k8s.io/workload-name`. The lower-level controller creates its
+PodGroups or CompositePodGroups from that template. When this annotation is set,
+`scheduling.k8s.io/workload-name` must also be set, and both values must be non-empty. The
+object must not also set `spec.scheduling`. The annotation cannot change after the object is
+created.
+
+See [Delegating PodGroup creation to a lower-level controller](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)
+for more details.
+-->
+类型：注解
+
+示例：`scheduling.k8s.io/group-template-name: "trainer-pgt-0"`
+
+用于：Job、Deployment、ReplicaSet
+
+父控制器会在它为下层控制器所创建的对象上设置该注解。其值是 `scheduling.k8s.io/workload-name`
+所指定的 Workload 内部某个 `PodGroupTemplate` 或 `CompositePodGroupTemplate`
+的名称。下层控制器据此模板创建自己的 PodGroup 或 CompositePodGroup。
+设置该注解时，必须同时设置 `scheduling.k8s.io/workload-name`，且两个值均不得为空。
+该对象不得同时设置 `spec.scheduling`。该注解在对象创建后不能更改。
+
+更多详情请参见[将 PodGroup 创建委托给下层控制器](/zh-cn/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)。
+
+### scheduling.k8s.io/parent-compositepodgroup {#scheduling-k8s-io-parent-compositepodgroup}
+
+<!--
+Type: Annotation
+
+Example: `scheduling.k8s.io/parent-compositepodgroup: "trainer-cpg"`
+
+Used on: Job
+
+A parent controller sets this annotation when it creates a
+[CompositePodGroup](/docs/concepts/workloads/compositepodgroup-api/) and leaves child
+PodGroup or CompositePodGroup creation to a lower-level controller. The value is the name
+of that parent CompositePodGroup, and the lower-level controller sets it as
+`spec.parentCompositePodGroupName` on the objects it creates. On a Job, the annotation
+cannot change after the Job is created.
+
+See [Delegating PodGroup creation to a lower-level controller](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)
+for more details.
+-->
+类型：注解
+
+示例：`scheduling.k8s.io/parent-compositepodgroup: "trainer-cpg"`
+
+用于：Job
+
+当父控制器创建 [CompositePodGroup](/zh-cn/docs/concepts/workloads/compositepodgroup-api/)，
+并把子 PodGroup 或 CompositePodGroup 的创建交由下层控制器处理时，它会设置该注解。
+其值是该父 CompositePodGroup 的名称，下层控制器会将其作为 `spec.parentCompositePodGroupName`
+设置在所创建的对象上。在 Job 上，该注解在 Job 创建后不能更改。
+
+更多详情请参见[将 PodGroup 创建委托给下层控制器](/zh-cn/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller)。
 
 <!--
 ### topology.kubernetes.io/region {#topologykubernetesioregion}
@@ -5756,7 +5948,7 @@ a namespace. When this label is set on a namespace with the value `"true"`
 `resource.k8s.io` API types. Currently, this permission applies to
 `ResourceClaim` and `ResourceClaimTemplate` objects.
 
-See [Dynamic Resource Allocation Admin access](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#enabling-admin-access)
+See [Dynamic Resource Allocation Admin access](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#admin-access)
 for more information.
 -->
 用于授予某个名字空间内对特定 `resource.k8s.io` API 类别的管理访问权限。
@@ -5764,4 +5956,4 @@ for more information.
 `resource.k8s.io` API 类别中使用 `adminAccess: true`。
 目前，此权限适用于 `ResourceClaim` 和 `ResourceClaimTemplate` 对象。
 
-更多信息请参阅[动态资源分配的管理员访问权限](/zh-cn/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#enabling-admin-access)。
+更多信息请参阅[动态资源分配的管理员访问权限](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#admin-access)。

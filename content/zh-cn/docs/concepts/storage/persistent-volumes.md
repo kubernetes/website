@@ -883,102 +883,102 @@ PV 持久卷是用插件的形式来实现的。Kubernetes 目前支持以下插
 
 <!--
 * [`csi`](/docs/concepts/storage/volumes/#csi) - Container Storage Interface (CSI)
-* [`fc`](/docs/concepts/storage/volumes/#fc) - Fibre Channel (FC) storage
-* [`hostPath`](/docs/concepts/storage/volumes/#hostpath) - HostPath volume
+* [`fc`](/docs/reference/storage/volume-types/#fc) - Fibre Channel (FC) storage
+* [`hostPath`](/docs/reference/storage/volume-types/#hostpath) - HostPath volume
   (for single node testing only; WILL NOT WORK in a multi-node cluster;
   consider using `local` volume instead)
-* [`iscsi`](/docs/concepts/storage/volumes/#iscsi) - iSCSI (SCSI over IP) storage
-* [`local`](/docs/concepts/storage/volumes/#local) - local storage devices
+* [`iscsi`](/docs/reference/storage/volume-types/#iscsi) - iSCSI (SCSI over IP) storage
+* [`local`](/docs/reference/storage/volume-types/#local) - local storage devices
   mounted on nodes.
-* [`nfs`](/docs/concepts/storage/volumes/#nfs) - Network File System (NFS) storage
+* [`nfs`](/docs/reference/storage/volume-types/#nfs) - Network File System (NFS) storage
 -->
 * [`csi`](/zh-cn/docs/concepts/storage/volumes/#csi) - 容器存储接口（CSI）
-* [`fc`](/zh-cn/docs/concepts/storage/volumes/#fc) - Fibre Channel（FC）存储
-* [`hostPath`](/zh-cn/docs/concepts/storage/volumes/#hostpath) - HostPath 卷
+* [`fc`](/zh-cn/docs/reference/storage/volume-types/#fc) - Fibre Channel（FC）存储
+* [`hostPath`](/zh-cn/docs/reference/storage/volume-types/#hostpath) - HostPath 卷
   （仅供单节点测试使用；不适用于多节点集群；请尝试使用 `local` 卷作为替代）
-* [`iscsi`](/zh-cn/docs/concepts/storage/volumes/#iscsi) - iSCSI（IP 上的 SCSI）存储
-* [`local`](/zh-cn/docs/concepts/storage/volumes/#local) - 节点上挂载的本地存储设备
-* [`nfs`](/zh-cn/docs/concepts/storage/volumes/#nfs) - 网络文件系统（NFS）存储
+* [`iscsi`](/zh-cn/docs/reference/storage/volume-types/#iscsi) - iSCSI（IP 上的 SCSI）存储
+* [`local`](/zh-cn/docs/reference/storage/volume-types/#local) - 节点上挂载的本地存储设备
+* [`nfs`](/zh-cn/docs/reference/storage/volume-types/#nfs) - 网络文件系统（NFS）存储
 
 <!-- 
-The following types of PersistentVolume are deprecated but still available.
-If you are using these volume types except for `flexVolume`, `cephfs` and `rbd`,
-please install corresponding CSI drivers.
+The in-tree drivers for the following PersistentVolume types have been **removed** as of the versions listed below.  Kubernetes now redirects their operations to the matching CSI driver.  Please install the corresponding [CSI driver](/docs/concepts/storage/volumes/#migrating-to-csi-drivers-from-in-tree-plugins).
 -->
-以下的持久卷已被弃用但仍然可用。
-如果你使用除 `flexVolume`、`cephfs` 和 `rbd` 之外的卷类型，请安装相应的 CSI 驱动程序。
+以下 PersistentVolume 类型的内置驱动（in-tree driver）已随下列版本**移除**。
+Kubernetes 现在会将其操作重定向到对应的 CSI 驱动。请安装相应的
+[CSI 驱动](/zh-cn/docs/concepts/storage/volumes/#migrating-to-csi-drivers-from-in-tree-plugins)。
 
 <!--
-* [`awsElasticBlockStore`](/docs/concepts/storage/volumes/#awselasticblockstore) - AWS Elastic Block Store (EBS)
-  (**migration on by default** starting v1.23)
-* [`azureDisk`](/docs/concepts/storage/volumes/#azuredisk) - Azure Disk
-  (**migration on by default** starting v1.23)
-* [`azureFile`](/docs/concepts/storage/volumes/#azurefile) - Azure File
-  (**migration on by default** starting v1.24)
-* [`cinder`](/docs/concepts/storage/volumes/#cinder) - Cinder (OpenStack block storage)
-  (**migration on by default** starting v1.21)
+* [`awsElasticBlockStore`](/docs/reference/storage/volume-types/#awselasticblockstore) - AWS Elastic Block Store (EBS)
+  (**removed** in v1.27)
+* [`azureDisk`](/docs/reference/storage/volume-types/#azuredisk) - Azure Disk
+  (**removed** in v1.27)
+* [`azureFile`](/docs/reference/storage/volume-types/#azurefile) - Azure File
+  (**removed** in v1.30)
+* [`cinder`](/docs/reference/storage/volume-types/#cinder) - Cinder (OpenStack block storage)
+  (**removed** in v1.26)
+* [`gcePersistentDisk`](/docs/reference/storage/volume-types/#gcepersistentdisk) - GCE Persistent Disk
+  (**removed** in v1.28)
+* [`portworxVolume`](/docs/reference/storage/volume-types/#portworxvolume) - Portworx volume
+  (**removed** in v1.36)
+* [`vsphereVolume`](/docs/reference/storage/volume-types/#vspherevolume) - vSphere VMDK volume
+  (**removed** in v1.30)
+-->
+* [`awsElasticBlockStore`](/zh-cn/docs/reference/storage/volume-types/#awselasticblockstore) - AWS Elastic Block Store（EBS）（**已移除**，v1.27 中移除）
+* [`azureDisk`](/zh-cn/docs/reference/storage/volume-types/#azuredisk) - Azure Disk（**已移除**，v1.27 中移除）
+* [`azureFile`](/zh-cn/docs/reference/storage/volume-types/#azurefile) - Azure File（**已移除**，v1.30 中移除）
+* [`cinder`](/zh-cn/docs/reference/storage/volume-types/#cinder) - Cinder（OpenStack 块存储）（**已移除**，v1.26 中移除）
+* [`gcePersistentDisk`](/zh-cn/docs/reference/storage/volume-types/#gcepersistentdisk) - GCE Persistent Disk（**已移除**，v1.28 中移除）
+* [`portworxVolume`](/zh-cn/docs/reference/storage/volume-types/#portworxvolume) - Portworx 卷（**已移除**，v1.36 中移除）
+* [`vsphereVolume`](/zh-cn/docs/reference/storage/volume-types/#vspherevolume) - vSphere VMDK 卷（**已移除**，v1.30 中移除）
+
+<!--
+The `flexVolume` PersistentVolume type is deprecated, but remains supported without CSI migration.
+
 * [`flexVolume`](/docs/concepts/storage/volumes/#flexvolume) - FlexVolume
   (**deprecated** starting v1.23, no migration plan and no plan to remove support)
-* [`gcePersistentDisk`](/docs/concepts/storage/volumes/#gcePersistentDisk) - GCE Persistent Disk
-  (**migration on by default** starting v1.23)
-* [`portworxVolume`](/docs/concepts/storage/volumes/#portworxvolume) - Portworx volume
-  (**migration on by default** starting v1.31)
-* [`vsphereVolume`](/docs/concepts/storage/volumes/#vspherevolume) - vSphere VMDK volume
-  (**migration on by default** starting v1.25)
 -->
-* [`awsElasticBlockStore`](/zh-cn/docs/concepts/storage/volumes/#awselasticblockstore) - AWS Elastic 块存储（EBS）
-  （从 v1.23 开始**默认启用迁移**）
-* [`azureDisk`](/zh-cn/docs/concepts/storage/volumes/#azuredisk) - Azure 磁盘
-  （从 v1.23 开始**默认启用迁移**）
-* [`azureFile`](/zh-cn/docs/concepts/storage/volumes/#azurefile) - Azure 文件
-  （从 v1.24 开始**默认启用迁移**）
-* [`cinder`](/zh-cn/docs/concepts/storage/volumes/#cinder) - Cinder（OpenStack 块存储）
-  （从 v1.21 开始**默认启用迁移**）
+`flexVolume` 类型的 PersistentVolume 已被弃用，但在未进行 CSI 迁移的情况下仍受支持。
+
 * [`flexVolume`](/zh-cn/docs/concepts/storage/volumes/#flexVolume) - FlexVolume
   （从 v1.23 开始**弃用**，没有迁移计划，没有移除支持的计划）
-* [`gcePersistentDisk`](/zh-cn/docs/concepts/storage/volumes/#gcePersistentDisk) - GCE 持久磁盘
-  （从 v1.23 开始**默认启用迁移**）
-* [`portworxVolume`](/zh-cn/docs/concepts/storage/volumes/#portworxvolume) - Portworx 卷
-  （从 v1.31 开始**默认启用迁移**）
-* [`vsphereVolume`](/zh-cn/docs/concepts/storage/volumes/#vspherevolume) - vSphere VMDK 卷
- （从 v1.25 开始**默认启用迁移**）
+
 
 <!-- 
 Older versions of Kubernetes also supported the following in-tree PersistentVolume types:
 
-* [`cephfs`](/docs/concepts/storage/volumes/#cephfs)
+* [`cephfs`](/docs/reference/storage/volume-types/#cephfs)
   (**not available** starting v1.31)
 * `flocker` - Flocker storage.
   (**not available** starting v1.25)
 * `glusterfs` - GlusterFS storage.
   (**not available** starting v1.26)
 * `photonPersistentDisk` - Photon controller persistent disk.
-  (**not available** starting v1.15)
+  (**not available** starting v1.16)
 * `quobyte` - Quobyte volume.
   (**not available** starting v1.25)
-* [`rbd`](/docs/concepts/storage/volumes/#rbd) - Rados Block Device (RBD) volume 
+* [`rbd`](/docs/reference/storage/volume-types/#rbd) - Rados Block Device (RBD) volume
   (**not available** starting v1.31)
 * `scaleIO` - ScaleIO volume.
-  (**not available** starting v1.21)
+  (**not available** starting v1.22)
 * `storageos` - StorageOS volume.
   (**not available** starting v1.25)
 -->
 旧版本的 Kubernetes 仍支持这些“树内（In-Tree）”持久卷类型：
 
-* [`cephfs`](/zh-cn/docs/concepts/storage/volumes/#cephfs)
+* [`cephfs`](/zh-cn/docs/reference/storage/volume-types/#cephfs)
   （v1.31 之后**不可用**）
 * `flocker` - Flocker 存储。
   （v1.25 之后**不可用**）
 * `glusterfs` - GlusterFS 存储。
   （v1.26 之后**不可用**）
 * `photonPersistentDisk` - Photon 控制器持久化盘
-  （v1.15 之后**不可用**）
+  （v1.16 之后**不可用**）
 * `quobyte` - Quobyte 卷。
   （v1.25 之后**不可用**）
-* [`rbd`](/zh-cn/docs/concepts/storage/volumes/#rbd) - Rados 块设备（RBD）卷
+* [`rbd`](/zh-cn/docs/reference/storage/volume-types/#rbd) - Rados 块设备（RBD）卷
   （v1.31 之后**不可用**）
 * `scaleIO` - ScaleIO 卷
-  （v1.21 之后**不可用**）
+  （v1.22 之后**不可用**）
 * `storageos` - StorageOS 卷
   （v1.25 之后**不可用**）
 
@@ -1326,10 +1326,10 @@ it will become fully deprecated in a future Kubernetes release.
 {{< note >}}
 <!--
 For most volume types, you do not need to set this field.
-You need to explicitly set this for [local](/docs/concepts/storage/volumes/#local) volumes.
+You need to explicitly set this for [local](/docs/reference/storage/volume-types/#local) volumes.
 -->
 对大多数卷类型而言，你不需要设置节点亲和性字段。
-你需要为 [local](/zh-cn/docs/concepts/storage/volumes/#local)
+你需要为 [local](/zh-cn/docs/reference/storage/volume-types/#local)
 卷显式地设置此属性。
 {{< /note >}}
 

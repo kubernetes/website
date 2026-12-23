@@ -427,7 +427,7 @@ image represented by this record is being requested.</p>
     
   
 <tr><td><code>lastUpdatedTime</code> <B>[Required]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
    <p>LastUpdatedTime is the time of the last update to this record</p>
@@ -650,29 +650,64 @@ must be enabled when setting this field.
 Default: false</p>
 </td>
 </tr>
+<tr><td><code>clientCertificateKeyAlgorithm</code><br/>
+<a href="#kubelet-config-k8s-io-v1beta1-CertificateKeyAlgorithmType"><code>CertificateKeyAlgorithmType</code></a>
+</td>
+<td>
+   <p>clientCertificateKeyAlgorithm specifies the key algorithm to use when generating
+client certificate signing requests during certificate rotation.
+This field only takes effect when rotateCertificates is true. It controls keys
+generated for initial and renewal CSRs; it does not alter supplied static
+credentials.
+Note: ML-DSA algorithms require TLS 1.3 and peers that support the selected
+signature algorithm. Go rejects ML-DSA certificates under TLS 1.2.
+Valid values are: &quot;ECDSA-P256&quot;, &quot;ECDSA-P384&quot;, &quot;RSA-2048&quot;, &quot;RSA-3072&quot;, &quot;RSA-4096&quot;,
+&quot;ML-DSA-44&quot;, &quot;ML-DSA-65&quot;, &quot;ML-DSA-87&quot;.
+When omitted, defaults to &quot;ECDSA-P256&quot;.</p>
+</td>
+</tr>
+<tr><td><code>serverCertificateKeyAlgorithm</code><br/>
+<a href="#kubelet-config-k8s-io-v1beta1-CertificateKeyAlgorithmType"><code>CertificateKeyAlgorithmType</code></a>
+</td>
+<td>
+   <p>serverCertificateKeyAlgorithm specifies the key algorithm to use when generating
+server certificate signing requests during certificate rotation.
+This field only takes effect when serverTLSBootstrap is true. It is not used
+for self-signed serving certificates.
+Changing this value does not immediately replace an existing certificate;
+the new algorithm takes effect at the next certificate renewal.
+Note: ML-DSA algorithms require TLS 1.3 and peers that support the selected
+signature algorithm. Go rejects ML-DSA certificates under TLS 1.2.
+Valid values are: &quot;ECDSA-P256&quot;, &quot;ECDSA-P384&quot;, &quot;RSA-2048&quot;, &quot;RSA-3072&quot;, &quot;RSA-4096&quot;,
+&quot;ML-DSA-44&quot;, &quot;ML-DSA-65&quot;, &quot;ML-DSA-87&quot;.
+When omitted, defaults to &quot;ECDSA-P256&quot;.</p>
+</td>
+</tr>
 <tr><td><code>authentication</code><br/>
 <a href="#kubelet-config-k8s-io-v1beta1-KubeletAuthentication"><code>KubeletAuthentication</code></a>
 </td>
 <td>
-   <p>authentication specifies how requests to the Kubelet's server are authenticated.
-Defaults:
-anonymous:
-enabled: false
-webhook:
-enabled: true
-cacheTTL: &quot;2m&quot;</p>
+   <p>authentication specifies how requests to the Kubelet's server are authenticated.</p>
+<pre><code>Defaults:
+	anonymous:
+		enabled: false
+	webhook:
+		enabled: true
+		cacheTTL: &quot;2m&quot;
+</code></pre>
 </td>
 </tr>
 <tr><td><code>authorization</code><br/>
 <a href="#kubelet-config-k8s-io-v1beta1-KubeletAuthorization"><code>KubeletAuthorization</code></a>
 </td>
 <td>
-   <p>authorization specifies how requests to the Kubelet's server are authorized.
-Defaults:
-mode: Webhook
-webhook:
-cacheAuthorizedTTL: &quot;5m&quot;
-cacheUnauthorizedTTL: &quot;30s&quot;</p>
+   <p>authorization specifies how requests to the Kubelet's server are authorized.</p>
+<pre><code>Defaults:
+	mode: Webhook
+	webhook:
+		cacheAuthorizedTTL: &quot;5m&quot;
+		cacheUnauthorizedTTL: &quot;30s&quot;
+</code></pre>
 </td>
 </tr>
 <tr><td><code>registryPullQPS</code><br/>
@@ -828,8 +863,8 @@ Default: nil</p>
 </td>
 <td>
    <p>streamingConnectionIdleTimeout is the maximum time a streaming connection
-can be idle before the connection is automatically closed.
-Deprecated: no longer has any effect.
+can be idle before the connection is automatically closed.</p>
+<p>Deprecated: no longer has any effect.
 Default: &quot;4h&quot;</p>
 </td>
 </tr>
@@ -891,6 +926,8 @@ Default: &quot;2m&quot;</p>
    <p>imageMaximumGCAge is the maximum age an image can be unused before it is garbage collected.
 The default of this field is &quot;0s&quot;, which disables this field--meaning images won't be garbage
 collected based on being unused for too long.
+It also applies to the seccomp profiles of type OCI that the kubelet pulled (SecurityProfileOCI
+feature gate), which are removed once no pod has referenced them for this long.
 Default: &quot;0s&quot; (disabled)</p>
 </td>
 </tr>
@@ -1353,8 +1390,8 @@ Default: true</p>
 </td>
 <td>
    <p>iptablesMasqueradeBit formerly controlled the creation of the KUBE-MARK-MASQ
-chain.
-Deprecated: no longer has any effect.
+chain.</p>
+<p>Deprecated: no longer has any effect.
 Default: 14</p>
 </td>
 </tr>
@@ -1362,8 +1399,8 @@ Default: 14</p>
 <code>int32</code>
 </td>
 <td>
-   <p>iptablesDropBit formerly controlled the creation of the KUBE-MARK-DROP chain.
-Deprecated: no longer has any effect.
+   <p>iptablesDropBit formerly controlled the creation of the KUBE-MARK-DROP chain.</p>
+<p>Deprecated: no longer has any effect.
 Default: 15</p>
 </td>
 </tr>
@@ -1692,7 +1729,7 @@ Also, avoid specifying:</p>
 <li>Duplicates, the same NUMA node, and memory type, but with a different value.</li>
 <li>zero limits for any memory type.</li>
 <li>NUMAs nodes IDs that do not exist under the machine.</li>
-<li>memory types except for memory and hugepages-<!-- raw HTML omitted --></li>
+<li>memory types except for memory and hugepages-SIZE</li>
 </ol>
 <p>Default: nil</p>
 </td>
@@ -1741,13 +1778,32 @@ Default: nil</p>
 &quot;None&quot; (default): The kubelet does not set memory.min for containers and pods,
 ensuring no hard memory is locked by the kernel.
 &quot;TieredReservation&quot;: The kubelet sets cgroup v2 memory.min for Guaranteed pods and memory.low for Burstable pods based on memory requests.
-Guaranteed memory is never reclaimed by the kernel; Burstable memory is preferentially retained but may be reclaimed under extreme pressure.
+Guaranteed memory is never reclaimed by the kernel, and Burstable memory is
+preferentially retained but may be reclaimed under extreme pressure.
+&quot;Soft&quot;: The kubelet sets memory.low for Guaranteed and Burstable pods and containers based on memory requests. Requested memory is preferentially retained but may be reclaimed under extreme pressure.
+&quot;Hard&quot;: The kubelet sets memory.min for Guaranteed and Burstable pods and containers based on memory requests. Requested memory is never reclaimed by the kernel.
+Soft and Hard require the NodeMemoryReservationPolicy feature gate.
+When reservation is enabled, unused QoS-root protection can also reduce reclaim of
+BestEffort page cache because cgroup v2 memory protection is hierarchical.
 See https://kep.k8s.io/2570 for more details.
-Default: None</p>
+Default: None
+Recreate affected pods when enabling protection or switching between
+TieredReservation, Soft, and Hard.
+When switching from Soft to TieredReservation, existing Guaranteed pods retain
+memory.low until recreated. They share the kubepods root's soft protection
+with the Burstable QoS cgroup, which can reduce effective protection for Burstable pods.
+Disabling protection clears QoS cgroup protection at kubelet startup,
+but existing pod and container values may remain.</p>
+<p>Before downgrading to a kubelet version that does not support Soft or Hard,
+set memoryReservationPolicy to TieredReservation or None and remove
+NodeMemoryReservationPolicy from the kubelet configuration and --feature-gates
+flags, even if set to false.
+For Hard, restart the current kubelet and verify that the Burstable QoS
+cgroup's memory.min is zero before downgrading.</p>
 </td>
 </tr>
 <tr><td><code>registerWithTaints</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#taint-v1-core"><code>[]core/v1.Taint</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#taint-v1-core"><code>[]core/v1.Taint</code></a>
 </td>
 <td>
    <p>registerWithTaints are an array of taints to add to a node object when
@@ -1845,7 +1901,7 @@ It exists in the kubeletconfig API group because it is classified as a versioned
     
   
 <tr><td><code>source</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#nodeconfigsource-v1-core"><code>core/v1.NodeConfigSource</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#nodeconfigsource-v1-core"><code>core/v1.NodeConfigSource</code></a>
 </td>
 <td>
    <p>source is the source that we are serializing.</p>
@@ -1853,6 +1909,20 @@ It exists in the kubeletconfig API group because it is classified as a versioned
 </tr>
 </tbody>
 </table>
+
+## `CertificateKeyAlgorithmType`     {#kubelet-config-k8s-io-v1beta1-CertificateKeyAlgorithmType}
+    
+(Alias of `string`)
+
+**Appears in:**
+
+- [KubeletConfiguration](#kubelet-config-k8s-io-v1beta1-KubeletConfiguration)
+
+
+<p>CertificateKeyAlgorithmType defines the type of key algorithm used for certificate signing requests.</p>
+
+
+
 
 ## `CrashLoopBackOffConfig`     {#kubelet-config-k8s-io-v1beta1-CrashLoopBackOffConfig}
     
@@ -1918,9 +1988,9 @@ to provide credentials. Images are expected to contain the registry domain
 and URL path.</p>
 <p>Each entry in matchImages is a pattern which can optionally contain a port and a path.
 Globs can be used in the domain, but not in the port or the path. Globs are supported
-as subdomains like '<em>.k8s.io' or 'k8s.</em>.io', and top-level-domains such as 'k8s.<em>'.
-Matching partial subdomains like 'app</em>.k8s.io' is also supported. Each glob can only match
-a single subdomain segment, so *.io does not match *.k8s.io.</p>
+as subdomains like <code>*.k8s.io</code> or <code>k8s.*.io</code>, and top-level-domains such as <code>k8s.*</code>.
+Matching partial subdomains like <code>app*.k8s.io</code> is also supported. Each glob can only match
+a single subdomain segment, so <code>*.io</code> does not match <code>*.k8s.io</code>.</p>
 <p>A match exists between an image and a matchImage when all of the below are true:</p>
 <ul>
 <li>Both contain the same number of domain parts and each part matches.</li>
@@ -1929,11 +1999,11 @@ a single subdomain segment, so *.io does not match *.k8s.io.</p>
 </ul>
 <p>Example values of matchImages:</p>
 <ul>
-<li>123456789.dkr.ecr.us-east-1.amazonaws.com</li>
-<li>*.azurecr.io</li>
-<li>gcr.io</li>
-<li><em>.</em>.registry.io</li>
-<li>registry.io:8080/path</li>
+<li><code>123456789.dkr.ecr.us-east-1.amazonaws.com</code></li>
+<li><code>*.azurecr.io</code></li>
+<li><code>gcr.io</code></li>
+<li><code>*.*.registry.io</code></li>
+<li><code>registry.io:8080/path</code></li>
 </ul>
 </td>
 </tr>
@@ -2376,7 +2446,7 @@ and groups corresponding to the Organization in the client certificate.</p>
    <span class="text-muted">No description provided.</span></td>
 </tr>
 <tr><td><code>limits</code> <B>[Required]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#resourcelist-v1-core"><code>core/v1.ResourceList</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#resourcelist-v1-core"><code>core/v1.ResourceList</code></a>
 </td>
 <td>
    <span class="text-muted">No description provided.</span></td>
@@ -2418,7 +2488,9 @@ and groups corresponding to the Organization in the client certificate.</p>
 <td>
    <p>swapBehavior configures swap memory available to container workloads. May be one of
 &quot;&quot;, &quot;NoSwap&quot;: workloads can not use swap, default option.
-&quot;LimitedSwap&quot;: workload swap usage is limited. The swap limit is proportionate to the container's memory request.</p>
+&quot;LimitedSwap&quot;: workload swap usage is limited. The swap limit is proportionate to the container's memory request.
+&quot;WorkloadControlledSwap&quot;: workloads can use swap only up to the swap limit they set in
+resources.limits.swap, and not at all without one. Requires the WorkloadControlledSwap feature gate.</p>
 </td>
 </tr>
 </tbody>

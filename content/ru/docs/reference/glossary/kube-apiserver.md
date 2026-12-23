@@ -1,7 +1,7 @@
 ---
 title: API-сервер
 id: kube-apiserver
-full_link: /docs/reference/generated/kube-apiserver/
+full_link: /docs/concepts/architecture/#kube-apiserver
 short_description: >
   Компонент управляющего слоя, предоставляющий Kubernetes API.
 

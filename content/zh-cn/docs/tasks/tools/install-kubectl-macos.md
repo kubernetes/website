@@ -311,6 +311,12 @@ See [kuberc](/docs/reference/kubectl/kuberc) for more information.
 更多信息请参见 [kuberc](/zh-cn/docs/reference/kubectl/kuberc)。
 
 <!--
+For step-by-step instructions, see
+[Configure kubectl With a kuberc File](/docs/tasks/extend-kubectl/configure-kuberc/).
+-->
+有关详细操作步骤，请参阅使用 [kuberc 文件配置 kubectl](/zh-cn/docs/tasks/extend-kubectl/configure-kuberc/)。
+
+<!--
 ### Install `kubectl convert` plugin
 -->
 ### 安装 `kubectl convert` 插件   {#install-kubectl-convert-plugin}

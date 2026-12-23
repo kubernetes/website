@@ -23,7 +23,7 @@ What is the result of `id` command in the `ctr` container?
 
 ```console
 # Create the Pod:
-$ kubectl apply -f https://k8s.io/blog/2024-08-22-Fine-grained-SupplementalGroups-control/implicit-groups.yaml
+$ kubectl apply -f https://k8s.io/blog/2024/08/22/fine-grained-supplementalgroups-control/implicit-groups.yaml
 
 # Verify that the Pod's Container is running:
 $ kubectl get pod implicit-groups
@@ -73,7 +73,7 @@ Let's see how `Strict` policy works.
 
 ```console
 # Create the Pod:
-$ kubectl apply -f https://k8s.io/blog/2024-08-22-Fine-grained-SupplementalGroups-control/strict-supplementalgroups-policy.yaml
+$ kubectl apply -f https://k8s.io/blog/2024/08/22/fine-grained-supplementalgroups-control/strict-supplementalgroups-policy.yaml
 
 # Verify that the Pod's Container is running:
 $ kubectl get pod strict-supplementalgroups-policy

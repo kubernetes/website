@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ObjectMeta is metadata that all persisted resources must have, which includes all objects users must create."
 title: "ObjectMeta"
-weight: 310
+weight: 350
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -97,6 +98,11 @@ ObjectMeta is metadata that all persisted resources must have, which includes al
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

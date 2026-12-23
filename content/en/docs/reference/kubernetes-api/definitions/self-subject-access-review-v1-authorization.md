@@ -4,9 +4,9 @@ api_metadata:
   import: "k8s.io/api/authorization/v1"
   kind: "SelfSubjectAccessReview"
 content_type: "api_reference"
-description: "SelfSubjectAccessReview checks whether or the current user can perform an action.  Not filling in a spec.namespace means &#34;in all namespaces&#34;.  Self is a special case, because users should always be able to check whether they can perform an action"
+description: "SelfSubjectAccessReview checks whether or the current user can perform an action.  Not filling in a spec.namespace means \"in all namespaces\".  Self is a special case, because users should always be able to check whether they can perform an action"
 title: "SelfSubjectAccessReview"
-weight: 450
+weight: 490
 auto_generated: true
 ---
 
@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: authorization.k8s.io/v1`
 
 `import "k8s.io/api/authorization/v1"`
@@ -28,7 +29,7 @@ guide. You can file document formatting bugs against the
 
 ## SelfSubjectAccessReview {#SelfSubjectAccessReview}
 
-SelfSubjectAccessReview checks whether or the current user can perform an action.  Not filling in a spec.namespace means &#34;in all namespaces&#34;.  Self is a special case, because users should always be able to check whether they can perform an action
+SelfSubjectAccessReview checks whether or the current user can perform an action.  Not filling in a spec.namespace means "in all namespaces".  Self is a special case, because users should always be able to check whether they can perform an action
 
 <hr>
 
@@ -58,7 +59,6 @@ SelfSubjectAccessReview checks whether or the current user can perform an action
   </tbody>
 </table>
 
-
 ## SelfSubjectAccessReviewSpec {#SelfSubjectAccessReviewSpec}
 
 SelfSubjectAccessReviewSpec is a description of the access request.  Exactly one of resourceAttributes and nonResourceAttributes must be set
@@ -69,6 +69,10 @@ SelfSubjectAccessReviewSpec is a description of the access request.  Exactly one
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
+      <td><code>authorizationOptions</code><br/><em><a href="{{< ref "authorization-options-v1-authorization#AuthorizationOptions" >}}">AuthorizationOptions</a></em></td>
+      <td>authorizationOptions contains options for specifying the client's authorization abilities. If unset, only unconditional authorization is supported, for backwards-compatibility. Requires the ConditionalAuthorization feature to be enabled.</td>
+    </tr>
+    <tr>
       <td><code>nonResourceAttributes</code><br/><em><a href="{{< ref "non-resource-attributes-v1-authorization#NonResourceAttributes" >}}">NonResourceAttributes</a></em></td>
       <td>nonResourceAttributes describes information for a non-resource access request</td>
     </tr>
@@ -78,6 +82,11 @@ SelfSubjectAccessReviewSpec is a description of the access request.  Exactly one
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

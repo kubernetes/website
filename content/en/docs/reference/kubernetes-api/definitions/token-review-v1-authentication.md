@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "TokenReview attempts to authenticate a token to a known user. Note: TokenReview requests may be cached by the webhook token authenticator plugin in the kube-apiserver."
 title: "TokenReview"
-weight: 580
+weight: 620
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: authentication.k8s.io/v1`
 
@@ -58,7 +59,6 @@ TokenReview attempts to authenticate a token to a known user. Note: TokenReview 
   </tbody>
 </table>
 
-
 ## TokenReviewSpec {#TokenReviewSpec}
 
 TokenReviewSpec is a description of the token authentication request.
@@ -78,7 +78,6 @@ TokenReviewSpec is a description of the token authentication request.
     </tr>
   </tbody>
 </table>
-
 
 ## TokenReviewStatus {#TokenReviewStatus}
 
@@ -107,6 +106,11 @@ TokenReviewStatus is the result of the token authentication request.
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

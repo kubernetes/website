@@ -20,9 +20,9 @@ A `projected` volume maps several existing volume sources into the same director
 
 Currently, the following types of volume sources can be projected:
 
-* [`secret`](/docs/concepts/storage/volumes/#secret)
-* [`downwardAPI`](/docs/concepts/storage/volumes/#downwardapi)
-* [`configMap`](/docs/concepts/storage/volumes/#configmap)
+* [`secret`](/docs/reference/storage/volume-types/#secret)
+* [`downwardAPI`](/docs/reference/storage/volume-types/#downwardapi)
+* [`configMap`](/docs/reference/storage/volume-types/#configmap)
 * [`serviceAccountToken`](#serviceaccounttoken)
 * [`clusterTrustBundle`](#clustertrustbundle)
 * [`podCertificate`](#podcertificate)
@@ -88,8 +88,9 @@ To select by name, use the `name` field to designate a single ClusterTrustBundle
 
 To select by signer name, use the `signerName` field (and optionally the
 `labelSelector` field) to designate a set of ClusterTrustBundle objects that use
-the given signer name. If `labelSelector` is not present, then all
-ClusterTrustBundles for that signer are selected.
+the given signer name. If `labelSelector` is not present, then no
+ClusterTrustBundles are selected. Set `labelSelector` to an empty object (`{}`)
+to select all ClusterTrustBundles for that signer.
 
 The kubelet deduplicates the certificates in the selected ClusterTrustBundle objects,
 normalizes the PEM representations (discarding comments and headers), reorders the certificates,

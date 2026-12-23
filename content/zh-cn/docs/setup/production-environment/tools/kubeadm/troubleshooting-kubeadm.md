@@ -8,14 +8,21 @@ title: Troubleshooting kubeadm
 content_type: concept
 weight: 20
 -->
+  
 <!-- overview -->
 
 <!--
 As with any program, you might run into an error installing or running kubeadm.
-This page lists some common failure scenarios and have provided steps that can help you understand and fix the problem.
+This page lists some common failure scenarios and provides steps that can help you understand and fix the problem.
 
-If your problem is not listed below, please follow the following steps:
+If your problem is not listed below, please follow these steps:
+-->
+与任何程序一样，你可能会在安装或者运行 kubeadm 时遇到错误。
+本文列举了一些常见的故障场景，并提供可帮助你理解和解决这些问题的步骤。
 
+如果你的问题未在下面列出，请执行以下步骤：
+
+<!--
 - If you think your problem is a bug with kubeadm:
   - Go to [github.com/kubernetes/kubeadm](https://github.com/kubernetes/kubeadm/issues) and search for existing issues.
   - If no issue exists, please [open one](https://github.com/kubernetes/kubeadm/issues/new) and follow the issue template.
@@ -24,14 +31,10 @@ If your problem is not listed below, please follow the following steps:
   or open a question on [StackOverflow](https://stackoverflow.com/questions/tagged/kubernetes). Please include
   relevant tags like `#kubernetes` and `#kubeadm` so folks can help you.
 -->
-与任何程序一样，你可能会在安装或者运行 kubeadm 时遇到错误。
-本文列举了一些常见的故障场景，并提供可帮助你理解和解决这些问题的步骤。
-
-如果你的问题未在下面列出，请执行以下步骤：
-
 - 如果你认为问题是 kubeadm 的错误：
-  - 转到 [github.com/kubernetes/kubeadm](https://github.com/kubernetes/kubeadm/issues) 并搜索存在的问题。
-  - 如果没有问题，请 [打开](https://github.com/kubernetes/kubeadm/issues/new) 并遵循问题模板。
+  - 转到 [github.com/kubernetes/kubeadm](https://github.com/kubernetes/kubeadm/issues)
+    并搜索存在的问题。
+  - 如果没有问题，请[打开](https://github.com/kubernetes/kubeadm/issues/new)并遵循问题模板。
 
 - 如果你对 kubeadm 的工作方式有疑问，可以在 [Slack](https://slack.k8s.io/) 上的 `#kubeadm` 频道提问，
   或者在 [StackOverflow](https://stackoverflow.com/questions/tagged/kubernetes) 上提问。
@@ -41,15 +44,14 @@ If your problem is not listed below, please follow the following steps:
 
 <!--
 ## Not possible to join a v1.18 Node to a v1.17 cluster due to missing RBAC
--->
-## 由于缺少 RBAC，无法将 v1.18 Node 加入 v1.17 集群
 
-<!--
 In v1.18 kubeadm added prevention for joining a Node in the cluster if a Node with the same name already exists.
 This required adding RBAC for the bootstrap-token user to be able to GET a Node object.
 
 However this causes an issue where `kubeadm join` from v1.18 cannot join a cluster created by kubeadm v1.17.
 -->
+## 由于缺少 RBAC，无法将 v1.18 Node 加入 v1.17 集群
+
 自从 v1.18 后，如果集群中已存在同名 Node，kubeadm 将禁止 Node 加入集群。
 这需要为 bootstrap-token 用户添加 RBAC 才能 GET Node 对象。
 
@@ -118,7 +120,7 @@ Then you may be missing `ebtables`, `ethtool` or a similar executable on your no
 You can install them with the following commands:
 
 - For Ubuntu/Debian users, run `apt install ebtables ethtool`.
-- For CentOS/Fedora users, run `yum install ebtables ethtool`.
+- For CentOS/Fedora users, run `dnf install ebtables ethtool`.
 -->
 那么或许在你的节点上缺失 `ebtables`、`ethtool` 或者类似的可执行文件。
 你可以使用以下命令安装它们：
@@ -204,7 +206,7 @@ Right after `kubeadm init` there should not be any pods in these states.
 在 `kubeadm init` 命令运行后，系统中不应该有 Pod 处于这类状态。
 
 - 在 `kubeadm init` 命令执行完后，如果有 Pod 处于这些状态之一，请在 kubeadm
-  仓库提起一个 issue。`coredns` (或者 `kube-dns`) 应该处于 `Pending` 状态，
+  仓库提起一个 Issue。`coredns` (或者 `kube-dns`) 应该处于 `Pending` 状态，
   直到你部署了网络插件为止。
 
 - 如果在部署完网络插件之后，有 Pod 处于 `RunContainerError`、`CrashLoopBackOff`
@@ -236,13 +238,6 @@ provider. Please contact the author of the Pod Network add-on to find out whethe
 `HostPort` and `HostIP` functionality are available.
 
 Calico, Canal, and Flannel CNI providers are verified to support HostPort.
-
-For more information, see the
-[CNI portmap documentation](https://github.com/containernetworking/plugins/blob/master/plugins/meta/portmap/README.md).
-
-If your network provider does not support the portmap CNI plugin, you may need to use the
-[NodePort feature of services](/docs/concepts/services-networking/service/#type-nodeport)
-or use `HostNetwork=true`.
 -->
 ## `HostPort` 服务无法工作
 
@@ -251,7 +246,16 @@ or use `HostNetwork=true`.
 
 已验证 Calico、Canal 和 Flannel CNI 驱动程序支持 HostPort。
 
-有关更多信息，请参考 [CNI portmap 文档](https://github.com/containernetworking/plugins/blob/master/plugins/meta/portmap/README.md).
+<!--
+For more information, see the
+[CNI portmap documentation](https://github.com/containernetworking/plugins/blob/master/plugins/meta/portmap/README.md).
+
+If your network provider does not support the portmap CNI plugin, you may need to use the
+[NodePort feature of services](/docs/concepts/services-networking/service/#type-nodeport)
+or use `HostNetwork=true`.
+-->
+有关更多信息，请参考
+[CNI portmap 文档](https://github.com/containernetworking/plugins/blob/master/plugins/meta/portmap/README.md).
 
 如果你的网络提供商不支持 portmap CNI 插件，你或许需要使用
 [NodePort 服务的功能](/zh-cn/docs/concepts/services-networking/service/#type-nodeport)或者使用
@@ -558,7 +562,7 @@ To work around the issue, choose one of these options:
 - 回滚到早期版本的 Docker，例如 1.13.1-75
 
   ```shell
-  yum downgrade docker-1.13.1-75.git8633870.el7.centos.x86_64 docker-client-1.13.1-75.git8633870.el7.centos.x86_64 docker-common-1.13.1-75.git8633870.el7.centos.x86_64
+  dnf downgrade docker-1.13.1-75.git8633870.el7.centos.x86_64 docker-client-1.13.1-75.git8633870.el7.centos.x86_64 docker-common-1.13.1-75.git8633870.el7.centos.x86_64
   ```
 
 <!--
@@ -567,8 +571,8 @@ To work around the issue, choose one of these options:
 - 安装较新的推荐版本之一，例如 18.06：
 
   ```shell
-  sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
-  yum install docker-ce-18.06.1.ce-3.el7.x86_64
+  sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+  dnf install docker-ce-18.06.1.ce-3.el7.x86_64
   ```
 
 <!--
@@ -583,12 +587,6 @@ If you decide to pass an argument that supports multiple, comma-separated values
 `flag: malformed pair, expect string=string`. This happens because the list of arguments for
 `--apiserver-extra-args` expects `key=value` pairs and in this case `NamespacesExists` is considered
 as a key that is missing a value.
-
-Alternatively, you can try separating the `key=value` pairs like so:
-`--apiserver-extra-args "enable-admission-plugins=LimitRanger,enable-admission-plugins=NamespaceExists"`
-but this will result in the key `enable-admission-plugins` only having the value of `NamespaceExists`.
-
-A known workaround is to use the kubeadm [configuration file](/docs/reference/config-api/kubeadm-config.v1beta4/).
 -->
 ## 无法将以逗号分隔的值列表传递给 `--component-extra-args` 标志内的参数
 
@@ -601,6 +599,13 @@ kube-apiserver 这样的控制平面组件。然而，由于解析 (`mapStringSt
 发生这种问题是因为参数列表 `--apiserver-extra-args` 预期的是 `key=value` 形式，
 而这里的 `NamespacesExists` 被误认为是缺少取值的键名。
 
+<!--
+Alternatively, you can try separating the `key=value` pairs like so:
+`--apiserver-extra-args "enable-admission-plugins=LimitRanger,enable-admission-plugins=NamespaceExists"`
+but this will result in the key `enable-admission-plugins` only having the value of `NamespaceExists`.
+
+A known workaround is to use the kubeadm [configuration file](/docs/reference/config-api/kubeadm-config.v1beta4/).
+-->
 一种解决方法是尝试分离 `key=value` 对，像这样：
 `--apiserver-extra-args "enable-admission-plugins=LimitRanger,enable-admission-plugins=NamespaceExists"`
 但这将导致键 `enable-admission-plugins` 仅有值 `NamespaceExists`。
@@ -676,9 +681,9 @@ for the feature to work.
 ## 节点上的 `/usr` 被以只读方式挂载 {#usr-mounted-read-only}
 
 在类似 Fedora CoreOS 或者 Flatcar Container Linux 这类 Linux 发行版本中，
-目录 `/usr` 是以只读文件系统的形式挂载的。
-在支持 [FlexVolume](https://github.com/kubernetes/community/blob/ab55d85/contributors/devel/sig-storage/flexvolume.md) 时，
-类似 kubelet 和 kube-controller-manager 这类 Kubernetes 组件使用默认路径
+目录 `/usr` 是以只读文件系统的形式挂载的。在支持
+[FlexVolume](https://github.com/kubernetes/community/blob/ab55d85/contributors/devel/sig-storage/flexvolume.md)
+时，类似 kubelet 和 kube-controller-manager 这类 Kubernetes 组件使用默认路径
 `/usr/libexec/kubernetes/kubelet-plugins/volume/exec/`，
 而 FlexVolume 的目录**必须是可写入的**，该功能特性才能正常工作。
 
@@ -855,7 +860,8 @@ There are two way to workaround this issue if you see it in your cluster:
   This is not recommended in case a new etcd version was introduced by a later v1.28 patch version.
 -->
 本次失败的原因是受影响的版本在 PodSpec 中生成的 etcd 清单文件带有不需要的默认值。
-这将导致与清单比较的差异，并且 kubeadm 预期 Pod 哈希值将发生变化，但 kubelet 永远不会更新哈希值。
+这将导致与清单比较的差异，并且 kubeadm 预期 Pod 哈希值将发生变化，但 kubelet
+永远不会更新哈希值。
 
 如果你在集群中遇到此问题，有两种解决方法：
 

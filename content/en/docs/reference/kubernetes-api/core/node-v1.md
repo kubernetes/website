@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: v1`
 
 `import "k8s.io/api/core/v1"`
@@ -45,19 +46,18 @@ Node is a worker node in Kubernetes. Each node will have a unique identifier in 
     </tr>
     <tr>
       <td><code>metadata</code><br/><em><a href="{{< ref "../definitions/object-meta-v1-meta#ObjectMeta" >}}">ObjectMeta</a></em></td>
-      <td>Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
+      <td>metadata is the standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</td>
     </tr>
     <tr>
       <td><code>spec</code><br/><em><a href="{{< ref "#NodeSpec" >}}">NodeSpec</a></em></td>
-      <td>Spec defines the behavior of a node. https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
+      <td>spec defines the behavior of a node. https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
     </tr>
     <tr>
       <td><code>status</code><br/><em><a href="{{< ref "#NodeStatus" >}}">NodeStatus</a></em></td>
-      <td>Most recently observed status of the node. Populated by the system. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
+      <td>status is the most recently observed status of the node. Populated by the system. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeSpec {#NodeSpec}
 
@@ -70,15 +70,15 @@ NodeSpec describes the attributes that a node is created with.
   <tbody>
     <tr>
       <td><code>configSource</code><br/><em><a href="{{< ref "#NodeConfigSource" >}}">NodeConfigSource</a></em></td>
-      <td>Deprecated: Previously used to specify the source of the node's configuration for the DynamicKubeletConfig feature. This feature is removed.</td>
+      <td>configSource previously used to specify the source of the node's configuration for the DynamicKubeletConfig feature. Deprecated. This feature is removed.</td>
     </tr>
     <tr>
       <td><code>externalID</code><br/><em>string</em></td>
-      <td>Deprecated. Not all kubelets will set this field. Remove field after 1.13. see: https://issues.k8s.io/61966</td>
+      <td>externalID is deprecated. Not all kubelets will set this field. Remove field after 1.13. see: https://issues.k8s.io/61966</td>
     </tr>
     <tr>
       <td><code>podCIDR</code><br/><em>string</em></td>
-      <td>PodCIDR represents the pod IP range assigned to the node.</td>
+      <td>podCIDR represents the pod IP range assigned to the node.</td>
     </tr>
     <tr>
       <td><code>podCIDRs</code><br/><em>string array</em><br/><em>patch strategy: merge</em></td>
@@ -86,23 +86,22 @@ NodeSpec describes the attributes that a node is created with.
     </tr>
     <tr>
       <td><code>podPreemptionPolicy</code><br/><em><a href="{{< ref "#NodePodPreemptionPolicy" >}}">NodePodPreemptionPolicy</a></em></td>
-      <td>PodPreemptionPolicy controls the node-level preemption behaviors for pods on this node. This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.</td>
+      <td>podPreemptionPolicy controls the node-level preemption behaviors for pods on this node. This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).</td>
     </tr>
     <tr>
       <td><code>providerID</code><br/><em>string</em></td>
-      <td>ID of the node assigned by the cloud provider in the format: \<ProviderName>://\<ProviderSpecificNodeID></td>
+      <td>providerID is the ID of the node assigned by the cloud provider in the format: \<ProviderName>://\<ProviderSpecificNodeID></td>
     </tr>
     <tr>
       <td><code>taints</code><br/><em><a href="{{< ref "#Taint" >}}">Taint array</a></em></td>
-      <td>If specified, the node's taints.</td>
+      <td>taints if specified, is the node's taints.</td>
     </tr>
     <tr>
       <td><code>unschedulable</code><br/><em>boolean</em></td>
-      <td>Unschedulable controls node schedulability of new pods. By default, node is schedulable. More info: https://kubernetes.io/docs/concepts/nodes/node/#manual-node-administration</td>
+      <td>unschedulable controls node schedulability of new pods. By default, node is schedulable. More info: https://kubernetes.io/docs/concepts/nodes/node/#manual-node-administration</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeStatus {#NodeStatus}
 
@@ -172,7 +171,6 @@ NodeStatus is information about the current status of a node.
   </tbody>
 </table>
 
-
 ## NodeList {#NodeList}
 
 NodeList is the whole list of all Nodes which have been registered with master.
@@ -201,7 +199,6 @@ NodeList is the whole list of all Nodes which have been registered with master.
   </tbody>
 </table>
 
-
 ## AttachedVolume {#AttachedVolume}
 
 AttachedVolume describes a volume attached to a node
@@ -213,15 +210,14 @@ AttachedVolume describes a volume attached to a node
   <tbody>
     <tr>
       <td><code>devicePath</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>DevicePath represents the device path where the volume should be available</td>
+      <td>devicePath represents the path where the attached volume is available on the node. On Linux nodes, this is the host block-device node (e.g. /dev/xvdX) that the kubelet uses to mount and format the volume. On Windows nodes there is no /dev device tree, so this carries the CSI VolumeID (the attach identity reported by the CSI driver) instead of a device path.</td>
     </tr>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Name of the attached volume</td>
+      <td>name of the attached volume</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ConfigMapNodeConfigSource {#ConfigMapNodeConfigSource}
 
@@ -234,27 +230,26 @@ ConfigMapNodeConfigSource contains the information to reference a ConfigMap as a
   <tbody>
     <tr>
       <td><code>kubeletConfigKey</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>KubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure This field is required in all cases.</td>
+      <td>kubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure This field is required in all cases.</td>
     </tr>
     <tr>
       <td><code>name</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Name is the metadata.name of the referenced ConfigMap. This field is required in all cases.</td>
+      <td>name is the metadata.name of the referenced ConfigMap. This field is required in all cases.</td>
     </tr>
     <tr>
       <td><code>namespace</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Namespace is the metadata.namespace of the referenced ConfigMap. This field is required in all cases.</td>
+      <td>namespace is the metadata.namespace of the referenced ConfigMap. This field is required in all cases.</td>
     </tr>
     <tr>
       <td><code>resourceVersion</code><br/><em>string</em></td>
-      <td>ResourceVersion is the metadata.ResourceVersion of the referenced ConfigMap. This field is forbidden in Node.Spec, and required in Node.Status.</td>
+      <td>resourceVersion is the metadata.ResourceVersion of the referenced ConfigMap. This field is forbidden in Node.Spec, and required in Node.Status.</td>
     </tr>
     <tr>
       <td><code>uid</code><br/><em>string</em></td>
-      <td>UID is the metadata.UID of the referenced ConfigMap. This field is forbidden in Node.Spec, and required in Node.Status.</td>
+      <td>uid is the metadata.UID of the referenced ConfigMap. This field is forbidden in Node.Spec, and required in Node.Status.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## ContainerImage {#ContainerImage}
 
@@ -267,15 +262,14 @@ Describe a container image
   <tbody>
     <tr>
       <td><code>names</code><br/><em>string array</em></td>
-      <td>Names by which this image is known. e.g. ["kubernetes.example/hyperkube:v1.0.7", "cloud-vendor.registry.example/cloud-vendor/hyperkube:v1.0.7"]</td>
+      <td>names by which this image is known. e.g. ["kubernetes.example/hyperkube:v1.0.7", "cloud-vendor.registry.example/cloud-vendor/hyperkube:v1.0.7"]</td>
     </tr>
     <tr>
       <td><code>sizeBytes</code><br/><em>integer</em></td>
-      <td>The size of the image in bytes.</td>
+      <td>sizeBytes is the size of the image in bytes.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## DaemonEndpoint {#DaemonEndpoint}
 
@@ -293,10 +287,9 @@ DaemonEndpoint contains information about a single Daemon endpoint.
   </tbody>
 </table>
 
-
 ## NodeAddress {#NodeAddress}
 
-NodeAddress contains information for the node&#39;s address.
+NodeAddress contains information for the node's address.
 
 <hr>
 
@@ -305,15 +298,14 @@ NodeAddress contains information for the node&#39;s address.
   <tbody>
     <tr>
       <td><code>address</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>The node address.</td>
+      <td>address is the node address.</td>
     </tr>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Node address type, one of Hostname, ExternalIP or InternalIP.</td>
+      <td>type is the node address type, one of Hostname, ExternalIP or InternalIP.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeCondition {#NodeCondition}
 
@@ -326,31 +318,30 @@ NodeCondition contains condition information for a node.
   <tbody>
     <tr>
       <td><code>lastHeartbeatTime</code><br/><em><a href="{{< ref "../definitions/time-v1-meta#Time" >}}">Time</a></em></td>
-      <td>Last time we got an update on a given condition.</td>
+      <td>lastHeartbeatTime is the last time we got an update on a given condition.</td>
     </tr>
     <tr>
       <td><code>lastTransitionTime</code><br/><em><a href="{{< ref "../definitions/time-v1-meta#Time" >}}">Time</a></em></td>
-      <td>Last time the condition transit from one status to another.</td>
+      <td>lastTransitionTime is the last time the condition transit from one status to another.</td>
     </tr>
     <tr>
       <td><code>message</code><br/><em>string</em></td>
-      <td>Human readable message indicating details about last transition.</td>
+      <td>message is a human readable message indicating details about last transition.</td>
     </tr>
     <tr>
       <td><code>reason</code><br/><em>string</em></td>
-      <td>(brief) reason for the condition's last transition.</td>
+      <td>reason is the (brief) reason for the condition's last transition.</td>
     </tr>
     <tr>
       <td><code>status</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Status of the condition, one of True, False, Unknown.</td>
+      <td>status is the status of the condition, one of True, False, Unknown.</td>
     </tr>
     <tr>
       <td><code>type</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Type of node condition.</td>
+      <td>type is the type of node condition.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeConfigSource {#NodeConfigSource}
 
@@ -363,11 +354,10 @@ NodeConfigSource specifies a source of node configuration. Exactly one subfield 
   <tbody>
     <tr>
       <td><code>configMap</code><br/><em><a href="{{< ref "#ConfigMapNodeConfigSource" >}}">ConfigMapNodeConfigSource</a></em></td>
-      <td>ConfigMap is a reference to a Node's ConfigMap</td>
+      <td>configMap is a reference to a Node's ConfigMap</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeConfigStatus {#NodeConfigStatus}
 
@@ -380,23 +370,22 @@ NodeConfigStatus describes the status of the config assigned by Node.Spec.Config
   <tbody>
     <tr>
       <td><code>active</code><br/><em><a href="{{< ref "#NodeConfigSource" >}}">NodeConfigSource</a></em></td>
-      <td>Active reports the checkpointed config the node is actively using. Active will represent either the current version of the Assigned config, or the current LastKnownGood config, depending on whether attempting to use the Assigned config results in an error.</td>
+      <td>active reports the checkpointed config the node is actively using. Active will represent either the current version of the Assigned config, or the current LastKnownGood config, depending on whether attempting to use the Assigned config results in an error.</td>
     </tr>
     <tr>
       <td><code>assigned</code><br/><em><a href="{{< ref "#NodeConfigSource" >}}">NodeConfigSource</a></em></td>
-      <td>Assigned reports the checkpointed config the node will try to use. When Node.Spec.ConfigSource is updated, the node checkpoints the associated config payload to local disk, along with a record indicating intended config. The node refers to this record to choose its config checkpoint, and reports this record in Assigned. Assigned only updates in the status after the record has been checkpointed to disk. When the Kubelet is restarted, it tries to make the Assigned config the Active config by loading and validating the checkpointed payload identified by Assigned.</td>
+      <td>assigned reports the checkpointed config the node will try to use. When Node.Spec.ConfigSource is updated, the node checkpoints the associated config payload to local disk, along with a record indicating intended config. The node refers to this record to choose its config checkpoint, and reports this record in Assigned. Assigned only updates in the status after the record has been checkpointed to disk. When the Kubelet is restarted, it tries to make the Assigned config the Active config by loading and validating the checkpointed payload identified by Assigned.</td>
     </tr>
     <tr>
       <td><code>error</code><br/><em>string</em></td>
-      <td>Error describes any problems reconciling the Spec.ConfigSource to the Active config. Errors may occur, for example, attempting to checkpoint Spec.ConfigSource to the local Assigned record, attempting to checkpoint the payload associated with Spec.ConfigSource, attempting to load or validate the Assigned config, etc. Errors may occur at different points while syncing config. Earlier errors (e.g. download or checkpointing errors) will not result in a rollback to LastKnownGood, and may resolve across Kubelet retries. Later errors (e.g. loading or validating a checkpointed config) will result in a rollback to LastKnownGood. In the latter case, it is usually possible to resolve the error by fixing the config assigned in Spec.ConfigSource. You can find additional information for debugging by searching the error message in the Kubelet log. Error is a human-readable description of the error state; machines can check whether or not Error is empty, but should not rely on the stability of the Error text across Kubelet versions.</td>
+      <td>error describes any problems reconciling the Spec.ConfigSource to the Active config. Errors may occur, for example, attempting to checkpoint Spec.ConfigSource to the local Assigned record, attempting to checkpoint the payload associated with Spec.ConfigSource, attempting to load or validate the Assigned config, etc. Errors may occur at different points while syncing config. Earlier errors (e.g. download or checkpointing errors) will not result in a rollback to LastKnownGood, and may resolve across Kubelet retries. Later errors (e.g. loading or validating a checkpointed config) will result in a rollback to LastKnownGood. In the latter case, it is usually possible to resolve the error by fixing the config assigned in Spec.ConfigSource. You can find additional information for debugging by searching the error message in the Kubelet log. Error is a human-readable description of the error state; machines can check whether or not Error is empty, but should not rely on the stability of the Error text across Kubelet versions.</td>
     </tr>
     <tr>
       <td><code>lastKnownGood</code><br/><em><a href="{{< ref "#NodeConfigSource" >}}">NodeConfigSource</a></em></td>
-      <td>LastKnownGood reports the checkpointed config the node will fall back to when it encounters an error attempting to use the Assigned config. The Assigned config becomes the LastKnownGood config when the node determines that the Assigned config is stable and correct. This is currently implemented as a 10-minute soak period starting when the local record of Assigned config is updated. If the Assigned config is Active at the end of this period, it becomes the LastKnownGood. Note that if Spec.ConfigSource is reset to nil (use local defaults), the LastKnownGood is also immediately reset to nil, because the local default config is always assumed good. You should not make assumptions about the node's method of determining config stability and correctness, as this may change or become configurable in the future.</td>
+      <td>lastKnownGood reports the checkpointed config the node will fall back to when it encounters an error attempting to use the Assigned config. The Assigned config becomes the LastKnownGood config when the node determines that the Assigned config is stable and correct. This is currently implemented as a 10-minute soak period starting when the local record of Assigned config is updated. If the Assigned config is Active at the end of this period, it becomes the LastKnownGood. Note that if Spec.ConfigSource is reset to nil (use local defaults), the LastKnownGood is also immediately reset to nil, because the local default config is always assumed good. You should not make assumptions about the node's method of determining config stability and correctness, as this may change or become configurable in the future.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeDaemonEndpoints {#NodeDaemonEndpoints}
 
@@ -414,7 +403,6 @@ NodeDaemonEndpoints lists ports opened by daemons running on the Node.
   </tbody>
 </table>
 
-
 ## NodeFeatures {#NodeFeatures}
 
 NodeFeatures describes the set of features implemented by the CRI implementation. The features contained in the NodeFeatures should depend only on the cri implementation independent of runtime handlers.
@@ -426,11 +414,10 @@ NodeFeatures describes the set of features implemented by the CRI implementation
   <tbody>
     <tr>
       <td><code>supplementalGroupsPolicy</code><br/><em>boolean</em></td>
-      <td>SupplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.</td>
+      <td>supplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodePodPreemptionPolicy {#NodePodPreemptionPolicy}
 
@@ -443,11 +430,10 @@ NodePodPreemptionPolicy defines the node-level policies governing preemption for
   <tbody>
     <tr>
       <td><code>disableResizePreemption</code><br/><em>string array</em></td>
-      <td>DisableResizePreemption lists the owners (e.g., autoscalers, operators, administrators) that have requested to disable scheduler and Kubelet preemption for in-place pod resize on this node. If this list is non-empty, resize-induced preemption is disabled on this node. This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.</td>
+      <td>disableResizePreemption lists the owners (e.g., autoscalers, operators, administrators) that have requested to disable scheduler and Kubelet preemption for in-place pod resize on this node. If this list is non-empty, resize-induced preemption is disabled on this node. This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeRuntimeHandler {#NodeRuntimeHandler}
 
@@ -460,15 +446,14 @@ NodeRuntimeHandler is a set of runtime handler information.
   <tbody>
     <tr>
       <td><code>features</code><br/><em><a href="{{< ref "#NodeRuntimeHandlerFeatures" >}}">NodeRuntimeHandlerFeatures</a></em></td>
-      <td>Supported features.</td>
+      <td>features is the set of supported features.</td>
     </tr>
     <tr>
       <td><code>name</code><br/><em>string</em></td>
-      <td>Runtime handler name. Empty for the default runtime handler.</td>
+      <td>name is the runtime handler name. Empty for the default runtime handler.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeRuntimeHandlerFeatures {#NodeRuntimeHandlerFeatures}
 
@@ -480,16 +465,19 @@ NodeRuntimeHandlerFeatures is a set of features implemented by the runtime handl
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
+      <td><code>cgroupNamespaces</code><br/><em>boolean</em></td>
+      <td>cgroupNamespaces is set to true if the runtime handler supports specifying whether to use the host cgroup namespace for privileged and non-privileged containers.</td>
+    </tr>
+    <tr>
       <td><code>recursiveReadOnlyMounts</code><br/><em>boolean</em></td>
-      <td>RecursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.</td>
+      <td>recursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.</td>
     </tr>
     <tr>
       <td><code>userNamespaces</code><br/><em>boolean</em></td>
-      <td>UserNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.</td>
+      <td>userNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeSwapStatus {#NodeSwapStatus}
 
@@ -502,11 +490,10 @@ NodeSwapStatus represents swap memory information.
   <tbody>
     <tr>
       <td><code>capacity</code><br/><em>integer</em></td>
-      <td>Total amount of swap memory in bytes.</td>
+      <td>capacity is the total amount of swap memory in bytes.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## NodeSystemInfo {#NodeSystemInfo}
 
@@ -519,59 +506,58 @@ NodeSystemInfo is a set of ids/uuids to uniquely identify the node.
   <tbody>
     <tr>
       <td><code>architecture</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>The Architecture reported by the node</td>
+      <td>architecture reported by the node.</td>
     </tr>
     <tr>
       <td><code>bootID</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Boot ID reported by the node.</td>
+      <td>bootID reported by the node.</td>
     </tr>
     <tr>
       <td><code>containerRuntimeVersion</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>ContainerRuntime Version reported by the node through runtime remote API (e.g. containerd://1.4.2).</td>
+      <td>containerRuntimeVersion reported by the node through runtime remote API (e.g. containerd://1.4.2).</td>
     </tr>
     <tr>
       <td><code>kernelVersion</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).</td>
+      <td>kernelVersion is kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).</td>
     </tr>
     <tr>
       <td><code>kubeProxyVersion</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Deprecated: KubeProxy Version reported by the node.</td>
+      <td>kubeProxyVersion reported by the node, deprecated.</td>
     </tr>
     <tr>
       <td><code>kubeletVersion</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Kubelet Version reported by the node.</td>
+      <td>kubeletVersion reported by the node.</td>
     </tr>
     <tr>
       <td><code>machineID</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>MachineID reported by the node. For unique machine identification in the cluster this field is preferred. Learn more from man(5) machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html</td>
+      <td>machineID reported by the node. For unique machine identification in the cluster this field is preferred. Learn more from man(5) machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html</td>
     </tr>
     <tr>
       <td><code>operatingSystem</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>The Operating System reported by the node</td>
+      <td>operatingSystem reported by the node.</td>
     </tr>
     <tr>
       <td><code>osImage</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>OS Image reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).</td>
+      <td>osImage reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).</td>
     </tr>
     <tr>
       <td><code>runningInUserNamespace</code><br/><em>boolean</em></td>
-      <td>Whether the node is running in a user namespace.</td>
+      <td>runningInUserNamespace indicates whether the node is running in a user namespace.</td>
     </tr>
     <tr>
       <td><code>swap</code><br/><em><a href="{{< ref "#NodeSwapStatus" >}}">NodeSwapStatus</a></em></td>
-      <td>Swap Info reported by the node.</td>
+      <td>swap reported by the node.</td>
     </tr>
     <tr>
       <td><code>systemUUID</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>SystemUUID reported by the node. For unique machine identification MachineID is preferred. This field is specific to Red Hat hosts https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid</td>
+      <td>systemUUID reported by the node. For unique machine identification MachineID is preferred. This field is specific to Red Hat hosts https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid</td>
     </tr>
   </tbody>
 </table>
 
-
 ## Taint {#Taint}
 
-The node this Taint is attached to has the &#34;effect&#34; on any pod that does not tolerate the Taint.
+The node this Taint is attached to has the "effect" on any pod that does not tolerate the Taint.
 
 <hr>
 
@@ -580,23 +566,22 @@ The node this Taint is attached to has the &#34;effect&#34; on any pod that does
   <tbody>
     <tr>
       <td><code>effect</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Required. The effect of the taint on pods that do not tolerate the taint. Valid effects are NoSchedule, PreferNoSchedule and NoExecute.<br/><br/>Possible enum values:<br/> - `"NoExecute"` Evict any already-running pods that do not tolerate the taint. Currently enforced by NodeController.<br/> - `"NoSchedule"` Do not allow new pods to schedule onto the node unless they tolerate the taint, but allow all pods submitted to Kubelet without going through the scheduler to start, and allow all already-running pods to continue running. Enforced by the scheduler.<br/> - `"PreferNoSchedule"` Like TaintEffectNoSchedule, but the scheduler tries not to schedule new pods onto the node, rather than prohibiting new pods from scheduling onto the node entirely. Enforced by the scheduler.</td>
+      <td>effect is the effect of the taint on pods that do not tolerate the taint. Required. Valid effects are NoSchedule, PreferNoSchedule and NoExecute.<br/><br/>Possible enum values:<br/> - `"NoExecute"` Evict any already-running pods that do not tolerate the taint. Currently enforced by NodeController.<br/> - `"NoSchedule"` Do not allow new pods to schedule onto the node unless they tolerate the taint, but allow all pods submitted to Kubelet without going through the scheduler to start, and allow all already-running pods to continue running. Enforced by the scheduler.<br/> - `"PreferNoSchedule"` Like TaintEffectNoSchedule, but the scheduler tries not to schedule new pods onto the node, rather than prohibiting new pods from scheduling onto the node entirely. Enforced by the scheduler.</td>
     </tr>
     <tr>
       <td><code>key</code>&nbsp;<strong>*</strong><br/><em>string</em></td>
-      <td>Required. The taint key to be applied to a node.</td>
+      <td>key is the taint key to be applied to a node. Required. The taint key to be applied to a node.</td>
     </tr>
     <tr>
       <td><code>timeAdded</code><br/><em><a href="{{< ref "../definitions/time-v1-meta#Time" >}}">Time</a></em></td>
-      <td>TimeAdded represents the time at which the taint was added.</td>
+      <td>timeAdded represents the time at which the taint was added.</td>
     </tr>
     <tr>
       <td><code>value</code><br/><em>string</em></td>
-      <td>The taint value corresponding to the taint key.</td>
+      <td>value is the taint value corresponding to the taint key.</td>
     </tr>
   </tbody>
 </table>
-
 
 
 ## Operations {#Operations}
@@ -1024,7 +1009,7 @@ DELETE /api/v1/nodes
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1174,7 +1159,7 @@ GET /api/v1/nodes
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1279,7 +1264,7 @@ GET /api/v1/watch/nodes/{name}
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1371,7 +1356,7 @@ GET /api/v1/watch/nodes
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1652,7 +1637,7 @@ POST /api/v1/nodes/{name}/proxy
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -1707,7 +1692,7 @@ POST /api/v1/nodes/{name}/proxy/{path}
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -1757,7 +1742,7 @@ DELETE /api/v1/nodes/{name}/proxy
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -1812,7 +1797,7 @@ DELETE /api/v1/nodes/{name}/proxy/{path}
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -1862,7 +1847,7 @@ GET /api/v1/nodes/{name}/proxy
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -1917,7 +1902,7 @@ GET /api/v1/nodes/{name}/proxy/{path}
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -1967,7 +1952,7 @@ HEAD /api/v1/nodes/{name}/proxy
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -2022,7 +2007,7 @@ HEAD /api/v1/nodes/{name}/proxy/{path}
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -2072,7 +2057,7 @@ PUT /api/v1/nodes/{name}/proxy
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -2127,7 +2112,7 @@ PUT /api/v1/nodes/{name}/proxy/{path}
     <tr>
       <td><code>path</code></td>
       <td><em>string</em></td>
-      <td>Path is the URL path to use for the current proxy request to node.</td>
+      <td>path is the URL path to use for the current proxy request to node.</td>
     </tr>
   </tbody>
 </table>
@@ -2146,6 +2131,12 @@ PUT /api/v1/nodes/{name}/proxy/{path}
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

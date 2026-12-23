@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "MatchResources decides whether to run the admission control policy on an object based on whether it meets the match criteria. The exclude rules take precedence over include rules (if a resource matches both, it is excluded)"
 title: "MatchResources"
-weight: 240
+weight: 270
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: admissionregistration.k8s.io/v1`
 
@@ -57,6 +58,11 @@ MatchResources decides whether to run the admission control policy on an object 
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 
