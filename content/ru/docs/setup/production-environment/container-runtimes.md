@@ -13,7 +13,7 @@ weight: 20
 и связанные задачи настройки узлов.
 
 Kubernetes {{< skew currentVersion >}} требует использования среды выполнения,
-соответствующей [интерфейсу среды выполнения контейнеров](/docs/concepts/architecture/cri/) (CRI).
+соответствующей [интерфейсу среды выполнения контейнеров](/docs/concepts/containers/cri/) (CRI).
 
 Подробнее см. в разделе [Поддержка версий CRI](#cri-versions).
 
@@ -135,18 +135,18 @@ cgroupDriver: systemd
 * [containerd](#containerd-systemd)
 * [CRI-O](#cri-o)
 
-В Kubernetes {{< skew currentVersion >}}, если включён
-[переключатель возможностей](/docs/reference/command-line-tools-reference/feature-gates/)
-`KubeletCgroupDriverFromCRI` и среда выполнения поддерживает CRI RPC `RuntimeConfig`,
-kubelet автоматически определяет подходящий драйвер cgroup из среды выполнения
-и игнорирует параметр `cgroupDriver` в своей конфигурации.
+Kubernetes предполагает, что среда выполнения контейнеров поддерживает вызов
+`RuntimeConfig` интерфейса CRI. В этом случае kubelet автоматически определяет
+подходящий драйвер cgroup по данным среды выполнения. В старых версиях Kubernetes,
+до появления вызова `RuntimeConfig`, драйвер cgroup задавали с помощью параметра
+`cgroupDriver` в конфигурации kubelet.
 
 Однако старые версии сред выполнения контейнеров (в частности, containerd 1.y и ниже)
 не поддерживают CRI RPC `RuntimeConfig` и могут некорректно отвечать на этот запрос.
 В таком случае kubelet использует значение своего флага `--cgroup-driver`.
 
-В Kubernetes 1.38 этот запасной механизм будет удалён, и старые версии containerd
-не смогут работать с новыми версиями kubelet.
+В одном из будущих выпусков Kubernetes этот запасной механизм будет удалён,
+и старые версии containerd перестанут работать с новыми версиями kubelet.
 
 {{< caution >}}
 Изменение драйвера cgroup узла, уже присоединённого к кластеру, требует осторожности.
@@ -236,17 +236,18 @@ kubelet не зарегистрируется в качестве узла.
 sudo systemctl restart containerd
 ```
 
-В Kubernetes v1.28 можно включить автоматическое определение драйвера cgroup
-как альфа-возможность. Подробнее см. [Драйвер cgroup systemd](#systemd-cgroup-driver).
+Kubelet автоматически определяет драйвер cgroup.
+Подробнее см. в разделе [Драйвер cgroup systemd](#systemd-cgroup-driver).
 
 #### Замена образа sandbox (pause) {#override-pause-image-containerd}
 
 В [конфигурации containerd](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)
-можно заменить образ sandbox, задав следующие параметры:
+можно заменить образ sandbox. В следующем примере используется формат конфигурации
+`version = 3`, появившийся в containerd 2.0.
 
 ```toml
-[plugins."io.containerd.grpc.v1.cri"]
-  sandbox_image = "registry.k8s.io/pause:3.10"
+[plugins.'io.containerd.cri.v1.images'.pinned_images]
+  sandbox = 'registry.k8s.io/pause:3.10'
 ```
 
 После обновления файла конфигурации также может потребоваться перезапуск `containerd`: `systemctl restart containerd`.
@@ -273,8 +274,8 @@ cgroup_manager = "cgroupfs"
 его значение должно быть `pod`. В целом настройки драйвера cgroup для kubelet
 (обычно задаваемые через kubeadm) и CRI-O необходимо поддерживать согласованными.
 
-В Kubernetes v1.28 можно включить автоматическое определение драйвера cgroup
-как альфа-возможность. Подробнее см. [Драйвер cgroup systemd](#systemd-cgroup-driver).
+Kubelet автоматически определяет драйвер cgroup.
+Подробнее см. в разделе [Драйвер cgroup systemd](#systemd-cgroup-driver).
 
 Для CRI-O сокет CRI по умолчанию — `/var/run/crio/crio.sock`.
 
