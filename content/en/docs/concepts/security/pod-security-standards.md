@@ -81,6 +81,9 @@ fail validation.
 					<li><code>spec.hostNetwork</code></li>
 					<li><code>spec.hostPID</code></li>
 					<li><code>spec.hostIPC</code></li>
+					<li><code>spec.containers[*].hostCgroupNamespace</code></li>
+					<li><code>spec.initContainers[*].hostCgroupNamespace</code></li>
+					<li><code>spec.ephemeralContainers[*].hostCgroupNamespace</code></li>
 				</ul>
 				<p><strong>Allowed Values</strong></p>
 				<ul>
@@ -324,6 +327,10 @@ fail validation.
 					<li><code>net.ipv4.tcp_fin_timeout</code> (since Kubernetes 1.29)</li>
 					<li><code>net.ipv4.tcp_keepalive_intvl</code> (since Kubernetes 1.29)</li>
 					<li><code>net.ipv4.tcp_keepalive_probes</code> (since Kubernetes 1.29)</li>
+					<li><code>net.ipv4.tcp_rmem</code> (since Kubernetes 1.32)</li>
+					<li><code>net.ipv4.tcp_wmem</code> (since Kubernetes 1.32)</li>
+					<li><code>net.ipv4.tcp_slow_start_after_idle</code> (since Kubernetes 1.37)</li>
+					<li><code>net.ipv4.tcp_notsent_lowat</code> (since Kubernetes 1.37)</li>
 				</ul>
 			</td>
 		</tr>
@@ -486,6 +493,23 @@ fail validation.
 				</ul>
 			</td>
 		</tr>
+		<tr>
+			<td style="white-space: nowrap">Cgroup Options</td>
+			<td>
+				<p>Granting a container write access to its own cgroup subtree must be disallowed. {{< feature-state for_k8s_version="v1.38" state="alpha" >}}</p>
+				<p><strong>Restricted Fields</strong></p>
+				<ul>
+					<li><code>spec.containers[*].securityContext.cgroupOptions.mountMode</code></li>
+					<li><code>spec.initContainers[*].securityContext.cgroupOptions.mountMode</code></li>
+					<li><code>spec.ephemeralContainers[*].securityContext.cgroupOptions.mountMode</code></li>
+				</ul>
+				<p><strong>Allowed Values</strong></p>
+				<ul>
+					<li>Undefined/nil</li>
+					<li><code>ReadOnly</code></li>
+				</ul>
+			</td>
+		</tr>
 	</tbody>
 </table>
 
@@ -511,7 +535,7 @@ of individual policies are not defined here.
 Other alternatives for enforcing policies are being developed in the Kubernetes ecosystem, such as:
 
 - [Kubewarden](https://github.com/kubewarden)
-- [Kyverno](https://kyverno.io/policies/pod-security/)
+- [Kyverno](https://kyverno.io/policies)
 - [OPA Gatekeeper](https://github.com/open-policy-agent/gatekeeper)
 
 ## Pod OS field

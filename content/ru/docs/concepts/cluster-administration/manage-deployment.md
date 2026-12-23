@@ -1,5 +1,4 @@
 ---
-reviewers:
 title: Управление ресурсами
 content_type: concept
 weight: 40
@@ -15,7 +14,7 @@ weight: 40
 
 Многие приложения требуют создания нескольких ресурсов типа Deployment и Service. Управление ими можно упростить, сгруппировав в один YAML-файл (со строкой "---" в качестве разделителя). Например:
 
-{{% codenew file="application/nginx-app.yaml" %}}
+{{% code_sample file="application/nginx-app.yaml" %}}
 
 Можно создавать сразу несколько ресурсов:
 

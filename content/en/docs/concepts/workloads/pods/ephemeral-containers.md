@@ -42,6 +42,7 @@ are incompatible and disallowed for ephemeral containers.
 - Ephemeral containers may not have ports, so fields such as `ports`,
   `livenessProbe`, `readinessProbe` are disallowed.
 - Pod resource allocations are immutable, so setting `resources` is disallowed.
+- Setting container-level namespace options such as `hostCgroupNamespace` is also disallowed.
 - For a complete list of allowed fields, see the [EphemeralContainer reference
   documentation](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#ephemeralcontainer-v1-core).
 
@@ -51,6 +52,9 @@ possible to add an ephemeral container using `kubectl edit`.
 
 Like regular containers, you may not change or remove an ephemeral container
 after you have added it to a Pod.
+
+To add or remove app containers in a running Pod, see
+[Dynamic Containers](/docs/concepts/workloads/pods/dynamic-containers/).
 
 {{< note >}}
 Ephemeral containers are not supported by [static pods](/docs/tasks/configure-pod-container/static-pod/).
@@ -71,6 +75,25 @@ images using `kubectl exec` alone.
 When using ephemeral containers, it's helpful to enable [process namespace
 sharing](/docs/tasks/configure-pod-container/share-process-namespace/) so
 you can view processes in other containers.
+
+## Access control {#access-control}
+
+Adding an ephemeral container to a running Pod uses the Pod's
+`ephemeralcontainers` subresource rather than being writable via `pod.spec`.
+This is a deliberate design choice. Some admission plugins and security policies don't recognize ephemeral containers, and treating
+ephemeral container creation as a distinct API surface lets cluster
+administrators make an explicit decision about who may add containers to
+already-running Pods.
+
+For the same reason, the `pods/ephemeralcontainers` subresource is **not**
+included in the default `admin` and `edit`
+[user-facing ClusterRoles](/docs/reference/access-authn-authz/rbac/#user-facing-roles).
+To allow users to add ephemeral containers (for example, by running
+[`kubectl debug`](/docs/reference/kubectl/generated/kubectl_debug/)),
+cluster administrators must grant the `patch` (and typically `update`) verb
+on `pods/ephemeralcontainers` explicitly. See
+[Debug Running Pods: Permissions for ephemeral containers](/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container-permissions)
+for recommended approaches.
 
 ## {{% heading "whatsnext" %}}
 

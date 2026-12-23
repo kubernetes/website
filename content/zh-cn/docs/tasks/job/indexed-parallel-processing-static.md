@@ -143,7 +143,7 @@ Here is a sample Job manifest that uses `Indexed` completion mode:
 In the example above, you use the builtin `JOB_COMPLETION_INDEX` environment
 variable set by the Job controller for all containers. An [init container](/docs/concepts/workloads/pods/init-containers/)
 maps the index to a static value and writes it to a file that is shared with the
-container running the worker through an [emptyDir volume](/docs/concepts/storage/volumes/#emptydir).
+container running the worker through an [emptyDir volume](/docs/reference/storage/volume-types/#emptydir).
 Optionally, you can [define your own environment variable through the downward
 API](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/)
 to publish the index to containers. You can also choose to load a list of values
@@ -152,7 +152,7 @@ from a [ConfigMap as an environment variable or file](/docs/tasks/configure-pod-
 在上面的示例中，你使用 Job 控制器为所有容器设置的内置 `JOB_COMPLETION_INDEX` 环境变量。
 [Init 容器](/zh-cn/docs/concepts/workloads/pods/init-containers/)
 将索引映射到一个静态值，并将其写入一个文件，该文件通过
-[emptyDir 卷](/zh-cn/docs/concepts/storage/volumes/#emptydir)
+[emptyDir 卷](/zh-cn/docs/reference/storage/volume-types/#emptydir)
 与运行 worker 的容器共享。或者，你可以
 [通过 Downward API 定义自己的环境变量](/zh-cn/docs/tasks/inject-data-application/environment-variable-expose-pod-information/)
 将索引发布到容器。你还可以选择从

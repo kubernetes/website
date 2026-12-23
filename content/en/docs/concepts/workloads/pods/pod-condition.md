@@ -45,7 +45,7 @@ Kubernetes manages the following Pod conditions:
 `PodScheduled`, `PodReadyToStartContainers`, `Initialized`, `ContainersReady`, `Ready`.
 
 [Other conditions](#other-pod-conditions): set in response to specific operations or events:
-`DisruptionTarget`, `PodResizePending`, `PodResizeInProgress`.
+`DisruptionTarget`, `PodResizePending`, `PodResizeInProgress`, `SchedulerEvaluationCompleted`.
 
 In addition to the built-in conditions above, you can define custom conditions
 using [Pod readiness gates](#enhanced-pod-readiness).
@@ -115,12 +115,9 @@ and to have any required storage volumes mounted. Once these phases are complete
 the kubelet works with a container runtime
 (using {{< glossary_tooltip text="Container Runtime Interface (CRI)" term_id="cri" >}})
 to set up a runtime sandbox and configure networking for the Pod.
-If the `PodReadyToStartContainersCondition` feature gate is enabled
-(it is enabled by default for Kubernetes {{< skew currentVersion >}}),
-the `PodReadyToStartContainers` condition will be added to the `status.conditions` field of a Pod.
+The `PodReadyToStartContainers` condition is added to the `status.conditions` field of a Pod.
 
-The `PodReadyToStartContainers` condition is set to `False` by the kubelet
-when it detects a Pod does not have a runtime sandbox with networking configured. This occurs in the following scenarios:
+The condition is set to `False` by the kubelet when it detects a Pod does not have a runtime sandbox with networking configured. This occurs in the following scenarios:
 
 - Early in the lifecycle of the Pod, when the kubelet has not yet begun to set up a sandbox for the Pod using the container runtime.
 - Later in the lifecycle of the Pod, when the Pod sandbox has been destroyed due to either:
@@ -144,7 +141,7 @@ The `reason` field of the condition additionally
 indicates one of the following reasons for the Pod termination:
 
 `PreemptionByScheduler`
-: Pod is due to be {{<glossary_tooltip term_id="preemption" text="preempted">}} by a scheduler in order to accommodate a new Pod with a higher priority. For more information, see [Pod priority preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/).
+: Pod is due to be {{<glossary_tooltip term_id="preemption" text="preempted">}} by a scheduler in order to accommodate a higher-priority Pod (either a newly scheduled Pod or an in-place Pod resize). For more information, see [Pod priority preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/).
 
 `DeletionByTaintManager`
 : Pod is due to be deleted by Taint Manager (which is part of the node lifecycle controller within `kube-controller-manager`) due to a `NoExecute` taint that the Pod does not tolerate; see {{<glossary_tooltip term_id="taint" text="taint">}}-based evictions.
@@ -153,11 +150,11 @@ indicates one of the following reasons for the Pod termination:
 : Pod has been marked for {{<glossary_tooltip term_id="api-eviction" text="eviction using the Kubernetes API">}} .
 
 `DeletionByPodGC`
-: Pod, that is bound to a no longer existing Node, is due to be deleted by [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection).
+: Pod, that is bound to a no longer existing Node, is due to be deleted by [Pod garbage collection](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection).
 
 `TerminationByKubelet`
 : Pod has been terminated by the kubelet, because of either {{<glossary_tooltip term_id="node-pressure-eviction" text="node pressure eviction">}},
-  the [graceful node shutdown](/docs/concepts/architecture/nodes/#graceful-node-shutdown),
+  the [graceful node shutdown](/docs/concepts/cluster-administration/node-shutdown/#graceful-node-shutdown),
   or preemption for [system critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/).
 
 In all other disruption scenarios, like eviction due to exceeding
@@ -174,21 +171,23 @@ Pod disruption condition will be cleared.
 {{< /note >}}
 
 Along with cleaning up the pods, the Pod garbage collector (PodGC) will also mark them as failed if they are in a non-terminal
-phase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)).
+phase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)).
 
 When using a Job (or CronJob), you may want to use these Pod disruption conditions as part of your Job's
 [Pod failure policy](/docs/concepts/workloads/controllers/job#pod-failure-policy).
 
 For more details, see [Disruptions](/docs/concepts/workloads/pods/disruptions/).
 
-### PodResizePending and PodResizeInProgress {#pod-resize-conditions}
+### PodResizePending, PodResizeInProgress, and SchedulerEvaluationCompleted {#pod-resize-conditions}
 
-The kubelet updates the Pod's status conditions to indicate the state of a resize request:
+The kubelet and `kube-scheduler` update the Pod's status conditions to indicate the state of a resize request:
 
 - `type: PodResizePending`: The kubelet cannot immediately grant the request. The `message` field provides an explanation of why.
-  - `reason: Infeasible`: The requested resize is impossible on the current node (for example, requesting more resources than the node has).
+  - `reason: Infeasible`: The requested resize is impossible on the current node
+    (for example, in-place resizing CPU or memory alongside another feature such as Swap or the static CPU manager policy that does not support resizing).
   - `reason: Deferred`: The requested resize is currently not possible, but might become feasible later (for example if another pod is removed). The kubelet will retry the resize.
 - `type: PodResizeInProgress`: The kubelet has accepted the resize and allocated resources, but the changes are still being applied. This is usually brief but might take longer depending on the resource type and runtime behavior. Any errors during actuation are reported in the `message` field (along with `reason: Error`).
+- `type: SchedulerEvaluationCompleted` (`reason: DeferredPodResize`): When the `InPlacePodVerticalScalingSchedulerPreemption` feature gate is enabled, `kube-scheduler` sets this condition to `True` once it has completed feasibility evaluation (and any required preemption) for a `Deferred` resize. The kubelet removes this condition once it accepts the resize (setting `PodResizeInProgress`), the resize is reverted, or the resize is re-evaluated as still deferred due to insufficient node capacity.
 
 If the requested resize is _Deferred_, the kubelet will periodically re-attempt the resize, for example when another pod is removed or scaled down.
 

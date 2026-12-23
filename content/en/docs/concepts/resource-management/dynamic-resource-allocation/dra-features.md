@@ -1,0 +1,400 @@
+---
+reviewers:
+- klueska
+- pohly
+title: DRA Features
+content_type: concept
+weight: 40
+---
+
+<!-- overview -->
+
+This page describes optional DRA features for advanced use cases. Some of
+these features require support from the DRA driver. Each feature notes its
+maturity and the feature gate that enables it.
+
+<!-- body -->
+
+## Partitionable devices {#partitionable-devices}
+
+{{< feature-state feature_gate_name="DRAPartitionableDevices" >}}
+
+A driver can advertise logical devices that draw from the same physical
+resources, such as GPU partitions that share a memory budget. The driver
+publishes the available resources as shared counters in a resource pool and
+defines the fixed amounts each logical device consumes. The scheduler uses
+the remaining counter values to determine which devices can be allocated
+together.
+See [Partitionable devices](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#partitionable-devices) for configuration and examples.
+
+## Device compatibility groups {#device-compatibility-groups}
+
+{{< feature-state feature_gate_name="DRADeviceCompatibilityGroups" >}}
+
+Device compatibility groups let a DRA driver declare which partitioned devices
+can be co-allocated on the same physical hardware. Without this feature,
+incompatible device combinations are only detected when the kubelet prepares
+the Pod on a node — resulting in a failed preparation. With compatibility
+groups, the scheduler rejects incompatible combinations at scheduling time,
+before any node-side work begins.
+
+This is most useful for hardware that supports mutually exclusive operating
+modes. For example, a GPU that can run in either MIG mode or vGPU mode: a
+device in MIG mode and a device in vGPU mode cannot be co-allocated because
+they consume overlapping physical resources in incompatible ways. By declaring
+`compatibilityGroups`, the driver makes this constraint visible to the
+scheduler.
+
+This feature builds on [partitionable devices](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#partitionable-devices): the
+`compatibilityGroups` field lives on `device.consumesCounters[]` entries, which
+only exist for partitionable devices. The `DRADeviceCompatibilityGroups`
+feature gate must be enabled in the
+`kube-apiserver` and `kube-scheduler`.
+
+### How it works {#device-compatibility-groups-how-it-works}
+
+A driver defines a `compatibilityGroups` list for each
+`device.consumesCounters[]` entry in a ResourceSlice. The list contains
+at most 2 opaque string names that represent the operating mode or partition
+type of that device on that particular counter set.
+
+When the scheduler allocates multiple devices that draw from the same counter
+set, it computes the intersection of their `compatibilityGroups`. Allocation
+succeeds only if that intersection is non-empty — meaning every co-allocated
+device shares at least one common group name. Devices drawing from different
+counter sets are never compared against each other.
+
+A device that declares no groups (an unset, nil, or empty list) is treated as
+a special case: it is only co-allocatable with other no-group devices on the
+same counter set. It is never co-allocatable with a device that declares one or
+more groups.
+
+The constraint applies across all claims being allocated in a single scheduling
+cycle: if two claims each allocate a device from the same counter set, the
+cross-claim group intersection is also enforced.
+
+### Example {#device-compatibility-groups-example}
+
+Consider a GPU that can operate in either MIG mode or vGPU mode. The driver
+publishes two devices, each consuming 4 GiB from the same shared memory counter
+of 8 GiB. Based on counter capacity alone, both devices could be allocated
+together. Each device declares its operating mode as a compatibility group,
+making the two modes mutually exclusive:
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: gpu-counters
+spec:
+  nodeName: worker-1
+  pool:
+    name: gpu-pool
+    generation: 1
+    resourceSliceCount: 2
+  driver: gpu.example.com
+  sharedCounters:
+  - name: gpu-0-memory
+    counters:
+      memory:
+        value: 8Gi
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: gpu-devices
+spec:
+  nodeName: worker-1
+  pool:
+    name: gpu-pool
+    generation: 1
+    resourceSliceCount: 2
+  driver: gpu.example.com
+  devices:
+  - name: gpu-0-mig
+    consumesCounters:
+    - counterSet: gpu-0-memory
+      counters:
+        memory:
+          value: 4Gi
+      compatibilityGroups:
+      - mig
+  - name: gpu-0-vgpu
+    consumesCounters:
+    - counterSet: gpu-0-memory
+      counters:
+        memory:
+          value: 4Gi
+      compatibilityGroups:
+      - vgpu
+```
+
+In this example:
+- `gpu-0-mig` belongs to the `mig` group.
+- `gpu-0-vgpu` belongs to the `vgpu` group.
+
+If a Pod or PodGroup requests two devices from this pool, the scheduler checks
+whether the two chosen devices share a common compatibility group on the
+`gpu-0-memory` counter set. Since `{"mig"} ∩ {"vgpu"} = ∅`, the pair is
+rejected — even though the counter set has enough memory for both. Both
+requests can only be satisfied by two MIG devices (or two vGPU devices) from a
+pool where such pairs exist.
+
+### Constraints {#device-compatibility-groups-constraints}
+
+- Each `consumesCounters[]` entry may declare at most **2** group names.
+- Group names must be unique within a single entry.
+- Group names are opaque to Kubernetes; they are meaningful only within the
+  publishing driver's pool.
+- Groups are compared per counter set: groups on one counter set have no effect
+  on co-allocation decisions for a different counter set.
+
+### Version-skew safety {#device-compatibility-groups-version-skew}
+
+When the `DRADeviceCompatibilityGroups` feature gate is disabled (the default
+for alpha), the kube-apiserver strips the `compatibilityGroups` field from any
+new or updated ResourceSlice — unless the old object already had the field
+set. The scheduler then treats devices in any pool that previously had grouped
+devices as belonging to an incomplete pool and skips them entirely.
+
+Only a non-empty list counts as the field being set: `compatibilityGroups: null`
+and `compatibilityGroups: []` are treated identically to omitting the field.
+Devices with them behave exactly like devices with no groups — they do not
+cause the scheduler to treat the pool as incomplete.
+
+Device compatibility groups is controlled by the
+[`DRADeviceCompatibilityGroups` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceCompatibilityGroups)
+in the kube-apiserver and kube-scheduler.
+
+## Consumable capacity {#consumable-capacity}
+
+{{< feature-state feature_gate_name="DRAConsumableCapacity" >}}
+
+Consumable capacity lets multiple ResourceClaims each use a portion of the same
+device, much as multiple Pods share the resources of a Node. The scheduler tracks
+how much capacity each claim uses and keeps the total within the device's capacity.
+See [Consumable capacity](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity)
+for configuration and examples.
+
+### Fractional capacity range {#fractional-capacity-range}
+
+{{< feature-state feature_gate_name="DRAFractionalCapacityRange" >}}
+
+Drivers can use fractional quantities in a device's capacity request policy,
+allowing workloads to request finer-grained amounts. See
+[Fractional capacity range](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#fractional-capacity-range)
+for request rounding and a ResourceSlice example.
+
+## Shared consumable capacity {#consumable-capacity-shared}
+
+{{< feature-state feature_gate_name="DRASharedConsumableCapacity" >}}
+
+Shared consumable capacity builds on [partitionable devices](#partitionable-devices)
+and uses the same ResourceClaim capacity requests as
+[consumable capacity](#consumable-capacity). For example, workloads can request
+different amounts of bandwidth from virtual functions that share one physical
+network link. The scheduler tracks each allocation against the same shared
+counter to keep total usage within the link's bandwidth budget.
+See [Shared consumable capacity](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity-shared)
+for configuration and examples.
+
+## Granular status authorization {#granular-status-authorization}
+
+{{< feature-state feature_gate_name="DRAResourceClaimGranularStatusAuthorization" >}}
+
+Starting in Kubernetes v1.36, DRA enforces fine-grained authorization checks for updates
+to `ResourceClaim` status by using synthetic subresources and node-aware verbs.
+
+For security hardening guidance, including RBAC examples for scheduler and DRA
+drivers, see
+[Hardening Guide - Dynamic Resource Allocation](/docs/concepts/security/hardening-guide/dynamic-resource-allocation/).
+
+For a step-by-step cluster administrator procedure, see
+[Harden Dynamic Resource Allocation in Your Cluster](/docs/tasks/administer-cluster/hardening-dra/).
+
+
+## Optional node operations {#optional-node-operations}
+
+{{< feature-state feature_gate_name="DRAOptionalNodeOperations" >}}
+
+In Dynamic Resource Allocation (DRA), the `kubelet` coordinates with a node-local
+driver via gRPC to prepare allocated devices before container start
+(`NodePrepareResources`) and to unprepare them upon Pod termination
+(`NodeUnprepareResources`). While this setup is critical for node-local hardware
+such as GPUs or FPGAs, some resources are managed entirely in the control plane
+and require no node-local setup.
+
+The optional node operations feature allows resource drivers to declare that
+specific node-local gRPC operations can be skipped. When configured, the `kubelet`
+bypasses driver lookup and gRPC calls for those devices, eliminating the need to
+deploy and maintain empty node-local drivers on every worker node.
+
+### Driver configuration
+
+Driver authors can specify the `skipNodeOperations` field in
+`.spec.skipNodeOperations` of a ResourceSlice. This field is a list of unique
+strings specifying the node-local operations to bypass for all devices in that
+slice.
+
+Valid values are:
+
+* `"NodePrepareResources"`: Skips `NodePrepareResources` gRPC calls. This value
+  cannot be specified unless `"NodeUnprepareResources"` is also listed (or `"*"`
+  is specified). This limitation avoids Pods getting stuck in Terminating if a
+  node-local plugin is missing, since the plugin is not checked during Pod
+  startup when preparation is skipped.
+* `"NodeUnprepareResources"`: Skips `NodeUnprepareResources` gRPC calls.
+* `"*"`: Skips all node-local resource operations.
+
+Here is an example of a ResourceSlice for a control-plane resource that skips
+all node-local operations:
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: control-plane-resources
+spec:
+  nodeName: worker-1
+  pool:
+    name: central-pool
+    generation: 1
+    resourceSliceCount: 1
+  driver: control-plane.example.com
+  skipNodeOperations:
+  - "*"
+  devices:
+  - name: virtual-device-1
+```
+
+### Allocation result and execution
+
+When the Kubernetes scheduler allocates a device to a ResourceClaim, it copies
+the `skipNodeOperations` list from the ResourceSlice into the allocation
+result:
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+...
+status:
+  allocation:
+    devices:
+      results:
+      - device: virtual-device-1
+        driver: control-plane.example.com
+        pool: central-pool
+        skipNodeOperations:
+        - "*"
+```
+
+When a Pod runs on a node, the `kubelet` reads the allocation results. If all
+allocated devices for a given driver within a ResourceClaim skip a specific
+operation, the `kubelet` completely bypasses calling that gRPC hook for that
+driver.
+
+### Operational considerations
+
+#### In-place driver updates
+
+Because the `skipNodeOperations` setting is copied from the ResourceSlice into
+the ResourceClaim at allocation time, running Pods and active allocations
+retain whatever setting was in place when they were scheduled.
+
+If a driver's node operation requirements are updated in place (for example,
+changing from requiring node operations to skipping them), existing claims will
+still use the previous configuration. To avoid issues—such as terminating Pods
+hanging while waiting for a decommissioned node plugin—cluster administrators
+should ensure no active claims exist for a driver before altering its node
+operation requirements or removing node-local driver DaemonSets.
+
+#### Node declared features integration
+
+To prevent Pods from being scheduled onto nodes where the `kubelet` does not
+support skipping DRA operations (which would cause the `kubelet` to fail while
+waiting for a missing node plugin), this feature integrates with [Node Declared
+Features](/docs/concepts/scheduling-eviction/node-declared-features/). When a
+Pod uses a ResourceClaim with `skipNodeOperations` configured, the Kubernetes
+scheduler verifies that the target node declares support for the
+`DRAOptionalNodeOperations` feature in its `.status.declaredFeatures` before
+scheduling the Pod.
+
+Optional node operations is controlled by the
+[`DRAOptionalNodeOperations`](/docs/reference/command-line-tools-reference/feature-gates/#DRAOptionalNodeOperations)
+feature gate in the `kube-apiserver`, `kube-scheduler`, and `kubelet`.
+
+
+## Preemption {#preemption}
+
+{{< feature-state feature_gate_name="DRAPreemption" >}}
+
+By default, `kube-scheduler` does not preempt lower-priority Pods to free DRA
+devices. Enabling the `DRAPreemption` feature gate allows `kube-scheduler` to
+preempt lower-priority Pods using the standard
+[Pod priority and preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/)
+workflow. This feature introduces no new API types or fields, and respects
+`preemptionPolicy: Never`.
+
+### Limitations {#preemption-limitations}
+
+`DRAPreemption` has the following constraints:
+
+- **Pod-owned ResourceClaims only**: Unallocated claims needed by the preemptor
+  must be owned by the Pod (for example, generated from a
+  ResourceClaimTemplate). For victims, only claims owned by the victim Pod and
+  not reserved by other consumers are simulated as released.
+- **Node-local devices only**: Only claims whose allocated devices are
+  restricted to a single node (`spec.nodeName` on the ResourceSlice, or
+  per-device `nodeName` when `spec.perDeviceNodeSelection` is `true`) are
+  released. Claims containing devices using `nodeSelector` or `allNodes` are
+  skipped.
+- **Exclusively allocated devices only**: Shared allocations through
+  [consumable capacity](#consumable-capacity) (`shareID` and `consumedCapacity`)
+  and request-dependent counter consumption (`consumedCounters`) are still
+  treated as consumed and are not released or held. Allocations with
+  `adminAccess: true` are ignored.
+- **No DRA-backed extended resources**: Preemption by or of Pods using
+  [extended resource allocation by DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource)
+  is not supported.
+- **No PodGroups**: Pods belonging to a PodGroup (`.spec.schedulingGroup`) do
+  not trigger DRA preemption and are not simulated as releasing DRA devices.
+- **In-memory state only**: Device holds and tracked victim claims (see
+  [How it works](#preemption-how-it-works)) live only in `kube-scheduler` memory
+  and are lost on restart (freed devices may be taken by another Pod, or the
+  preemptor may preempt again). Multiple schedulers do not share this state, and
+  external components such as Cluster Autoscaler can see
+  `.status.nominatedNodeName` but not which devices are held.
+
+### How it works {#preemption-how-it-works}
+
+When a higher-priority Pod cannot allocate its ResourceClaims on any node,
+`kube-scheduler` evaluates candidate nodes for preemption:
+
+- **Simulation**: On each candidate node, the scheduler simulates removing
+  lower-priority Pods and releasing their eligible ResourceClaims (including
+  fixed shared counters for [partitionable devices](#partitionable-devices)),
+  reprieving any victim not needed to fit the pending Pod.
+- **Eviction**: Bound victim Pods are deleted with their normal graceful
+  termination period. A victim Pod still waiting in `PreBind` (for example, on
+  [device binding conditions](/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions))
+  has its binding canceled, returns to the scheduling queue instead of being
+  deleted, and has its claim deallocated.
+- **Deallocation settling**: After a victim Pod is deleted, the ResourceClaim
+  controller in `kube-controller-manager` deallocates its ResourceClaims
+  asynchronously. `kube-scheduler` tracks those claims in memory per node and
+  prevents the nominated preemptor from starting another preemption while any of
+  them remain allocated. If the controller is unhealthy or lagging, the
+  preemptor stays `Pending` with `.status.nominatedNodeName` set (and its
+  `PodScheduled` condition reports that it is waiting for deallocation) rather
+  than preempting additional Pods on other nodes.
+- **Device holds**: While the preemptor is nominated to a node,
+  `kube-scheduler` holds its simulated exclusively allocated devices in memory
+  so lower- or equal-priority Pods cannot take them. Higher-priority Pods can
+  still claim the freed devices once deallocated. The hold ends when the
+  preemptor is scheduled, deleted, or its nomination is cleared or replaced.
+
+DRA preemption is controlled by the
+[`DRAPreemption`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPreemption)
+feature gate in `kube-scheduler`. It does not need to be enabled on
+`kube-apiserver`, `kube-controller-manager`, or `kubelet`. Disabling the gate
+discards in-memory holds with no persisted state to clean up.

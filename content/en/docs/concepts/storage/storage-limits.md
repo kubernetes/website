@@ -90,15 +90,94 @@ spec:
   nodeAllocatableUpdatePeriodSeconds: 60
 ```
 
-Kubelet will periodically call the corresponding CSI driver’s `NodeGetInfo` endpoint to refresh the maximum number of attachable volumes, using the interval specified in `nodeAllocatableUpdatePeriodSeconds`. The minimum allowed value for this field is 10 seconds.
+Kubernetes will periodically call the corresponding CSI driver’s `NodeGetInfo` endpoint (`ControllerGetNodeInfo` instead, when the driver uses [controller-side node information](#controller-side-node-information)) to refresh the maximum number of attachable volumes, using the interval specified in `nodeAllocatableUpdatePeriodSeconds`.
+The minimum allowed value for this field is 10 seconds.
 
 If a volume attachment operation fails with a `ResourceExhausted` error (gRPC code 8), Kubernetes triggers an immediate update to the allocatable volume count for that Node. Additionally, kubelet marks affected pods as Failed, allowing their controllers to handle recreation. This prevents pods from getting stuck indefinitely in the `ContainerCreating` state.
+
+### Controller-side node information
+
+{{< feature-state feature_gate_name="CSIControllerGetNodeInfo" >}}
+
+By default, the CSI node plugin on each Node reports the Node's topology and
+maximum number of attachable volumes. Some CSI drivers need cloud API
+credentials on every Node to do this. With this feature, the node plugin
+reports only the Node's ID, which it still gets from local information such as
+instance metadata, and the driver's controller reports the topology and volume
+limit with `ControllerGetNodeInfo`, so the node plugin does not need cloud API
+credentials.
+
+To use this feature:
+
+- The CSI node plugin advertises the `NODE_INFO_FROM_CONTROLLER` capability,
+  and the controller plugin advertises `GET_NODE_INFO` and
+  `PUBLISH_UNPUBLISH_VOLUME`.
+- The driver requires attach (`attachRequired` in its CSIDriver is not
+  `false`).
+- Enable the `CSIControllerGetNodeInfo` feature gate on `kube-apiserver` and on
+  the driver's [`external-attacher`](https://github.com/kubernetes-csi/external-attacher)
+  sidecar first, then on `kubelet`.
+
+When a driver uses this feature, `external-attacher` takes over the periodic and
+`ResourceExhausted`
+[updates](#mutable-csi-node-allocatable-count) of the Node's volume limit from
+`kubelet`. At initial registration it writes the topology it got from
+`ControllerGetNodeInfo` as Node labels and creates the driver's `spec.drivers`
+entry in the CSINode, which needs extra RBAC permissions to update Node and
+CSINode objects. Afterwards it only updates `allocatable.count` of that entry.
+`kubelet` still marks affected Pods as Failed when an attach fails with
+`ResourceExhausted`. If the driver reports the volumes attached to the Node,
+`external-attacher` subtracts the ones that have no VolumeAttachment, such as a
+boot disk, from the limit.
+
+{{< alert color="info" title="Note" >}}
+Enabling the feature, or restarting `kubelet`, does not make the controller
+report the Node's information again. Values the node plugin reported earlier
+stay until a periodic or `ResourceExhausted` refresh; without
+`nodeAllocatableUpdatePeriodSeconds` they can stay indefinitely. To get the new
+accounting, restart the CSI node plugin so that the driver registers again.
+
+Some drivers adjust the limit on the node, for example with a node plugin option
+that reserves attachments. This feature does not forward such node-side
+settings, so the reported limit may differ from what the node plugin would
+report. Prefer the automatic subtraction of volumes attached outside Kubernetes;
+if the driver has an equivalent controller-side setting, set it there instead.
+{{< /alert >}}
+
+To check whether a driver uses this feature on a Node, look for the driver in
+`spec.driverRegistrations` of the Node's CSINode:
+
+```shell
+kubectl get csinode <node-name> -o jsonpath='{.spec.driverRegistrations}'
+```
+
+When `external-attacher` has filled in the topology and volume limit,
+the driver also appears in `spec.drivers`.
+`external-attacher` records an event on the CSINode each time it registers or
+updates the driver, and a warning event if that fails.
+Use `kubectl describe csinode <node-name>` to see them.
+
+To turn the feature off, first restore any configuration that the driver needs
+on Nodes (such as cloud API credentials), then disable the feature gate on
+`kubelet`, then on `external-attacher` and `kube-apiserver`.
 
 ### Preventing Pod placement without CSI driver
 
 {{< feature-state feature_gate_name="VolumeLimitScaling" >}}
 
-If `VolumeLimitScaling` [feature gate](/docs/reference/command-line-tools-reference/feature-gates#VolumeLimitScaling) is enabled and a CSI driver has corresponding `CSIDriver` object installed with `spec.preventPodSchedulingIfMissing` set to true then scheduler will prevent pod placement to nodes that do not yet have CSI driver installed.  For example:
+The `VolumeLimitScaling`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates#VolumeLimitScaling)
+is enabled by default in Kubernetes v1.37. 
+
+However, preventing pod placement on nodes without a CSI driver requires explicit opt-in
+via the `spec.preventPodSchedulingIfMissing` field of the `CSIDriver` object.
+
+The `preventPodSchedulingIfMissing` field defaults to `false` and must be set to `true`
+if you do not want pods to be scheduled on nodes without a CSI driver. This decision
+to default to `false` was made for backward compatibility reasons and compatibility
+with [Cluster AutoScaler](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler)
+which may not be aware of CSI volume limits during the autoscaling
+phase (see section below).
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -109,20 +188,16 @@ spec:
   preventPodSchedulingIfMissing: true
 ```
 
-This limitation only applies to pods that require corresponding CSI volume.
-
 
 ### CSI volume attach limits and cluster autoscaler
 
-If `--enable-csi-node-aware-scheduling` option is enabled in cluster-autoscaler, then cluster-autoscaler can
-accurately calculate number of nodes required to satisfy pending pods that require CSI volumes.
+[Cluster autoscaler](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler) can account for CSI 
+volume limits when
+`--enable-csi-node-aware-scheduling=true`. This option is independent of the
+`VolumeLimitScaling` feature gate.
 
-If you are using cluster-autoscaler in your
-Kubernetes cluster, we do not recommend preventing pod placement via `PreventPodSchedulingIfMissing` field,
-unless cluster-autoscaler also has `--enable-csi-node-aware-scheduling` command line option enabled. Underlying reason for this limitation while `VolumeLimitScaling`
-feature remains in alpha is - preventing pod placement can break scheduling simulation cluster-autoscaler runs if cluster-autoscaler is not already aware of CSI volume limits. We expect this limitation to go away once `--enable-csi-node-aware-scheduling` becomes enabled by default in cluster-autoscaler.
-
-Command line `--enable-csi-node-aware-scheduling` in cluster-autoscaler can be enabled regardless of `VolumeLimitScaling` feature state in Kubernetes. We recommend enabling it if your cluster is
-using CSI volumes and you are running into issues related to, too many pods crowding a node when a new node is spun via cluster-autoscaler, because current version of
-cluster-autoscaler does not compute correct number of nodes required to satisfy all pending pods.
-
+If you use cluster autoscaler, only set `spec.preventPodSchedulingIfMissing` to
+`true` when cluster autoscaler is configured with
+`--enable-csi-node-aware-scheduling=true`. Otherwise, its scheduling simulations
+do not include the required `CSINode` information for new nodes, and cluster
+autoscaler might fail to scale up for pending Pods that use CSI volumes.

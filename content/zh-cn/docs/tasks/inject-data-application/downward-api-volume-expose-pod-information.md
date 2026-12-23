@@ -13,12 +13,12 @@ weight: 40
 
 <!--
 This page shows how a Pod can use a
-[`downwardAPI` volume](/docs/concepts/storage/volumes/#downwardapi),
+[`downwardAPI` volume](/docs/reference/storage/volume-types/#downwardapi),
 to expose information about itself to containers running in the Pod.
 A `downwardAPI` volume can expose Pod fields and container fields.
 -->
 此页面描述 Pod 如何使用
-[`downwardAPI` 卷](/zh-cn/docs/concepts/storage/volumes/#downwardapi)
+[`downwardAPI` 卷](/zh-cn/docs/reference/storage/volume-types/#downwardapi)
 把自己的信息呈现给 Pod 中运行的容器。
 `downwardAPI` 卷可以呈现 Pod 和容器的字段。
 
@@ -249,7 +249,7 @@ just one container:
 
 <!--
 In the manifest, you can see that the Pod has a
-[`downwardAPI` volume](/docs/concepts/storage/volumes/#downwardapi),
+[`downwardAPI` volume](/docs/reference/storage/volume-types/#downwardapi),
 and that the single container in that Pod mounts the volume at `/etc/podinfo`.
 
 Look at the `items` array under `downwardAPI`. Each element of the array
@@ -264,7 +264,7 @@ bytes for `memory` resources.
 Create the Pod:
 -->
 在这个清单中，你可以看到 Pod 有一个
-[`downwardAPI` 卷](/zh-cn/docs/concepts/storage/volumes/#downwardapi)，
+[`downwardAPI` 卷](/zh-cn/docs/reference/storage/volume-types/#downwardapi)，
 并且这个卷会挂载到 Pod 内的单个容器的 `/etc/podinfo` 目录。
 
 查看 `downwardAPI` 下面的 `items` 数组。
