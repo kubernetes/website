@@ -45,12 +45,12 @@ TODO(jlowdermilk): remove this after eliminating downstream dependencies.</p>
 TODO(jlowdermilk): remove this after eliminating downstream dependencies.</p>
 </td>
 </tr>
-<tr><td><code>preferences,omitzero</code> <B>[Required]</B><br/>
+<tr><td><code>preferences</code> <B>[Required]</B><br/>
 <a href="#Preferences"><code>Preferences</code></a>
 </td>
 <td>
-   <p>Preferences holds general information to be use for cli interactions
-Deprecated: this field is deprecated in v1.34. It is not used by any of the Kubernetes components.</p>
+   <p>Preferences holds general information to be use for cli interactions</p>
+<p>Deprecated: this field is deprecated in v1.34. It is not used by any of the Kubernetes components.</p>
 </td>
 </tr>
 <tr><td><code>clusters</code> <B>[Required]</B><br/>
@@ -319,6 +319,17 @@ attach, port forward).</p>
    <p>DisableCompression allows client to opt-out of response compression for all requests to the server. This is useful
 to speed up requests (specifically lists) when client-server network bandwidth is ample, by saving time on
 compression (server-side) and decompression (client-side): https://github.com/kubernetes/kubernetes/issues/112296.</p>
+</td>
+</tr>
+<tr><td><code>min-connection-pool-size</code><br/>
+<code>int32</code>
+</td>
+<td>
+   <p>MinConnectionPoolSize, if greater than 1, spreads requests to the server across at least this many independent
+transports, each with its own connections, preferring the one with fewer requests in flight. More connections may be
+opened, for example when a connection reaches the server's limit of concurrent HTTP/2 streams. 0 and 1 keep the
+default of a single shared transport. Values below 0 or above 100 are invalid. Ignored if the
+ClientsAllowConnectionPool feature gate is disabled.</p>
 </td>
 </tr>
 <tr><td><code>extensions</code><br/>

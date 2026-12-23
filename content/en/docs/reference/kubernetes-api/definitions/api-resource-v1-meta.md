@@ -21,6 +21,7 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
+
 `apiVersion: meta/v1`
 
 `import "k8s.io/apimachinery/pkg/apis/meta/v1"`
@@ -78,7 +79,6 @@ APIResource specifies the name of a resource and whether it is namespaced.
   </tbody>
 </table>
 
-
 ## APIResourceList {#APIResourceList}
 
 APIResourceList is a list of APIResource, it is used to expose the name of the resources supported in a specific group and version, and if the resource is namespaced.
@@ -106,6 +106,11 @@ APIResourceList is a list of APIResource, it is used to expose the name of the r
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

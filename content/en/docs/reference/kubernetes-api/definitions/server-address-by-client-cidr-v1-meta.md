@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ServerAddressByClientCIDR helps the client to determine the server address that they should use, depending on the clientCIDR that they match."
 title: "ServerAddressByClientCIDR"
-weight: 480
+weight: 520
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -45,6 +46,11 @@ ServerAddressByClientCIDR helps the client to determine the server address that 
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

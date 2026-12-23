@@ -1151,6 +1151,59 @@ The output is similar to this:
 deployment.apps/nginx-deployment scaled
 ```
 
+{{< alert color="info" title="Note" >}}
+<!--
+When the
+[`WorkloadWithDeployment`](/docs/reference/command-line-tools-reference/feature-gates/)
+feature gate is enabled and a Deployment uses
+[gang scheduling](#automatic-podgroup-management), the gang size follows
+`schedulingPolicy.gang.minCount`, or `.spec.replicas` when `minCount` is unset.
+
+The gang size can be changed in two ways:
+
+- Set, update, or unset `.spec.scheduling.schedulingPolicy.gang.minCount`.
+- Change `.spec.replicas` when `minCount` is unset.
+-->
+当启用 [`WorkloadWithDeployment`](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)
+特性门控，且 Deployment 使用 [Gang 调度](#automatic-podgroup-management)时，组大小取自
+`schedulingPolicy.gang.minCount`；若未设置 `minCount`，则取 `.spec.replicas`。
+
+组大小可以通过两种方式更改：
+
+- 设置、更新或取消设置 `.spec.scheduling.schedulingPolicy.gang.minCount`。
+- 在未设置 `minCount` 时更改 `.spec.replicas`。
+
+<!--
+The Deployment controller updates the Workload template, and the ReplicaSet
+controller reconciles the PodGroup's minimum count before managing Pods.
+For positive replica counts, updates apply to future scheduling cycles without
+recreating the PodGroup or evicting running Pods. Additional Pods remain Pending
+if scheduling requirements cannot be met.
+
+For a positive replica count, `gang.minCount` must not exceed `.spec.replicas`.
+An explicit `minCount` therefore acts as a minimum for manual scaling and
+horizontal Pod autoscaling. Leaving `minCount` unset allows the gang size to
+follow the replica count.
+
+Scaling to zero is allowed with an explicit `minCount`. The Workload retains
+the explicit value, or 1 when unset, while the PodGroup is deleted. Scaling above
+zero recreates the PodGroup before creating Pods. A positive replica count below
+an explicit `minCount` is rejected.
+-->
+Deployment 控制器会更新 Workload 模板，而 ReplicaSet 控制器在管理 Pod 之前会协调 PodGroup
+的最小数量。对于正数副本数，此类更新仅作用于后续的调度周期，不会重建 PodGroup，也不会驱逐正在运行的 Pod。
+如果无法满足调度要求，额外的 Pod 将保持 Pending 状态。
+
+对于正数副本数，`gang.minCount` 不得大于 `.spec.replicas`。因此，显式设置的
+`minCount` 会作为手动扩缩与水平 Pod 自动扩缩的最小值。保持 `minCount` 未设置，
+则允许组大小随副本数变化。
+
+允许在显式设置 `minCount` 的情况下扩容到零。此时 Workload 会保留该显式值（未设置时为 1），
+同时 PodGroup 被删除。扩容到零以上会先重建 PodGroup，然后创建 Pod。
+若正数副本数小于显式设置的 `minCount`，则该请求会被拒绝。
+{{< /alert >}}
+
+
 <!--
 ### Proportional scaling
 
@@ -1928,7 +1981,7 @@ Deployment 将无法回滚。
 {{< /note >}}
 
 <!--
-The cleanup only starts **after** a Deployment reaches a 
+The cleanup only starts **after** a Deployment reaches a
 [complete state](/docs/concepts/workloads/controllers/deployment/#complete-deployment).
 If you set `.spec.revisionHistoryLimit` to 0, any rollout nonetheless triggers creation of a new
 ReplicaSet before Kubernetes removes the old one.
@@ -1941,7 +1994,7 @@ ReplicaSet before Kubernetes removes the old one.
 <!--
 Even with a non-zero revision history limit, you can have more ReplicaSets than the limit
 you configure. For example, if pods are crash looping, and there are multiple rolling updates
-events triggered over time, you might end up with more ReplicaSets than the 
+events triggered over time, you might end up with more ReplicaSets than the
 `.spec.revisionHistoryLimit` because the Deployment never reaches a complete state.
 -->
 即使使用非零的修订历史限制，你可以使用的 ReplicaSet 的数量仍可能超过你配置的限制值。
@@ -1949,7 +2002,7 @@ events triggered over time, you might end up with more ReplicaSets than the
 你可能会由于 Deployment 从未达到完整状态而导致 ReplicaSet 数量超过 `.spec.revisionHistoryLimit`。
 
 <!--
-## Canary Deployment
+## Canary deployments
 
 If you want to roll out releases to a subset of users or servers using the Deployment, you
 can create multiple Deployments, one for each release, following the canary pattern described in
@@ -1960,6 +2013,251 @@ can create multiple Deployments, one for each release, following the canary patt
 如果要使用 Deployment 向用户子集或服务器子集上线版本，
 则可以遵循[资源管理](/zh-cn/docs/concepts/workloads/management/#canary-deployments)所描述的金丝雀模式，
 创建多个 Deployment，每个版本一个。
+
+<!--
+To learn what's involved, follow the [Deploy a Release Using a Canary Deployment](/docs/tutorials/stateless-application/canary-deployment/) tutorial.
+-->
+要了解具体内容，请阅读[使用金丝雀部署发布版本](/zh-cn/docs/tutorials/stateless-application/canary-deployment/)教程。
+
+<!--
+## Automatic PodGroup management
+-->
+## PodGroup 自动管理
+
+{{< feature-state feature_gate_name="WorkloadWithDeployment" >}}
+
+<!--
+When the
+[`WorkloadWithDeployment`](/docs/reference/command-line-tools-reference/feature-gates/)
+feature gate is enabled, the Deployment controller compiles a Deployment's
+`.spec.scheduling` configuration into a
+[Workload](/docs/concepts/workloads/workload-api/).
+The ReplicaSet controller creates a
+[PodGroup](/docs/concepts/workloads/podgroup-api/) for each active ReplicaSet
+revision before creating its Pods. This supports explicit scheduling intent
+such as [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/),
+topology co-location, and disruption behavior.
+
+This feature requires the `WorkloadWithDeployment` and `GenericWorkload`
+feature gates and the `scheduling.k8s.io/v1beta1`
+{{< glossary_tooltip text="API group" term_id="api-group" >}} to be enabled.
+Topology co-location additionally requires the
+`TopologyAwareWorkloadScheduling` feature gate, and shared resource claims
+require the `DRAWorkloadResourceClaims` feature gate.
+
+When `.spec.scheduling` is omitted, the controllers do not create Workload or
+PodGroup objects, and the Deployment uses standard pod-by-pod scheduling.
+-->
+当启用 [`WorkloadWithDeployment`](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)
+特性门控时，Deployment 控制器会把 Deployment 的 `.spec.scheduling` 配置编译成
+[Workload](/zh-cn/docs/concepts/workloads/workload-api/)。ReplicaSet 控制器会在创建其 Pod
+之前，为每个活跃的 ReplicaSet 修订版本创建一个 [PodGroup](/zh-cn/docs/concepts/workloads/podgroup-api/)。
+这样便支持显式的调度意图，例如 [Gang 调度](/zh-cn/docs/concepts/scheduling-eviction/gang-scheduling/)、拓扑共置以及干扰行为。
+
+此特性要求启用 `WorkloadWithDeployment` 和 `GenericWorkload` 特性门控，
+以及 `scheduling.k8s.io/v1beta1` {{< glossary_tooltip text="API 组" term_id="api-group" >}}。
+拓扑共置还需启用 `TopologyAwareWorkloadScheduling` 特性门控，共享资源申领则需要
+`DRAWorkloadResourceClaims` 特性门控。
+
+当省略 `.spec.scheduling` 时，控制器不会创建 Workload 或 PodGroup 对象，Deployment
+将采用标准的逐 Pod 调度方式。
+
+<!--
+### Scheduling configuration
+
+The `.spec.scheduling` field accepts the following fields:
+
+- `schedulingPolicy`: when specified, exactly one of `basic` or `gang` must be
+  set. When omitted within a configured `.spec.scheduling`, the policy defaults
+  to basic. With gang scheduling, `minCount` specifies the minimum number of Pods
+  that must be schedulable together. For a positive replica count, an omitted
+  `gang.minCount` defaults to the Deployment's `.spec.replicas`. See
+  [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).
+- `schedulingConstraints`:
+  [topology](/docs/concepts/workloads/workload-api/topology-aware-scheduling/)
+  co-location constraints for the Deployment's Pods.
+- `disruptionMode`: whether scheduler preemption disrupts Pods individually
+  (`single`) or as a group (`all`). See
+  [disruption and priority](/docs/concepts/workloads/workload-api/disruption-and-priority/).
+- `resourceClaims`: dynamic resource claims shared across the Pods in each
+  PodGroup.
+-->
+### 调度配置
+
+`.spec.scheduling` 字段接受以下字段：
+
+- `schedulingPolicy`：指定后，必须且只能设置 `basic` 或 `gang` 之一。
+  在已配置的 `.spec.scheduling` 中省略该字段时，策略默认为 basic。
+  使用 Gang 调度时，`minCount` 指定必须能够一起被调度的 Pod 的最小数量。对于正数副本数，省略
+  `gang.minCount` 时默认取 Deployment 的 `.spec.replicas`。参见
+  [PodGroup 调度策略](/zh-cn/docs/concepts/workloads/workload-api/policies/)。
+- `schedulingConstraints`：针对 Deployment 的 Pod
+  的[拓扑](/zh-cn/docs/concepts/workloads/workload-api/topology-aware-scheduling/)共置约束。
+- `disruptionMode`：调度器抢占时是逐个中断 Pod（`single`），还是以组为单位中断（`all`）。
+  参见[干扰与优先级](/zh-cn/docs/concepts/workloads/workload-api/disruption-and-priority/)。
+- `resourceClaims`：在每个 PodGroup 内的各 Pod 之间共享的动态资源申领。
+
+<!--
+All `.spec.scheduling` fields are immutable after the Deployment is created,
+except for `schedulingPolicy.gang.minCount`, which can be set, updated, or unset
+to change the gang size. The `.spec.scheduling` field cannot be added or removed
+after creation.
+-->
+Deployment 创建后，`.spec.scheduling` 下的所有字段均不可变，唯独
+`schedulingPolicy.gang.minCount` 可以设置、更新或取消设置，以改变组大小。
+`.spec.scheduling` 字段在创建后不能新增，也不能删除。
+
+<!--
+### Gang scheduling example {#example-gang-scheduling}
+
+The following Deployment requests gang scheduling for its 3 Pods, co-located
+within a single zone, and disrupted together:
+-->
+### Gang 调度示例 {#example-gang-scheduling}
+
+下面的 Deployment 请求对其 3 个 Pod 进行 Gang 调度，要求它们共置于同一个可用区内，并作为一个整体被中断：
+
+{{% code_sample file="controllers/deployment-gang-scheduling.yaml" %}}
+
+<!--
+For the Alpha release, gang-scheduled Deployments require the Recreate deployment
+strategy. The API server rejects the RollingUpdate strategy for Deployments that
+use gang scheduling.
+
+When the Deployment and ReplicaSet controllers process this Deployment, they:
+
+1. Create a [Workload](/docs/concepts/workloads/workload-api/) object in the same
+   namespace, containing a `podGroupTemplate` compiled from `.spec.scheduling`
+   (here, a [gang policy](/docs/concepts/workloads/workload-api/policies/) with
+   `minCount: 3`).
+1. Create a ReplicaSet for the Deployment revision.
+1. Create a PodGroup object from that template. The PodGroup is the runtime
+   scheduling unit and carries an inline copy of the policy.
+1. Create Pods with `.spec.schedulingGroup.podGroupName` set to the PodGroup's
+   name, linking each Pod to its scheduling group.
+-->
+在 Alpha 版本中，使用 Gang 调度的 Deployment 需要采用 Recreate 部署策略。
+对于使用 Gang 调度的 Deployment，API 服务器会拒绝 RollingUpdate 策略。
+
+当 Deployment 和 ReplicaSet 控制器处理该 Deployment 时，它们会：
+
+1. 在同一命名空间中创建一个 [Workload](/zh-cn/docs/concepts/workloads/workload-api/)
+   对象，其中包含由 `.spec.scheduling` 编译而来的 `podGroupTemplate`（此处为一个带
+   `minCount: 3` 的[成组策略](/zh-cn/docs/concepts/workloads/workload-api/policies/)）。
+1. 为该 Deployment 修订版本创建一个 ReplicaSet。
+1. 根据该模板创建一个 PodGroup 对象。PodGroup 是运行时的调度单元，并携带该策略的内联副本。
+1. 创建 Pod，其中 `.spec.schedulingGroup.podGroupName` 被设置为该 PodGroup 的名称，
+   将每个 Pod 与其调度组关联起来。
+
+<!--
+The Workload is owned by the Deployment and retained across rollouts. Each
+PodGroup is owned by its ReplicaSet and references the Workload through
+`spec.workloadRef`. Each ReplicaSet revision has an independent scheduling context.
+Deleting the Deployment removes its Workload, ReplicaSets, PodGroups, and Pods
+through garbage collection.
+-->
+Workload 由该 Deployment 拥有，并在多次上线过程中保留。每个 PodGroup
+由其对应的 ReplicaSet 拥有，并通过 `spec.workloadRef` 引用该 Workload。
+每个 ReplicaSet 修订版本都拥有独立的调度上下文。删除该 Deployment 时，
+会通过垃圾回收移除其 Workload、ReplicaSet、PodGroup 和 Pod。
+
+<!--
+### Default scheduling example {#example-default-scheduling}
+
+A Deployment that omits `.spec.scheduling` uses standard pod-by-pod scheduling:
+the Deployment creates a ReplicaSet defining all the expected Pods, the
+ReplicaSet creates Pods, and the scheduler only considers one new Pod at a time
+when deciding where it should run. No Workload or PodGroup objects are created.
+
+The following Deployment uses this default behavior:
+-->
+### 默认调度示例 {#example-default-scheduling}
+
+省略 `.spec.scheduling` 的 Deployment 使用标准的逐 Pod 调度方式：Deployment
+创建一个 ReplicaSet 来定义所有预期的 Pod，ReplicaSet 再创建 Pod，
+而调度器在决定 Pod 的运行位置时每次只考虑一个新 Pod。此过程中不会创建任何 Workload 或 PodGroup 对象。
+
+下面的 Deployment 即采用这种默认行为：
+
+
+<!--
+# .spec.scheduling omitted → no Workload or PodGroup objects are created.
+-->
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+spec:
+  replicas: 3
+  # 省略 `.spec.scheduling` → 不会创建 Workload 或 PodGroup 对象。
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-server
+    spec:
+      containers:
+      - name: server
+        image: server-image:v1
+```
+
+<!--
+Setting `.spec.scheduling: {}` instead defaults to the basic scheduling policy.
+In this case, the controllers create Workload and PodGroup objects, but do not
+enforce a gang minimum count.
+-->
+改为设置 `.spec.scheduling: {}` 时，默认使用 basic 调度策略。
+在这种情况下，控制器会创建 Workload 和 PodGroup 对象，但不会强制执行组最小数量。
+
+<!--
+### Limitations for Alpha release {#workload-integration-limitations}
+
+- Each active ReplicaSet maps to exactly one PodGroup. A `gang.minCount` lower
+  than `.spec.replicas` does not split the replicas into multiple independently
+  scheduled PodGroups.
+- Gang scheduling requires the Recreate deployment strategy. RollingUpdate with
+  gang scheduling is rejected.
+- Only `schedulingPolicy.gang.minCount` is mutable. All other `.spec.scheduling`
+  fields are immutable after creation.
+- Controller-managed scheduling does not support externally managed Workload or
+  PodGroup objects. Setting `.spec.scheduling` together with
+  `.spec.template.spec.schedulingGroup` is rejected.
+- Topology binding is fixed for the lifetime of a PodGroup. Replacement Pods can
+  remain Pending if the selected topology domain lacks capacity, even when
+  capacity is available in another domain.
+-->
+### Alpha 版本的限制 {#workload-integration-limitations}
+
+- 每个活跃的 ReplicaSet 恰好对应一个 PodGroup。`gang.minCount` 小于 `.spec.replicas`
+  时，并不会将副本拆分为多个独立调度的 PodGroup。
+- Gang 调度要求采用 Recreate 部署策略。Gang 调度搭配 RollingUpdate 会被拒绝。
+- 仅 `schedulingPolicy.gang.minCount` 可变。创建后，`.spec.scheduling` 下的其他所有字段均不可变。
+- 控制器管理的调度不支持外部管理的 Workload 或 PodGroup 对象。同时设置 `.spec.scheduling`
+  和 `.spec.template.spec.schedulingGroup` 会被拒绝。
+- 拓扑绑定在 PodGroup 的整个生命周期内固定。如果所选拓扑域容量不足，替换用的 Pod 可能一直保持
+  Pending 状态，即使其他拓扑域尚有可用容量。
+<!--
+- `disruptionMode` only affects scheduler preemption, not voluntary evictions
+  through the eviction API. PodDisruptionBudgets are enforced independently
+  during voluntary evictions and do not block Recreate rollouts or
+  controller-driven scaling.
+- Shared resource claims require the `DRAWorkloadResourceClaims` feature gate.
+  When this gate is disabled, `.spec.scheduling.resourceClaims` is retained on
+  the Deployment but stripped from the PodGroup by the API server.
+- Disabling `WorkloadWithDeployment` while scheduling-enabled Deployments have
+  running Pods can result in a mixture of Pods with and without scheduling-group
+  references. After the gate is re-enabled, recovery can require recreating the
+  inconsistent Pods or their ReplicaSet.
+-->
+- `disruptionMode` 只影响调度器抢占，不影响通过驱逐 API 发起的主动驱逐。在主动驱逐期间，
+  PodDisruptionBudget 会独立生效，且不会阻止 Recreate 上线或由控制器触发的扩缩。
+- 共享资源申领需要启用 `DRAWorkloadResourceClaims` 特性门控。该门控被禁用时，
+  `.spec.scheduling.resourceClaims` 会保留在 Deployment 上，但被 API 服务器从 PodGroup 中剥离。
+- 在启用调度的 Deployment 仍有 Pod 正在运行时禁用 `WorkloadWithDeployment`，可能导致部分
+  Pod 带有调度组引用、另一部分不带有。重新启用该门控后，恢复可能需要重建状态不一致的 Pod 或其 ReplicaSet。
 
 <!--
 ## Writing a Deployment Spec

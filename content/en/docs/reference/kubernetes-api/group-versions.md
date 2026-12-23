@@ -30,7 +30,7 @@ The API Groups and their versions are summarized in the following table.
 | `node.k8s.io` | `v1` |
 | `policy` | `v1` |
 | `rbac.authorization.k8s.io` | `v1` |
-| `resource.k8s.io` | `v1, v1beta2, v1beta1, v1alpha3` |
+| `resource.k8s.io` | `v1, v1beta2, v1alpha3` |
 | `scheduling.k8s.io` | `v1, v1beta1, v1alpha3` |
 | `storage.k8s.io` | `v1` |
 | `storagemigration.k8s.io` | `v1, v1beta1` |

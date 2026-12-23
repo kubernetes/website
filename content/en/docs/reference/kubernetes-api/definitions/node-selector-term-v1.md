@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "A null or empty node selector term matches no objects. The requirements of them are ANDed. The TopologySelectorTerm type implements a subset of the NodeSelectorTerm."
 title: "NodeSelectorTerm"
-weight: 280
+weight: 320
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: v1`
 
@@ -37,14 +38,19 @@ A null or empty node selector term matches no objects. The requirements of them 
   <tbody>
     <tr>
       <td><code>matchExpressions</code><br/><em><a href="{{< ref "../resource/resource-slice-v1#NodeSelectorRequirement" >}}">NodeSelectorRequirement array</a></em></td>
-      <td>A list of node selector requirements by node's labels.</td>
+      <td>matchExpressions is a list of node selector requirements by node's labels.</td>
     </tr>
     <tr>
       <td><code>matchFields</code><br/><em><a href="{{< ref "../resource/resource-slice-v1#NodeSelectorRequirement" >}}">NodeSelectorRequirement array</a></em></td>
-      <td>A list of node selector requirements by node's fields.</td>
+      <td>matchFields is a list of node selector requirements by node's fields.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

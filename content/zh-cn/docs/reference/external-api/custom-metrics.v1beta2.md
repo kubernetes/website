@@ -1,5 +1,5 @@
 ---
-title: Kubernetes 自定义指标 (v1beta2)
+title: Kubernetes 自定义指标（v1beta2）
 content_type: tool-reference
 package: custom.metrics.k8s.io/v1beta2
 ---
@@ -10,10 +10,12 @@ package: custom.metrics.k8s.io/v1beta2
 auto_generated: true
 -->
 
+<p>
 <!--
-<p>Package v1beta2 is the v1beta2 version of the custom_metrics API.</p>
+Package v1beta2 is the v1beta2 version of the custom_metrics API.
 -->
-<p>v1beta2 包是 v1beta2 版本的 custom_metrics API。</p>
+v1beta2 包是 v1beta2 版本的 custom_metrics API。
+</p>
 
 ## 资源类型   {#resource-types}
 
@@ -25,38 +27,42 @@ auto_generated: true
 
 <p>
 <!--
-<p>MetricListOptions is used to select metrics by their label selectors</p>
+MetricListOptions is used to select metrics by their label selectors
 -->
-<p>MetricListOptions 用于按其标签选择算符来选择指标。</p>
+MetricListOptions 用于按其标签选择算符来选择指标。
+</p>
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
-    
+  
 <tr><td><code>apiVersion</code><br/>string</td><td><code>custom.metrics.k8s.io/v1beta2</code></td></tr>
 <tr><td><code>kind</code><br/>string</td><td><code>MetricListOptions</code></td></tr>
     
-  
 <tr><td><code>labelSelector</code><br/>
 <code>string</code>
 </td>
 <td>
-   <!--
-   <p>A selector to restrict the list of returned objects by their labels.
-Defaults to everything.</p>
-   -->
-   <p>这个选择算符通过标签来限制所返回对象的列表。
-默认为任意值。</p>
+<p>
+<!--
+A selector to restrict the list of returned objects by their labels.
+Defaults to everything.
+-->
+这个选择算符通过标签来限制所返回对象的列表。
+默认为任意值。
+</p>
 </td>
 </tr>
 <tr><td><code>metricLabelSelector</code><br/>
 <code>string</code>
 </td>
 <td>
-   <!--
-   <p>A selector to restrict the list of returned metrics by their labels</p>
-   -->
-   <p>这个选择算符通过标签来限制所返回指标的列表。</p>
+<p>
+<!--
+A selector to restrict the list of returned metrics by their labels.
+-->
+这个选择算符通过标签来限制所返回指标的列表。
+</p>
 </td>
 </tr>
 </tbody>
@@ -71,21 +77,22 @@ Defaults to everything.</p>
 
 - [MetricValueList](#custom-metrics-k8s-io-v1beta2-MetricValueList)
 
+<p>
 <!--
-<p>MetricValue is the metric value for some object</p>
+MetricValue is the metric value for some object
 -->
-<p>MetricValue 是某些对象的指标值。</p>
+MetricValue 是某些对象的指标值。
+</p>
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
-    
+   
 <tr><td><code>apiVersion</code><br/>string</td><td><code>custom.metrics.k8s.io/v1beta2</code></td></tr>
 <tr><td><code>kind</code><br/>string</td><td><code>MetricValue</code></td></tr>
     
-  
 <tr><td><code>describedObject</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#objectreference-v1-core"><code>core/v1.ObjectReference</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#objectreference-v1-core"><code>core/v1.ObjectReference</code></a>
 </td>
 <td>
 <p>
@@ -103,7 +110,7 @@ a reference to the described object
    <span class="text-muted"><!--No description provided.-->无描述。</span></td>
 </tr>
 <tr><td><code>timestamp</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#time-v1-meta"><code>meta/v1.Time</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#time-v1-meta"><code>meta/v1.Time</code></a>
 </td>
 <td>
 <p>
@@ -136,7 +143,7 @@ non-calculated instantaneous metrics).
 <td>
 <p>
 <!--
-<p>the value of the metric for this</p>
+the value of the metric for this
 -->
 度量值。
 </p>
@@ -157,13 +164,12 @@ MetricValueList 是某个给定指标的某些对象集的数值列表。
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
-    
+   
 <tr><td><code>apiVersion</code><br/>string</td><td><code>custom.metrics.k8s.io/v1beta2</code></td></tr>
 <tr><td><code>kind</code><br/>string</td><td><code>MetricValueList</code></td></tr>
     
-
 <tr><td><code>metadata</code> <B><!--[Required]-->[必需]</B><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#listmeta-v1-meta"><code>meta/v1.ListMeta</code></a>
 </td>
 <td>
    <span class="text-muted"><!--No description provided.-->无描述。</span></td>
@@ -211,12 +217,12 @@ MetricIdentifier 按名称和可选的选择算符来标识指标。
 <!--
 name is the name of the given metric
 -->
-name 是给定指标的名称。
+<code>name</code> 是给定指标的名称。
 </p>
 </td>
 </tr>
 <tr><td><code>selector</code><br/>
-<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#labelselector-v1-meta"><code>meta/v1.LabelSelector</code></a>
+<a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.38/#labelselector-v1-meta"><code>meta/v1.LabelSelector</code></a>
 </td>
 <td>
 <p>
@@ -226,11 +232,10 @@ this metric, and will generally just be the selector passed in to
 the query used to fetch this metric.
 When left blank, only the metric's Name will be used to gather metrics.
 -->
-selector 表示可用于选择此指标的标签选择算符，通常就是传递给查询用于获取此指标的选择算符。
+<code>selector</code> 表示可用于选择此指标的标签选择算符，通常就是传递给查询用于获取此指标的选择算符。
 当留空时，仅使用指标的 Name 来采集指标。
 </p>
 </td>
 </tr>
 </tbody>
 </table>
-  

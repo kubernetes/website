@@ -1,7 +1,7 @@
 ---
 api_metadata:
-  apiVersion: "scheduling.k8s.io/v1alpha3"
-  import: "k8s.io/api/scheduling/v1alpha3"
+  apiVersion: "scheduling.k8s.io/v1beta1"
+  import: "k8s.io/api/scheduling/v1beta1"
   kind: "CompositePodGroup"
 content_type: "api_reference"
 description: "CompositePodGroup represents a runtime instance of pod groups grouped together. CompositePodGroups are created by workload controllers (LWS, JobSet, etc...) from Workload.compositePodGroupTemplates. CompositePodGroup API enablement is toggled by the CompositePodGroup feature gate."
@@ -21,9 +21,10 @@ guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
 
-`apiVersion: scheduling.k8s.io/v1alpha3`
 
-`import "k8s.io/api/scheduling/v1alpha3"`
+`apiVersion: scheduling.k8s.io/v1beta1`
+
+`import "k8s.io/api/scheduling/v1beta1"`
 
 
 ## CompositePodGroup {#CompositePodGroup}
@@ -58,7 +59,6 @@ CompositePodGroup represents a runtime instance of pod groups grouped together. 
   </tbody>
 </table>
 
-
 ## CompositePodGroupSpec {#CompositePodGroupSpec}
 
 CompositePodGroupSpec defines the desired state of CompositePodGroup.
@@ -69,7 +69,7 @@ CompositePodGroupSpec defines the desired state of CompositePodGroup.
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>disruptionMode</code><br/><em><a href="{{< ref "workload-v1beta1#CompositeDisruptionMode" >}}">CompositeDisruptionMode</a></em></td>
+      <td><code>disruptionMode</code><br/><em><a href="{{< ref "#CompositeDisruptionMode" >}}">CompositeDisruptionMode</a></em></td>
       <td>disruptionMode defines the mode in which a given CompositePodGroup can be disrupted. Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate. One of Single, All. Defaults to Single if unset. This field is immutable.</td>
     </tr>
     <tr>
@@ -78,7 +78,7 @@ CompositePodGroupSpec defines the desired state of CompositePodGroup.
     </tr>
     <tr>
       <td><code>preemptionPolicy</code><br/><em>string</em></td>
-      <td>preemptionPolicy is the Policy for preempting pods/podgroups with lower priority. One of Never, PreemptLowerPriority. Defaults to PreemptLowerPriority if unset. When Priority Admission Controller is enabled, it populates this field from PriorityClassName, and defaults to PreemptLowerPriority if value is unset in PriorityClass. This field is immutable. This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.<br/><br/>Possible enum values:<br/> - `"Never"` means that pod never preempts other pods with lower priority.<br/> - `"PreemptLowerPriority"` means that pod can preempt other pods with lower priority.</td>
+      <td>preemptionPolicy is the Policy for preempting pods/podgroups with lower priority. One of Never, PreemptLowerPriority. Defaults to PreemptLowerPriority if unset. When Priority Admission Controller is enabled, it populates this field from PriorityClassName, and defaults to PreemptLowerPriority if value is unset in PriorityClass. This field is immutable.<br/><br/>Possible enum values:<br/> - `"Never"` means that pod never preempts other pods with lower priority.<br/> - `"PreemptLowerPriority"` means that pod can preempt other pods with lower priority.</td>
     </tr>
     <tr>
       <td><code>priority</code><br/><em>integer</em></td>
@@ -89,20 +89,19 @@ CompositePodGroupSpec defines the desired state of CompositePodGroup.
       <td>priorityClassName defines the priority that should be considered when scheduling this CompositePodGroup. Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate. If left unspecified, it is validated and resolved similarly to the PriorityClassName field in Pods (i.e. if no priority class is specified, admission control can set this to the global default priority class if it exists. Otherwise, the composite pod group's priority will be zero). This field is immutable.</td>
     </tr>
     <tr>
-      <td><code>schedulingConstraints</code><br/><em><a href="{{< ref "workload-v1beta1#CompositePodGroupSchedulingConstraints" >}}">CompositePodGroupSchedulingConstraints</a></em></td>
+      <td><code>schedulingConstraints</code><br/><em><a href="{{< ref "#CompositePodGroupSchedulingConstraints" >}}">CompositePodGroupSchedulingConstraints</a></em></td>
       <td>schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroup. Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate. This field is immutable.</td>
     </tr>
     <tr>
-      <td><code>schedulingPolicy</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "workload-v1beta1#CompositePodGroupSchedulingPolicy" >}}">CompositePodGroupSchedulingPolicy</a></em></td>
-      <td>schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup. Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate. This field is immutable.</td>
+      <td><code>schedulingPolicy</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "#CompositePodGroupSchedulingPolicy" >}}">CompositePodGroupSchedulingPolicy</a></em></td>
+      <td>schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup. Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.</td>
     </tr>
     <tr>
-      <td><code>workloadRef</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "pod-group-v1beta1#WorkloadReference" >}}">WorkloadReference</a></em></td>
+      <td><code>workloadRef</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "../definitions/workload-reference-v1beta1-scheduling#WorkloadReference" >}}">WorkloadReference</a></em></td>
       <td>workloadRef references an optional CompositePodGroup template within the Workload object that was used to create the CompositePodGroup. This field is required. This field is immutable.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## CompositePodGroupStatus {#CompositePodGroupStatus}
 
@@ -114,12 +113,11 @@ CompositePodGroupStatus represents information about the status of a composite p
   <thead><tr><th>Field</th><th>Description</th></tr></thead>
   <tbody>
     <tr>
-      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-meta#Condition" >}}">Condition array</a></em><br/><em>patch strategy: merge on key <code>type</code></em></td>
-      <td>conditions represent the latest observations of the CompositePodGroup's state.  Known condition types: - "CompositePodGroupInitiallyScheduled": Indicates whether the overall scheduling requirement   for the subtree under this CompositePodGroup has been satisfied. Once this condition   transitions to True, it serves as a terminal state and will never revert to False,   even if pods are subsequently deleted and group constraints are no longer met. - "DisruptionTarget": Indicates whether the CompositePodGroup is about to be terminated   due to disruption such as preemption.  Known reasons for the CompositePodGroupInitiallyScheduled condition: - "Unschedulable": The CompositePodGroup's subtree could not be placed due to resource constraints,   affinity/anti-affinity, or topological constraints. - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error   that occurred during scheduling. - "Invalid": Set to True when kube-scheduler detects an invalid group layout during   runtime validation. The `message` field details the specific layout violation (such as   a detected cycle, exceeding the maximum depth of 4, or referencing multiple distinct Workloads).  Known reasons for the DisruptionTarget condition: - "PreemptionByScheduler": The CompositePodGroup was targeted by the scheduler's preemption loop   to free up capacity for higher-priority preemptors.</td>
+      <td><code>conditions</code><br/><em><a href="{{< ref "../definitions/condition-v1-authorization#Condition" >}}">Condition array</a></em><br/><em>patch strategy: merge on key <code>type</code></em></td>
+      <td>conditions represent the latest observations of the CompositePodGroup's state.  Known condition types: - "CompositePodGroupInitiallyScheduled": Indicates whether the overall scheduling requirement   for the subtree under this CompositePodGroup has been satisfied. Once this condition   transitions to True, it serves as a terminal state and will never revert to False,   even if pods are subsequently deleted and group constraints are no longer met. - "DisruptionTarget": Indicates whether the CompositePodGroup is about to be terminated   due to disruption such as preemption.  Known reasons for the CompositePodGroupInitiallyScheduled condition: - "Scheduled": All required child groups and pods under this CompositePodGroup have been successfully scheduled. - "Unschedulable": The CompositePodGroup's subtree could not be placed, for example due to unmet   minGroupCount, placement constraints, or insufficient capacity for its child groups. - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error   that occurred during scheduling. - "CompositePodGroupError": The CompositePodGroup cannot be scheduled due to an invalid group layout   detected during runtime validation. The `message` field details the specific layout violation (such as   a detected cycle, exceeding the maximum depth of 5, or referencing multiple distinct Workloads).  Known reasons for the DisruptionTarget condition: - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for   higher-priority CompositePodGroups, PodGroups or Pods.</td>
     </tr>
   </tbody>
 </table>
-
 
 ## CompositePodGroupList {#CompositePodGroupList}
 
@@ -135,7 +133,7 @@ CompositePodGroupList contains a list of CompositePodGroup resources.
       <td>APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources</td>
     </tr>
     <tr>
-      <td><code>items</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup array</a></em></td>
+      <td><code>items</code>&nbsp;<strong>*</strong><br/><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup array</a></em></td>
       <td>Items is the list of CompositePodGroups.</td>
     </tr>
     <tr>
@@ -149,6 +147,101 @@ CompositePodGroupList contains a list of CompositePodGroup resources.
   </tbody>
 </table>
 
+## AllCompositeDisruptionMode {#AllCompositeDisruptionMode}
+
+AllCompositeDisruptionMode means that children of a CompositePodGroup can only be disrupted or preempted together.
+
+<hr>
+
+
+
+## CompositeBasicSchedulingPolicy {#CompositeBasicSchedulingPolicy}
+
+CompositeBasicSchedulingPolicy indicates that the groups belonging to the composite group should be scheduled independently.
+
+<hr>
+
+
+
+## CompositeDisruptionMode {#CompositeDisruptionMode}
+
+CompositeDisruptionMode defines how individual entities within a composite pod group can be disrupted. Exactly one mode must be set.
+
+<hr>
+
+<table>
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>all</code><br/><em><a href="{{< ref "#AllCompositeDisruptionMode" >}}">AllCompositeDisruptionMode</a></em></td>
+      <td>all specifies that all children groups can only be disrupted together.</td>
+    </tr>
+    <tr>
+      <td><code>single</code><br/><em><a href="{{< ref "#SingleCompositeDisruptionMode" >}}">SingleCompositeDisruptionMode</a></em></td>
+      <td>single specifies that children groups can be disrupted independently from each other.</td>
+    </tr>
+  </tbody>
+</table>
+
+## CompositeGangSchedulingPolicy {#CompositeGangSchedulingPolicy}
+
+CompositeGangSchedulingPolicy indicates that the groups belonging to the composite group should be scheduled using all-or-nothing semantics.
+
+<hr>
+
+<table>
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>minGroupCount</code>&nbsp;<strong>*</strong><br/><em>integer</em></td>
+      <td>minGroupCount is the minimum number of child groups that must be schedulable or scheduled at the same time for the scheduler to admit the entire group. It must be a positive integer. This field is mutable to support workload scaling.  Note that the scheduler operates on an eventually consistent model. Updates to minGroupCount may not be immediately reflected in scheduling decisions due to propagation delays. If minGroupCount is updated while a scheduling cycle is in progress for that group, the new value may not take effect until the next cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that modifications to this field do not affect already-scheduled pods, applying only to those evaluated in future cycles.</td>
+    </tr>
+  </tbody>
+</table>
+
+## CompositePodGroupSchedulingConstraints {#CompositePodGroupSchedulingConstraints}
+
+CompositePodGroupSchedulingConstraints defines scheduling constraints (e.g. topology) for a CompositePodGroup.
+
+<hr>
+
+<table>
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>topology</code><br/><em><a href="{{< ref "../definitions/topology-constraint-v1beta1-scheduling#TopologyConstraint" >}}">TopologyConstraint array</a></em></td>
+      <td>topology defines the topology constraints for the composite pod group. Currently only a single topology constraint can be specified. This may change in the future.</td>
+    </tr>
+  </tbody>
+</table>
+
+## CompositePodGroupSchedulingPolicy {#CompositePodGroupSchedulingPolicy}
+
+CompositePodGroupSchedulingPolicy defines the scheduling configuration for a CompositePodGroup. Exactly one policy must be set. The policy is chosen at creation time by setting either the Basic or Gang field. The CompositePodGroup may not change policy after creation. Fields within chosen policy may be updated after creation when their individual fields allow it.
+
+<hr>
+
+<table>
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>basic</code><br/><em><a href="{{< ref "#CompositeBasicSchedulingPolicy" >}}">CompositeBasicSchedulingPolicy</a></em></td>
+      <td>basic specifies that the groups of this composite group should be scheduled independently. Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.</td>
+    </tr>
+    <tr>
+      <td><code>gang</code><br/><em><a href="{{< ref "#CompositeGangSchedulingPolicy" >}}">CompositeGangSchedulingPolicy</a></em></td>
+      <td>gang specifies that the groups of this composite group should be scheduled using all-or-nothing semantics. Setting this field at group creation time opts this group to gang scheduling; this field cannot be set or unset afterward. The minGroupCount field within Gang scheduling policy remains mutable after group creation.</td>
+    </tr>
+  </tbody>
+</table>
+
+## SingleCompositeDisruptionMode {#SingleCompositeDisruptionMode}
+
+SingleCompositeDisruptionMode means that individual children of a CompositePodGroup can be disrupted or preempted independently.
+
+<hr>
+
+
 
 
 ## Operations {#Operations}
@@ -160,7 +253,7 @@ CompositePodGroupList contains a list of CompositePodGroup resources.
 
 #### HTTP Request
 
-POST /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
+POST /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups
 
 
 #### Path Parameters
@@ -213,7 +306,7 @@ POST /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
   <tbody>
     <tr>
       <td><code>body</code></td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
       <td></td>
     </tr>
   </tbody>
@@ -228,17 +321,17 @@ POST /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
     <tr>
       <td>201</td>
       <td>Created</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
     <tr>
       <td>202</td>
       <td>Accepted</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -248,7 +341,7 @@ POST /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
 
 #### HTTP Request
 
-PATCH /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}
+PATCH /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}
 
 
 #### Path Parameters
@@ -326,12 +419,12 @@ PATCH /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
     <tr>
       <td>201</td>
       <td>Created</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -341,7 +434,7 @@ PATCH /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
 
 #### HTTP Request
 
-PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}
+PUT /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}
 
 
 #### Path Parameters
@@ -399,7 +492,7 @@ PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
   <tbody>
     <tr>
       <td><code>body</code></td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
       <td></td>
     </tr>
   </tbody>
@@ -414,12 +507,12 @@ PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
     <tr>
       <td>201</td>
       <td>Created</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -429,7 +522,7 @@ PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
 
 #### HTTP Request
 
-DELETE /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}
+DELETE /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}
 
 
 #### Path Parameters
@@ -527,7 +620,7 @@ DELETE /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroup
 
 #### HTTP Request
 
-DELETE /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
+DELETE /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups
 
 
 #### Path Parameters
@@ -617,7 +710,7 @@ DELETE /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroup
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -660,7 +753,7 @@ DELETE /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroup
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}
+GET /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}
 
 
 #### Path Parameters
@@ -705,7 +798,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -715,7 +808,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
+GET /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups
 
 
 #### Path Parameters
@@ -785,7 +878,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -810,7 +903,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroupList" >}}">CompositePodGroupList</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroupList" >}}">CompositePodGroupList</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -820,7 +913,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/compositepodgroups
+GET /apis/scheduling.k8s.io/v1beta1/compositepodgroups
 
 
 
@@ -877,7 +970,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/compositepodgroups
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -902,7 +995,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/compositepodgroups
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroupList" >}}">CompositePodGroupList</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroupList" >}}">CompositePodGroupList</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -912,7 +1005,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/compositepodgroups
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/watch/namespaces/{namespace}/compositepodgroups/{name}
+GET /apis/scheduling.k8s.io/v1beta1/watch/namespaces/{namespace}/compositepodgroups/{name}
 
 
 #### Path Parameters
@@ -987,7 +1080,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/watch/namespaces/{namespace}/compositepodgr
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1022,7 +1115,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/watch/namespaces/{namespace}/compositepodgr
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/watch/namespaces/{namespace}/compositepodgroups
+GET /apis/scheduling.k8s.io/v1beta1/watch/namespaces/{namespace}/compositepodgroups
 
 
 #### Path Parameters
@@ -1092,7 +1185,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/watch/namespaces/{namespace}/compositepodgr
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1127,7 +1220,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/watch/namespaces/{namespace}/compositepodgr
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/watch/compositepodgroups
+GET /apis/scheduling.k8s.io/v1beta1/watch/compositepodgroups
 
 
 
@@ -1184,7 +1277,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/watch/compositepodgroups
     <tr>
       <td><code>shardSelector</code></td>
       <td><em>string</em></td>
-      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is an alpha field and requires enabling the ShardedListAndWatch feature gate.</td>
+      <td>shardSelector restricts the list of returned objects using a CEL-based shard selector expression. The format uses the shardRange() function combined with || (logical OR) to specify one or more hash ranges:    shardRange(object.metadata.uid, '0x0', '0x8000000000000000')   shardRange(object.metadata.uid, '0x0', '0x8000000000000000') || shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')  Field paths use CEL-style object-rooted syntax (e.g. "object.metadata.uid"), NOT the fieldSelector format ("metadata.uid"). Currently supported paths:   - object.metadata.uid   - object.metadata.namespace  hexStart and hexEnd are single-quoted CEL string literals with a '0x' prefix, defining the inclusive lower and exclusive upper bounds over the 64-bit FNV-1a hash space. The full range is [0x0, 0x10000000000000000), where the exclusive upper bound equals 2^64.  Examples:   2-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x8000000000000000')     shard 1: shardRange(object.metadata.uid, '0x8000000000000000', '0x10000000000000000')   4-shard split:     shard 0: shardRange(object.metadata.uid, '0x0000000000000000', '0x4000000000000000')     shard 1: shardRange(object.metadata.uid, '0x4000000000000000', '0x8000000000000000')     shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')     shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')  This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.</td>
     </tr>
     <tr>
       <td><code>timeoutSeconds</code></td>
@@ -1219,7 +1312,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/watch/compositepodgroups
 
 #### HTTP Request
 
-PATCH /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}/status
+PATCH /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}/status
 
 
 #### Path Parameters
@@ -1297,12 +1390,12 @@ PATCH /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
     <tr>
       <td>201</td>
       <td>Created</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -1312,7 +1405,7 @@ PATCH /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups
 
 #### HTTP Request
 
-GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}/status
+GET /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}/status
 
 
 #### Path Parameters
@@ -1357,7 +1450,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
@@ -1367,7 +1460,7 @@ GET /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
 
 #### HTTP Request
 
-PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{name}/status
+PUT /apis/scheduling.k8s.io/v1beta1/namespaces/{namespace}/compositepodgroups/{name}/status
 
 
 #### Path Parameters
@@ -1425,7 +1518,7 @@ PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
   <tbody>
     <tr>
       <td><code>body</code></td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
       <td></td>
     </tr>
   </tbody>
@@ -1440,15 +1533,21 @@ PUT /apis/scheduling.k8s.io/v1alpha3/namespaces/{namespace}/compositepodgroups/{
     <tr>
       <td>200</td>
       <td>OK</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
     <tr>
       <td>201</td>
       <td>Created</td>
-      <td><em><a href="{{< ref "composite-pod-group-v1alpha3#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
+      <td><em><a href="{{< ref "composite-pod-group-v1beta1#CompositePodGroup" >}}">CompositePodGroup</a></em></td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
+
 
 
 

@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "ManagedFieldsEntry is a workflow-id, a FieldSet and the group version of the resource that the fieldset applies to."
 title: "ManagedFieldsEntry"
-weight: 220
+weight: 250
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: meta/v1`
 
@@ -65,6 +66,11 @@ ManagedFieldsEntry is a workflow-id, a FieldSet and the group version of the res
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 

@@ -54,6 +54,8 @@ A more detailed description of the termination behavior can be found in
 
 `StopSignal`
 
+{{< feature-state feature_gate_name="ContainerStopSignals" >}}
+
 The StopSignal lifecycle can be used to define a stop signal which would be sent to the container when it is
 stopped. If you set this, it overrides any `STOPSIGNAL` instruction defined within the container image.
 

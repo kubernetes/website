@@ -1525,7 +1525,7 @@ default.
 
 CustomResourceDefinition [OpenAPI v3 validation schemas](#validation) which are
 [structural](#specifying-a-structural-schema) and [enable pruning](#field-pruning) are published
-as [OpenAPI v3](/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions) and
+as [OpenAPI v3](/docs/concepts/overview/kubernetes-api/#openapi-v3) and
 OpenAPI v2 from Kubernetes API server. It is recommended to use the OpenAPI v3 document
 as it is a lossless representation of the CustomResourceDefinition OpenAPI v3 validation schema
 while OpenAPI v2 represents a lossy conversion.
@@ -1538,7 +1538,7 @@ on custom resources. The published schema can be consumed for other purposes as 
 
 For compatibility with OpenAPI V2, the OpenAPI v3 validation schema performs a lossy conversion
 to the OpenAPI v2 schema. The schema show up in `definitions` and `paths` fields in the
-[OpenAPI v2 spec](/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions).
+[OpenAPI v2 spec](/docs/concepts/overview/kubernetes-api/#openapi-v2).
 
 The following modifications are applied during the conversion to keep backwards compatibility with
 kubectl in previous 1.13 version. These modifications prevent kubectl from being over-strict and rejecting
@@ -1914,16 +1914,12 @@ and create it:
 kubectl apply -f my-crontab.yaml
 ```
 
-Then new namespaced RESTful API endpoints are created at:
+If you created `my-new-cron-object` in the `default` namespace, you can access
+its `status` and `scale` subresources at these paths:
 
 ```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/status
-```
-
-and
-
-```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/scale
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/status
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/scale
 ```
 
 A custom resource can be scaled using the `kubectl scale` command.

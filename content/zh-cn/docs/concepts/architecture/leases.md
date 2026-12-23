@@ -93,6 +93,42 @@ a new leader to be elected more quickly, reducing leader transition latency.
 从而降低领导者切换延迟。
 
 <!--
+### Leader election recovery
+-->
+### 领导者选举恢复
+
+{{< feature-state feature_gate_name="LeaderElectionRecovery" >}}
+
+<!--
+When the `LeaderElectionRecovery` feature gate is enabled, the `kube-controller-manager`
+does not exit if it fails to renew its leader election Lease, for example while the
+API server or etcd is unavailable. Instead, it stops its controllers from writing to the
+API server and keeps trying to renew the Lease. If a renewal succeeds, writes resume
+without a restart and the existing informer caches are reused. If another instance takes
+over the Lease, the `kube-controller-manager` exits.
+-->
+启用 `LeaderElectionRecovery` 特性门控后，如果 `kube-controller-manager`
+无法续期其领导者选举 Lease（例如在 API 服务器或 etcd 不可用期间），它不会退出。
+相反，它会停止其控制器向 API 服务器写入，并持续尝试续期该 Lease。
+如果续期成功，写入会恢复且无需重启，现有的 informer 缓存也会被复用。
+如果另一个实例接管了该 Lease，`kube-controller-manager` 将退出。
+
+<!--
+By default there is no limit on how long the `kube-controller-manager` keeps trying.
+Set `--leader-elect-recovery-deadline` to make it exit if it has not renewed the Lease
+within that duration.
+
+The `cloud-controller-manager` still exits when it fails to renew its Lease. Leader
+election recovery is not used when coordinated leader election is enabled.
+-->
+默认情况下，`kube-controller-manager` 持续尝试的时间没有上限。
+设置 `--leader-elect-recovery-deadline` 后，如果在该时长内仍未续期 Lease，它就会退出。
+
+当 `cloud-controller-manager` 无法续期其 Lease 时，它仍会退出。
+启用协调式领导者选举（coordinated leader election）时，
+不会使用领导者选举恢复机制。
+
+<!--
 ## API server identity
 -->
 ## API 服务器身份   {#api-server-identity}
@@ -109,12 +145,14 @@ each kube-apiserver.
 You can inspect Leases owned by each kube-apiserver by checking for lease objects in the `kube-system` namespace
 with the name `apiserver-<sha256-hash>`. Alternatively you can use the label selector `apiserver.kubernetes.io/identity=kube-apiserver`:
 -->
-从 Kubernetes v1.26 开始，每个 `kube-apiserver` 都使用 Lease API 将其身份发布到系统中的其他位置。
-虽然它本身并不是特别有用，但为客户端提供了一种机制来发现有多少个 `kube-apiserver` 实例正在操作
-Kubernetes 控制平面。kube-apiserver 租约的存在使得未来可以在各个 kube-apiserver 之间协调新的能力。
+从 Kubernetes v1.26 开始，每个 `kube-apiserver` 都使用 Lease API
+将其身份发布到系统中的其他位置。虽然它本身并不是特别有用，但为客户端提供了一种机制来发现有多少个
+`kube-apiserver` 实例正在操作 Kubernetes 控制平面。kube-apiserver
+租约的存在使得未来可以在各个 kube-apiserver 之间协调新的能力。
 
-你可以检查 `kube-system` 名字空间中名为 `apiserver-<sha256-hash>` 的 Lease 对象来查看每个
-kube-apiserver 拥有的租约。你还可以使用标签选择算符 `apiserver.kubernetes.io/identity=kube-apiserver`：
+你可以检查 `kube-system` 名字空间中名为 `apiserver-<sha256-hash>`
+的 Lease 对象来查看每个 kube-apiserver 拥有的租约。你还可以使用标签选择算符
+`apiserver.kubernetes.io/identity=kube-apiserver`：
 
 ```shell
 kubectl -n kube-system get lease -l apiserver.kubernetes.io/identity=kube-apiserver
@@ -169,7 +207,8 @@ You can disable API server identity leases by disabling the `APIServerIdentity`
 kube-apiserver 中不再存续的已到期租约将在到期 1 小时后被新的 kube-apiserver 作为垃圾收集。
 
 你可以通过禁用 `APIServerIdentity`
-[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)来禁用 API 服务器身份租约。
+[特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/)来禁用
+API 服务器身份租约。
 
 <!--
 ## Workloads {#custom-workload}

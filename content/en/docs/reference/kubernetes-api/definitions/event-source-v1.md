@@ -6,7 +6,7 @@ api_metadata:
 content_type: "api_reference"
 description: "EventSource contains information for an event."
 title: "EventSource"
-weight: 90
+weight: 120
 auto_generated: true
 ---
 
@@ -20,6 +20,7 @@ To update the reference content, please follow the
 guide. You can file document formatting bugs against the
 [reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.
 -->
+
 
 `apiVersion: v1`
 
@@ -37,14 +38,19 @@ EventSource contains information for an event.
   <tbody>
     <tr>
       <td><code>component</code><br/><em>string</em></td>
-      <td>Component from which the event is generated.</td>
+      <td>component from which the event is generated.</td>
     </tr>
     <tr>
       <td><code>host</code><br/><em>string</em></td>
-      <td>Node name on which the event is generated.</td>
+      <td>host name on which the event is generated.</td>
     </tr>
   </tbody>
 </table>
+
+
+
+
+
 
 
 
