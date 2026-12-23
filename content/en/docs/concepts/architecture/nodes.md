@@ -228,6 +228,53 @@ By default, the node controller checks the state of each node every 5 seconds.
 This period can be configured using the `--node-monitor-period` flag on the
 `kube-controller-manager` component.
 
+### External node liveness detection
+
+{{< feature-state feature_gate_name="ExternalNodeLivenessDetection" >}}
+
+By default, the node controller decides that a node is unreachable when the node's
+[heartbeats](#node-heartbeats) stop. You can have a component of your own, an
+_external detector_, make that decision instead, and turn off Lease heartbeats.
+This is useful if you have a faster way to detect failed nodes, or if Lease
+updates put too much load on the API server in a large cluster.
+
+There are two settings, one for each component that needs the feature gate:
+
+- `--node-liveness-source=external` on the `kube-controller-manager`.
+  The node controller no longer sets a node's `Ready` condition to `Unknown` when
+  heartbeats stop. When the external detector sets it, the node controller marks
+  the node's Pods as not ready, and handles taints and eviction as usual.
+  If a node never reports a `Ready` condition, the node controller still sets it
+  to `Unknown` after the `--node-startup-grace-period`.
+- `enableNodeLease: false` in the
+  [kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).
+  The kubelet stops creating and updating its Lease. It still updates the Node's
+  `.status`, and sets the `Ready` condition back to `True` when the node recovers.
+
+{{< caution >}}
+Make these changes in order: start the external detector, then change every
+`kube-controller-manager` replica, and change the kubelets last. If a kubelet stops
+updating its Lease while the node controller still relies on heartbeats, the node
+controller repeatedly marks that healthy node as unreachable. To go back, reverse
+the order, so that every node sends Lease heartbeats again before you change the
+`kube-controller-manager`.
+{{< /caution >}}
+
+To confirm that a `kube-controller-manager` replica has changed, check that its
+`node_collector_liveness_source{source="external"}` metric is 1.
+
+Before you turn off Lease heartbeats, check whether other tools in your cluster
+read node Leases. Existing Leases stay in place but are no longer updated, so those
+tools might treat a healthy node as failed.
+
+Kubernetes does not include an external detector. If you write one, it needs
+permission to patch the `nodes/status` subresource. It must confirm that a failure
+persists before it sets the `Ready` condition to `Unknown`, and it must leave
+recovery to the kubelet. For the full list of requirements, see the
+[external liveness detector contract](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/6371-external-node-liveness-detection#external-liveness-detector-contract)
+in KEP-6371. For a reference implementation, see
+[in-memory-node-liveness-detector](https://github.com/kubernetes-sigs/in-memory-node-liveness-detector).
+
 ### Rate limits on eviction
 
 In most cases, the node controller limits the eviction rate to
