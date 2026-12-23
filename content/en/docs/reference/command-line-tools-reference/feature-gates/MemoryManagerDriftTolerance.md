@@ -10,9 +10,11 @@ stages:
     defaultValue: false
     fromVersion: "1.39"
 ---
-Enables the `memory-drift-tolerance`
+Enable use of the `memory-drift-tolerance`
 [policy option](/docs/tasks/administer-cluster/memory-manager/#policy-option-memory-drift-tolerance)
-of the memory manager `Static` policy on Linux. With the option set to `auto` or
+of the memory manager `Static` policy on Linux nodes.
+
+With the option set to `auto` or
 to a quantity, the kubelet tolerates a bounded change of the memory
 reported for a NUMA node across a restart (for example after a reboot) instead
 of failing to start because the persisted memory manager state no longer matches

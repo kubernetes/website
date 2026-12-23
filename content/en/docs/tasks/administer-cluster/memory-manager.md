@@ -130,8 +130,8 @@ and does not reserve the memory in the internal [NodeMap][2] object.
 
 This policy is only supported on Linux.
 
-If the kubelet fails to start after a reboot with
-`the expected machine state is different from the real one`, see the
+If the kubelet fails to start after a reboot with an error similar to
+"the expected machine state is different from the real one", see the documentation for the
 [`memory-drift-tolerance`](#policy-option-memory-drift-tolerance) policy option.
 
 #### BestEffort policy {#policy-best-effort}
@@ -200,9 +200,10 @@ The `Static` policy records the total memory of each NUMA node in its state file
 kubelet starts, requires the recorded totals to match the machine exactly. On Linux, the total
 memory a NUMA node reports can change by a small amount across a reboot: the kernel places its
 own image at a random physical address on every boot (KASLR), and the amount of boot-time memory
-it frees varies. When that happens, the kubelet fails to start with
-`the expected machine state is different from the real one` until the state file
-(`memory_manager_state` in the kubelet root directory) is deleted by hand.
+it frees varies. When that happens, the kubelet fails to start with an error similar to
+"the expected machine state is different from the real one". To recover, drain the node and
+delete the state file (`memory_manager_state` in the kubelet root directory), as described in
+[Changing the Memory Manager Policy](#changing-the-memory-manager-policy).
 
 With `memory-drift-tolerance` set to `auto` or to a quantity, the `Static` policy tolerates a
 bounded change of the memory reported for a NUMA node, logs the change it measured for each NUMA
@@ -215,8 +216,9 @@ The option takes one of the following values:
 
 * `auto`: derive the bound from the size of the running kernel image, read from `/proc/iomem`,
   plus 64 MiB. If the size cannot be read, the kubelet keeps the exact comparison and logs why.
-* A quantity greater than zero, such as `128Mi`: use that bound. Zero is rejected. Use `off`
-  instead.
+* A memory [quantity](/docs/reference/kubernetes-api/definitions/quantity-resource/) greater
+  than zero, such as `128Mi`: use that amount of memory as the bound. Zero is rejected. Use
+  `off` instead.
 * `off`: keep the exact comparison. This is also the behavior when the option is not set,
   even with the feature gate enabled.
 
