@@ -130,6 +130,10 @@ and does not reserve the memory in the internal [NodeMap][2] object.
 
 This policy is only supported on Linux.
 
+If the kubelet fails to start after a reboot with an error similar to
+"the expected machine state is different from the real one", see the documentation for the
+[`memory-drift-tolerance`](#policy-option-memory-drift-tolerance) policy option.
+
 #### BestEffort policy {#policy-best-effort}
 
 {{< feature-state feature_gate_name="WindowsCPUAndMemoryAffinity" >}}
@@ -174,6 +178,68 @@ with the new configuration. Reset the state on each affected node:
 
 Skipping this procedure can prevent the kubelet from starting because it cannot restore the
 previous checkpoint with the new configuration.
+
+## Memory manager policy options
+
+{{< feature-state feature_gate_name="MemoryManagerDriftTolerance" >}}
+
+Memory manager policy options let you fine-tune the behavior of the `Static` policy.
+You set them with the `memoryManagerPolicyOptions` field in the
+[kubelet configuration](/docs/reference/config-api/kubelet-config.v1beta1/),
+as a map of option names to values. The options require the `MemoryManagerDriftTolerance`
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) to be enabled.
+Only the `Static` policy accepts options. The `None` and `BestEffort` policies reject them.
+
+With the gate disabled, the kubelet does not start while policy options are set.
+If you disable the feature gate, remove `memoryManagerPolicyOptions` first or in the same
+configuration change.
+
+### `memory-drift-tolerance` {#policy-option-memory-drift-tolerance}
+
+The `Static` policy records the total memory of each NUMA node in its state file and, when the
+kubelet starts, requires the recorded totals to match the machine exactly. On Linux, the total
+memory a NUMA node reports can change by a small amount across a reboot: the kernel places its
+own image at a random physical address on every boot (KASLR), and the amount of boot-time memory
+it frees varies. When that happens, the kubelet fails to start with an error similar to
+"the expected machine state is different from the real one". To recover, drain the node and
+delete the state file (`memory_manager_state` in the kubelet root directory), as described in
+[Changing the Memory Manager Policy](#changing-the-memory-manager-policy).
+
+With `memory-drift-tolerance` set to `auto` or to a quantity, the `Static` policy tolerates a
+bounded change of the memory reported for a NUMA node, logs the change it measured for each NUMA
+node, replaces the recorded totals with the current ones and starts. A change of the memory
+reserved for a NUMA node (`reservedMemory`), a change in hugepages, a NUMA node that gains or
+loses more memory than the bound, or a recorded assignment that no longer fits still fails the
+start.
+
+The option takes one of the following values:
+
+* `auto`: derive the bound from the size of the running kernel image, read from `/proc/iomem`,
+  plus 64 MiB. If the size cannot be read, the kubelet keeps the exact comparison and logs why.
+* A memory [quantity](/docs/reference/kubernetes-api/definitions/quantity-resource/) greater
+  than zero, such as `128Mi`: use that amount of memory as the bound. Zero is rejected. Use
+  `off` instead.
+* `off`: keep the exact comparison. This is also the behavior when the option is not set,
+  even with the feature gate enabled.
+
+For example, in the kubelet configuration of a node that runs the `Static` policy with
+[reserved memory](#reserved-memory-flag) configured:
+
+```yaml
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+featureGates:
+  MemoryManagerDriftTolerance: true
+memoryManagerPolicy: Static
+memoryManagerPolicyOptions:
+  memory-drift-tolerance: auto
+```
+
+The kubelet exports the bound in effect as `kubelet_memory_manager_drift_tolerance_bytes`
+(0 means the exact comparison) and, per NUMA node, the change observed at the last start as
+`kubelet_memory_manager_drift_bytes`.
+
+This option is only supported on Linux.
 
 ## Reserved memory configuration {#reserved-memory-flag}
 
