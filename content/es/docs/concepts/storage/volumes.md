@@ -1018,9 +1018,7 @@ La propiedad `volumeMounts[*].subPath` especifica una sub-ruta dentro del volume
 
 El siguiente ejemplo muestra cómo configurar un Pod con la pila LAMP (Linux Apache MySQL PHP) usando un único volumen compartido. Esta configuración de ejemplo usando `subPath` no se recomienda para su uso en producción.
 
-El código de la aplicación PHP y los recursos apuntan al directorio `html` del volumen y la base de datos MySQL se almacena en el directorio `mysql`. Por ejemplo:
-The PHP application's code and assets map to the volume's `html` folder and
-the MySQL database is stored in the volume's `mysql` folder. For example:
+El código de la aplicación PHP y los recursos apuntan al directorio `html` del volumen y la base de datos MySQL se almacena en el directorio `mysql` del volumen. Por ejemplo:
 
 ```yaml
 apiVersion: v1
@@ -1154,7 +1152,7 @@ Los siguientes campos están disponibles para que los administradores de almacen
 Los proveedores con controladores CSI externos pueden implementar soporte de volumen de bloques sin procesar en cargas de trabajo de Kubernetes.
 
 Puedes configurar tu
-You can set up your [PersistentVolume/PersistentVolumeClaim with raw block volume support](/docs/concepts/storage/persistent-volumes/#raw-block-volume-support) como de costumbre, sin ningún cambio específico CSI.
+[PersistentVolume/PersistentVolumeClaim con soporte para volúmenes en bloque sin procesar](/docs/concepts/storage/persistent-volumes/#raw-block-volume-support) como de costumbre, sin ningún cambio específico de CSI.
 
 #### Volúmenes efímeros CSI
 

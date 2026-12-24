@@ -273,12 +273,12 @@ emitir eventos que podrían ser aprovechados por clientes externos para implemen
 El ReplicationController está siempre condicionado a esta reducida responsabilidad.
 Él mismo no llevará a cabo ni pruebas de estar listo ni vivo. En vez de aplicar el auto-escalado,
 se pretende que este sea realizado por un auto-escalador externo (como se vio en [#492](http://issue.k8s.io/492)), que sería el encargado de cambiar su campo `replicas`.
-No se añadirá reglas de programación (por ejemplo, [propagación](http://issue.k8s.io/367#issuecomment-48428019)) al ReplicationController.
+No se añadirá reglas de planificación (por ejemplo, [propagación](http://issue.k8s.io/367#issuecomment-48428019)) al ReplicationController.
 Ni se debería validar que los pods controlados coincidan con la plantilla actual especificada, ya que eso obstruiría el auto-calibrado y otros procesos automáticos.
 De forma similar, los vencimientos de término, las dependencias de orden, la extensión de la configuración, y otras características se aplican en otro lado.
 Incluso se plantea excluir el mecanismo de creación de pods a granel ([#170](http://issue.k8s.io/170)).
 
-El ReplicationController está pensado para ser una primitiva de bloques is intended to be a composable building-block primitive. We expect higher-level APIs and/or tools to be built on top of it and other complementary primitives for user convenience in the future. The "macro" operations currently supported by kubectl (run, scale, rolling-update) are proof-of-concept examples of this. For instance, we could imagine something like [Asgard](http://techblog.netflix.com/2012/06/asgard-web-based-cloud-management-and.html) managing ReplicationControllers, auto-scalers, services, scheduling policies, canaries, etc.
+El ReplicationController está pensado para ser una primitiva componible que sirva como bloque de construcción. Esperamos que en el futuro se construyan APIs y/o herramientas de más alto nivel encima de este y de otras primitivas complementarias, para comodidad del usuario. Las operaciones "macro" que actualmente soporta kubectl (`run`, `scale`) son ejemplos de ello, a modo de prueba de concepto. Por ejemplo, podríamos imaginar algo como [Asgard](https://netflixtechblog.com/asgard-web-based-cloud-management-and-deployment-2c9fc4e4d3a1) administrando ReplicationControllers, auto-escaladores, servicios, políticas de planificación, despliegues canary, etc.
 
 
 ## Objeto API

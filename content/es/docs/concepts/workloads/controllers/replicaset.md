@@ -236,8 +236,7 @@ matchLabels:
 	tier: frontend
 ```
 
-El el ReplicaSet, `.spec.template.metadata.labels` debe coincidir con `spec.selector`, o será
- rechazado por la API.
+En el ReplicaSet, `.spec.template.metadata.labels` debe coincidir con `spec.selector`, o será rechazado por la API.
 
 {{< note >}}
 Cuando 2 ReplicaSets especifican el mismo campo `.spec.selector`, pero los campos 
