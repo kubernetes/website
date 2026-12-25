@@ -707,9 +707,9 @@ You can find the latest event details at the [CNCF Events Page](https://www.cncf
 
 ### Upcoming release webinar
 
-Join members of the Kubernetes v1.38 Release Team on Wednesday, January 13th, 2027 at [TIME TBD]
+Join members of the Kubernetes v1.38 Release Team on Wednesday, January 13th, 2027 at 5:00 PM
 (UTC) to learn about the release highlights of this release. For more information and registration,
-visit the event page on the CNCF Online Programs site [LINK TBD].
+visit the [event page on the CNCF Online Programs site](https://community2.cncf.io/j/wfjrg6s3mp3c2/).
 
 ## Get involved
 
