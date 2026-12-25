@@ -24,7 +24,7 @@ have graduated to Beta, and 29 are entering Alpha.
 
 ## Release theme and logo
 
-{{< figure src="k8s-v1.38.svg" alt="Kubernetes v1.38 <release theme> logo" class="release-logo" >}}
+{{< figure src="k8s-v1.38.svg" alt="Kubernetes v1.38 Lotus of the Heart release logo: a pink kolam drawn as a single unbroken looping line forms lotus petals around a yellow dot, inside the green heptagon outline of the Kubernetes logo" class="release-logo" >}}
 
 2026 dawned under the clear spring skies of ハル (Haru) (v1.36) and wound its way up the Himalayan trails of Garhwal (v1.37). Now, as the year comes to a close, we come down from the peaks to still water, where the Hridaya Kamalam, the Lotus of the Heart, blooms.
 
@@ -707,9 +707,9 @@ You can find the latest event details at the [CNCF Events Page](https://www.cncf
 
 ### Upcoming release webinar
 
-Join members of the Kubernetes v1.38 Release Team on Wednesday, January 13th, 2027 at [TIME TBD]
+Join members of the Kubernetes v1.38 Release Team on Wednesday, January 13th, 2027 at 5:00 PM
 (UTC) to learn about the release highlights of this release. For more information and registration,
-visit the event page on the CNCF Online Programs site [LINK TBD].
+visit the [event page on the CNCF Online Programs site](https://community2.cncf.io/j/wfjrg6s3mp3c2/).
 
 ## Get involved
 
