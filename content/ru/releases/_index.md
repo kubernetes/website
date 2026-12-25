@@ -54,5 +54,5 @@ notoc: true
 
 ## Полезные ресурсы
 
-В материалах [команды по выпуску Kubernetes](https://github.com/kubernetes/sig-release/tree/master/release-team)
+В материалах [Kubernetes Release Team](https://github.com/kubernetes/sig-release/tree/master/release-team)
 описаны роли участников и процесс подготовки релизов.
