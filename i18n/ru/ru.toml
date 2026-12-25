@@ -532,7 +532,7 @@ other = "Дедлайн для Cherry Pick"
 other = "Подробнее о релизе"
 
 [release_end_of_life_date]
-other = "Дата окончания поддержки"
+other = "Дата окончания поддержки (EOL)"
 
 [release_full_details_initial_text]
 other = "Для Kubernetes"
