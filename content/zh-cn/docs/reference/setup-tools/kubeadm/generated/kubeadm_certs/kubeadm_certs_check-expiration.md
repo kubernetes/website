@@ -1,16 +1,14 @@
 <!--
 Check certificates expiration for a Kubernetes cluster 
+
+### Synopsis
+
+Checks expiration for the certificates in the local PKI managed by kubeadm.
 -->
 为一个 Kubernetes 集群检查证书的到期时间。
 
-<!--
-### Synopsis
--->
 ### 概要
 
-<!--
-Checks expiration for the certificates in the local PKI managed by kubeadm.
--->
 检查 kubeadm 管理的本地 PKI 中证书的到期时间。
 
 ```shell
@@ -45,8 +43,8 @@ kubeadm certs check-expiration [flags]
 <!--
 If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats.
 -->
-如果为 true，忽略模板中缺少某字段或映射键的错误。仅适用于 golang 和
-jsonpath 输出格式。
+如果为 <code>true</code>，忽略模板中缺少某字段或映射键的错误。仅适用于
+golang 和 jsonpath 输出格式。
 </p>
 </td>
 </tr>
@@ -119,7 +117,7 @@ text|json|yaml|kyaml|go-template|go-template-file|template|templatefile|jsonpath
 <!--
 help for check-expiration
 -->
-check-expiration 操作的帮助命令。
+<code>check-expiration</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -157,7 +155,7 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <!--
 If true, keep the managedFields when printing objects in JSON or YAML format.
 -->
-如果为 true，在以 JSON 或 YAML 格式打印对象时保留 <code>managedFields</code>。
+如果为 <code>true</code>，在以 JSON 或 YAML 格式打印对象时保留 <code>managedFields</code>。
 </p>
 </td>
 </tr>
@@ -181,17 +179,37 @@ If true, keep the managedFields when printing objects in JSON or YAML format.
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td>
-</td>
-<td style="line-height: 130%; word-wrap: break-word;">
+<td>  
+</td>  
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 到'真实'主机根文件系统的路径。
+指向“真实”宿主机根文件系统的路径。这将促使 kubeadm 执行 chroot
+操作，进入所提供的路径。
 </p>
 </td>
 </tr>
+
+</tbody>
+</table>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td>  
+</td>  
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity  
+-->  
+用于表示日志详细程度的数值。  
+</p>  
+</td>  
+</tr>  
 
 </tbody>
 </table>
