@@ -1050,7 +1050,7 @@ Nodes that are being upgraded must use a version of kubeadm that is the same MIN
 version or one MINOR version newer than the version of kubeadm used for managing the
 node.
 -->
-对于正在升级的节点，所使用的的 kubeadm 必须与管理该节点的 kubeadm 具有相同的
+对于正在升级的节点，所使用的 kubeadm 必须与管理该节点的 kubeadm 具有相同的
 MINOR 版本或比后者新一个 MINOR 版本。
 
 <!--

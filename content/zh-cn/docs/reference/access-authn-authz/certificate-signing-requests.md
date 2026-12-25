@@ -1165,7 +1165,7 @@ signer-unlinked ClusterTrustBundles **must not** contain a colon (`:`).
 与签名者为关联的 ClusterTrustBundle 没有 `attest` 动词要求。
 相反，你可以使用通常的机制（如基于角色的访问控制）直接控制对它们的访问。
 
-为了将它们与与签名者关联的 ClusterTrustBundle 区分开来，与签名者未关联的
+为了将它们与签名者关联的 ClusterTrustBundle 区分开来，与签名者未关联的
 ClusterTrustBundle 的名称**必须不**包含英文冒号（`:`）。
 
 <!--

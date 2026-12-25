@@ -1973,7 +1973,7 @@ Arguments specific to RequestedToCapacityRatio strategy.
 <!--
 ScoringStrategyType the type of scoring strategy used in NodeResourcesFit plugin.
 -->
-ScoringStrategyType 是 NodeResourcesFit 插件所使用的的评分策略类型。
+ScoringStrategyType 是 NodeResourcesFit 插件所使用的评分策略类型。
 </p>
 
 ## `UtilizationShapePoint`     {#kubescheduler-config-k8s-io-v1-UtilizationShapePoint}

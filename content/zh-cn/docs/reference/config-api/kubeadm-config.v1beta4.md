@@ -1348,7 +1348,7 @@ DNS defines the DNS addon that should be used in the cluster<
    <!--
    ImageMeta allows to customize the image used for the DNS component
    -->
-   <code>imageMeta</code> 允许对 DNS 组件所使用的的镜像作定制。
+   <code>imageMeta</code> 允许对 DNS 组件所使用的镜像作定制。
 </p>
 </td>
 </tr>
@@ -1869,7 +1869,7 @@ Networking contains elements describing cluster's networking configuration
    <!--
    ServiceSubnet is the subnet used by k8s services. Defaults to &quot;10.96.0.0/12&quot;.
    -->
-   <p><code>serviceSubnet</code> 是 Kubernetes 服务所使用的的子网。
+   <p><code>serviceSubnet</code> 是 Kubernetes 服务所使用的子网。
 默认值为 &quot;10.96.0.0/12&quot;。</p>
 </td>
 </tr>
@@ -1890,7 +1890,7 @@ Networking contains elements describing cluster's networking configuration
    <!--
    DNSDomain is the dns domain used by k8s services. Defaults to &quot;cluster.local&quot;.
    -->
-   <p><code>dnsDomain</code> 是 Kubernetes 服务所使用的的 DNS 域名。
+   <p><code>dnsDomain</code> 是 Kubernetes 服务所使用的 DNS 域名。
 默认值为 &quot;cluster.local&quot;。</p>
 </td>
 </tr>

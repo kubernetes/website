@@ -55,7 +55,7 @@ Note that the delete command does NOT do resource version checks, so if someone 
 请注意，删除命令不会检查资源版本，因此如果有人在你提交删除指令时提交了资源更新指令，
 他们的更新请求将与剩余的资源一起丢失。
 
-在 CustomResourceDefinition 被删除之后，对发现缓存的的刷新可能需要长达 6 小时的时长。
+在 CustomResourceDefinition 被删除之后，对发现缓存的刷新可能需要长达 6 小时的时长。
 如果你不想等待，可以运行 `kubectl api-resources` 来刷新发现缓存。
 
 ```shell

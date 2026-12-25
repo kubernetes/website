@@ -1571,7 +1571,7 @@ Maximum number of old instances of containers to retain globally. Each container
 <!--
 Maximum number of old instances to retain per container.  Each container takes up some disk space. (DEPRECATED: Use <code>--eviction-hard</code> or <code>--eviction-soft</code> instead. Will be removed in a future version.)
 -->
-每个已停止容器可以保留的的最大实例数量。每个容器占用一些磁盘空间。
+每个已停止容器可以保留的最大实例数量。每个容器占用一些磁盘空间。
 已弃用：改用 <code>--eviction-hard</code> 或 <code>--eviction-soft</code>。
 此标志将在未来的版本中删除。
 </td>
@@ -2168,7 +2168,7 @@ Absolute name of the top level cgroup that is used to manage non-kubernetes comp
 File containing x509 certificate used for serving HTTPS (with intermediate certs, if any, concatenated after server cert). If <code>--tls-cert-file</code> and <code>--tls-private-key-file</code> are not provided, a self-signed certificate and key are generated for the public address and saved to the directory passed to <code>--cert-dir</code>. (DEPRECATED: This parameter should be set via the config file specified by the kubelet's <code>--config</code> flag. See <a href="https://kubernetes.io/docs/tasks/administer-cluster/kubelet-config-file/">kubelet-config-file</a> for more information.)
 -->
 包含 x509 证书的文件路径，用于 HTTPS 认证。
-如果有中间证书，则中间证书要串接在在服务器证书之后。
+如果有中间证书，则中间证书要串接在服务器证书之后。
 如果未提供 <code>--tls-cert-file</code> 和 <code>--tls-private-key-file</code>，
 kubelet 会为公开地址生成自签名证书和密钥，并将其保存到通过
 <code>--cert-dir</code> 指定的目录中。
