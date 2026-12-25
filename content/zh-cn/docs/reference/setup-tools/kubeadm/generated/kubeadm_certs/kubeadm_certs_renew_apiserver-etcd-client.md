@@ -1,18 +1,17 @@
-<!-- 
+<!--
 ### Synopsis
+
+Renew the certificate the apiserver uses to access etcd.
 -->
 ### 概要
 
-<!--
-Renew the certificate the apiserver uses to access etcd.
--->
 续订 apiserver 用于访问 etcd 的证书。
 
 <!--
 Renewals run unconditionally, regardless of certificate expiration date; extra attributes such as SANs will be based on the existing file/certificates, there is no need to resupply them.
 -->
-无论证书的到期日期如何，续订都会无条件地进行；SAN 等额外属性将基于现有文件/证书，
-因此无需重新提供它们。
+续期操作无条件执行，不受证书到期日限制；SAN（使用者可选名称）
+等附加属性将基于现有文件/证书，无需重新提供。
 
 <!--
 Renewal by default tries to use the certificate authority in the local PKI managed by kubeadm; as alternative it is possible to use K8s certificate API for certificate renewal, or as a last option, to generate a CSR request.
@@ -137,12 +136,25 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!-- 
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.  
 -->
-[实验] 到 '真实' 主机根文件系统的路径。
+指向“真实”宿主机根文件系统的路径。这将导致 kubeadm 执行 chroot 操作，进入所提供的路径。  
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td><td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p></td>  
+</tr>  
 
 </tbody>
 </table>
