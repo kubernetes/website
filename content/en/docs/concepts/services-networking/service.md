@@ -1002,7 +1002,7 @@ You can find more information about `ExternalName` resolution in
 <a id="proxy-mode-ipvs" />
 <a id="ips-and-vips" />
 
-## Virtual IP addressing mechanism
+## Virtual IP addressing mechanism {#virtual-ips-and-service-proxies}
 
 Read [Virtual IPs and Service Proxies](/docs/reference/networking/virtual-ips/) explains the
 mechanism Kubernetes provides to expose a Service with a virtual IP address.

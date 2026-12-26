@@ -52,7 +52,7 @@ As a stable feature, Kubernetes lets you configure kubelet to collect Linux kern
 (PSI) for CPU, memory, and I/O usage. The information is collected at node, pod and container level.
 See [Summary API](/docs/reference/kubelet-api/stats.v1alpha1/) for detailed schema.
 Starting with Kubernetes v.1.36, the `KubeletPSI` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is locked to true and cannot be disabled. The information is also exposed in
-[Prometheus metrics](/docs/concepts/cluster-administration/system-metrics#psi-metrics).
+[Prometheus metrics](/docs/concepts/cluster-administration/system-metrics#kubelet-pressure-stall-information-psi-metrics).
 
 You can learn how to interpret the PSI metrics in [Understand PSI Metrics](/docs/reference/instrumentation/understand-psi-metrics/).
 

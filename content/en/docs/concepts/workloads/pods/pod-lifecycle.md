@@ -753,7 +753,7 @@ subresource. The kubelet then attempts to apply the new resource values to the r
 containers. The Pod {{< glossary_tooltip text="conditions" term_id="condition" >}}
 `PodResizePending` and `PodResizeInProgress` (described in [Pod conditions](#pod-conditions))
 indicate the status of the resize operation. For more details about resize status, see
-[Container Resize Status](/docs/tasks/configure-pod-container/resize-container-resources/#container-resize-status).
+[Container Resize Status](/docs/tasks/configure-pod-container/resize-container-resources/#pod-resize-status).
 
 Key considerations for in-place resize:
 - Only CPU and memory resources can be resized in-place.
