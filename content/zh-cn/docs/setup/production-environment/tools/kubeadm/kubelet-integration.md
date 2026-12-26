@@ -169,7 +169,7 @@ By calling `kubeadm config print init-defaults --component-configs KubeletConfig
 see all the default values for this structure.
 
 It is also possible to apply instance-specific patches over the base `KubeletConfiguration`.
-Have a look at [Customizing the kubelet](/docs/setup/production-environment/tools/kubeadm/control-plane-flags#customizing-the-kubelet)
+Have a look at [Customizing the kubelet](/docs/setup/production-environment/tools/kubeadm/control-plane-flags/#kubelet)
 for more details.
 -->
 ## 使用 kubeadm 配置 kubelet    {#configure-kubelets-using-kubeadm}
@@ -180,7 +180,7 @@ for more details.
 你可以看到此结构中的所有默认值。
 
 也可以在基础 `KubeletConfiguration` 上应用实例特定的补丁。
-阅读[自定义 kubelet](/zh-cn/docs/setup/production-environment/tools/kubeadm/control-plane-flags#customizing-the-kubelet)
+阅读[自定义 kubelet](/zh-cn/docs/setup/production-environment/tools/kubeadm/control-plane-flags/#kubelet)
 来获取有关各个字段的更多信息。
 
 <!--
