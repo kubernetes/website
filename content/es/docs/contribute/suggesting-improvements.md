@@ -43,7 +43,6 @@ abrir un issue. Puedes hacer lo siguiente:
 
 ## Cómo abrir buenos issues
 
-
 Ten en cuenta lo siguiente cuando abras un issue:
 
 - Proporciona una descripción clara del issue. Describe qué falta específicamente, qué está desactualizado,
