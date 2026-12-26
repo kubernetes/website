@@ -251,3 +251,19 @@
     }
   }
 }
+
+// .td-navbar is fixed on all viewports (above), whereas Docsy only applies
+// anchor scroll offsets at media-breakpoint-up(md). Offset fragment targets
+// on narrower viewports so headings aren't hidden behind the fixed navbar.
+@include media-breakpoint-down(md) {
+  .td-content [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  .td-offset-anchor:target {
+    display: block;
+    position: relative;
+    top: -4rem;
+    visibility: hidden;
+  }
+}
