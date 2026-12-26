@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: registry.k8s.io/nginx-slim:0.24
+        image: registry.k8s.io/e2e-test-images/nginx:1.28.0-2
         ports:
         - containerPort: 80
           name: web
