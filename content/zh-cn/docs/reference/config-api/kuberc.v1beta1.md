@@ -25,6 +25,13 @@ Preference stores elements of KubeRC configuration file
 -->
 <code>Preference</code> 存储 KubeRC 配置文件的元素。
 </p>
+  
+<p> 
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+--> 
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -163,8 +170,7 @@ supplied if the policy is not &quot;Allowlist&quot;.
 e.g.
 credentialPluginAllowlist:
 -->
-例如
-credentialPluginAllowlist:
+例如 credentialPluginAllowlist:
 </p>
 <ul>
 <li>name: cloud-provider-plugin</li>
@@ -175,8 +181,7 @@ In the above example, the user allows the credential plugins
 at the explicit path <code>/usr/local/bin/my-plugin</code>.
 -->
 在上面的例子中，用户允许凭证插件 <code>cloud-provider-plugin</code>
-（在 PATH 中的某个位置找到），
-以及在确定路径 <code>/usr/local/bin/my-plugin</code> 下找到的插件。
+（在 PATH 中的某个位置找到），以及在确定路径 <code>/usr/local/bin/my-plugin</code> 下找到的插件。
 </li>
 </ul>
 </td>
@@ -200,6 +205,14 @@ AliasOverride stores the alias definitions.
 -->
 <code>AliasOverride</code> 存储别名定义。
 </p>
+
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
+
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -228,7 +241,8 @@ built-in command will be used.
 <!--
 command is the single or set of commands to execute, such as &quot;set env&quot; or &quot;create&quot;
 -->
-<code>command</code> 是要执行的单个或一组命令，例如 &quot;set env&quot; 或 &quot;create&quot;。
+<code>command</code> 是要执行的单个或一组命令，例如 &quot;set env&quot;
+或 &quot;create&quot;。
 </p>
 </td>
 </tr>
@@ -256,7 +270,7 @@ appendArgs stores the arguments such as resource names, etc.
 These arguments are appended to the USER_ARGS.
 -->
 <code>appendArgs</code> 存储如资源名称等参数。
-这些参数附加到 USER_ARGS 中。
+这些参数附加到 <code>USER_ARGS</code> 中。
 </p>
 </td>
 </tr>
@@ -297,13 +311,20 @@ specified fields must be met. That is, the result of an individual entry is
 the logical AND of all checks corresponding to the specified fields within
 the entry.
 -->
-AllowlistEntry 是 allowlist 中的一个条目。
-对于每个 allowlist 项，至少需要一个非空字段。
+AllowlistEntry 是 <code>allowlist</code> 中的一个条目。
+对于每个 <code>allowlist</code> 项，至少需要一个非空字段。
 所有字段均为空的结构体被视为配置错误。
 每个字段都是一个执行条件。
 如果指定了多个字段，则必须满足所有指定字段的条件。
 也就是说，单个条目的结果是该条目中所有指定字段对应的检查结果的逻辑与运算结果。
 </p>
+
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
   
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -375,6 +396,13 @@ default values.
 <code>CommandDefaults</code> 存储命令及其关联参数的默认值。
 </p>
 
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
+
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
@@ -423,6 +451,13 @@ value of an option.
 -->
 <code>CommandOptionDefault</code> 存储参数的名称和指定的默认值。
 </p>
+  
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -485,7 +520,7 @@ is considered a configuration error.
 取值必须是 { &quot;&quot;, &quot;AllowAll&quot;, &quot;DenyAll&quot;, &quot;Allowlist&quot; } 中的一个。
 如果策略是 &quot;&quot;，那么它会回退到 &quot;AllowAll&quot;（这是为了保持向后兼容性所必需的）。
 如果策略是 DenyAll，不允许任何凭证插件运行。
-如果策略是 Allowlist，只有那些满足 <code>credentialPluginAllowlist</code>
+如果策略是 <code>Allowlist</code>，只有那些满足 <code>credentialPluginAllowlist</code>
 字段中指定条件的插件才能运行。
 如果策略不是 <code>Allowlist</code> 但是提供了 <code>credentialPluginAllowList</code>，将被视为配置错误。
 </p>
