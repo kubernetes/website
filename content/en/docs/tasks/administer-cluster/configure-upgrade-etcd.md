@@ -307,11 +307,11 @@ Below is an example for creating a snapshot of the keyspace served by
 ETCDCTL_API=3 etcdctl --endpoints $ENDPOINT snapshot save snapshot.db
 ```
 
-Verify the snapshot:
+Check the snapshot status:
 
 {{< tabs name="etcd_verify_snapshot" >}}
 {{% tab name="Use etcdutl" %}}
-   The below example depicts the usage of the `etcdutl` tool for verifying a snapshot:
+   The below example shows how to display the status of a snapshot using the `etcdutl` tool:
 
    ```shell
    etcdutl --write-out=table snapshot status snapshot.db 
@@ -335,7 +335,7 @@ Verify the snapshot:
    It is recommended to utilize [`etcdutl`](https://github.com/etcd-io/etcd/blob/main/etcdutl/README.md) instead.
    {{< /note >}}
 
-   The below example depicts the usage of the `etcdctl` tool for verifying a snapshot:
+   The below example shows how to display the status of a snapshot using the `etcdctl` tool:
 
    ```shell
    export ETCDCTL_API=3
@@ -357,6 +357,22 @@ Verify the snapshot:
 
 {{% /tab %}}
 {{< /tabs >}}
+
+{{< note >}}
+The `snapshot status` command displays information about a snapshot, such as
+its revision and hash. It does not verify the SHA-256 integrity hash included
+in snapshots created with `etcdctl snapshot save`.
+
+To verify a snapshot created with `etcdctl snapshot save`, restore it to a
+temporary data directory using:
+
+```shell
+etcdutl snapshot restore snapshot.db --data-dir <temporary-data-dir>
+```
+
+For more information, see the etcd documentation about
+[Integrity Checks](https://etcd.io/docs/v3.7/op-guide/recovery/#integrity-checks).
+{{< /note >}}
 
 ### Volume snapshot
 
