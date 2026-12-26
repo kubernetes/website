@@ -67,4 +67,3 @@ Ingressコントローラーのドキュメントを確認して、選択する�
 ## {{% heading "whatsnext" %}}
 
 * [Ingress](/ja/docs/concepts/services-networking/ingress/)についてさらに学ぶ。
-* [Minikube上でNGINX Ingressコントローラーを使用してIngressをセットアップする](/ja/docs/tasks/access-application-cluster/ingress-minikube)。
