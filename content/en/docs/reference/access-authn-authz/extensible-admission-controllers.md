@@ -1158,15 +1158,15 @@ The default `failurePolicy` for an admission webhooks is `Fail`.
 The API server provides ways to monitor admission webhook behaviors. These
 monitoring mechanisms help cluster admins to answer questions like:
 
-1. Which mutating webhook mutated the object in a API request?
+1. Which mutating webhook mutated the object in an API request?
 
-2. What change did the mutating webhook applied to the object?
+2. What change did the mutating webhook apply to the object?
 
 3. Which webhooks are frequently rejecting API requests? What's the reason for a rejection?
 
 ### Mutating webhook auditing annotations
 
-Sometimes it's useful to know which mutating webhook mutated the object in a API request, and what change did the
+Sometimes it's useful to know which mutating webhook mutated the object in an API request, and what change did the
 webhook apply.
 
 The Kubernetes API server performs [auditing](/docs/tasks/debug/debug-cluster/audit/) on each
@@ -1176,7 +1176,7 @@ capturing the applied patch from the webhook admission response. The annotations
 audit event for given request on given stage of its execution, which is then pre-processed
 according to a certain policy and written to a backend.
 
-The audit level of a event determines which annotations get recorded:
+The audit level of an event determines which annotations get recorded:
 
 - At `Metadata` audit level or higher, an annotation with key
   `mutation.webhook.admission.k8s.io/round_{round idx}_index_{order idx}` gets logged with JSON
