@@ -105,7 +105,7 @@ cgroup v1 використовує `cpu.shares`, тоді як cgroup v2 вик�
 - Середовище виконання контейнерів має підтримувати cgroup v2. Наприклад:
   - containerd v1.4 або пізніша підтримує cgroup v2; використовуйте containerd v2.0 або пізнішу для автоматичного виявлення cgroup-драйвера
   - CRI-O v1.20 або пізніша
-- Kubelet і середовище виконання контейнерів мають бути налаштовані на використання правильного cgroup-драйвера. Дивіться [Налаштування cgroup-драйвера kubelet відповідно до cgroup-драйвера середовища виконання контейнерів](/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/).
+- Kubelet і середовище виконання контейнерів мають бути налаштовані на використання правильного cgroup-драйвера. Дивіться [Налаштування cgroup-драйвера kubelet відповідно до cgroup-драйвера середовища виконання контейнерів](/docs/setup/production-environment/container-runtimes/#cgroup-drivers).
 
 Наразі ви можете повернутися до використання cgroup v1; проєкт Kubernetes рекомендує використовувати cgroup v2, але в Kubernetes 1.36 (поточний реліз) варіант cgroup v1 все ще підтримується як запасний. Цей запасний варіант заплановано вилучити в Kubernetes v1.38. Якщо ви запускаєте старіший кластер, плануйте міграцію; якщо ви налаштовуєте новий кластер з Linux-вузлами, вам слід віддати перевагу cgroup v2. В обох випадках перегляньте [документацію Kubernetes щодо середовищ виконання контейнерів](/docs/setup/production-environment/container-runtimes/#systemd-cgroup-driver) та (якщо застосовно) [матрицю сумісності containerd](https://github.com/containerd/containerd/blob/main/RELEASES.md#kubernetes-support).
 
@@ -123,7 +123,7 @@ cgroup v1 використовує `cpu.shares`, тоді як cgroup v2 вик�
 
 ### Конфігурація cgroup-драйвера {#cgroup-driver-configuration}
 
-[Налаштуйте cgroup-драйвер kubelet відповідно до cgroup-драйвера середовища виконання контейнерів](/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/).
+[Налаштуйте cgroup-драйвер kubelet відповідно до cgroup-драйвера середовища виконання контейнерів](/docs/setup/production-environment/container-runtimes/#cgroup-drivers).
 
 Якщо ви використовуєте `kubeadm` для керування кластером, Kubernetes рекомендує використовувати cgroup-драйвер `systemd`, оскільки `kubeadm` керує kubelet як службою systemd. Для інших інструментів керування перевірте документацію інструмента, який ви використовуєте для керування кластером.
 
@@ -183,8 +183,8 @@ PID=$(crictl inspect "$CONTAINER_ID" | jq -r '.info.pid')
 CGROUP="/sys/fs/cgroup$(awk -F: '$1=="0"{print $3}' /proc/$PID/cgroup)"
 
 cat "$CGROUP/cpu.weight"   # request.cpu → shares → weight; не ліміт
-cat "$CGROUP/cpu.max"      # limit.cpu як "quota period"; без ліміту — "max <period>"
-cat "$CGROUP/memory.max"   # limit.memory; без ліміту — "max"
+cat "$CGROUP/cpu.max"      # limit.cpu як "quota period"; без ліміту — "max <period>"
+cat "$CGROUP/memory.max"   # limit.memory; без ліміту — "max"
 
 # Cgroup рівня Podʼа (батьківський slice), використовується ресурсами рівня Podʼа
 cat "$(dirname "$CGROUP")/cpu.max" "$(dirname "$CGROUP")/memory.max"
@@ -214,6 +214,6 @@ systemctl show "$SCOPE" \
 - [Kubernetes v1.36: PSI Metrics for Kubernetes Graduates to GA](/blog/2026/05/12/kubernetes-v1-36-psi-metrics-ga/)
 - [Kubernetes 1.25: cgroup v2 graduates to GA](/blog/2022/08/31/cgroupv2-ga-1-25/)
 - KubeCon NA 2022 [cgroup v2: Before You Jump In](https://www.youtube.com/watch?v=WxZK-UXKvXk) від Tony Gosselin та Mike Tougeron, Adobe Systems
-- KubeCon NA 2022 [Cgroupv2 Is Coming Soon To a Cluster Near You](https://www.youtube.com/watch?v=sgyFCp1CRhA) — David Porter, Google та Mrunal Patel, RedHat
+- KubeCon NA 2022 [Cgroupv2 Is Coming Soon To a Cluster Near You](https://www.youtube.com/watch?v=sgyFCp1CRhA) — David Porter, Google та Mrunal Patel, RedHat
 - KubeCon EU 2020 [Kubernetes On cgroup v2](https://www.youtube.com/watch?v=u8h0e84HxcE&t=783s) від Giuseppe Scrivano, Red Hat.
 - Цей допис охоплює лише базові вимоги та конфігурацію компонентів Kubernetes. Він не включатиме, як увімкнути cgroup fs у дистрибутивах ОС. Для міграції ви можете звернутися до [міграції на cgroup v2](/docs/concepts/architecture/cgroups/#migrating-cgroupv2)

@@ -2,7 +2,7 @@
 title: "Автодоповнення fish"
 description: "Необовʼязкове налаштування для ввімкнення автодоповнення в оболонці fish."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

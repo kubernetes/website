@@ -94,7 +94,7 @@ Podʼи часто створюються опосередковано, чере
 - `pod_security_evaluations_total`: Ця метрика показує кількість виконаних оцінювань політики, не враховуючи проігноровані запити або запити-винятки під час експорту.
 - `pod_security_exemptions_total`: Ця метрика показує кількість запитів-винятків, не враховуючи проігноровані запити або запити поза областю дії.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - [Стандарти безпеки Podʼів](/docs/concepts/security/pod-security-standards)
 - [Застосування стандартів безпеки Podʼів](/docs/setup/best-practices/enforcing-pod-security-standards)

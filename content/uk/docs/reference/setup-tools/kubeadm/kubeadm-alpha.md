@@ -10,7 +10,7 @@ weight: 90
 
 Наразі в `kubeadm alpha` немає експериментальних команд.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * [kubeadm init](/docs/reference/setup-tools/kubeadm/kubeadm-init/) для створення вузла панелі управління Kubernetes
 * [kubeadm join](/docs/reference/setup-tools/kubeadm/kubeadm-join/) для підключення вузла до кластера

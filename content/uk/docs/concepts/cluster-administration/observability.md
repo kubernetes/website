@@ -202,7 +202,7 @@ flowchart LR
 - [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) отримує, обробляє та експортує телеметричні дані, зокрема трейси.
 - [Zipkin](https://zipkin.io/) забезпечує збір та візуалізацію розподілених трейсів.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтесь, як [збирати метрики використання ресурсів за допомогою metrics-server](/docs/tasks/debug/debug-cluster/resource-usage-monitoring/)
 - Перегляньте [завдання та навчальні матеріали з логування](/docs/tasks/debug/logging/)

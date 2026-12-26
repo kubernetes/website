@@ -8,7 +8,7 @@ weight: 100
 
 {{< feature-state feature_gate_name="CSIVolumeHealth" >}}
 
-Моніторинг справності томів CSI дозволяє драйверу {{< glossary_tooltip text="CSI" term_id="csi" >}} повідомляти Kubernetes про проблеми зі справністю тому або бекенду його сховища безпосередньо. Драйвер звітує через RPC CSI, а Kubernetes показує ці звіти у трьох полях статусу: {{< glossary_tooltip text="PersistentVolumeClaim" term_id="persistent-volume-claim" >}} `.status.healthStatus`, {{< glossary_tooltip text="Pod" term_id="pod" >}} `.status.volumeHealth` та [CSINode](/docs/reference/kubernetes-api/storage/csi-node-v1/) `.status.storageHealth`. Автоматизація може стежити за цими стійкими полями статусу, а не відтворювати справність томів з ефемерних {{< glossary_tooltip text="Events" term_id="event" >}} чи зі специфічних для постачальника dashboards.
+Моніторинг справності томів CSI дозволяє драйверу {{< glossary_tooltip text="CSI" term_id="csi" >}} повідомляти Kubernetes про проблеми зі справністю тому або бекенду його сховища безпосередньо. Драйвер звітує через RPC CSI, а Kubernetes показує ці звіти у трьох полях статусу: {{< glossary_tooltip text="PersistentVolumeClaim" term_id="persistent-volume-claim" >}} `.status.healthStatus`, {{< glossary_tooltip text="Pod" term_id="pod" >}} `.status.volumeHealth` та [CSINode](/docs/reference/kubernetes-api/storage/csi-node-v1/) `.status.storageHealth`. Автоматизація може стежити за цими стійкими полями статусу, а не відтворювати справність томів з ефемерних {{< glossary_tooltip text="Events" term_id="event" >}} чи зі специфічних для постачальника панелей моніторингу.
 
 {{< note >}}
 Функціональна можливість `CSIVolumeHealth` існує з Kubernetes v1.21, але механізм, описаний на цій сторінці, є переробкою, яка замінює початкову альфа-реалізацію. Що змінилося, дивіться в розділі [Обмеження](#limitations).
@@ -114,7 +114,7 @@ kubelet надає метрику типу gauge `csi_node_storage_health_status
 - Kubernetes лише показує ці звіти про справність, але не діє на їх основі. Ніщо в Kubernetes не переплановує Podʼи, не перемикає томи на резерв і не реагує якось інакше на повідомлений стан самостійно. Створення контролера виправлення на основі цих полів статусу залишається за операторами кластерів і постачальниками.
 - Старіша альфа-реалізація тієї самої функціональної можливості `CSIVolumeHealth` (доступна з Kubernetes v1.21) повідомляла про ненормальні стани томів за допомогою Events Kubernetes та метрики `kubelet_volume_stats_health_status_abnormal`. Цей механізм замінено полями статусу та RPC, описаними на цій сторінці, і його більше не існує.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Прочитайте [KEP-1432](https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1432-volume-health-monitor), щоб ознайомитися з повним дизайном.
 - Дивіться [документацію драйверів CSI](https://kubernetes-csi.github.io/docs/drivers.html), щоб дізнатися, які драйвери CSI реалізують моніторинг справності томів.

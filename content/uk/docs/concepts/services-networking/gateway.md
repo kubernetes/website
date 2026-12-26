@@ -2,13 +2,13 @@
 title: Gateway API
 content_type: concept
 description: >-
-  Gateway API — це сімейство видів API, які забезпечують динамічне надання інфраструктури та розширену маршрутизацію трафіку.
+  Gateway API — це сімейство видів API, які забезпечують динамічне надання інфраструктури та розширену маршрутизацію трафіку.
 weight: 55
 ---
 
 <!-- overview -->
 
-Зробіть мережеві сервіси доступними за допомогою розширюваного, орієнтованого на ролі механізму конфігурації з урахуванням протоколу. [Gateway API](https://gateway-api.sigs.k8s.io/) — це {{<glossary_tooltip text="надбудова" term_id="addons">}}, що містить [види API](https://gateway-api.sigs.k8s.io/references/spec/), які забезпечують динамічне надання інфраструктури та розширену маршрутизацію трафіку.
+Зробіть мережеві сервіси доступними за допомогою розширюваного, орієнтованого на ролі механізму конфігурації з урахуванням протоколу. [Gateway API](https://gateway-api.sigs.k8s.io/) — це {{<glossary_tooltip text="надбудова" term_id="addons">}}, що містить [види API](https://gateway-api.sigs.k8s.io/references/spec/), які забезпечують динамічне надання інфраструктури та розширену маршрутизацію трафіку.
 
 <!-- body -->
 
@@ -229,10 +229,9 @@ Gateway API є наступником API [Ingress](/docs/concepts/services-netw
 
 Докладніше про міграцію ресурсів Ingress на ресурси Gateway API дивіться в [посібнику з міграції з Ingress](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
-Ресурси Gateway API не реалізовані в Kubernetes нативно: специфікації визначено як [власні ресурси](/docs/concepts/extend-kubernetes/api-extension/custom-resources/), що підтримуються широким спектром [реалізацій](https://gateway-api.sigs.k8s.io/implementations/).
-[Встановіть](https://gateway-api.sigs.k8s.io/guides/#installing-gateway-api) CRD Gateway API або виконайте інструкції зі встановлення обраної реалізації. Після встановлення реалізації скористайтеся посібником [Початок роботи](https://gateway-api.sigs.k8s.io/guides/), щоб швидко почати роботу з Gateway API.
+Ресурси Gateway API не реалізовані в Kubernetes нативно: специфікації визначено як [власні ресурси](/docs/concepts/extend-kubernetes/api-extension/custom-resources/), що підтримуються широким спектром [реалізацій](https://gateway-api.sigs.k8s.io/implementations/). [Встановіть](https://gateway-api.sigs.k8s.io/guides/#installing-gateway-api) CRD Gateway API або виконайте інструкції зі встановлення обраної реалізації. Після встановлення реалізації скористайтеся посібником [Початок роботи](https://gateway-api.sigs.k8s.io/guides/), щоб швидко почати роботу з Gateway API.
 
 {{< note >}}
 Обовʼязково ознайомтеся з документацією обраної вами реалізації, щоб розуміти можливі застереження.

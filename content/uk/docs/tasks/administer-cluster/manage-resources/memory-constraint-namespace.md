@@ -166,7 +166,7 @@ kubectl get pod constraints-mem-demo-4 --namespace=constraints-mem-example --out
 
 Вивід показує, що єдиний контейнер у цьому Podʼі має запит памʼяті 1 GiB та обмеження памʼяті 1 GiB. Як цей контейнер отримав ці значення?
 
-```
+```yaml
 resources:
   limits:
     memory: 1Gi
@@ -199,7 +199,7 @@ kubectl delete pod constraints-mem-demo-4 --namespace=constraints-mem-example
 Під час використання [зміни розміру Podʼів на місці](/docs/tasks/configure-pod-container/resize-container-resources/) обмеження памʼяті також застосовуються. Якщо зміна розміру призведе до того, що значення памʼяті Podʼа порушать обмеження LimitRange (перевищать максимальне або опустяться нижче мінімального), зміну розміру буде відхилено, а ресурси Podʼа залишаться на попередніх значеннях.
 {{< /note >}}
 
-## Мотивація для мінімальних та максимальних обмежень памʼяті {#motivation-for-minimum-and-maximum-memory-constraints}
+## Причини для мінімальних та максимальних обмежень памʼяті {#motivation-for-minimum-and-maximum-memory-constraints}
 
 Як адміністратор кластера, вам може знадобитися накладати обмеження на кількість памʼяті, яку можуть використовувати Podʼи. Наприклад:
 

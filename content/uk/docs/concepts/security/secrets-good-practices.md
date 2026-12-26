@@ -21,6 +21,10 @@ weight: 70
 
 Стандартно обʼєкти Secret зберігаються в {{<glossary_tooltip term_id="etcd" text="etcd">}} у незашифрованому вигляді. Вам слід налаштувати шифрування даних Secret в `etcd`. Інструкції дивіться в розділі [Шифрування даних Secret у стані спокою](/docs/tasks/administer-cluster/encrypt-data/).
 
+{{< alert color="caution" title="Увага" >}}
+Якщо ви використовуєте [стиснення сховища](/docs/tasks/administer-cluster/compress-data/) (alpha) і вказуєте `secrets` у його конфігурації, розмір збереженого Secret залежить від його вмісту, а не лише від його довжини. Той, хто може читати etcd або його резервні копії, і хто може змінити частину Secret, не маючи можливості його прочитати, може дізнатися про решту цього Secret, спостерігаючи за зміною його збереженого розміру. Шаблони у конфігурації стиснення ніколи не вибирають Secrets. Перед тим як вказати `secrets`, переконайтеся, що ніхто не може `update` або `patch` Secrets без `get` або `list`.
+{{< /alert >}}
+
 ### Налаштування доступу з мінімальними привілеями до Secret {#least-privilege-secrets}
 
 Плануючи механізм контролю доступу, такий як {{<glossary_tooltip term_id="rbac" text="контроль доступу на основі ролей">}} Kubernetes [(RBAC)](/docs/reference/access-authn-authz/rbac/), врахуйте наведені нижче рекомендації щодо доступу до обʼєктів `Secret`. Також дотримуйтеся інших настанов із [рекомендацій щодо RBAC](/docs/concepts/security/rbac-good-practices).

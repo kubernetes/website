@@ -17,7 +17,7 @@ weight: 25
 
 ## Що таке ServiceAccount? {#what-are-service-accounts}
 
-ServiceAccount — це тип облікового запису не для людей, який у Kubernetes надає окрему ідентичність у кластері. Podʼи застосунків, системні компоненти та сутності всередині й поза кластером можуть використовувати облікові дані певного ServiceAccount, щоб ідентифікуватися як цей ServiceAccount. Така ідентичність корисна в різних ситуаціях, зокрема для автентифікації на API-сервері або реалізації політик безпеки на основі ідентичності.
+ServiceAccount — це тип облікового запису не для людей, який у Kubernetes надає окрему ідентичність у кластері. Podʼи застосунків, системні компоненти та сутності всередині й поза кластером можуть використовувати облікові дані певного ServiceAccount, щоб ідентифікуватися як цей ServiceAccount. Така ідентичність корисна в різних ситуаціях, зокрема для автентифікації на API-сервері або реалізації політик безпеки на основі ідентичності.
 
 ServiceAccount існують як обʼєкти ServiceAccount на API-сервері. Вони мають такі властивості:
 
@@ -86,10 +86,6 @@ ServiceAccount відрізняються від облікових записі
 Стандартно Kubernetes надає Podʼу облікові дані призначеного ServiceAccount, будь то ServiceAccount `default` чи вказаний вами власний ServiceAccount.
 
 Щоб Kubernetes не додавав автоматично облікові дані вказаного ServiceAccount або ServiceAccount `default`, встановіть поле `automountServiceAccountToken` у специфікації Podʼа в `false`.
-
-<!-- OK to remove this historical detail after Kubernetes 1.31 is released -->
-
-У версіях до 1.22 Kubernetes надає Podʼу довгостроковий статичний токен як Secret.
 
 #### Отримання облікових даних ServiceAccount вручну {#get-a-token}
 
@@ -184,7 +180,7 @@ TokenRequest API створює *привʼязані токени* для Servi
 - [Налаштуйте kubelet для отримання облікових даних з реєстру образів](/docs/tasks/administer-cluster/kubelet-credential-provider/).
 - Використовуйте втулок пристроїв, щоб отримати доступ до віртуального Trusted Platform Module (TPM), який дозволяє автентифікуватися за допомогою приватного ключа.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся, як [керувати ServiceAccounts як адміністратор кластера](/docs/reference/access-authn-authz/service-accounts-admin/).
 - Дізнайтеся, як [призначити ServiceAccount Podʼу](/docs/tasks/configure-pod-container/configure-service-account/).

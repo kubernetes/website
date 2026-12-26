@@ -81,7 +81,7 @@ Kubernetes Secrets стандартно зберігаються незашиф�
 
 ## Типи Secret {#secret-types}
 
-Під час створення Secret ви можете вказати його тип, використовуючи поле `type` ресурсу [Secret](/docs/reference/kubernetes-api/config-and-storage-resources/secret-v1/), або певні еквівалентні прапорці командного рядка `kubectl` (якщо вони доступні). Тип Secret використовується для полегшення програмної обробки даних Secret.
+Під час створення Secret ви можете вказати його тип, використовуючи поле `type` ресурсу [Secret](/docs/reference/kubernetes-api/core/secret-v1/), або певні еквівалентні прапорці командного рядка `kubectl` (якщо вони доступні). Тип Secret використовується для полегшення програмної обробки даних Secret.
 
 Kubernetes надає кілька вбудованих типів для деяких типових сценаріїв використання. Ці типи відрізняються за умовами перевірки та обмеженнями, які Kubernetes накладає на них.
 
@@ -436,10 +436,10 @@ Secret буде відправлений на вузол тільки у вип�
 Будь-які контейнери, які працюють з параметром `privileged: true` на вузлі, можуть отримати доступ до всіх Secrets, що використовуються на цьому вузлі.
 {{< /warning >}}
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Для настанов щодо керування та покращення безпеки ваших Secrets перегляньте [Належні практики для Kubernetes Secrets](/docs/concepts/security/secrets-good-practices).
 - Дізнайтеся, як [керувати Secrets за допомогою `kubectl`](/docs/tasks/configmap-secret/managing-secret-using-kubectl/)
 - Дізнайтеся, як [керувати Secrets за допомогою конфігураційного файлу](/docs/tasks/configmap-secret/managing-secret-using-config-file/)
 - Дізнайтеся, як [керувати Secrets за допомогою kustomize](/docs/tasks/configmap-secret/managing-secret-using-kustomize/)
-- Прочитайте [довідник API](/docs/reference/kubernetes-api/config-and-storage-resources/secret-v1/) для `Secret`.
+- Прочитайте [довідник API](/docs/reference/kubernetes-api/core/secret-v1/) для `Secret`.

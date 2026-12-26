@@ -279,7 +279,7 @@ Sidecar-контейнери також можна використовуват�
 
 Логування на рівні кластера, яке відкриває доступ до логів або надсилає їх безпосередньо з кожного застосунку, виходить за межі Kubernetes.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [системні логи Kubernetes](/docs/concepts/cluster-administration/system-logs/)
 * Дізнайтеся про [трейси для системних компонентів Kubernetes](/docs/concepts/cluster-administration/system-traces/)

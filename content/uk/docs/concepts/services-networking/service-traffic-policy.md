@@ -44,7 +44,7 @@ spec:
 
 kube-proxy фільтрує точки доступу, до яких він маршрутизує трафік, на основі параметра `spec.internalTrafficPolicy`. Коли встановлено `Local`, враховуються лише локальні для вузла точки доступу. Коли встановлено `Cluster` (стандартно) або параметр не встановлено, Kubernetes враховує всі точки доступу.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [маршрутизацію з урахуванням топології](/docs/concepts/services-networking/topology-aware-routing)
 * Дізнайтеся про [політику зовнішнього трафіку Service](/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip)

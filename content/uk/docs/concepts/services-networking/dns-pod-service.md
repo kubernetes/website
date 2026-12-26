@@ -50,8 +50,7 @@ options ndots:5
 
 «Звичайні» (не headless) Services отримують DNS-записи A та/або AAAA залежно від сімейства або сімейств IP цього Service, з іменем у вигляді `my-svc.my-namespace.svc.cluster-domain.example`. Це імʼя розвʼязується в кластерний IP Service.
 
-[Headless Services](/docs/concepts/services-networking/service/#headless-services)
-(без кластерного IP) теж отримують DNS-записи A та/або AAAA, з іменем у вигляді `my-svc.my-namespace.svc.cluster-domain.example`. На відміну від звичайних Services, це імʼя розвʼязується в набір IP-адрес усіх Podʼів, вибраних Service. Очікується, що клієнти використовуватимуть увесь набір або стандартний вибір round-robin із нього.
+[Headless Services](/docs/concepts/services-networking/service/#headless-services) (без кластерного IP) теж отримують DNS-записи A та/або AAAA, з іменем у вигляді `my-svc.my-namespace.svc.cluster-domain.example`. На відміну від звичайних Services, це імʼя розвʼязується в набір IP-адрес усіх Podʼів, вибраних Service. Очікується, що клієнти використовуватимуть увесь набір або стандартний вибір round-robin із нього.
 
 ### Записи SRV {#srv-records}
 
@@ -83,7 +82,7 @@ options ndots:5
 <pod-ipv4-address>.<service-name>.<my-namespace>.svc.<cluster-domain.example>
 ```
 
-Наприклад, якщо Pod у просторі імен `cafe` має IP-адресу 172.17.0.3, є точкою доступу Service з назвою `barista`, а доменне імʼя вашого кластера — `cluster.local`, то Pod матиме такий запис DNS `A` в межах Service.
+Наприклад, якщо Pod у просторі імен `cafe` має IP-адресу 172.17.0.3, є точкою доступу Service з назвою `barista`, а доменне імʼя вашого кластера — `cluster.local`, то Pod матиме такий запис DNS `A` в межах Service.
 
 ```none
 172-17-0-3.barista.cafe.svc.cluster.local
@@ -91,7 +90,7 @@ options ndots:5
 
 ### Поля hostname та subdomain Podʼа {#pod-hostname-and-subdomain-field}
 
-Наразі під час створення Podʼа його імʼя хоста (як його видно зсередини Podʼа) — це значення `metadata.name` Podʼа.
+Наразі під час створення Podʼа його імʼя хоста (як його видно зсередини Podʼа) — це значення `metadata.name` Podʼа.
 
 У специфікації Podʼа є необовʼязкове поле `hostname`, яке можна використовувати, щоб вказати інше імʼя хоста. Якщо його вказано, воно має пріоритет над назвою Podʼа й стає іменем хоста Podʼа (знову ж таки, як його видно зсередини Podʼа). Наприклад, Pod зі `spec.hostname`, встановленим у `"my-host"`, матиме імʼя хоста `"my-host"`.
 
@@ -255,8 +254,7 @@ options ndots:5
 Kubernetes сам не обмежує конфігурацію DNS, доки довжина списку доменів пошуку не перевищить 32 або загальна довжина всіх доменів пошуку не перевищить 2048. Це обмеження стосується файлу конфігурації резолвера вузла, конфігурації DNS Podʼа та обʼєднаної конфігурації DNS відповідно.
 
 {{< note >}}
-Деякі середовища виконання контейнерів раніших версій можуть мати власні обмеження щодо кількості доменів пошуку DNS. Залежно від середовища виконання контейнерів,
-Podʼи з великою кількістю доменів пошуку DNS можуть залишатися в стані очікування.
+Деякі середовища виконання контейнерів раніших версій можуть мати власні обмеження щодо кількості доменів пошуку DNS. Залежно від середовища виконання контейнерів, Podʼи з великою кількістю доменів пошуку DNS можуть залишатися в стані очікування.
 
 Відомо, що цю проблему мають containerd v1.5.5 або раніші та CRI-O v1.21 або раніші.
 {{< /note >}}
@@ -265,8 +263,8 @@ Podʼи з великою кількістю доменів пошуку DNS м�
 
 - `ClusterFirstWithHostNet` не підтримується для Podʼів, що працюють на вузлах Windows. Windows вважає всі імена з крапкою `.` повними доменними іменами (FQDN) і пропускає розвʼязання FQDN.
 - У Windows можна використовувати кілька резолверів DNS. Оскільки їхня поведінка дещо відрізняється, для розвʼязання імен рекомендовано використовувати командлет PowerShell [`Resolve-DNSName`](https://docs.microsoft.com/powershell/module/dnsclient/resolve-dnsname).
-- У Linux є список суфіксів DNS, який використовується після невдалого розвʼязання імені як повного. У Windows можна мати лише 1 суфікс DNS — суфікс, повʼязаний із простором імен цього Podʼа (наприклад, `mydns.svc.cluster.local`). Windows може розвʼязувати FQDN, Services або мережеві імена, які можна розвʼязати за допомогою цього єдиного суфікса. Наприклад, Pod, запущений у просторі імен `default`, матиме суфікс DNS `default.svc.cluster.local`. Усередині Podʼа Windows можна розвʼязувати і `kubernetes.default.svc.cluster.local`, і `kubernetes`, але не частково кваліфіковані імена (`kubernetes.default` або `kubernetes.default.svc`).
+- У Linux є список суфіксів DNS, який використовується після невдалого розвʼязання імені як повного. У Windows можна мати лише 1 суфікс DNS — суфікс, повʼязаний із простором імен цього Podʼа (наприклад, `mydns.svc.cluster.local`). Windows може розвʼязувати FQDN, Services або мережеві імена, які можна розвʼязати за допомогою цього єдиного суфікса. Наприклад, Pod, запущений у просторі імен `default`, матиме суфікс DNS `default.svc.cluster.local`. Усередині Podʼа Windows можна розвʼязувати і `kubernetes.default.svc.cluster.local`, і `kubernetes`, але не частково кваліфіковані імена (`kubernetes.default` або `kubernetes.default.svc`).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Настанови щодо адміністрування конфігурацій DNS дивіться на сторінці [Налаштування DNS Service](/docs/tasks/administer-cluster/dns-custom-nameservers/).

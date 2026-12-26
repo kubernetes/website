@@ -24,8 +24,7 @@ description: "Є два способи надати поля Podʼа та кон
 
 Через _downward API_ доступні лише деякі поля API Kubernetes. У цьому розділі перелічено поля, які ви можете зробити доступними.
 
-Ви можете передавати інформацію з доступних полів рівня Podʼа, використовуючи `fieldRef`. На рівні API `spec` для Podʼа завжди визначає принаймні один [Container](/docs/reference/kubernetes-api/workload-resources/pod-v1/#Container). Ви можете передавати інформацію з доступних полів рівня Container, використовуючи
-`resourceFieldRef`.
+Ви можете передавати інформацію з доступних полів рівня Podʼа, використовуючи `fieldRef`. На рівні API `spec` для Podʼа завжди визначає принаймні один [Container](/docs/reference/kubernetes-api/workload-resources/pod-v1/#Container). Ви можете передавати інформацію з доступних полів рівня Container, використовуючи `resourceFieldRef`.
 
 ### Інформація, доступна за допомогою `fieldRef` {#downwardapi-fieldRef}
 
@@ -74,6 +73,8 @@ description: "Є два способи надати поля Podʼа та кон
 `metadata.annotations`
 : всі анотації Podʼа у форматі `annotation-key="escaped-annotation-value"` з однією анотацією на рядок
 
+У томі ви можете знайти відкриті дані у вигляді файлів лише для читання у звичайному текстовому форматі.
+
 ### Інформація, доступна за допомогою `resourceFieldRef` {#downwardapi-resourceFieldRef}
 
 Ці поля рівня контейнера дозволяють надавати інформацію про [запити та обмеження](/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) для ресурсів, таких як CPU та памʼять.
@@ -111,9 +112,9 @@ description: "Є два способи надати поля Podʼа та кон
 
 Якщо обмеження CPU та памʼяті не вказані для контейнера, і ви намагаєтеся надати цю інформацію через _downward API_, kubelet стандартно надає максимальне доступне для розподілу значення CPU та памʼяті на основі розрахунку [ресурсів вузла, доступних для розподілу](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
-Ви можете прочитати про [томи `downwardAPI`](/docs/concepts/storage/volumes/#downwardapi).
+Ви можете прочитати про [томи `downwardAPI`](/docs/reference/storage/volume-types/#downwardapi).
 
 Ви можете спробувати використовувати _downward API_ щоб надати інформацію рівня контейнера чи Podʼа:
 

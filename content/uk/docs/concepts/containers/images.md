@@ -372,7 +372,7 @@ EOF
 - налаштувати постачальника облікових даних образів kubelet на кожному вузлі; або
 - вказати облікові дані для завантаження образів, використовуючи `imagePullSecrets` та принаймні один Secret.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Прочитайте [Специфікацію маніфеста образу OCI](https://github.com/opencontainers/image-spec/blob/main/manifest.md).
 - Дізнайтеся про [збір сміття образів контейнерів](/docs/concepts/architecture/garbage-collection/#container-image-garbage-collection).

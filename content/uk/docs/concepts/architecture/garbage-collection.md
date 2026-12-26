@@ -8,7 +8,7 @@ weight: 70
 
 {{< glossary_definition term_id="garbage-collection" length="short" >}} Це дозволяє очищати ресурси, такі як:
 
-* [Завершені Podʼи](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)
+* [Завершені Podʼи](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)
 * [Завершені завдання (Jobs)](/docs/concepts/workloads/controllers/ttlafterfinished/)
 * [Обʼєкти без посилань на власника](#owners-dependents)
 * [Невикористані контейнери та образи контейнерів](#containers-images)
@@ -116,7 +116,7 @@ Kubelet збирає сміття лише для контейнерів, яки
 * [Налаштування каскадного видалення обʼєктів Kubernetes](/docs/tasks/administer-cluster/use-cascading-deletion/)
 * [Налаштування очищення завершених завдань (Jobs)](/docs/concepts/workloads/controllers/ttlafterfinished/)
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [власність обʼєктів Kubernetes](/docs/concepts/overview/working-with-objects/owners-dependents/).
 * Дізнайтеся більше про [завершувачі Kubernetes](/docs/concepts/overview/working-with-objects/finalizers/).

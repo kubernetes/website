@@ -2,7 +2,7 @@
 title: "Автодоповнення PowerShell"
 description: "Деякі необовʼязкові налаштування автодоповнення в PowerShell."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

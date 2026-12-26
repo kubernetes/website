@@ -32,7 +32,7 @@ weight: 50
 * [Apache APISIX Ingress Controller](https://github.com/apache/apisix-ingress-controller) — це контролер Ingress, заснований на [Apache APISIX](https://github.com/apache/apisix).
 * [Avi Kubernetes Operator](https://github.com/vmware/load-balancer-and-ingress-services-for-kubernetes) забезпечує балансування навантаження L4-L7, використовуючи [VMware NSX Advanced Load Balancer](https://avinetworks.com/).
 * [BFE Ingress Controller](https://github.com/bfenetworks/ingress-bfe) — це контролер Ingress, заснований на [BFE](https://www.bfe-networks.net).
-* [BunkerWeb Ingress Controller](https://docs.bunkerweb.io/latest/integrations/#kubernetes) — це контролер Ingress для [BunkerWeb](https://www.bunkerweb.io/), WAF (Web Application Firewall) на базі nginx.
+* [BunkerWeb Ingress Controller](https://docs.bunkerweb.io/latest/integrations/#kubernetes) — це контролер Ingress для [BunkerWeb](https://www.bunkerweb.io/), WAF (Web Application Firewall) на базі nginx.
 * [Cilium Ingress Controller](https://docs.cilium.io/en/stable/network/servicemesh/ingress/) — це контролер Ingress, який працює на основі [Cilium](https://cilium.io/).
 * Контролер Ingress [Citrix](https://github.com/citrix/citrix-k8s-ingress-controller#readme) працює з Citrix Application Delivery Controller.
 * [Contour](https://projectcontour.io/) — це контролер Ingress на основі [Envoy](https://www.envoyproxy.io/).
@@ -50,13 +50,12 @@ weight: 50
 * Контролер Ingress [NGINX для Kubernetes](https://www.nginx.com/products/nginx-ingress-controller/) працює з вебсервером [NGINX](https://www.nginx.com/resources/glossary/nginx/) (як проксі).
 * [ngrok-operator](https://github.com/ngrok/ngrok-operator) — це контролер для [ngrok](https://ngrok.com/), який підтримує як Ingress, так і Gateway API для додавання безпечного публічного доступу до ваших Services K8s.
 * Контролер Ingress [OCI Native](https://github.com/oracle/oci-native-ingress-controller#readme) — це контролер Ingress для Oracle Cloud Infrastructure, який дозволяє керувати [OCI Load Balancer](https://docs.oracle.com/en-us/iaas/Content/Balance/home.htm).
-* [OpenNJet Ingress Controller](https://gitee.com/njet-rd/open-njet-kic) — це контролер Ingress на основі [OpenNJet](https://njet.org.cn/).
+* [OpenNJet Ingress Controller](https://gitee.com/njet-rd/open-njet-kic) — це контролер Ingress на основі [OpenNJet](https://njet.org.cn/).
 * Контролер Ingress [Pomerium](https://www.pomerium.com/docs/k8s/ingress.html) — це контролер Ingress на основі [Pomerium](https://pomerium.com/), який пропонує політику доступу з урахуванням контексту.
 * [Skipper](https://opensource.zalando.com/skipper/kubernetes/ingress-controller/) — HTTP-маршрутизатор і зворотний проксі для композиції сервісів, зокрема для таких випадків, як Kubernetes Ingress, спроєктований як бібліотека для створення власного проксі.
 * Контролер Ingress [Traefik Kubernetes provider](https://doc.traefik.io/traefik/providers/kubernetes-ingress/) — це контролер Ingress для проксі [Traefik](https://traefik.io/traefik/).
 * [Tyk Operator](https://github.com/TykTechnologies/tyk-operator) розширює Ingress власними ресурсами, щоб додати до Ingress можливості керування API. Tyk Operator працює з Tyk Gateway з відкритим кодом і панеллю управління Tyk Cloud.
-* [Voyager](https://voyagermesh.com) — це контролер Ingress для
-  [HAProxy](https://www.haproxy.org/#desc).
+* [Voyager](https://voyagermesh.com) — це контролер Ingress для [HAProxy](https://www.haproxy.org/#desc).
 * Контролер Ingress [Wallarm](https://www.wallarm.com/solutions/waf-for-kubernetes) — це контролер Ingress, який надає можливості WAAP (WAF) та захисту API.
 
 ## Використання кількох контролерів Ingress {#using-multiple-ingress-controllers}
@@ -71,6 +70,6 @@ weight: 50
 Обовʼязково ознайомтеся з документацією вашого контролера Ingress, щоб зрозуміти особливості його вибору.
 {{< /note >}}
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [Ingress](/docs/concepts/services-networking/ingress/).

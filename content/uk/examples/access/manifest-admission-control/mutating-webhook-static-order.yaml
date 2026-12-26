@@ -1,0 +1,14 @@
+# Це приклад AdmissionConfiguration, який завантажує мутаційні вебхуки
+# зі статичних файлів на диску і запускає їх після всіх вебхуків, зареєстрованих через
+# API Kubernetes. Допустимі значення staticOrder: StaticFirst (типове),
+# StaticLast і ByName.
+apiVersion: apiserver.config.k8s.io/v1
+kind: AdmissionConfiguration
+plugins:
+- name: MutatingAdmissionWebhook
+  configuration:
+    apiVersion: apiserver.config.k8s.io/v1
+    kind: WebhookAdmissionConfiguration
+    kubeConfigFile: "<path-to-kubeconfig>"
+    staticManifestsDir: "/etc/kubernetes/admission/mutating-webhooks/"
+    staticOrder: StaticLast

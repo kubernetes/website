@@ -9,7 +9,7 @@ weight: 300
 
 {{< feature-state for_k8s_version="v1.37" state="beta" >}}
 
-У цьому документі описано, як запустити компоненти вузла Kubernetes, такі як kubelet, CRI, OCI та CNI, без прав root, використовуючи {{< glossary_tooltip text="простір імен користувачів" term_id="userns" >}}.
+У цьому документі описано, як запустити компоненти вузла Kubernetes, такі як kubelet, CRI, OCI та CNI, без прав root, використовуючи {{< glossary_tooltip text="простір імен користувача" term_id="userns" >}}.
 
 Ця техніка також відома як _rootless mode_.
 
@@ -58,13 +58,13 @@ weight: 300
 
 Інструкції з використання див. у [документації Usernetes](https://github.com/rootless-containers/usernetes/blob/master/README.md).
 
-## Запуск Kubernetes всередині Kubernetes як Podʼів у просторах імен користувачів {#running-kubernetes-inside-kubernetes-as-user-namespace-pods}
+## Запуск Kubernetes всередині Kubernetes як Podʼів у просторах імен користувача {#running-kubernetes-inside-kubernetes-as-user-namespace-pods}
 
 {{% thirdparty-content single="true" %}}
 
 ### Usernetes
 
-[Usernetes](https://github.com/rootless-containers/usernetes) підтримує режим Kubernetes-in-Kubernetes на додачу до режиму Kubernetes-in-Docker. Режим Kubernetes-in-Kubernetes створює вузли внутрішнього кластера як Podʼи, що працюють на зовнішньому кластері з увімкненими [просторами імен користувачів](/docs/concepts/workloads/pods/user-namespaces/) (`hostUsers: false`).
+[Usernetes](https://github.com/rootless-containers/usernetes) підтримує режим Kubernetes-in-Kubernetes на додачу до режиму Kubernetes-in-Docker. Режим Kubernetes-in-Kubernetes створює вузли внутрішнього кластера як Podʼи, що працюють на зовнішньому кластері з увімкненими [просторами імен користувача](/docs/concepts/workloads/pods/user-namespaces/) (`hostUsers: false`).
 
 Інструкції з використання див. у [документації Usernetes](https://github.com/rootless-containers/usernetes/blob/master/README.md).
 
@@ -74,7 +74,7 @@ weight: 300
 
 ### sysbox
 
-[Sysbox](https://github.com/nestybox/sysbox) — це середовище виконання контейнерів з відкритим кодом (подібне до "runc"), яке підтримує запуск системних робочих навантажень, таких як Docker та Kubernetes, всередині непривілейованих контейнерів, ізольованих за допомогою просторів імен користувачів Linux.
+[Sysbox](https://github.com/nestybox/sysbox) — це середовище виконання контейнерів з відкритим кодом (подібне до "runc"), яке підтримує запуск системних робочих навантажень, таких як Docker та Kubernetes, всередині непривілейованих контейнерів, ізольованих за допомогою просторів імен користувача Linux.
 
 Дивіться [Sysbox Quick Start Guide: Kubernetes-in-Docker](https://github.com/nestybox/sysbox/blob/master/docs/quickstart/kind.md) для отримання додаткової інформації.
 
@@ -96,29 +96,29 @@ Sysbox підтримує запуск Kubernetes всередині непри�
 
 Дивіться [гілку `gen1` репозиторію Usernetes](https://github.com/rootless-containers/usernetes/tree/gen1) для архівної інформації.
 
-## Ручне розгортання вузла, на якому kubelet працює в просторі імен користувачів {#userns-the-hard-way}
+## Ручне розгортання вузла, на якому kubelet працює в просторі імен користувача {#userns-the-hard-way}
 
-У цьому розділі наведено вказівки щодо ручного запуску Kubernetes у просторі імен користувачів.
+У цьому розділі наведено вказівки щодо ручного запуску Kubernetes у просторі імен користувача.
 
 {{< note >}}
 Цей розділ призначений для розробників дистрибутивів Kubernetes, а не для кінцевих користувачів.
 {{< /note >}}
 
-### Створення простору імен користувачів {#creating-a-user-namespace}
+### Створення простору імен користувача {#creating-a-user-namespace}
 
-Першим кроком є створення {{< glossary_tooltip text="простору імен користувачів" term_id="userns" >}}.
+Першим кроком є створення {{< glossary_tooltip text="простору імен користувача" term_id="userns" >}}.
 
-Якщо ви намагаєтеся запустити Kubernetes у контейнері з простором імен користувачів, такому як Rootless Docker/Podman або LXC/LXD, усе готово, і ви можете перейти до наступного підрозділу.
+Якщо ви намагаєтеся запустити Kubernetes у контейнері з простором імен користувача, такому як Rootless Docker/Podman або LXC/LXD, усе готово, і ви можете перейти до наступного підрозділу.
 
-Інакше вам доведеться створити простір імен користувачів самостійно, викликавши `unshare(2)` з `CLONE_NEWUSER`.
+Інакше вам доведеться створити простір імен користувача самостійно, викликавши `unshare(2)` з `CLONE_NEWUSER`.
 
-Простір імен користувачів також можна відокремити за допомогою інструментів командного рядка, таких як:
+Простір імен користувача також можна відокремити за допомогою інструментів командного рядка, таких як:
 
 * [`unshare(1)`](https://man7.org/linux/man-pages/man1/unshare.1.html)
 * [RootlessKit](https://github.com/rootless-containers/rootlesskit)
 * [become-root](https://github.com/giuseppe/become-root)
 
-Після відокремлення простору імен користувачів вам також доведеться відокремити інші простори імен, такі як простір імен монтування.
+Після відокремлення простору імен користувача вам також доведеться відокремити інші простори імен, такі як простір імен монтування.
 
 Вам _не_ потрібно викликати `chroot()` або `pivot_root()` після відокремлення простору імен монтування, однак вам потрібно буде змонтувати записувані файлові системи в кількох теках _у_ просторі імен.
 
@@ -134,10 +134,10 @@ Sysbox підтримує запуск Kubernetes всередині непри�
 
 ### Створення делегованого дерева cgroup {#creating-a-delegated-cgroup-tree}
 
-Крім простору імен користувачів, вам також потрібно мати записуване дерево cgroup з cgroup v2.
+Крім простору імен користувача, вам також потрібно мати записуване дерево cgroup з cgroup v2.
 
 {{< note >}}
-Підтримка Kubernetes для запуску компонентів вузла у просторах імен користувачів вимагає cgroup v2. Cgroup v1 не підтримується.
+Підтримка Kubernetes для запуску компонентів вузла у просторах імен користувача вимагає cgroup v2. Cgroup v1 не підтримується.
 {{< /note >}}
 
 Якщо ви намагаєтеся запустити Kubernetes у Rootless Docker/Podman або LXC/LXD на хості на основі systemd, усе готово.
@@ -161,14 +161,14 @@ Sysbox підтримує запуск Kubernetes всередині непри�
 ### Налаштування CRI {#configuring-cri}
 
 Kubelet покладається на середовище виконання контейнерів. Ви повинні розгорнути середовище виконання контейнерів, таке як
-containerd або CRI-O, і переконатися, що воно працює у просторі імен користувачів до запуску kubelet.
+containerd або CRI-O, і переконатися, що воно працює у просторі імен користувача до запуску kubelet.
 
 {{< tabs name="cri" >}}
 {{% tab name="containerd" %}}
 
-Запуск CRI-втулка containerd у просторі імен користувачів підтримується, починаючи з containerd 1.4.
+Запуск CRI-втулка containerd у просторі імен користувача підтримується, починаючи з containerd 1.4.
 
-Запуск containerd у просторі імен користувачів вимагає таких налаштувань.
+Запуск containerd у просторі імен користувача вимагає таких налаштувань.
 
 ```toml
 version = 2
@@ -196,7 +196,7 @@ version = 2
 {{% /tab %}}
 {{% tab name="CRI-O" %}}
 
-Запуск CRI-O у просторі імен користувачів підтримується з версії CRI-O 1.22.
+Запуск CRI-O у просторі імен користувача підтримується з версії CRI-O 1.22.
 
 CRI-O вимагає, щоб була встановлена змінна середовища `_CRIO_ROOTLESS=1`.
 
@@ -220,7 +220,7 @@ CRI-O вимагає, щоб була встановлена змінна сер
 
 ### Налаштування kubelet {#configuring-kubelet}
 
-Запуск kubelet у просторі імен користувачів вимагає такої конфігурації:
+Запуск kubelet у просторі імен користувача вимагає такої конфігурації:
 
 ```yaml
 apiVersion: kubelet.config.k8s.io/v1beta1
@@ -241,15 +241,15 @@ cgroupDriver: "cgroupfs"
 * `kernel.keys.root_maxkeys`
 * `kernel.keys.root_maxbytes`.
 
-У просторі імен користувачів kubelet також ігнорує будь-яку помилку, що виникає під час спроби відкрити `/dev/kmsg`. Ця функціональна можливість також дозволяє kube-proxy ігнорувати помилку під час встановлення `RLIMIT_NOFILE`.
+У просторі імен користувача kubelet також ігнорує будь-яку помилку, що виникає під час спроби відкрити `/dev/kmsg`. Ця функціональна можливість також дозволяє kube-proxy ігнорувати помилку під час встановлення `RLIMIT_NOFILE`.
 
 Функціональну можливість `KubeletInUserNamespace` було представлено в Kubernetes v1.22 зі статусом "alpha".
 
-Запуск kubelet у просторі імен користувачів без використання цієї функціональної можливості також можливий шляхом монтування спеціально підготовленої файлової системи proc (як це робить [Sysbox](https://github.com/nestybox/sysbox)), але офіційно це не підтримується.
+Запуск kubelet у просторі імен користувача без використання цієї функціональної можливості також можливий шляхом монтування спеціально підготовленої файлової системи proc (як це робить [Sysbox](https://github.com/nestybox/sysbox)), але офіційно це не підтримується.
 
 ### Налаштування kube-proxy {#configuring-kube-proxy}
 
-Запуск kube-proxy у просторі імен користувачів вимагає такої конфігурації:
+Запуск kube-proxy у просторі імен користувача вимагає такої конфігурації:
 
 ```yaml
 apiVersion: kubeproxy.config.k8s.io/v1alpha1

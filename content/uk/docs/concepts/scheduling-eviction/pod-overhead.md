@@ -12,7 +12,7 @@ weight: 30
 
 У Kubernetes накладні витрати Podʼа встановлюються під час [допуску](/docs/reference/access-authn-authz/extensible-admission-controllers/#what-are-admission-webhooks) відповідно до накладних витрат, повʼязаних із [RuntimeClass](/docs/concepts/containers/runtime-class/) Podʼа.
 
-Накладні витрати Podʼа враховуються на додачу до суми запитів ресурсів контейнерів під час планування Podʼа. Так само kubelet включатиме накладні витрати Podʼа під час визначення розміру cgroup Podʼа і під час ранжування Podʼів для виселення.
+Накладні витрати Podʼа враховуються на додачу до [запитів ресурсів](/docs/concepts/configuration/manage-resources-containers/) Podʼа (заданих на рівні Podʼа в `spec.resources` або обчислених як сукупне значення контейнерів) під час планування Podʼа. Так само kubelet включає накладні витрати Podʼа під час визначення розміру cgroup Podʼа та під час ранжування Podʼів для виселення.
 
 ## Налаштування накладних витрат Podʼа {#set-up}
 
@@ -82,15 +82,15 @@ kubectl get pod test-pod -o jsonpath='{.spec.overhead}'
 map[cpu:250m memory:120Mi]
 ```
 
-Якщо визначено [ResourceQuota](/docs/concepts/policy/resource-quotas/), то враховується сума запитів контейнерів, а також поле `overhead`.
+Якщо визначено [ResourceQuota](/docs/concepts/policy/resource-quotas/), враховуються запити ресурсів Podʼа (на рівні Podʼа або як сума контейнерів), а також поле `overhead`.
 
-Коли kube-scheduler вирішує, на якому вузлі слід запускати новий Pod, він бере до уваги `overhead` цього Podʼа, а також суму запитів контейнерів для цього Podʼа. Для цього прикладу планувальник додає запити та `overhead`, а потім шукає вузол, на якому є 2,25 CPU та 320 MiB вільної памʼяті.
+Коли kube-scheduler вирішує, на якому вузлі слід запускати новий Pod, він враховує `overhead` Podʼа, а також його запити ресурсів (на рівні Podʼа або як сукупне значення контейнерів). У цьому прикладі планувальник додає запити та `overhead`, а потім шукає вузол із доступними 2,25 CPU та 320 MiB памʼяті.
 
-Після того, як Pod заплановано на вузол, kubelet на цьому вузлі створює нову {{< glossary_tooltip text="cgroup" term_id="cgroup" >}} для Podʼа. Саме в цьому Podʼі базове середовище виконання контейнерів створюватиме контейнери.
+Після того як Pod заплановано на вузол, kubelet на цьому вузлі створює нову {{< glossary_tooltip text="cgroup" term_id="cgroup" >}} для Podʼа. Саме в цій cgroup базове середовище виконання контейнерів створюватиме контейнери.
 
-Якщо для кожного контейнера визначено обмеження ресурсу (Guaranteed QoS або Burstable QoS з визначеними обмеженнями), то kubelet встановлює верхнє обмеження для cgroup Podʼа, повʼязаної з цим ресурсом (`cpu.cfs_quota_us` для CPU та `memory.limit_in_bytes` для памʼяті). Це верхнє обмеження базується на сумі обмежень контейнерів плюс поле `overhead`, визначене в PodSpec.
+Якщо для ресурсу задано ліміт на рівні Podʼа або ліміт для кожного контейнера (клас QoS Guaranteed або Burstable QoS із визначеними лімітами), kubelet встановлює верхнє обмеження для cgroup Podʼа, повʼязаного з цим ресурсом (`cpu.cfs_quota_us` для CPU та `memory.limit_in_bytes` для памʼяті в cgroup v1 або `cpu.max` та `memory.max` у cgroup v2). Це верхнє обмеження базується на ліміті ресурсу Podʼа (на рівні Podʼа або як сукупне значення контейнерів) плюс `overhead`, визначене в PodSpec.
 
-Для CPU, якщо Pod має Guaranteed або Burstable QoS, то kubelet встановлює `cpu.shares` на основі суми запитів контейнерів плюс поле `overhead`, визначене в PodSpec.
+Для CPU, якщо Pod має Guaranteed або Burstable QoS, kubelet встановлює `cpu.shares` (або `cpu.weight` у cgroup v2) на основі запиту CPU Podʼа (на рівні Podʼа або як сукупне значення контейнерів) плюс `overhead`, визначене в PodSpec.
 
 Повертаючись до нашого прикладу, перевірте запити контейнерів для робочого навантаження:
 
@@ -160,7 +160,7 @@ sudo crictl inspectp -o=json $POD_ID | grep cgroupsPath
 
 Деякі метрики `kube_pod_overhead_*` доступні у [kube-state-metrics](https://github.com/kubernetes/kube-state-metrics) для ідентифікації використання накладних витрат Podʼа та спостереження за стабільністю робочих навантажень, які працюють з визначеними накладними витратами.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [RuntimeClass](/docs/concepts/containers/runtime-class/)
 * Прочитайте [пропозицію щодо PodOverhead](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/688-pod-overhead) для додаткового контексту

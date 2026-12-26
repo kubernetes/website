@@ -181,7 +181,7 @@ kubectl describe node <вставте-назву-вузла-тут>
 
 Якщо ви увімкнули функціональну можливість [`TopologyManager`](/docs/reference/command-line-tools-reference/feature-gates/#TopologyManager), то kubelet може використовувати підказки топології при прийнятті рішень щодо призначення ресурсів. Див. [Керування політиками топології на вузлі](/docs/tasks/administer-cluster/topology-manager/) для отримання додаткової інформації.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Дізнайтеся більше про таке:
 

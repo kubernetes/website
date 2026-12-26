@@ -15,59 +15,59 @@ api_metadata:
 
 <!-- overview -->
 
-Ця сторінка описує види API Kubernetes, які динамічне виділення ресурсів (DRA) використовує для категоризації, запиту та виділення пристроїв.
+На цій сторінці описано види API Kubernetes, які динамічний розподіл ресурсів (DRA) використовує для категоризації, запиту та розподілу пристроїв.
 
 <!-- body -->
 
 ## Термінологія DRA {#terminology}
 
-DRA використовує такі види API Kubernetes для забезпечення основної функціональності виділення ресурсів. Усі ці види API входять до {{< glossary_tooltip text="групи API" term_id="api-group" >}} `resource.k8s.io/v1`.
+DRA використовує наведені нижче види API Kubernetes для забезпечення основних функцій розподілу. Усі ці види API входять до {{< glossary_tooltip text="групи API" term_id="api-group" >}} `resource.k8s.io/v1`.
 
 DeviceClass
-: Визначає категорію пристроїв, які можна запитати, і те, як вибирати конкретні атрибути пристроїв у заявках. Параметри DeviceClass можуть відповідати нулю або більше пристроям у ResourceSlices. Щоб запитувати пристрої з DeviceClass, ResourceClaims вибирають певні атрибути пристроїв.
+: Визначає категорію пристроїв, які можна запитувати, і спосіб вибору конкретних атрибутів пристроїв у запитах. Параметрам DeviceClass можуть відповідати нуль або більше пристроїв у ResourceSlice. Щоб запросити пристрої з DeviceClass, ResourceClaim вибирають конкретні атрибути пристроїв.
 
 ResourceClaim
-: Описує запит на доступ до приєднаних ресурсів, таких як пристрої, у кластері. ResourceClaims надають Podʼам доступ до певного ресурсу. ResourceClaims можуть створюватися операторами робочих навантажень або генеруватися Kubernetes на основі ResourceClaimTemplate.
+: Описує запит на доступ до підключених ресурсів, таких як пристрої, у кластері. ResourceClaim надають Podʼам доступ до конкретного ресурсу. Оператори робочих навантажень можуть створювати ResourceClaim самостійно, або Kubernetes може генерувати їх на основі ResourceClaimTemplate.
 
 ResourceClaimTemplate
-: Визначає шаблон, який Kubernetes використовує для створення окремих ResourceClaims для кожного Podʼа робочого навантаження. ResourceClaimTemplates надають Podʼам доступ до окремих схожих ресурсів. Кожен ResourceClaim, який Kubernetes генерує на основі шаблону, привʼязаний до певного Podʼа. Коли Pod завершує роботу, Kubernetes видаляє відповідний ResourceClaim.
+: Визначає шаблон, який Kubernetes використовує для створення окремих ResourceClaim для кожного Podʼа робочого навантаження. ResourceClaimTemplate надають Podʼам доступ до окремих подібних ресурсів. Кожен ResourceClaim, який Kubernetes генерує із шаблону, привʼязаний до конкретного Podʼа. Коли Pod завершує роботу, Kubernetes видаляє відповідний ResourceClaim.
 
 ResourceSlice
-: Представляє один або декілька ресурсів, таких як пристрої, приєднаних до вузлів. Драйвери створюють ResourceSlices у кластері та керують ними. Коли ResourceClaim створюється і використовується в Podʼі, Kubernetes використовує ResourceSlices для пошуку вузлів, які мають доступ до заявлених ресурсів. Kubernetes виділяє ресурси для ResourceClaim і планує Pod на вузол, який має доступ до цих ресурсів.
+: Представляє один або кілька ресурсів, підключених до вузлів, наприклад пристроїв. Драйвери створюють ResourceSlice у кластері та керують ними. Коли ResourceClaim створено й використано в Podʼі, Kubernetes використовує ResourceSlice для пошуку вузлів, які мають доступ до запитаних ресурсів. Kubernetes розподіляє ресурси для ResourceClaim і призначає Pod на вузол, який має доступ до цих ресурсів.
 
 ### DeviceClass {#deviceclass}
 
-DeviceClass дозволяє адміністраторам кластера або драйверам пристроїв визначати категорії пристроїв у кластері. DeviceClasses вказують операторам, які пристрої вони можуть запитувати і як вони можуть запитувати ці пристрої. Ви можете використовувати [загальну мову виразів (CEL)](https://cel.dev) для вибору пристроїв на основі певних атрибутів. ResourceClaim, який посилається на DeviceClass, може потім запитувати певні конфігурації в межах DeviceClass.
+DeviceClass дає адміністраторам кластера або драйверам пристроїв змогу визначати категорії пристроїв у кластері. DeviceClass повідомляють операторам, які пристрої та як саме вони можуть запитувати. Ви можете використовувати [Common Expression Language (CEL)](https://cel.dev) для вибору пристроїв за певними атрибутами. ResourceClaim, який посилається на DeviceClass, може запитувати конкретні конфігурації в межах цього DeviceClass.
 
-Щоб створити DeviceClass, див. [Налаштування DRA у кластері](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster).
+Інформацію про створення DeviceClass дивіться в розділі [Налаштування DRA у кластері](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster).
 
-### ResourceClaims та ResourceClaimTemplates {#resourceclaims-templates}
+### ResourceClaim і ResourceClaimTemplate {#resourceclaims-templates}
 
-ResourceClaim визначає ресурси, які потрібні робочому навантаженню. Кожен ResourceClaim має _запити_ (_requests_), які посилаються на DeviceClass і вибирають пристрої з цього DeviceClass. ResourceClaims також можуть використовувати _селектори_ (_selectors_) для фільтрації пристроїв, які відповідають певним вимогам, і можуть використовувати _обмеження_ (_constraints_) для обмеження пристроїв, які можуть задовольнити запит. ResourceClaims можуть створюватися операторами робочих навантажень або генеруватися Kubernetes на основі ResourceClaimTemplate. ResourceClaimTemplate визначає шаблон, який Kubernetes може використовувати для автоматичного створення ResourceClaims для Podʼів.
+ResourceClaim визначає ресурси, потрібні робочому навантаженню. Кожен ResourceClaim містить _запити_, які посилаються на DeviceClass і вибирають пристрої з нього. ResourceClaim також можуть використовувати _селектори_ для фільтрування пристроїв за певними вимогами та _обмеження_ для звуження переліку пристроїв, які можуть задовольнити запит. Оператори робочих навантажень можуть створювати ResourceClaim самостійно, або Kubernetes може генерувати їх на основі ResourceClaimTemplate. ResourceClaimTemplate визначає шаблон, який Kubernetes може використовувати для автоматичного створення ResourceClaim для Podʼів.
 
-#### Варіанти використання ResourceClaims та ResourceClaimTemplates {#when-to-use-rc-rct}
+#### Випадки використання ResourceClaim і ResourceClaimTemplate {#when-to-use-rc-rct}
 
-Метод, який ви використовуєте, залежить від ваших вимог, як показано нижче:
+Вибір способу залежить від ваших вимог:
 
-* **ResourceClaim**: ви хочете, щоб кілька Podʼів мали спільний доступ до певних пристроїв. Ви вручну керуєте життєвим циклом ResourceClaims, які створюєте.
-* **ResourceClaimTemplate**: ви хочете, щоб Podʼи мали незалежний доступ до окремих, схожих за конфігурацією пристроїв. Kubernetes генерує ResourceClaims зі специфікації в ResourceClaimTemplate. Час існування кожного згенерованого ResourceClaim привʼязаний до часу існування відповідного Podʼа.
-* [**PodGroup ResourceClaimTemplate**](#workload-resource-claims): ви хочете, щоб {{< glossary_tooltip text="PodGroups" term_id="podgroup" >}} мали незалежний доступ до окремих, схожих за конфігурацією пристроїв, які можуть спільно використовувати їхні Podʼи. Kubernetes генерує один ResourceClaim для PodGroup зі специфікації в ResourceClaimTemplate. Час існування кожного згенерованого ResourceClaim привʼязаний до часу існування відповідного PodGroup. Для цього потрібно, щоб функцію [`DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims) було увімкнено.
+* **ResourceClaim**: ви хочете, щоб кілька Podʼів спільно використовували доступ до певних пристроїв. Ви самостійно керуєте життєвим циклом створених вами ResourceClaim.
+* **ResourceClaimTemplate**: ви хочете, щоб Podʼи мали незалежний доступ до окремих пристроїв з подібною конфігурацією. Kubernetes генерує ResourceClaim зі специфікації в ResourceClaimTemplate. Час життя кожного згенерованого ResourceClaim привʼязаний до часу життя відповідного Podʼа.
+* [**ResourceClaimTemplate для PodGroup**](#workload-resource-claims): ви хочете, щоб {{< glossary_tooltip text="PodGroup" term_id="podgroup" >}} мали незалежний доступ до окремих пристроїв з подібною конфігурацією, які можуть спільно використовувати їхні Podʼи. Kubernetes генерує один ResourceClaim для PodGroup зі специфікації в ResourceClaimTemplate. Час життя кожного згенерованого ResourceClaim привʼязаний до часу життя відповідної PodGroup. Для цього потрібно увімкнути функціональну можливість [`DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims).
 
-Коли ви визначаєте робоче навантаження, ви можете використовувати {{< glossary_tooltip term_id="cel" text="загальну мову виразів (CEL)" >}} для фільтрації за конкретними атрибутами пристроїв або ємністю. Доступні параметри для фільтрації залежать від пристрою та драйверів.
+Визначаючи робоче навантаження, ви можете використовувати {{< glossary_tooltip term_id="cel" text="Common Expression Language (CEL)" >}} для фільтрування за певними атрибутами або місткістю пристроїв. Доступні параметри фільтрування залежать від пристрою та драйверів.
 
-Якщо ви безпосередньо посилаєтеся на конкретний ResourceClaim у Podʼі, цей ResourceClaim повинен вже існувати в тому ж просторі імен, що й Pod. Якщо ResourceClaim не існує в цьому просторі імен, Pod не буде заплановано. Ця поведінка подібна до того, як PersistentVolumeClaim повинен існувати в тому ж просторі імен, що й Pod, який посилається на нього.
+Якщо ви безпосередньо посилаєтеся на певний ResourceClaim у Podʼі, цей ResourceClaim має вже існувати в тому самому просторі імен, що й Pod. Якщо ResourceClaim не існує в цьому просторі імен, Pod не буде заплановано. Така поведінка подібна до вимоги, щоб PersistentVolumeClaim існував у тому самому просторі імен, що й Pod, який на нього посилається.
 
-Ви можете посилатися на автоматично згенерований ResourceClaim у Podʼі, але це не рекомендується, оскільки автоматично згенеровані ResourceClaims привʼязані до часу існування Podʼа або PodGroup, який спричинив їх генерацію.
+Ви можете посилатися в Podʼі на автоматично згенерований ResourceClaim, але це не рекомендовано, оскільки автоматично згенеровані ResourceClaim привʼязані до часу життя Podʼа або PodGroup, які спричинили їх створення.
 
-Щоб дізнатися, як запитувати ресурси за допомогою одного з цих методів, див. [Виділення пристроїв для робочих навантажень з DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/).
+Щоб дізнатися, як запитувати ресурси одним із цих способів, дивіться [Розподіл пристроїв для робочих навантажень за допомогою DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/).
 
 #### Пріоритетний список {#prioritized-list}
 
 {{< feature-state feature_gate_name="DRAPrioritizedList" >}}
 
-Ви можете надати пріоритетний список підзапитів для запитів у ResourceClaim або ResourceClaimTemplate. Тоді планувальник вибере перший підзапит, для якого можна виконати виділення. Це дозволяє користувачам вказувати альтернативні пристрої, які може використовувати робоче навантаження, якщо основний варіант недоступний.
+Ви можете надати пріоритетний список підзапитів для запитів у ResourceClaim або ResourceClaimTemplate. Планувальник вибере перший підзапит, для якого можна розподілити ресурси. Це дає користувачам змогу вказати альтернативні пристрої, які робоче навантаження може використовувати, якщо основний варіант недоступний.
 
-У наведеному нижче прикладі ResourceClaimTemplate запитує пристрій чорного кольору та великого розміру. Якщо пристрій з цими атрибутами недоступний, Pod не може бути запланований. Завдяки функції пріоритетного списку можна вказати другу альтернативу, яка запитує два пристрої білого кольору та малого розміру. Великий чорний пристрій буде виділено, якщо він доступний. Якщо ні, але доступні два малі білі пристрої, Pod все одно зможе працювати.
+У наведеному нижче прикладі ResourceClaimTemplate запитує пристрій чорного кольору великого розміру. Якщо пристрій із такими атрибутами недоступний, Pod неможливо запланувати. Завдяки функції пріоритетного списку можна вказати другий альтернативний варіант, який запитує два пристрої білого кольору малого розміру. Великий чорний пристрій буде розподілено, якщо він доступний. Якщо його немає, але доступні два малі білі пристрої, Pod усе одно зможе запуститися.
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -97,20 +97,20 @@ spec:
           count: 2
 ```
 
-Якщо Pod може бути запланований на декілька вузлів у кластері, планувальник використовуватиме індекс вибраних підзапитів із будь-яких пріоритетних списків як один із вхідних параметрів під час оцінювання кожного вузла. Тому вузли, які можуть виділити пристрої, запитані в підзапиті з вищим рангом, мають більше шансів бути вибраними, ніж вузли, які можуть виділити пристрої лише для підзапитів з нижчим рангом.
+Якщо Pod може бути розміщений на кількох вузлах кластера, планувальник використовує індекс вибраних підзапитів з усіх пріоритетних списків як один із чинників оцінювання кожного вузла. Тому вузли, які можуть розподілити пристрої, запитані в підзапиті з вищим пріоритетом, з більшою ймовірністю будуть вибрані, ніж вузли, які можуть розподілити пристрої лише для підзапитів із нижчим пріоритетом.
 
-Рішення приймається для кожного Podʼа окремо, тому якщо Pod є членом ReplicaSet або подібної групи, ви не можете розраховувати на те, що для всіх членів групи буде вибрано той самий підзапит. Ваше робоче навантаження повинно бути здатним це враховувати.
+Рішення ухвалюється окремо для кожного Podʼа, тому, якщо Pod входить до ReplicaSet або подібної групи, не можна покладатися на те, що для всіх учасників групи буде вибрано однаковий підзапит. Ваше робоче навантаження має це враховувати.
 
-#### Workload ResourceClaims {#workload-resource-claims}
+#### ResourceClaim для робочого навантаження {#workload-resource-claims}
 
 {{< feature-state feature_gate_name="DRAWorkloadResourceClaims" >}}
 
-Коли ви організовуєте Podʼи за допомогою [Workload API](/docs/concepts/workloads/workload-api/), ви можете резервувати ResourceClaims для цілих {{< glossary_tooltip text="PodGroups" term_id="podgroup" >}} замість окремих Podʼів і генерувати ResourceClaimTemplates для PodGroup замість одного Podʼа, що дозволяє Podʼам у PodGroup спільно використовувати доступ до пристроїв, виділених для згенерованого ResourceClaim.
+Коли ви організовуєте Podʼи за допомогою [Workload API](/docs/concepts/workloads/workload-api/), ви можете резервувати ResourceClaim для цілих {{< glossary_tooltip text="PodGroup" term_id="podgroup" >}} замість окремих Podʼів і генерувати ResourceClaim за ResourceClaimTemplate для PodGroup замість одного Podʼа. Це дає змогу Podʼам у PodGroup спільно використовувати доступ до пристроїв, розподілених для згенерованого ResourceClaim.
 
-Ця функція вирішує дві проблеми:
+Ця функція розвʼязує дві проблеми:
 
-- Список `status.reservedFor` в API ResourceClaim може містити лише 256 елементів. Оскільки kube-scheduler записує в цей список лише окремі Podʼи, лише 256 Podʼів можуть спільно використовувати один ResourceClaim. Завдяки можливості записувати PodGroups у `status.reservedFor` один ResourceClaim можуть спільно використовувати значно більше ніж 256 Podʼів.
-- Podʼи можуть спільно використовувати ResourceClaim лише тоді, коли відома його точна назва. Для складних робочих навантажень, що реплікують _групи_ Podʼів, ResourceClaims, якими спільно користуються Podʼи в кожній групі, потрібно явно створювати та видаляти, коли набір груп масштабується вгору чи вниз. Завдяки генеруванню ResourceClaims для кожного PodGroup один ResourceClaimTemplate може стати основою для ResourceClaims, які і автоматично реплікуються, і можуть спільно використовуватися Podʼами в PodGroup.
+- Список `status.reservedFor` API ResourceClaim може містити лише 256 елементів. Оскільки kube-scheduler записує до цього списку лише окремі Podʼи, ResourceClaim можуть спільно використовувати лише 256 Podʼів. Можливість записувати PodGroup у `status.reservedFor` дає змогу значно більшій кількості Podʼів спільно використовувати ResourceClaim.
+- Podʼи можуть спільно використовувати ResourceClaim, лише коли відома його точна назва. Для складних робочих навантажень, які реплікують _групи_ Podʼів, ResourceClaim, спільні для Podʼів у кожній групі, потрібно явно створювати й видаляти під час збільшення або зменшення кількості груп. Завдяки створенню ResourceClaim для кожної PodGroup один ResourceClaimTemplate може бути основою для ResourceClaim, які автоматично реплікуються та можуть спільно використовуватися Podʼами у PodGroup.
 
 API PodGroup визначає поле `spec.resourceClaims` з такою самою структурою та подібним значенням, як і поле `spec.resourceClaims` в API Pod:
 
@@ -129,17 +129,17 @@ spec:
     resourceClaimTemplateName: my-pg-template
 ```
 
-Як і заявки, зроблені Podʼами, заявки для PodGroups, що визначають `resourceClaimName`, посилаються на ResourceClaim за іменем. Заявки, що визначають `resourceClaimTemplateName`, посилаються на ResourceClaimTemplate, з якого генерується один ResourceClaim для всього PodGroup, і цей ResourceClaim можуть спільно використовувати його Podʼи.
+Як і запити, створені Podʼами, запити для PodGroup, у яких визначено `resourceClaimName`, посилаються на ResourceClaim за назвою. Запити, у яких визначено `resourceClaimTemplateName`, посилаються на ResourceClaimTemplate, з якого створюється один ResourceClaim для всієї PodGroup, що може спільно використовуватися її Podʼами.
 
-Коли Pod визначає заявку з `name`, `resourceClaimName` та `resourceClaimTemplateName`, які всі збігаються з однією із заявок у `spec.resourceClaims` його PodGroup, kube-scheduler резервує ResourceClaim для PodGroup замість Podʼа. Якщо заявка Podʼа не збігається з жодною заявкою його PodGroup, kube-scheduler резервує ResourceClaim для Podʼа. В обох випадках резервування записується в `status.reservedFor` ResourceClaim. Резервування PodGroup та відповідне виділення ресурсів зберігаються в ResourceClaim до видалення PodGroup, навіть якщо в групі більше немає жодного Podʼа.
+Якщо Pod визначає запит із `name`, `resourceClaimName` і `resourceClaimTemplateName`, які всі збігаються з одним із записів `spec.resourceClaims` його PodGroup, kube-scheduler резервує ResourceClaim для PodGroup замість Podʼа. Якщо запит Podʼа не збігається з жодним із запитів його PodGroup, kube-scheduler резервує ResourceClaim для Podʼа. В обох випадках резервування записується в `status.reservedFor` обʼєкта ResourceClaim. Резервування для PodGroup і відповідний розподіл ресурсів зберігаються в ResourceClaim до видалення PodGroup, навіть якщо в групі більше немає Podʼів.
 
-Коли заявка Podʼа, що збігається із заявкою PodGroup, визначає `resourceClaimTemplateName`, для PodGroup генерується один ResourceClaim. Інші Podʼи в групі, які визначають ту саму заявку, спільно використовуватимуть цей згенерований ResourceClaim, а не спричинятимуть генерування нового ResourceClaim для кожного Podʼа. Незалежно від того, чи збігається заявка з `resourceClaimTemplateName` із заявкою PodGroup, імʼя згенерованого ResourceClaim записується в `status.resourceClaimStatuses` Podʼа.
+Якщо запит Podʼа, що збігається із запитом PodGroup, визначає `resourceClaimTemplateName`, для PodGroup генерується один ResourceClaim. Інші Podʼи у групі, які визначають такий самий запит, спільно використовуватимуть цей згенерований ResourceClaim, замість того щоб спричиняти створення нового ResourceClaim для кожного Podʼа. Незалежно від того, чи збігається запит із `resourceClaimTemplateName` із запитом PodGroup, назва згенерованого ResourceClaim записується в `status.resourceClaimStatuses` Podʼа.
 
-Відповідна заявка PodGroup для ResourceClaimTemplate спричиняє створення ResourceClaim лише тоді, коли увімкнено функцію [`DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims). Коли функцію вимкнено, замість створення окремих ResourceClaims для кожного Podʼа жоден ResourceClaim не створюється, щоб запобігти створенню зайвих ResourceClaims для окремих Podʼів під час оновлень кластера або розгортань/відкатів функції між `kube-apiserver` та `kube-controller-manager`.
+Відповідний запит PodGroup на ResourceClaimTemplate спричиняє створення ResourceClaim, лише якщо увімкнено функціональну можливість [`DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims). Коли функціональну можливість вимкнено, ResourceClaim взагалі не створюється замість створення окремих ResourceClaim для Podʼів. Це запобігає створенню зайвих ResourceClaim для окремих Podʼів під час оновлення кластера або розгортання чи відкату функціональної можливості між `kube-apiserver` і `kube-controller-manager`.
 
-ResourceClaims, згенеровані з ResourceClaimTemplate для PodGroup, слідують життєвому циклу PodGroup. ResourceClaim вперше створюється, коли існують і PodGroup, і його ResourceClaimTemplate. ResourceClaim видаляється після того, як PodGroup видалено і ResourceClaim більше не зарезервований.
+ResourceClaim, згенеровані з ResourceClaimTemplate для PodGroup, мають такий самий життєвий цикл, як PodGroup. ResourceClaim спочатку створюється, коли існують і PodGroup, і її ResourceClaimTemplate. ResourceClaim видаляється після видалення PodGroup, коли ResourceClaim більше не зарезервований.
 
-Розглянемо наступний приклад:
+Розгляньмо такий приклад:
 
 ```yaml
 apiVersion: scheduling.k8s.io/v1beta1
@@ -175,23 +175,23 @@ spec:
     resourceClaimTemplateName: my-pg-template
 ```
 
-У цьому прикладі PodGroup `training-group` має один Pod з іменем `training-group-pod-1`. Заявки Podʼа `pod-claim` та `pod-claim-template` не збігаються з жодною заявкою PodGroup, тому PodGroup на ці заявки не впливає: ResourceClaim `my-pod-claim` резервується для Podʼа, а з ResourceClaimTemplate `my-pod-template` генерується ResourceClaim, який також резервується для Podʼа. Заявки `pg-claim` та `pg-claim-template` збігаються із заявками PodGroup. ResourceClaim `my-pg-claim` резервується для PodGroup, а з ResourceClaimTemplate `my-pg-template` генерується ResourceClaim, який також резервується для PodGroup.
+У цьому прикладі PodGroup `training-group` має один Pod з назвою `training-group-pod-1`. Запити Podʼа `pod-claim` і `pod-claim-template` не збігаються з жодним запитом PodGroup, тому PodGroup не впливає на них: ResourceClaim `my-pod-claim` резервується для Podʼа, а з ResourceClaimTemplate `my-pod-template` генерується ResourceClaim, який також резервується для Podʼа. Запити `pg-claim` і `pg-claim-template` збігаються із запитами PodGroup. ResourceClaim `my-pg-claim` резервується для PodGroup, а з ResourceClaimTemplate `my-pg-template` генерується ResourceClaim, який також резервується для PodGroup.
 
-Повʼязування ResourceClaims з ресурсами Workload API контролюється функціональною можливістю [`DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims) у `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` та `kubelet`.
+Повʼязування ResourceClaim з ресурсами Workload API контролюється [функціональною можливістю `DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims) у `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` і `kubelet`.
 
 ### ResourceSlice {#resourceslice}
 
-Кожен ResourceSlice представляє один або декілька {{< glossary_tooltip term_id="device" text="пристроїв" >}} у пулі. Пулом керує драйвер пристрою, який створює ResourceSlices і керує ними. Ресурси в пулі можуть бути представлені одним ResourceSlice або охоплювати декілька ResourceSlices.
+Кожен ResourceSlice представляє один або кілька {{< glossary_tooltip term_id="device" text="пристроїв" >}} у пулі. Пулом керує драйвер пристроїв, який створює ResourceSlice та керує ними. Ресурси в пулі можуть бути представлені одним ResourceSlice або розподілені між кількома ResourceSlice.
 
-ResourceSlices надають корисну інформацію користувачам пристроїв і планувальнику та є ключовими для динамічного виділення ресурсів. Кожен ResourceSlice повинен містити таку інформацію:
+ResourceSlice надають корисну інформацію користувачам пристроїв і планувальнику та є критично важливими для динамічного розподілу ресурсів. Кожен ResourceSlice має містити такі відомості:
 
-* **Пул ресурсів**: група з одного або декількох ресурсів, якими керує драйвер. Пул може охоплювати більше ніж один ResourceSlice. Зміни ресурсів у пулі повинні поширюватися на всі ResourceSlices цього пулу. Драйвер пристрою, який керує пулом, відповідає за те, щоб це поширення відбувалося.
-* **Пристрої**: пристрої в керованому пулі. ResourceSlice може перелічувати кожен пристрій у пулі або підмножину пристроїв у пулі. ResourceSlice визначає інформацію про пристрій, таку як атрибути, версії та ємність. Користувачі пристроїв можуть вибирати пристрої для виділення, фільтруючи за інформацією про пристрої в ResourceClaims або в DeviceClasses.
-* **Вузли**: вузли, які мають доступ до ресурсів. Драйвери можуть вибирати, які вузли мають доступ до ресурсів: усі вузли в кластері, один вузол із зазначеним імʼям або вузли з певними мітками вузлів.
+* **Пул ресурсів**: група з одного або кількох ресурсів, якими керує драйвер. Пул може охоплювати кілька ResourceSlice. Зміни ресурсів у пулі мають поширюватися на всі ResourceSlice цього пулу. За це поширення відповідає драйвер пристроїв, який керує пулом.
+* **Пристрої**: пристрої в керованому пулі. ResourceSlice може містити всі пристрої в пулі або їхню частину. ResourceSlice визначає відомості про пристрої, такі як атрибути, версії та місткість. Користувачі пристроїв можуть вибирати пристрої для розподілу, фільтруючи їх за цими відомостями в ResourceClaim або DeviceClass.
+* **Вузли**: вузли, які мають доступ до ресурсів. Драйвери можуть вибирати, які вузли матимуть доступ до ресурсів: усі вузли кластера, один вузол із зазначеною назвою або вузли з певними мітками.
 
-Драйвери використовують {{< glossary_tooltip text="контролер" term_id="controller" >}} для узгодження ResourceSlices у кластері з інформацією, яку драйвер має опублікувати. Цей контролер перезаписує будь-які ручні зміни, наприклад створення або модифікацію ResourceSlices користувачами кластера.
+Драйвери використовують {{< glossary_tooltip text="контролер" term_id="controller" >}} для узгодження ResourceSlice в кластері з інформацією, яку драйвер має опублікувати. Цей контролер перезаписує будь-які ручні зміни, зокрема створення або зміну ResourceSlice користувачами кластера.
 
-Розгляньте наступний приклад ResourceSlice:
+Розгляньмо такий приклад ResourceSlice:
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -216,27 +216,28 @@ spec:
       cat:
         bool: true
 ```
-Цим ResourceSlice керує драйвер `resource-driver.example.com` у пулі `black-cat-pool`. Поле `allNodes: true` вказує на те, що будь-який вузол кластера може отримати доступ до пристроїв. У ResourceSlice є один пристрій з іменем `large-black-cat` з такими атрибутами:
+
+Цим ResourceSlice у пулі `black-cat-pool` керує драйвер `resource-driver.example.com`. Поле `allNodes: true` вказує, що будь-який вузол кластера має доступ до пристроїв. У ResourceSlice є один пристрій з назвою `large-black-cat` і такими атрибутами:
 
 * `color`: `black`
 * `size`: `large`
 * `cat`: `true`
 
-DeviceClass може вибрати цей ResourceSlice за допомогою цих атрибутів, а ResourceClaim може фільтрувати певні пристрої в цьому DeviceClass.
+DeviceClass може вибрати цей ResourceSlice за цими атрибутами, а ResourceClaim може відфільтрувати конкретні пристрої в цьому DeviceClass.
 
-#### Іменування та пріоритизація {#resourceslice-naming-and-prioritization}
+#### Іменування та визначення пріоритету {#resourceslice-naming-and-prioritization}
 
-Порядок, у якому планувальник Kubernetes оцінює пристрої для виділення, визначається лексикографічним сортуванням імен ResourceSlice та пулів ресурсів. Планувальник використовує стратегію першого підходящого варіанту, тобто вибирає перший доступний пристрій, який задовольняє вимоги заявки.
+Порядок, у якому планувальник Kubernetes оцінює пристрої для розподілу, визначається лексикографічним сортуванням назв ResourceSlice та пулів ресурсів. Планувальник використовує стратегію першого придатного варіанта: він вибирає перший доступний пристрій, який задовольняє вимоги запиту.
 
-Це дозволяє впливати на пріоритет виділення ресурсів за допомогою імен, призначених пулам та ResourceSlices. Зверніть увагу, що пули без [умов привʼязки](/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions) завжди оцінюються перед пулами з умовами привʼязки, незалежно від їхніх імен.
+Це дає змогу впливати на пріоритет розподілу ресурсів за допомогою назв, наданих пулам і ResourceSlice. Зверніть увагу, що пули без [умов привʼязування](/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions) завжди оцінюються перед пулами з умовами привʼязування, незалежно від їхніх назв.
 
-Для драйверів, створених за допомогою пакунка Go `k8s.io/dynamic-resources/kubeletplugin` або контролера ResourceSlice з цього модуля, ці компоненти автоматично обробляють іменування ResourceSlice, щоб забезпечити їх оцінювання в порядку, визначеному драйвером.
+Для драйверів, створених з використанням пакета Go `k8s.io/dynamic-resources/kubeletplugin` або контролера ResourceSlice із цього модуля, ці компоненти автоматично керують іменуванням ResourceSlice, щоб забезпечити їх оцінювання в порядку, визначеному драйвером.
 
 ## Адміністративний доступ {#admin-access}
 
 {{< feature-state feature_gate_name="DRAAdminAccess" >}}
 
-Ви можете позначити запит у ResourceClaim або ResourceClaimTemplate як такий, що має привілейовані функції для завдань обслуговування та усунення несправностей. Запит з адміністративним доступом надає доступ до пристроїв, які вже використовуються, і може вмикати додаткові дозволи, коли пристрій стає доступним у контейнері:
+Ви можете позначити запит у ResourceClaim або ResourceClaimTemplate як такий, що має привілейовані можливості для обслуговування та усунення несправностей. Запит з адміністративним доступом надає доступ до пристроїв, які вже використовуються, і може надавати додаткові дозволи під час надання пристрою контейнеру:
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -254,46 +255,45 @@ spec:
           adminAccess: true
 ```
 
-Адміністративний доступ є привілейованим режимом, і його не слід надавати звичайним користувачам у багатокористувацьких кластерах. Поле `adminAccess` можуть використовувати лише користувачі, які мають дозвіл створювати обʼєкти ResourceClaim або ResourceClaimTemplate у просторах імен з міткою `resource.kubernetes.io/admin-access: "true"` (з урахуванням регістру). Це гарантує, що користувачі без прав адміністратора не зможуть зловживати цією функцією.
+Адміністративний доступ є привілейованим режимом, і його не слід надавати звичайним користувачам у багатокористувацьких кластерах. Поле `adminAccess` можуть використовувати лише користувачі, уповноважені створювати обʼєкти ResourceClaim або ResourceClaimTemplate у просторах імен із міткою `resource.kubernetes.io/admin-access: "true"` (з урахуванням регістру). Це гарантує, що користувачі без адміністративних прав не зможуть зловживати цією функцією.
 
-Адміністративний доступ контролюється функціональною можливістю [`DRAAdminAccess`](/docs/reference/command-line-tools-reference/feature-gates/#DRAAdminAccess) у `kube-apiserver`, `kube-scheduler` та `kubelet`.
+Адміністративний доступ контролюється [функціональною можливістю `DRAAdminAccess`](/docs/reference/command-line-tools-reference/feature-gates/#DRAAdminAccess) у `kube-apiserver`, `kube-scheduler` і `kubelet`.
 
 ## Атрибути типу список {#list-type-attributes}
 
 {{< feature-state feature_gate_name="DRAListTypeAttributes" >}}
 
-Ця функція покращує API ResourceSlice, дозволяючи драйверам DRA вказувати для атрибутів пристроїв списки значень, а не лише скалярні значення. Це корисно для моделювання складніших внутрішніх топологій вузлів, наприклад, коли CPU суміжний з кількома коренями PCIe.
+Ця функція покращує API ResourceSlice, даючи драйверам DRA змогу задавати для атрибутів пристроїв значення у вигляді списків, а не лише скалярні значення. Це корисно для моделювання складніших внутрішніх топологій вузла, наприклад коли CPU має суміжність із кількома кореневими комплексами PCIe.
 
-Для авторів ResourceClaim (кінцевих користувачів) це означає, що `matchAttribute` та `distinctAttribute` краще працюють у таких випадках.
+Для авторів ResourceClaim (кінцевих користувачів) це означає, що `matchAttribute` і `distinctAttribute` краще працюють у таких випадках.
 
-- `matchAttribute` — два атрибути повинні мати *непорожній перетин списків*, а не бути ідентичними (скалярні значення розглядаються як списки з одного елемента). Це лише означає, що якщо один драйвер публікує одне значення, скажімо, для кореня PCIe, а інший драйвер публікує список, обмеження виконується, якщо це одне значення є десь у списку.
-- `distinctAttribute` — значення атрибутів повинні бути *попарно неперетинними* (жодне значення не є спільним для будь-яких двох пристроїв)
+- `matchAttribute` — два атрибути повинні мати *непорожній перетин списків*, а не бути ідентичними (скалярні значення розглядаються як списки з одного елемента). Це означає, що якщо один драйвер публікує одне значення, наприклад кореневого комплексу PCIe, а інший публікує список, обмеження виконується, якщо це значення є десь у списку.
+- `distinctAttribute` — значення атрибутів мають бути *попарно неперетинними* (жодні два пристрої не мають спільного значення).
 
-Щоб допомогти авторам ResourceClaim використовувати у виразах CEL атрибути, які можуть бути списками, ця функція також запроваджує функцію CEL `includes()`.
+Щоб допомогти авторам ResourceClaim використовувати атрибути, які можуть бути списками, у виразах CEL, ця функція також додає функцію CEL `includes()`.
 
 ```
-# Скалярний атрибут (зворотно сумісний)
-# припустимо: device.attributes["dra.example.com"].model = "model-a"
+# Scalar attribute (backward compatible)
+# assume: device.attributes["dra.example.com"].model = "model-a"
 device.attributes["dra.example.com"].model.includes("model-a")  # true
 device.attributes["dra.example.com"].model.includes("model-b")  # false
 
-# Атрибут типу список (потребує DRAListTypeAttributes)
-# припустимо: device.attributes["dra.example.com"].supported-models= ["model-a", "model-b"]
+# List-type attribute (requires DRAListTypeAttributes)
+# assume: device.attributes["dra.example.com"].supported-models= ["model-a", "model-b"]
 device.attributes["dra.example.com"].supported-models.includes("model-a")  # true
 device.attributes["dra.example.com"].supported-models.includes("model-c")  # false
 ```
 
 ### Подробиці для авторів драйверів DRA {#details-for-dra-driver-authors}
 
-Типово кожен `DeviceAttribute` містить рівно одне скалярне значення: булеве значення, ціле число, рядок або рядок семантичної версії. Функціональна можливість `DRAListTypeAttributes` розширює `DeviceAttribute` чотирма полями типу список, дозволяючи пристрою оголошувати кілька значень для одного атрибута:
+Типово кожен `DeviceAttribute` містить рівно одне скалярне значення: булеве значення, ціле число, рядок або рядок семантичної версії. Функціональна можливість `DRAListTypeAttributes` розширює `DeviceAttribute` чотирма полями типу список, даючи пристрою змогу оголошувати кілька значень одного атрибута:
 
-- **`bools`** — список булевих значень
-- **`ints`** — список 64-бітних цілих чисел
-- **`strings`** — список рядків (кожен не більше 64 символів)
-- **`versions`** — список рядків семантичних версій відповідно до специфікації semver.org 2.0.0
-  (кожен не більше 64 символів)
+- **`bools`** — список булевих значень
+- **`ints`** — список 64-бітних цілих чисел
+- **`strings`** — список рядків (кожен завдовжки не більше 64 символів)
+- **`versions`** — список рядків семантичних версій відповідно до специфікації semver.org 2.0.0 (кожен завдовжки не більше 64 символів)
 
-Загальна кількість окремих значень атрибутів на пристрій (скалярні поля плюс усі елементи списків разом) обмежена значенням **48**. Коли будь-який пристрій у ResourceSlice використовує цю функцію або інші розширені функції, такі як taints, ResourceSlice може містити щонайбільше **64** пристрої.
+Загальна кількість окремих значень атрибутів для одного пристрою (скалярні поля та всі елементи списків разом) обмежена **48**. Якщо будь-який пристрій у ResourceSlice використовує цю функцію або інші розширені функції, наприклад taint, ResourceSlice може містити не більше **64** пристроїв.
 
 Ось приклад пристрою, який оголошує кілька підтримуваних моделей за допомогою рядкового атрибута типу список:
 
@@ -318,15 +318,15 @@ spec:
         - model-b
 ```
 
-Атрибути типу список контролюються функціональною можливістю [`DRAListTypeAttributes`](/docs/reference/command-line-tools-reference/feature-gates/#DRAListTypeAttributes) у `kube-apiserver` та `kube-scheduler`.
+Атрибути типу список контролюються [функціональною можливістю `DRAListTypeAttributes`](/docs/reference/command-line-tools-reference/feature-gates/#DRAListTypeAttributes) у `kube-apiserver` і `kube-scheduler`.
 
 ## Похідні атрибути {#derived-attributes}
 
 {{< feature-state feature_gate_name="DRADerivedAttributes" >}}
 
-Обмеження `matchAttribute` та `distinctAttribute` зазвичай вимагають, щоб пристрої публікували атрибути під точно такою самою назвою. Якщо драйвер GPU публікує `pcie_locality`, а драйвер NIC публікує `pcie_root` (або вбудовує ту саму інформацію в рядок на зразок `numa0-pcie1`), планувальник не має змоги розпізнати, що вони означають одне й те саме, тому пристрої від цих двох драйверів не можуть бути розміщені разом без попередньої домовленості про спільну назву атрибута.
+Обмеження `matchAttribute` і `distinctAttribute` зазвичай вимагають, щоб пристрої публікували атрибути з абсолютно однаковою назвою. Якщо драйвер GPU публікує `pcie_locality`, а драйвер NIC публікує `pcie_root` (або вбудовує ту саму інформацію в рядок, наприклад `numa0-pcie1`), планувальник не може розпізнати, що вони означають одне й те саме. Тому пристрої від цих двох драйверів неможливо розмістити разом без попереднього узгодження спільної назви атрибута.
 
-`derivedAttributes` дозволяє подолати цю прогалину безпосередньо в запиті, не чекаючи, поки драйвери узгодять спільні назви атрибутів. Додайте один або кілька записів `derivedAttributes` до запиту, у `.spec.devices.requests[].exactly` або `.spec.devices.requests[].firstAvailable[]`. Кожен запис визначає вираз CEL, який планувальник обчислює для кожного пристрою-кандидата для цього запиту. Результат стає віртуальним атрибутом, на який можна посилатися з обмеження `matchAttribute` або `distinctAttribute` точно так само, як на атрибут пристрою, наданий драйвером.
+`derivedAttributes` дає змогу усунути цю невідповідність безпосередньо в запиті, не чекаючи стандартизації спільних назв атрибутів драйверами. Додайте один або кілька записів `derivedAttributes` до запиту в `.spec.devices.requests[].exactly` або `.spec.devices.requests[].firstAvailable[]`. Кожен запис визначає вираз CEL, який планувальник обчислює для кожного пристрою-кандидата для цього запиту. Результат стає віртуальним атрибутом, на який можна посилатися з обмеження `matchAttribute` або `distinctAttribute` так само, як на атрибут пристрою, наданий драйвером.
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -355,28 +355,28 @@ spec:
       matchAttribute: derived/numa
 ```
 
-У цьому прикладі драйвери `gpu` та `nic` публікують інформацію про топологію під різними назвами атрибутів (`numa` та `numaNode`). Кожен запит обчислює спільне значення `derived/numa` з атрибутів власного пристрою, а обмеження `matchAttribute` узгоджує два запити за цим віртуальним атрибутом, хоча базові драйвери так і не домовилися про спільну назву атрибута.
+У цьому прикладі драйвери `gpu` і `nic` публікують інформацію про топологію під різними назвами атрибутів (`numa` і `numaNode`). Кожен запит обчислює спільне значення `derived/numa` з атрибутів власного пристрою, а обмеження `matchAttribute` узгоджує два запити за цим віртуальним атрибутом, хоча драйвери не узгоджували спільної назви атрибута.
 
-Кілька речей, які варто знати про `derivedAttributes`:
+Важливі відомості про `derivedAttributes`:
 
-- **Іменування**: `name` має бути DNS-піддоменом, за яким слідує `/` та C-ідентифікатор, у тому ж форматі, що використовується для назв атрибутів, наданих драйвером (наприклад, `example.com/numaNode` або `derived/numaNode`). Якщо назва збігається з атрибутом, який драйвер уже опублікував, значення похідного атрибута затінює значення, надане драйвером, під час зіставлення обмежень. Використовуйте префікс домену, який жоден драйвер не використовуватиме, наприклад `derived/`, якщо хочете уникнути ненавмисного затінення. Ви можете визначити до 32 похідних атрибутів на запит.
-- **Повинен використовуватися обмеженням**: на кожен похідний атрибут повинно посилатися принаймні одне обмеження `matchAttribute` або `distinctAttribute`, яке застосовується до запиту (або підзапиту), що його визначає. Інакше ResourceClaim не пройде перевірку.
-- **Область та порядок обчислення**: `expression` обчислюється один раз для кожного пристрою-кандидата, після того як власні селектори CEL запиту (`.selectors[].cel`) вже відфільтрували цей пристрій. Тому на похідні атрибути не можна посилатися з виразів селекторів, і вони недоступні через `device.attributes` у середовищі CEL.
-- **Тип результату**: `expression` має обчислюватися в скалярне значення (`string`, `int`, `bool` або семантичну версію) або, коли також увімкнено функціональну можливість `DRAListTypeAttributes`, у список значень одного з цих скалярних типів.
-- **Обмеження вартості**: кожен вираз має максимальну довжину та обмеження на оцінену вартість обчислення CEL. Крім того, сукупна оцінена вартість усіх виразів `derivedAttributes` у ResourceClaim також обмежена, щоб обмежити загальні накладні витрати, додані до однієї спроби планування. ResourceClaim відхиляється, якщо будь-яке з цих обмежень перевищено.
-- **Помилки виконання переривають планування**: якщо обчислення виразу для пристрою-кандидата завершується помилкою, наприклад, тому що вираз посилається на атрибут, якого цей пристрій не має, планувальник перериває виділення, і Pod не вдається запланувати, замість того щоб мовчки пропустити цей пристрій. Пишіть вирази обачно, наприклад, перевіряючи, що атрибут існує, перед його читанням.
+- **Іменування**: `name` має складатися з піддомену DNS, за яким ідуть `/` та ідентифікатор C, у тому самому форматі, що й назви атрибутів, наданих драйвером (наприклад, `example.com/numaNode` або `derived/numaNode`). Якщо назва збігається з уже опублікованим драйвером атрибутом, значення похідного атрибута затінює значення, надане драйвером, під час зіставлення обмежень. Використовуйте префікс домену, який жоден драйвер не використовуватиме, наприклад `derived/`, якщо хочете уникнути ненавмисного затінення. Для кожного запиту можна визначити до 32 похідних атрибутів.
+- **Обовʼязкове використання в обмеженні**: на кожен похідний атрибут має посилатися принаймні одне обмеження `matchAttribute` або `distinctAttribute`, яке застосовується до запиту (або підзапиту), що визначає цей атрибут. Інакше ResourceClaim не пройде перевірку.
+- **Область і порядок обчислення**: `expression` обчислюється один раз для кожного пристрою-кандидата після того, як власні селектори CEL запиту (`.selectors[].cel`) вже відфільтрували цей пристрій. Тому на похідні атрибути не можна посилатися з виразів селекторів, і вони недоступні через `device.attributes` у середовищі CEL.
+- **Тип результату**: результатом `expression` має бути скалярне значення (`string`, `int`, `bool` або семантична версія) чи список значень одного з цих скалярних типів, якщо також увімкнено функціональну можливість `DRAListTypeAttributes`.
+- **Обмеження вартості**: кожен вираз має максимальну довжину та обмеження на оцінену вартість його обчислення в CEL. Крім того, сукупна оцінена вартість усіх виразів `derivedAttributes` у ResourceClaim також обмежена, щоб обмежити загальні накладні витрати однієї спроби планування. ResourceClaim відхиляється, якщо будь-яке з цих обмежень перевищено.
+- **Помилки під час виконання переривають планування**: якщо обчислення виразу для пристрою-кандидата завершується помилкою, наприклад через посилання на атрибут, якого цей пристрій не має, планувальник перериває розподіл і Pod не вдається запланувати, замість того щоб непомітно пропустити цей пристрій. Пишіть вирази з урахуванням можливих помилок, наприклад перевіряючи наявність атрибута перед його читанням.
 
-Похідні атрибути контролюються функціональною можливістю [`DRADerivedAttributes`](/docs/reference/command-line-tools-reference/feature-gates/#DRADerivedAttributes) у `kube-apiserver` та `kube-scheduler`.
+Похідні атрибути контролюються [функціональною можливістю `DRADerivedAttributes`](/docs/reference/command-line-tools-reference/feature-gates/#DRADerivedAttributes) у `kube-apiserver` і `kube-scheduler`.
 
-Список стандартних атрибутів пристроїв, які можуть публікувати драйвери DRA, див. у довіднику [Стандартні атрибути пристроїв](/docs/reference/node/dra-standard-device-attributes/).
+Список стандартних атрибутів пристроїв, які можуть публікувати драйвери DRA, дивіться в довіднику [Стандартні атрибути пристроїв](/docs/reference/node/dra-standard-device-attributes/).
 
-## Розширене виділення ресурсів за допомогою DRA {#extended-resource}
+## Розподіл розширених ресурсів за допомогою DRA {#extended-resource}
 
 {{< feature-state feature_gate_name="DRAExtendedResource" >}}
 
-Ви можете вказати імʼя розширеного ресурсу для DeviceClass. Тоді планувальник вибиратиме пристрої, що відповідають класу, для запитів розширених ресурсів. Це дозволяє користувачам і надалі використовувати запити розширених ресурсів у Podʼі, щоб запитувати або розширені ресурси, надані втулком пристроїв, або пристрої DRA. Той самий розширений ресурс може бути наданий або втулком пристроїв, або DRA на одному вузлі кластера. Той самий розширений ресурс може бути наданий втулком пристроїв на одних вузлах і DRA на інших вузлах того самого кластера.
+Ви можете вказати назву розширеного ресурсу для DeviceClass. Тоді планувальник вибиратиме пристрої, які відповідають класу, для запитів цього розширеного ресурсу. Це дає користувачам змогу й надалі використовувати запити розширених ресурсів у Podʼі для запиту або розширених ресурсів, наданих втулком пристроїв, або пристроїв DRA. На одному вузлі кластера той самий розширений ресурс може надаватися або втулком пристроїв, або DRA. У межах одного кластера той самий розширений ресурс може надаватися втулком пристроїв на одних вузлах і DRA на інших.
 
-У наведеному нижче прикладі DeviceClass отримує extendedResourceName `example.com/gpu`. Якщо Pod запитує розширений ресурс `example.com/gpu: 2`, його можна запланувати на вузол із двома або більше пристроями, що відповідають DeviceClass.
+У наведеному нижче прикладі для DeviceClass задано `extendedResourceName` зі значенням `example.com/gpu`. Якщо Pod запитує розширений ресурс `example.com/gpu: 2`, його можна запланувати на вузол із двома або більше пристроями, які відповідають DeviceClass.
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -391,8 +391,61 @@ spec:
   extendedResourceName: example.com/gpu
 ```
 
-Крім того, користувачі можуть використовувати спеціальний розширений ресурс для виділення пристроїв без необхідності явно створювати ResourceClaim. Для цього використовується префікс імені розширеного ресурсу `deviceclass.resource.kubernetes.io/` та імʼя DeviceClass. Це працює для будь-якого DeviceClass, навіть якщо в ньому не вказано імʼя розширеного ресурсу. Отриманий ResourceClaim міститиме запит `ExactCount` на вказану кількість пристроїв цього DeviceClass.
+Крім того, користувачі можуть використовувати спеціальний розширений ресурс для розподілу пристроїв без явного створення ResourceClaim, зазначивши префікс назви розширеного ресурсу `deviceclass.resource.kubernetes.io/` та назву DeviceClass. Це працює для будь-якого DeviceClass, навіть якщо в ньому не вказано назву розширеного ресурсу. Отриманий ResourceClaim міститиме запит `ExactCount` для зазначеної кількості пристроїв цього DeviceClass.
 
-Розширене виділення ресурсів за допомогою DRA контролюється функціональною можливістю [`DRAExtendedResource`](/docs/reference/command-line-tools-reference/feature-gates/#DRAExtendedResource) у `kube-apiserver`, `kube-scheduler`, `kube-controller-manager` та `kubelet`.
+Розподіл розширених ресурсів за допомогою DRA контролюється [функціональною можливістю `DRAExtendedResource`](/docs/reference/command-line-tools-reference/feature-gates/#DRAExtendedResource) у `kube-apiserver`, `kube-scheduler`, `kube-controller-manager` і `kubelet`.
 
-Для практичного ознайомлення із запитом розширених ресурсів див. [Призначення розширених ресурсів контейнеру](/docs/tasks/configure-pod-container/extended-resource/).
+Покроковий приклад запиту розширених ресурсів дивіться в розділі [Призначення розширених ресурсів контейнеру](/docs/tasks/configure-pod-container/extended-resource/).
+
+### Запити місткості для розширених ресурсів {#extended-resource-capacity}
+
+{{< feature-state feature_gate_name="DRAExtendedResourceCapacity" >}}
+
+Пристрій, який підтримує [споживану місткість](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity), може спільно використовуватися кількома Podʼами, причому кожен розподіл споживає частину місткості пристрою. Коли планувальник задовольняє запит розширеного ресурсу за допомогою DRA, створені ним запити пристроїв не запитують жодної місткості. Тоді кожен розподіл пристрою, який можна спільно використовувати, споживає типову кількість кожного ресурсу місткості: `requestPolicy.default`, визначене драйвером для цієї місткості, або всю місткість, якщо драйвер не визначає типового значення.
+
+Натомість ви можете задати `extendedResourceRequest` у DeviceClass, щоб вибрати, скільки місткості споживає кожен розподіл. Планувальник без змін копіює `extendedResourceRequest.capacity` до кожного запиту пристрою, який він створює для розширеного ресурсу цього DeviceClass. Місткість має таке саме значення, як `spec.devices.requests[].exactly.capacity` у ResourceClaim: вона застосовується до кожного розподілу пристрою. Кількість у Podʼі означає кількість розподілів, тому Pod, який запитує `example.com/gpu-share: 2`, отримує два розподіли, кожен з яких споживає налаштовану місткість, а не один розподіл із подвоєною місткістю.
+
+У наведеному нижче прикладі кожна одиниця розширеного ресурсу `example.com/gpu-share` споживає 10 `shares` пристрою, який можна спільно використовувати:
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: gpu-share.example.com
+spec:
+  selectors:
+  - cel:
+      expression: device.driver == 'gpu.example.com' && device.allowMultipleAllocations == true
+  extendedResourceName: example.com/gpu-share
+  extendedResourceRequest:
+    capacity:
+      requests:
+        shares: "10"
+```
+
+Для Podʼа з одним контейнером, який запитує `example.com/gpu-share: 1`, планувальник створює ResourceClaim із таким запитом пристрою:
+
+```yaml
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+...
+spec:
+  devices:
+    requests:
+    - name: container-0-request-0
+      exactly:
+        deviceClassName: gpu-share.example.com
+        allocationMode: ExactCount
+        count: 1
+        capacity:
+          requests:
+            shares: "10"
+```
+
+Пристрої, які вибирає DeviceClass, повинні мати ресурси місткості, на які посилається `extendedResourceRequest`. Інакше планувальник не зможе задовольнити запити розширених ресурсів, так само як і тоді, коли селектори DeviceClass не відповідають жодному пристрою. Місткість також застосовується, коли Pod запитує DeviceClass із префіксом `deviceclass.resource.kubernetes.io/`. На вузлах, де розширений ресурс надає втулок пристроїв, планувальник використовує втулок пристроїв, а місткість не застосовується.
+
+Запити місткості для розширених ресурсів контролюються [функціональною можливістю `DRAExtendedResourceCapacity`](/docs/reference/command-line-tools-reference/feature-gates/#DRAExtendedResourceCapacity) у `kube-apiserver` і `kube-scheduler`. Ця функціональна можливість залежить від [функціональної можливості `DRAConsumableCapacity`](/docs/reference/command-line-tools-reference/feature-gates/#DRAConsumableCapacity).
+
+Коли функцію вимкнено в `kube-apiserver`, API-сервер відкидає `extendedResourceRequest` із DeviceClass, який ви створюєте або оновлюєте, якщо поле ще не було задано. DeviceClass, у яких це поле вже є, зберігають його.
+
+Коли функціональну можливість вимкнено в `kube-scheduler`, планувальник не розподіляє пристрої без місткості, яку запитує DeviceClass. Для Podʼа, який запитує розширений ресурс DeviceClass із `extendedResourceRequest`, планувальник відхиляє кожен вузол, на якому DRA мав би надати цей розширений ресурс, і повідомляє, що DeviceClass потребує функціональної можливості `DRAExtendedResourceCapacity`. Вузли, на яких розширений ресурс надає втулок пристроїв, залишаються доступними для Podʼа.

@@ -31,6 +31,8 @@ weight: 110
 
 * `readOnlyRootFilesystem`: Підключає кореневу файлову систему контейнера тільки для читання.
 
+* `cgroupOptions`: Визначає, чи може контейнер створювати cgroup і керувати ними у власному піддереві cgroup.
+
 Наведені вище пункти не є повним набором налаштувань контексту безпеки — повний перелік дивіться в [SecurityContext](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#securitycontext-v1-core).
 
 ## {{% heading "prerequisites" %}} {#before-you-begin}
@@ -39,9 +41,9 @@ weight: 110
 
 <!-- steps -->
 
-## Встановлення контексту безпеки для Pod {#set-the-security-context-for-a-pod}
+## Встановлення контексту безпеки для Podʼа {#set-the-security-context-for-a-pod}
 
-Щоб вказати параметри безпеки для Podʼа, включіть поле `securityContext` в специфікацію Pod. Поле `securityContext` є обʼєктом [PodSecurityContext](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#podsecuritycontext-v1-core). Параметри безпеки, які ви вказуєте для Pod, застосовуються до всіх контейнерів в Podʼі. Ось файл конфігурації для Podʼа з `securityContext` та томом `emptyDir`:
+Щоб вказати параметри безпеки для Podʼа, включіть поле `securityContext` у специфікацію Podʼа. Поле `securityContext` є обʼєктом [PodSecurityContext](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#podsecuritycontext-v1-core). Параметри безпеки, які ви вказуєте для Podʼа, застосовуються до всіх контейнерів у Podʼі. Ось файл конфігурації для Podʼа з `securityContext` та томом `emptyDir`:
 
 {{% code_sample file="pods/security/security-context.yaml" %}}
 
@@ -308,13 +310,13 @@ involvedObject:
 
 {{< /note >}}
 
-## Налаштування політики зміни дозволів та прав власності тому для Pod {#configure-volume-permission-and-ownership-change-policy-for-pods}
+## Налаштування політики зміни дозволів та прав власності тому для Podʼа {#configure-volume-permission-and-ownership-change-policy-for-pods}
 
 {{< feature-state for_k8s_version="v1.23" state="stable" >}}
 
 Стандартно Kubernetes рекурсивно змінює права власності та дозволи для вмісту кожного тому відповідно до `fsGroup`, вказаного в `securityContext` Podʼа, під час монтування цього тому. Для великих томів перевірка та зміна власності й дозволів може займати багато часу й сповільнювати запуск Podʼів. Поле `fsGroupChangePolicy` у `securityContext` дає змогу керувати тим, як Kubernetes перевіряє власність і дозволи тому та керує ними.
 
-**fsGroupChangePolicy** — `fsGroupChangePolicy` визначає поведінку зміни власності та дозволів тому перед тим, як він буде використаний в Pod. Це поле застосовується лише до типів томів, які підтримують контроль власності та дозволів за допомогою `fsGroup`. Це поле має два можливі значення:
+**fsGroupChangePolicy** — `fsGroupChangePolicy` визначає поведінку зміни власності та дозволів тому перед тим, як він буде використаний у Podʼі. Це поле застосовується лише до типів томів, які підтримують контроль власності та дозволів за допомогою `fsGroup`. Це поле має два можливі значення:
 
 * _OnRootMismatch_: Змінювати дозволи та права власності тільки у випадку, якщо дозволи та права кореневої теки не відповідають очікуваним дозволам тому. Це може допомогти скоротити час зміни власності та дозволів тому.
 * _Always_: Завжди змінювати дозволи та права власності тому під час підключення.
@@ -372,7 +374,7 @@ ps aux
 ```
 
 Вивід показує, що процеси виконуються від імені користувача 2000. Це значення
-`runAsUser`, вказане для контейнера. Воно перевизначає значення 1000, вказане для Pod.
+`runAsUser`, вказане для контейнера. Воно перевизначає значення 1000, вказане для Podʼа.
 
 ```
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
@@ -451,7 +453,7 @@ exit
 
 Далі, запустіть контейнер, який є такий самий, як попередній контейнер, за винятком того, що він має додаткові можливості.
 
-Ось файл конфігурації для Pod, який запускає один контейнер. Конфігурація додає можливості `CAP_NET_ADMIN` та `CAP_SYS_TIME`:
+Ось файл конфігурації для Podʼа, який запускає один контейнер. Конфігурація додає можливості `CAP_NET_ADMIN` та `CAP_SYS_TIME`:
 
 {{% code_sample file="pods/security/security-context-4.yaml" %}}
 
@@ -608,7 +610,7 @@ Podʼи, які хочуть відмовитися від переозначе�
 Такі функціональні можливості керують поведінкою переозначення томів SELinux:
 
 * `SELinuxMountReadWriteOncePod`: вмикає оптимізацію для томів з `accessModes: ["ReadWriteOncePod"]`. Цю функціональну можливість дуже безпечно вмикати, оскільки з таким режимом доступу два Podʼи не можуть спільно використовувати один том. GA з 1.36.
-* `SELinuxChangePolicy`: вмикає поле `spec.securityContext.seLinuxChangePolicy` у Pod і повʼязаний з ним SELinuxWarningController у kube-controller-manager. Це можна використовувати, щоб виключити Podʼи з оптимізації монтування, коли декілька Podʼів з різними мітками SELinux спільно використовують том. GA з v1.36.
+* `SELinuxChangePolicy`: вмикає поле `spec.securityContext.seLinuxChangePolicy` у Podʼі й повʼязаний з ним SELinuxWarningController у kube-controller-manager. Це можна використовувати, щоб виключити Podʼи з оптимізації монтування, коли декілька Podʼів з різними мітками SELinux спільно використовують том. GA з v1.36.
 * `SELinuxMount`: вмикає оптимізацію для всіх допустимих томів. GA з v1.37. Під час оновлення зі старіших версій Kubernetes, де `SELinuxMount` було стандартно вимкнено, ми рекомендуємо спочатку увімкнути функціональну можливість `SELinuxChangePolicy` + SELinuxWarningController, щоб перевірити вплив змін.
 
 ## Керування доступом до файлової системи `/proc` {#proc-access}
@@ -651,6 +653,92 @@ securityContext:
 {{< note >}}
 Встановлення `procMount` у Unmasked потребує, щоб значення `spec.hostUsers` у специфікації Podʼа було `false`. Іншими словами: контейнер, якому потрібен Unmasked `/proc` або незамаскований `/sys`, також має бути в [просторі імен користувача](/docs/concepts/workloads/pods/user-namespaces/). Kubernetes з v1.12 до v1.29 цю вимогу не застосовував.
 {{< /note >}}
+
+## Налаштування параметрів cgroup для контейнера {#cgroupoptions}
+
+{{< feature-state feature_gate_name="CgroupOptions" >}}
+
+Стандартно контейнер отримує доступ до файлової системи cgroup у `/sys/fs/cgroup` лише для читання. Контейнер із доступною для запису файловою системою cgroup може запускати вкладені контейнери або розподіляти власні ресурси між запущеними ним процесами.
+
+Поле `cgroupOptions` у `securityContext` контейнера визначає, як середовище виконання монтує для нього файлову систему cgroup. Поле `mountMode` може мати такі значення:
+
+* `ReadWrite`: контейнер може створювати cgroup і керувати ними у власному піддереві cgroup. Обмеження ресурсів, встановлені Kubernetes для контейнера, залишаються чинними.
+* `ReadOnly`: файлова система cgroup доступна лише для читання незалежно від стандартного режиму середовища виконання.
+* Не встановлено: середовище виконання використовує свій стандартний режим монтування.
+
+Ось файл конфігурації Podʼа з одним контейнером, для якого встановлено `mountMode: ReadWrite`:
+
+{{% code_sample file="pods/security/security-context-7.yaml" %}}
+
+### Вимоги до вузла {#cgroupoptions-node-requirements}
+
+Контейнер може встановити `mountMode` у `ReadOnly` або `ReadWrite` лише на вузлі, де:
+
+* [Функціональну можливість `CgroupOptions`](/docs/reference/command-line-tools-reference/feature-gates/#CgroupOptions) увімкнено на kube-apiserver та kubelet.
+* {{< glossary_tooltip text="Середовище виконання контейнерів" term_id="container-runtime" >}} підтримує режим монтування cgroup.
+
+Kubelet на вузлі, що відповідає цим вимогам, повідомляє про `CgroupOptions` у полі `.status.declaredFeatures` вузла. Дивіться [Функціональні можливості, задекларовані вузлом](/docs/concepts/scheduling-eviction/node-declared-features/). Планувальник розміщує Pod із заданим `mountMode` лише на вузлі, який декларує цю можливість. Якщо жоден вузол її не декларує, Pod залишається в стані `Pending`. Якщо такий Pod безпосередньо привʼязано до вузла, який не декларує цю можливість, kubelet відхиляє його з причиною `PodFeatureUnsupported`.
+
+Для `ReadWrite` також потрібно, щоб:
+
+* Вузол працював на Linux із [cgroup v2](/docs/concepts/architecture/cgroups/), а `/sys/fs/cgroup` було змонтовано з параметром `nsdelegate`.
+* Kubelet керував cgroup для кожного Podʼа (параметр `cgroupsPerQOS` у [конфігурації kubelet](/docs/reference/config-api/kubelet-config.v1beta1/), який стандартно увімкнено).
+
+Kubelet перевіряє ці вимоги під час створення контейнера. Якщо перевірка не проходить, контейнер залишається в стані `Waiting` із причиною `CreateContainerConfigError` та повідомленням про невдалу перевірку.
+
+### Обмеження cgroup, створюваних Podʼом {#cgroupoptions-limits}
+
+Якщо Pod має контейнер із `mountMode: ReadWrite`, kubelet обмежує кількість cgroup під cgroup Podʼа, включно з cgroup контейнерів Podʼа, до 250 загалом і 50 рівнів вкладеності. Створення cgroup понад ці обмеження завершується невдачею.
+
+### Обмеження {#cgroupoptions-restrictions}
+
+API-сервер відхиляє Pod, у якому:
+
+* `spec.os.name` має значення `windows`, а контейнер задає `cgroupOptions`.
+* Контейнер задає `privileged: true` і `mountMode: ReadOnly`.
+* Pod задає `hostNetwork: true` і `hostUsers: false`, а контейнер задає `mountMode: ReadWrite`.
+* Ефемерний контейнер задає `cgroupOptions`.
+* Контейнер, доданий до запущеного Podʼа, задає `cgroupOptions`.
+
+Як і інші поля `securityContext` контейнера, `cgroupOptions` не можна змінювати після створення Podʼа. Стандарт безпеки Podʼів [Restricted](/docs/concepts/security/pod-security-standards/#restricted) забороняє `mountMode: ReadWrite`.
+
+### Перевірка режиму монтування cgroup {#cgroupoptions-verify}
+
+Створіть Pod:
+
+```shell
+kubectl apply -f https://k8s.io/examples/pods/security/security-context-7.yaml
+```
+
+Переконайтеся, що контейнер Podʼа працює:
+
+```shell
+kubectl get pod security-context-demo-7
+```
+
+Відкрийте оболонку в запущеному контейнері:
+
+```shell
+kubectl exec -it security-context-demo-7 -- sh
+```
+
+В оболонці перевірте, як змонтовано файлову систему cgroup:
+
+```shell
+mount | grep '^cgroup2'
+```
+
+У виводі видно, що `/sys/fs/cgroup` змонтовано з параметром `rw`:
+
+```none
+cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot)
+```
+
+Створіть і видаліть cgroup, щоб переконатися, що контейнер може керувати своїм піддеревом:
+
+```shell
+mkdir /sys/fs/cgroup/test && rmdir /sys/fs/cgroup/test
+```
 
 ## Обговорення {#discussion}
 

@@ -56,9 +56,48 @@ Cosign 2.0 вимагає параметрів `--certificate-identity` та `--
 Для отримання додаткової інформації зверніться до [Блогу sigstore](https://blog.sigstore.dev/cosign-2-0-released/)
 {{< /note >}}
 
+## Перевірка походження випуску {#verifying-release-provenance}
+
+Випуски Kubernetes, опубліковані починаючи з v1.38.0-beta.0, включно з виправними випусками попередніх мінорних версій, постачаються з підписаними [даними про походження збірки SLSA](https://slsa.dev/spec/v1.0/provenance) поруч з артефактами. Файл `provenance.json` — це пакунок Sigstore, підписаний процесом випуску. Він містить дайджести всіх бінарних файлів і tarball-релізів, а також дані про збирач і коміт вихідного коду Kubernetes, з якого було зібрано випуск.
+
+Отримайте дані про походження разом з артефактом, який потрібно перевірити:
+
+```shell
+URL=https://dl.k8s.io/release/v{{< skew currentPatchVersion >}}
+
+curl -sSfL --retry 3 --retry-delay 3 "$URL/provenance.json" -o provenance.json
+curl -sSfL --retry 3 --retry-delay 3 "$URL/bin/linux/amd64/kubectl" -o kubectl
+```
+
+Потім перевірте дані про походження та переконайтеся, що в них є дайджест артефакту, за допомогою `cosign verify-blob-attestation`:
+
+```shell
+cosign verify-blob-attestation kubectl \
+  --bundle provenance.json \
+  --type slsaprovenance1 \
+  --certificate-identity krel-staging@k8s-releng-prod.iam.gserviceaccount.com \
+  --certificate-oidc-issuer https://accounts.google.com
+```
+
+Команда завершується помилкою, якщо підпис не пройшов перевірку або дані про походження не містять дайджест артефакту.
+
+Щоб дізнатися, з якого джерела було зібрано випуск, прочитайте розвʼязані залежності в даних про походження:
+
+```shell
+jq -r '.dsseEnvelope.payload | @base64d | fromjson
+  | .predicate.buildDefinition.resolvedDependencies[]
+  | "\(.uri) \(.digest.gitCommit)"' provenance.json
+```
+
+Результат буде схожим на цей:
+
+```console
+git+https://github.com/kubernetes/kubernetes@refs/tags/v{{< skew currentPatchVersion >}} 6575724b63e50cd5dd454e774bc293c6de1e4e12
+```
+
 ## Перевірка підписів образів {#verifying-image-signatures}
 
-Повний список підписаних образів див. у розділі [Випуски](/releases/download/).
+Для повного списку образів, які підписані, дивіться [Випуски](/releases/download/).
 
 Оберіть один образ з цього списку та перевірте його підпис, використовуючи команду `cosign verify`:
 
@@ -94,7 +133,46 @@ done < "$input"
 registry-url/image-name@sha256:45b23dee08af5e43a7fea6c4cf9c25ccf269ee113168c19722f87876677c5cb2
 ```
 
-Докладніше див. розділ [Політика завантаження образів](/docs/concepts/containers/images/#image-pull-policy).
+Для отримання додаткової інформації, див. Розділ [Політика отримання образів](/docs/concepts/containers/images/#image-pull-policy).
+
+### Перевірка походження образу {#verifying-image-provenance}
+
+Для тих самих випусків процес випуску також додає підписані дані про походження збірки SLSA до створених ним образів. Реєстр registry.k8s.io надає їх як [посилання OCI](https://github.com/opencontainers/distribution-spec/blob/main/spec.md#listing-referrers) образу. Щоб перевірити ці дані, виконайте:
+
+```shell
+cosign verify-attestation registry.k8s.io/kube-apiserver-amd64:v{{< skew currentPatchVersion >}} \
+  --new-bundle-format \
+  --type slsaprovenance1 \
+  --certificate-identity krel-staging@k8s-releng-prod.iam.gserviceaccount.com \
+  --certificate-oidc-issuer https://accounts.google.com \
+  | jq -e '.payload | @base64d | fromjson
+    | .predicate.runDetails.builder.id == "https://git.k8s.io/release/docs/krel"'
+```
+
+Команда виводить `true`. Вона завершується помилкою, якщо образ не має даних про походження або якщо в них процес випуску Kubernetes не вказано як збирач.
+
+{{< note >}}
+Cosign 2 потребує параметра `--new-bundle-format`, щоб знайти атестації, додані як посилання OCI. Cosign 3 використовує цей формат стандартно.
+{{< /note >}}
+
+### Перевірка підсумків верифікації образів {#verifying-image-verification-summaries}
+
+Коли промоутер образів публікує образ у registry.k8s.io, він перевіряє дані про походження образу та записує результат у підписане [зведення верифікації SLSA](https://slsa.dev/spec/v1.0/verification_summary). Зведення для образів випусків, опублікованих починаючи з v1.38.0-beta.0, стверджують про рівень збірки SLSA 1 або вище. Щоб перевірити це, виконайте:
+
+```shell
+cosign verify-attestation registry.k8s.io/kube-apiserver-amd64:v{{< skew currentPatchVersion >}} \
+  --new-bundle-format \
+  --type https://slsa.dev/verification_summary/v1 \
+  --certificate-identity promoter-summaries@k8s-releng-prod.iam.gserviceaccount.com \
+  --certificate-oidc-issuer https://accounts.google.com \
+  | jq -e '.payload | @base64d | fromjson | .predicate
+    | select(.verifier.id == "https://k8s.io/promo-tools/verifier/v1")
+    | .verificationResult == "PASSED"
+      and any(.verifiedLevels[];
+        IN("SLSA_BUILD_LEVEL_1", "SLSA_BUILD_LEVEL_2", "SLSA_BUILD_LEVEL_3"))'
+```
+
+Команда виводить `true`. Вона завершується помилкою, якщо зведення відсутнє, його результат не `PASSED` або воно не підтверджує рівень збірки SLSA 1 чи вище.
 
 ## Перевірка підписів образів за допомогою контролера допуску {#verifying-image-signatures-with-admission-controller}
 
@@ -131,4 +209,22 @@ cosign verify-blob \
     --certificate-identity krel-staging@k8s-releng-prod.iam.gserviceaccount.com \
     --certificate-oidc-issuer https://accounts.google.com \
     "$VERSION.spdx"
+```
+
+Випуски, опубліковані починаючи з v1.38.0-beta.0, включно з виправними випусками попередніх мінорних версій, також публікують SBOM у форматі [SPDX 3](https://spdx.github.io/spdx-spec/v3.0.1/) як файл `kubernetes-release.spdx3.json`. Його можна перевірити так само:
+
+```bash
+URL="https://dl.k8s.io/release/$VERSION"
+
+for FILE in kubernetes-release.spdx3.json{,.sha512,.sig,.cert}; do
+    curl -sSfL --retry 3 --retry-delay 3 "$URL/$FILE" -o "$FILE"
+done
+
+echo "$(cat kubernetes-release.spdx3.json.sha512) kubernetes-release.spdx3.json" | sha512sum --check
+
+cosign verify-blob kubernetes-release.spdx3.json \
+    --certificate kubernetes-release.spdx3.json.cert \
+    --signature kubernetes-release.spdx3.json.sig \
+    --certificate-identity krel-staging@k8s-releng-prod.iam.gserviceaccount.com \
+    --certificate-oidc-issuer https://accounts.google.com
 ```

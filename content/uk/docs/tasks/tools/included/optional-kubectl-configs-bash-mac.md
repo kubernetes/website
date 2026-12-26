@@ -2,7 +2,7 @@
 title: "Автодоповнення bash у macOS"
 description: "Деякі необовʼязкові налаштування автодоповнення bash у macOS."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

@@ -32,7 +32,7 @@ weight: 90
 
 Kubernetes також додає завершувачі до ресурсу-власника, коли ви використовуєте або [каскадне видалення на передньому плані або каскадне видалення сиріт](/docs/concepts/architecture/garbage-collection/#cascading-deletion). Під час видалення на передньому плані додається завершувач `foreground`, так що контролер повинен видалити залежні ресурси, які також мають `ownerReferences.blockOwnerDeletion=true`, перш ніж він видалить власника. Якщо ви вказуєте політику видалення покинутих ресурсів (сиріт), Kubernetes додає завершувач `orphan`, так що контролер ігнорує залежні ресурси після того, як він видаляє обʼєкт-власника.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [завершувачі Kubernetes](/docs/concepts/overview/working-with-objects/finalizers/).
 * Дізнайтеся про [збір сміття](/docs/concepts/architecture/garbage-collection).

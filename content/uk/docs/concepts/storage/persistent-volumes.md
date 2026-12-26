@@ -21,7 +21,7 @@ weight: 20
 
 ## Вступ {#introduction}
 
-Керування сховищем — це окреме завдання, відмінне від керування обчислювальними екземплярами. Підсистема PersistentVolume надає користувачам та адміністраторам API, який абстрагує деталі того, як сховище надається, від того, як воно споживається. Для цього ми запроваджуємо два нові ресурси API: PersistentVolume і PersistentVolumeClaim.
+Керування сховищем — це окреме завдання, відмінне від керування обчислювальними екземплярами. Підсистема PersistentVolume надає користувачам та адміністраторам API, який абстрагує деталі того, як сховище надається, від того, як воно споживається. Для цього ми запроваджуємо два нові ресурси API: PersistentVolume і PersistentVolumeClaim.
 
 _PersistentVolume_ (PV) — це частина сховища в кластері, надана адміністратором або динамічно за допомогою [класів сховищ](/docs/concepts/storage/storage-classes/). Це ресурс у кластері, так само як вузол є ресурсом кластера. PV — це втулки томів, як і Volumes, але їхній життєвий цикл не залежить від будь-якого окремого Podʼа, який використовує PV. Цей обʼєкт API містить деталі реалізації сховища, чи то NFS, iSCSI, чи специфічна для хмарного провайдера система зберігання.
 
@@ -224,9 +224,9 @@ Source:
 Events:                <none>
 ```
 
-Коли для конкретного вбудованого втулка томів увімкнено прапорець можливості `CSIMigration{provider}`, завершувач `kubernetes.io/pv-controller` замінюється завершувачем `external-provisioner.volume.kubernetes.io/finalizer`.
+Коли для конкретного вбудованого втулка томів увімкнено функціональну можливість `CSIMigration{provider}`, завершувач `kubernetes.io/pv-controller` замінюється завершувачем `external-provisioner.volume.kubernetes.io/finalizer`.
 
-Завершувачі гарантують, що обʼєкт PV вилучається лише після видалення тому з бекенду сховища, якщо політика повторного використання PV — `Delete`. Це також гарантує, що том буде видалено з бекенду сховища незалежно від порядку видалення PV і PVC.
+Завершувачі гарантують, що обʼєкт PV вилучається лише після видалення тому з бекенду сховища, якщо політика повторного використання PV — `Delete`. Це також гарантує, що том буде видалено з бекенду сховища незалежно від порядку видалення PV і PVC.
 
 ### Резервування PersistentVolume {#reserving-a-persistentvolume}
 
@@ -352,33 +352,36 @@ FlexVolumes (застаріли з Kubernetes v1.23) дозволяють змі
 Типи PersistentVolume реалізовано як втулки. Наразі Kubernetes підтримує такі втулки:
 
 * [`csi`](/docs/concepts/storage/volumes/#csi) — Container Storage Interface (CSI)
-* [`fc`](/docs/concepts/storage/volumes/#fc) — Сховище Fibre Channel (FC)
-* [`hostPath`](/docs/concepts/storage/volumes/#hostpath) — том HostPath (лише для тестування на одному вузлі; НЕ ПРАЦЮВАТИМЕ в кластері з кількома вузлами; натомість розгляньте використання тому `local`)
-* [`iscsi`](/docs/concepts/storage/volumes/#iscsi) — Сховище iSCSI (SCSI через IP)
-* [`local`](/docs/concepts/storage/volumes/#local) — локальні пристрої зберігання, змонтовані на вузлах.
-* [`nfs`](/docs/concepts/storage/volumes/#nfs) — сховище Network File System (NFS)
+* [`fc`](/docs/reference/storage/volume-types/#fc) — Сховище Fibre Channel (FC)
+* [`hostPath`](/docs/reference/storage/volume-types/#hostpath) — том HostPath (лише для тестування на одному вузлі; НЕ ПРАЦЮВАТИМЕ в кластері з кількома вузлами; натомість розгляньте використання тому `local`)
+* [`iscsi`](/docs/reference/storage/volume-types/#iscsi) — Сховище iSCSI (SCSI через IP)
+* [`local`](/docs/reference/storage/volume-types/#local) — локальні пристрої зберігання, змонтовані на вузлах.
+* [`nfs`](/docs/reference/storage/volume-types/#nfs) — сховище Network File System (NFS)
 
-Такі типи PersistentVolume застаріли, але все ще доступні. Якщо ви використовуєте ці типи томів, крім `flexVolume`, `cephfs` та `rbd`, встановіть відповідні драйвери CSI.
+Вбудовані драйвери для наведених нижче типів PersistentVolume **вилучено** у вказаних версіях. Kubernetes перенаправляє їхні операції до відповідних драйверів CSI. Встановіть відповідний [драйвер CSI](/docs/concepts/storage/volumes/#migrating-to-csi-drivers-from-in-tree-plugins).
 
-* [`awsElasticBlockStore`](/docs/concepts/storage/volumes/#awselasticblockstore) — AWS Elastic Block Store (EBS) (**міграцію стандартно ввімкнено** починаючи з v1.23)
-* [`azureDisk`](/docs/concepts/storage/volumes/#azuredisk) — Azure Disk (**міграцію стандартно ввімкнено** починаючи з v1.23)
-* [`azureFile`](/docs/concepts/storage/volumes/#azurefile) — Azure File (**міграцію стандартно ввімкнено** починаючи з v1.24)
-* [`cinder`](/docs/concepts/storage/volumes/#cinder) — Cinder (блочне сховище OpenStack) (**міграцію стандартно ввімкнено** починаючи з v1.21)
-* [`flexVolume`](/docs/concepts/storage/volumes/#flexvolume) — FlexVolume (**застаріло** починаючи з версії v1.23, план міграції відсутній, планів припинення підтримки немає)
-* [`gcePersistentDisk`](/docs/concepts/storage/volumes/#gcePersistentDisk) — GCE Persistent Disk (**міграцію стандартно ввімкнено** починаючи з v1.23)
-* [`portworxVolume`](/docs/concepts/storage/volumes/#portworxvolume) — Том Portworx (**міграцію стандартно ввімкнено** починаючи з v1.31)
-* [`vsphereVolume`](/docs/concepts/storage/volumes/#vspherevolume) — том vSphere VMDK (**міграцію стандартно ввімкнено** починаючи з v1.25)
+* [`awsElasticBlockStore`](/docs/reference/storage/volume-types/#awselasticblockstore) — AWS Elastic Block Store (EBS) (**вилучено** у v1.27)
+* [`azureDisk`](/docs/reference/storage/volume-types/#azuredisk) — Azure Disk (**вилучено** у v1.27)
+* [`azureFile`](/docs/reference/storage/volume-types/#azurefile) — Azure File (**вилучено** у v1.30)
+* [`cinder`](/docs/reference/storage/volume-types/#cinder) — Cinder (блочне сховище OpenStack) (**вилучено** у v1.26)
+* [`gcePersistentDisk`](/docs/reference/storage/volume-types/#gcepersistentdisk) — GCE Persistent Disk (**вилучено** у v1.28)
+* [`portworxVolume`](/docs/reference/storage/volume-types/#portworxvolume) — том Portworx (**вилучено** у v1.36)
+* [`vsphereVolume`](/docs/reference/storage/volume-types/#vspherevolume) — том vSphere VMDK (**вилучено** у v1.30)
+
+Тип PersistentVolume `flexVolume` застарів, але підтримується без міграції на CSI.
+
+* [`flexVolume`](/docs/concepts/storage/volumes/#flexvolume) — FlexVolume (**застаріло** починаючи з v1.23; плану міграції немає, підтримку не планують припиняти)
 
 Старіші версії Kubernetes також підтримували такі типи вбудованих PersistentVolume:
 
-* [`cephfs`](/docs/concepts/storage/volumes/#cephfs) (**недоступно** починаючи з версії v1.31)
+* [`cephfs`](/docs/reference/storage/volume-types/#cephfs) (**недоступно** починаючи з версії v1.31)
 * `flocker` — Flocker storage. (**недоступно** починаючи з версії v1.25)
-* `glusterfs` — GlusterFS storage. (**недоступно** починаючи з версії v1.26)
-* `photonPersistentDisk` — Photon controller persistent disk. (**недоступно** починаючи з версії v1.15)
-* `quobyte` — Том Quobyte. (**недоступно** починаючи з версії v1.25)
-* [`rbd`](/docs/concepts/storage/volumes/#rbd) — Rados Block Device (RBD) volume (**недоступно** починаючи з версії v1.31)
-* `scaleIO` — Том ScaleIO. (**недоступно** починаючи з версії v1.21)
-* `storageos` — Том StorageOS. (**недоступно** починаючи з версії v1.25)
+* `glusterfs` — GlusterFS storage. (**недоступно** починаючи з версії v1.26)
+* `photonPersistentDisk` — Photon controller persistent disk. (**недоступно** починаючи з версії v1.16)
+* `quobyte` — Quobyte volume. (**недоступно** починаючи з версії v1.25)
+* [`rbd`](/docs/reference/storage/volume-types/#rbd) — том Rados Block Device (RBD) (**недоступно** починаючи з версії v1.31)
+* `scaleIO` — ScaleIO volume. (**недоступно** починаючи з версії v1.22)
+* `storageos` — StorageOS volume. (**недоступно** починаючи з версії v1.25)
 
 ## Постійні томи {#persistent-volumes}
 
@@ -421,7 +424,7 @@ spec:
 
 Kubernetes підтримує два значення `volumeModes` для PersistentVolumes: `Filesystem` та `Block`.
 
-`volumeMode` є необовʼязковим параметром API. `Filesystem` — стандартний режим, який використовується, коли параметр `volumeMode` пропущено.
+`volumeMode` є необовʼязковим параметром API. `Filesystem` — стандартний режим, який використовується, коли параметр `volumeMode` пропущено.
 
 Том із `volumeMode: Filesystem` *монтується* в Podʼи в теку. Якщо том підкріплений блоковим пристроєм і пристрій порожній, Kubernetes створює на ньому файлову систему перед першим монтуванням.
 
@@ -518,10 +521,10 @@ PV може мати клас, який задається встановлен�
 ### Спорідненість вузла {#node-affinity}
 
 {{< note >}}
-Для більшості типів томів вам не потрібно встановлювати це поле. Вам слід явно встановити його для томів [local](/docs/concepts/storage/volumes/#local).
+Для більшості типів томів вам не потрібно встановлювати це поле. Вам слід явно встановити його для томів [local](/docs/reference/storage/volume-types/#local).
 {{< /note >}}
 
-PV може вказувати спорідненість вузла, щоб визначити обмеження, з яких вузлів можна отримати доступ до цього тому. Podʼи, які використовують PV, плануватимуться лише на вузли, вибрані спорідненістю вузла. Щоб вказати спорідненість вузла, встановіть `nodeAffinity` у `.spec` PV. Докладніше про це поле дивіться в довіднику API [PersistentVolume](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1/#PersistentVolumeSpec).
+PV може вказувати спорідненість вузла, щоб визначити обмеження, з яких вузлів можна отримати доступ до цього тому. Podʼи, які використовують PV, плануватимуться лише на вузли, вибрані спорідненістю вузла. Щоб вказати спорідненість вузла, встановіть `nodeAffinity` у `.spec` PV. Докладніше про це поле дивіться в довіднику API [PersistentVolume](/docs/reference/kubernetes-api/core/persistent-volume-v1/#PersistentVolumeSpec).
 
 #### Оновлення спорідненості вузла {#updates-to-node-affinity}
 
@@ -558,7 +561,7 @@ PersistentVolume перебуватиме в одній із таких фаз:
 
 {{< feature-state feature_gate_name="PersistentVolumeLastPhaseTransitionTime" >}}
 
-Поле `.status` PersistentVolume може містити альфа-поле `lastPhaseTransitionTime`. Це поле фіксує час останнього переходу тому між фазами. Для новостворених томів фаза встановлюється в `Pending`, а `lastPhaseTransitionTime` — на поточний час.
+Поле `.status` PersistentVolume може містити альфа-поле `lastPhaseTransitionTime`. Це поле фіксує час останнього переходу тому між фазами. Для новостворених томів фаза встановлюється в `Pending`, а `lastPhaseTransitionTime` — на поточний час.
 
 ## PersistentVolumeClaims
 
@@ -617,7 +620,7 @@ PVC можуть вказати [селектор міток](/docs/concepts/ove
 
 PVC може запитати певний клас, вказавши назву [StorageClass](/docs/concepts/storage/storage-classes/) в атрибуті `storageClassName`. До PVC можна привʼязати лише PV запитаного класу, тобто ті, що мають такий самий `storageClassName`, як і PVC.
 
-PVC не обовʼязково мають запитувати клас. PVC зі `storageClassName`, встановленим у `""`, завжди інтерпретується як такий, що запитує PV без класу, тому його можна привʼязати лише до PV без класу (без анотації або з анотацією, встановленою в `""`). PVC без `storageClassName` — це не зовсім те саме, і кластер обробляє його по-різному залежно від того, чи ввімкнено [втулок допуску `DefaultStorageClass`](/docs/reference/access-authn-authz/admission-controllers/#defaultstorageclass).
+PVC не обовʼязково мають запитувати клас. PVC зі `storageClassName`, встановленим у `""`, завжди інтерпретується як такий, що запитує PV без класу, тому його можна привʼязати лише до PV без класу (без анотації або з анотацією, встановленою в `""`). PVC без `storageClassName` — це не зовсім те саме, і кластер обробляє його по-різному залежно від того, чи ввімкнено [втулок допуску `DefaultStorageClass`](/docs/reference/access-authn-authz/admission-controllers/#defaultstorageclass).
 
 * Якщо втулок допуску ввімкнено, адміністратор може вказати стандартний StorageClass. Усі PVC без `storageClassName` можна привʼязати лише до PV цього стандартного класу. Стандартний StorageClass задається встановленням анотації `storageclass.kubernetes.io/is-default-class` у `true` в обʼєкті StorageClass. Якщо адміністратор не вказав стандартний клас, кластер реагує на створення PVC так, ніби втулок допуску вимкнено. Якщо вказано кілька стандартних StorageClass, під час динамічного надання PVC використовується найновіший.
 * Якщо втулок допуску вимкнено, поняття стандартного StorageClass немає. Усі PVC зі `storageClassName`, встановленим у `""`, можна привʼязати лише до PV, у яких `storageClassName` також встановлено в `""`. Однак PVC без `storageClassName` можна оновити пізніше, коли стандартний StorageClass стане доступним. Якщо PVC оновлено, він більше не привʼязуватиметься до PV, у яких `storageClassName` також встановлено в `""`.
@@ -874,7 +877,7 @@ spec:
   * Якщо користувач не вказує назву класу сховища, залиште поле `persistentVolumeClaim.storageClassName` зі значенням nil. Це призведе до автоматичного надання PV для користувача зі стандартним StorageClass кластера. Багато кластерних середовищ мають встановлений стандартний StorageClass, або адміністратори можуть створити власний стандартний StorageClass.
 * У своїх інструментах стежте за PVC, які не привʼязуються протягом певного часу, і показуйте це користувачеві, оскільки це може означати, що кластер не має підтримки динамічного сховища (у цьому випадку користувач має створити відповідний PV) або не має системи зберігання (у цьому випадку користувач не може розгорнути конфігурацію, яка потребує PVC).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [створення PersistentVolume](/docs/tutorials/configuration/configure-persistent-volume-storage/#create-a-persistentvolume).
 * Дізнайтеся більше про [створення PersistentVolumeClaim](/docs/tutorials/configuration/configure-persistent-volume-storage/#create-a-persistentvolumeclaim).
@@ -884,5 +887,5 @@ spec:
 
 Дізнайтеся більше про описані на цій сторінці API:
 
-* [`PersistentVolume`](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1/)
-* [`PersistentVolumeClaim`](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/)
+* [`PersistentVolume`](/docs/reference/kubernetes-api/core/persistent-volume-v1/)
+* [`PersistentVolumeClaim`](/docs/reference/kubernetes-api/core/persistent-volume-claim-v1/)

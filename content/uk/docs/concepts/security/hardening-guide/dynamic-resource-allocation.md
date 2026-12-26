@@ -97,7 +97,7 @@ rules:
 
 Щоб застосувати ці шаблони в запущеному кластері, дивіться [Зміцнення безпеки динамічного виділення ресурсів у вашому кластері](/docs/tasks/administer-cluster/hardening-dra/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - [Авторизація](/docs/reference/access-authn-authz/authorization/)
 - [Налаштування DRA в кластері](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)

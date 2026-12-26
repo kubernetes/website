@@ -229,7 +229,7 @@ kubelet використовує евристику для отримання л
 kubectl get --raw "/api/v1/nodes/node-1.example/proxy/logs/?query=kubelet&pattern=error"
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся про [архітектуру логування Kubernetes](/docs/concepts/cluster-administration/logging/)
 - Дізнайтеся про [структуроване логування](https://github.com/kubernetes/enhancements/tree/master/keps/sig-instrumentation/1602-structured-logging)

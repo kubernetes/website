@@ -2,7 +2,7 @@
 title: "Що далі?"
 description: "Що робити після встановлення kubectl."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

@@ -166,7 +166,7 @@ some avg10=0.00 avg60=0.00 avg300=0.00 total=0
 full avg10=0.00 avg60=0.00 avg300=0.00 total=0
 ```
 
-Як можна інтерпретувати ці метрики разом? Візьмемо, наприклад, такий запит до Summary API:  
+Як можна інтерпретувати ці метрики разом? Візьмемо, наприклад, такий запит до Summary API:
 `kubectl get --raw "/api/v1/nodes/$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')/proxy/stats/summary" | jq '.pods[].containers[] | select(.name=="<CONTAINER_NAME>") | {name, cpu: .cpu.psi, memory: .memory.psi, io: .io.psi}'`.
 Це повертає інформацію у форматі JSON, як показано нижче.
 
@@ -263,7 +263,7 @@ Pressure Stall Information вимагає:
 
 Крім того, мета-метрика `cardinality_enforcement_unexpected_categorizations_total` записує кількість неочікуваних категоризацій під час обмеження кардинальності, тобто щоразу, коли трапляється значення мітки, не дозволене обмеженнями списку дозволених значень.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [текстовий формат Prometheus](https://github.com/prometheus/docs/blob/main/docs/instrumenting/exposition_formats.md#text-based-format) для метрик
 * Перегляньте список [стабільних метрик Kubernetes](/docs/reference/instrumentation/metrics/#list-of-stable-kubernetes-metrics)

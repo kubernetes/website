@@ -51,6 +51,6 @@ Kubernetes — це система розподілу машин між зас�
 
 Неповний перелік мережевих надбудов, які підтримує Kubernetes, дивіться на [цій сторінці](/docs/concepts/cluster-administration/addons/#networking-and-network-policy).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Ранній дизайн мережевої моделі та її обґрунтування докладніше описані в [документі дизайну мережі](https://git.k8s.io/design-proposals-archive/network/networking.md). Про майбутні плани та поточну роботу над поліпшенням мережевих можливостей Kubernetes дивіться в [KEPs](https://github.com/kubernetes/enhancements/tree/master/keps/sig-network) SIG-Network.

@@ -122,7 +122,7 @@ metadata:
 ...
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [мережу кластера](/docs/concepts/cluster-administration/networking/)
 - Дізнайтеся більше про [мережеві політики](/docs/concepts/services-networking/network-policies/)

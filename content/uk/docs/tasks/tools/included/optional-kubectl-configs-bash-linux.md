@@ -2,7 +2,7 @@
 title: "Автодоповнення bash у Linux"
 description: "Деякі необовʼязкові налаштування автодоповнення bash у Linux."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

@@ -64,8 +64,8 @@ DaemonSet також потребує розділу [`.spec`](https://git.k8s.i
 
 `.spec.selector` — це обʼєкт, що складається з двох полів:
 
-- `matchLabels` — працює так само, як і `.spec.selector` у [ReplicationController](/docs/concepts/workloads/controllers/replicationcontroller/).
-- `matchExpressions` — дозволяє будувати складніші селектори, вказуючи ключ, список значень та оператор, який повʼязує ключ і значення.
+- `matchLabels` — працює так само, як і `.spec.selector` у [ReplicationController](/docs/concepts/workloads/controllers/replicationcontroller/).
+- `matchExpressions` — дозволяє будувати складніші селектори, вказуючи ключ, список значень та оператор, який повʼязує ключ і значення.
 
 Коли вказано обидва, результат обʼєднується логічною операцією AND.
 
@@ -167,7 +167,7 @@ DaemonSets схожі на [Deployments](/docs/concepts/workloads/controllers/de
 
 Наприклад, [мережеві втулки](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/) часто включають компонент, який працює як DaemonSet. Цей компонент DaemonSet гарантує, що вузол, де він працює, має справну мережу кластера.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [Podʼи](/docs/concepts/workloads/pods):
   - Дізнайтеся про [статичні Podʼи](/docs/tasks/configure-pod-container/static-pod/), які корисні для запуску компонентів {{< glossary_tooltip text="панелі управління" term_id="control-plane" >}} Kubernetes.

@@ -60,26 +60,26 @@ no_list: true
 Цей розділ містить документацію для "неопублікованих" API, які використовуються для налаштування компонентів або інструментів Kubernetes. Більшість із цих API не надаються API-сервером у стилі REST, хоча вони важливі для користувача чи оператора для використання кластера або керування ним.
 
 * [kubeconfig (v1)](/docs/reference/config-api/kubeconfig.v1/)
-* [kuberc (v1alpha1)](/docs/reference/config-api/kuberc.v1alpha1/) та
-  [kuberc (v1beta1)](/docs/reference/config-api/kuberc.v1beta1/)
+* [kuberc (v1alpha1)](/docs/reference/config-api/kuberc.v1alpha1/), [kuberc (v1beta1)](/docs/reference/config-api/kuberc.v1beta1/) та [kuberc (v1)](/docs/reference/config-api/kuberc.v1/)
 * [kube-apiserver admission (v1)](/docs/reference/config-api/apiserver-admission.v1/)
   - `admission.k8s.io/v1`
     - [AdmissionReview](/docs/reference/config-api/apiserver-admission.v1/#admission-k8s-io-v1-AdmissionReview)
-* [kube-apiserver configuration (v1alpha1)](/docs/reference/config-api/apiserver-config.v1alpha1/) та
+* [kube-apiserver configuration (v1alpha1)](/docs/reference/config-api/apiserver-config.v1alpha1/)
   - `apiserver.k8s.io/v1`
     - [AdmissionConfiguration](/docs/reference/config-api/apiserver-config.v1alpha1/#apiserver-k8s-io-v1alpha1-AdmissionConfiguration)
     - [AuthenticationConfiguration](/docs/reference/config-api/apiserver-config.v1alpha1/#apiserver-k8s-io-v1alpha1-AuthenticationConfiguration)
     - [AuthorizationConfiguration](/docs/reference/config-api/apiserver-config.v1alpha1/#apiserver-k8s-io-v1alpha1-AuthorizationConfiguration)
     - [EgressSelectorConfiguration](/docs/reference/config-api/apiserver-config.v1alpha1/#apiserver-k8s-io-v1alpha1-EgressSelectorConfiguration)
+    - [StorageCompressionConfiguration](/docs/reference/config-api/apiserver-config.v1alpha1/#apiserver-k8s-io-v1alpha1-StorageCompressionConfiguration)
     - [TracingConfiguration](/docs/reference/config-api/apiserver-config.v1alpha1/#apiserver-k8s-io-v1alpha1-TracingConfiguration)
- 
+
 * [kube-apiserver configuration (v1beta1)](/docs/reference/config-api/apiserver-config.v1beta1/)
   - `apiserver.k8s.io/v1beta1`
     - [AuthenticationConfiguration](/docs/reference/config-api/apiserver-config.v1beta1/#apiserver-k8s-io-v1beta1-AuthenticationConfiguration)
     - [AuthorizationConfiguration](/docs/reference/config-api/apiserver-config.v1beta1/#apiserver-k8s-io-v1beta1-AuthorizationConfiguration)
     - [EgressSelectorConfiguration](/docs/reference/config-api/apiserver-config.v1beta1/#apiserver-k8s-io-v1beta1-EgressSelectorConfiguration)
     - [TracingConfiguration](/docs/reference/config-api/apiserver-config.v1beta1/#apiserver-k8s-io-v1beta1-TracingConfiguration)
- 
+
 * [kube-apiserver configuration (v1)](/docs/reference/config-api/apiserver-config.v1/)
   - `apiserver.config.k8s.io/v1`
     - [AdmissionConfiguration](/docs/reference/config-api/apiserver-config.v1/#apiserver-config-k8s-io-v1-AdmissionConfiguration)
@@ -153,8 +153,7 @@ no_list: true
 
 ## Зовнішні API {#external-apis}
 
-Це API, визначені проєктом Kubernetes, але не реалізовані в межах
-основного проєкту:
+Це API, визначені проєктом Kubernetes, але не реалізовані в межах основного проєкту:
 
 * [API метрик (v1beta1)](/docs/reference/external-api/metrics.v1beta1/)
 * [API власних метрик (v1beta2)](/docs/reference/external-api/custom-metrics.v1beta2)

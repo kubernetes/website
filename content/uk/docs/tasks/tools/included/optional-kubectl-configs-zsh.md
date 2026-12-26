@@ -2,7 +2,7 @@
 title: "Автодоповнення zsh"
 description: "Деякі необовʼязкові налаштування автодоповнення zsh."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false
