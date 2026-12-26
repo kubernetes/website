@@ -24,7 +24,7 @@ de la comunidad de Kubernetes abre una pull request con los cambios para solvent
 
 ## Abrir un issue {#opening-an-issue}
 
-Si quieres sugerir mejoras a contenido existente o notas un error, entonces abre un issue.
+Si quieres sugerir mejoras a contenido existente o notas un error, abre un issue.
 
 1. Haz click sobre el link **Create an issue** en la barra lateral derecha. Esto te redirige
  a la página de issues de GitHub que ya incluye algunos encabezados.
