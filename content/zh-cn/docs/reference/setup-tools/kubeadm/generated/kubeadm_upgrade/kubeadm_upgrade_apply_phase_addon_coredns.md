@@ -66,13 +66,13 @@ Do not change any state, just output what actions would be performed.
 <!--
 help for coredns
 -->
-coredns 操作的帮助命令。
+<code>coredns</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
 
 <tr>
-<td colspan="2">--kubeconfig string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<!--Default: "/etc/kubernetes/admin.conf"-->默认值："/etc/kubernetes/admin.conf"</td>
+<td colspan="2">--kubeconfig string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<!--Default:-->默认值："/etc/kubernetes/admin.conf"</td>
 </tr>
 <tr>
 <td>
@@ -101,10 +101,11 @@ Path to a directory that contains files named &quot;target[suffix][+patchtype].e
 -->
 包含名为 &quot;target[suffix][+patchtype].extension&quot; 的文件的目录的路径。
 例如，&quot;kube-apiserver0+merge.yaml&quot;或是简单的 &quot;etcd.json&quot;。
-&quot;target&quot; 可以是 &quot;kube-apiserver&quot;、&quot;kube-controller-manager&quot;、&quot;kube-scheduler&quot;、
-&quot;etcd&quot;、&quot;kubeletconfiguration&quot;、&quot;corednsdeployment&quot;、&quot;kubeproxydaemonset&quot; 之一。
-&quot;patchtype&quot; 可以是 &quot;strategic&quot;、&quot;merge&quot; 或者 &quot;json&quot; 之一，
-并且它们与 kubectl 支持的补丁格式相同。
+&quot;target&quot; 可以是 &quot;kube-apiserver&quot;、&quot;kube-controller-manager&quot;、
+&quot;kube-scheduler&quot;、&quot;etcd&quot;、&quot;kubeletconfiguration&quot;、
+&quot;corednsdeployment&quot;、&quot;kubeproxydaemonset&quot; 之一。
+&quot;patchtype&quot; 可以是 &quot;strategic&quot;、&quot;merge&quot;
+或者 &quot;json&quot; 之一，并且它们与 kubectl 支持的补丁格式相同。
 默认的 &quot;patchtype&quot; 是 &quot;strategic&quot;。
 &quot;extension&quot; 必须是 &quot;json&quot; 或 &quot;yaml&quot;。
 &quot;suffix&quot; 是一个可选字符串，可用于确定首先按字母顺序应用哪些补丁。
@@ -138,10 +139,25 @@ Path to a directory that contains files named &quot;target[suffix][+patchtype].e
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-“真实”主机根文件系统的路径。设置此参数将导致 kubeadm 切换到所提供的路径。
+指向“真实”宿主机根文件系统的路径。这将导致 kubeadm 执行 chroot   
+操作，进入所提供的路径。  
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p></td>  
+</tr>  
 
 </tbody>
 </table>
