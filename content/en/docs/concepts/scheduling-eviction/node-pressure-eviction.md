@@ -39,17 +39,8 @@ pods in place of the evicted pods.
 
 ### Self healing for static pods
 
-If you are running a [static pod](/docs/concepts/workloads/pods/#static-pods)
-on a node that is under resource pressure, the kubelet may evict that static
-Pod. The kubelet then tries to create a replacement, because static Pods always
-represent an intent to run a Pod on that node.
-
-The kubelet takes the _priority_ of the static pod into account when creating
-a replacement. If the static pod manifest specifies a low priority, and there
-are higher-priority Pods defined within the cluster's control plane, and the
-node is under resource pressure, the kubelet may not be able to make room for
-that static pod. The kubelet continues to attempt to run all static pods even
-when there is resource pressure on a node.
+The kubelet doesn't evict static Pods to relieve node pressure. For details, see
+[Pod selection for kubelet eviction](#pod-selection-for-kubelet-eviction).
 
 ## Eviction signals and thresholds
 
@@ -372,10 +363,13 @@ then the kubelet must choose to evict one of these pods to preserve node stabili
 and to limit the impact of resource starvation on other pods. In this case, it
 will choose to evict pods of lowest Priority first.
 
-If you are running a [static pod](/docs/concepts/workloads/pods/#static-pods)
-and want to avoid having it evicted under resource pressure, set the
-`priority` field for that Pod directly. Static pods do not support the
-`priorityClassName` field.
+Static Pods are not evicted to relieve node pressure. The kubelet treats all
+static Pods as critical, regardless of the `priority` or `priorityClassName`
+set in the Pod manifest. During node pressure, the kubelet also admits static
+Pods even when the node lacks resources, so it evicts other Pods instead. Account
+for the resources that static Pods use when you plan node capacity.
+
+For more information, see [Static Pods](/docs/tasks/configure-pod-container/static-pod/).
 
 When the kubelet evicts pods in response to inode or process ID starvation, it uses
 the Pods' relative priority to determine the eviction order, because inodes and PIDs have no
