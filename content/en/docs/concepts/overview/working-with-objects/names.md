@@ -16,8 +16,6 @@ For example, you can only have one Pod named `myapp-1234` within the same [names
 
 For non-unique user-provided attributes, Kubernetes provides [labels](/docs/concepts/overview/working-with-objects/labels/) and [annotations](/docs/concepts/overview/working-with-objects/annotations/).
 
-
-
 <!-- body -->
 
 ## Names
@@ -39,10 +37,9 @@ In cases when objects represent a physical entity, like a Node representing a ph
 {{< /note >}}
 
 The server may generate a name when `generateName` is provided instead of `name` in a resource create request.
-When `generateName` is used, the provided value is used as a name prefix, which server appends a generated suffix
-to. Even though the name is generated, it may conflict with existing names resulting in an HTTP 409 response. This
-became far less likely to happen in Kubernetes v1.31 and later, since the server will make up to 8 attempts to generate a
-unique name before returning an HTTP 409 response.
+When you provide `generateName`, the server uses the provided value as a name prefix and appends a generated suffix.
+Even though the name is generated, it may conflict with existing names resulting in an HTTP 409 response.
+This became far less likely to happen in Kubernetes v1.31 and later, because the server makes up to 8 attempts to generate a unique name before returning an HTTP 409 response.
 
 Below are four types of commonly used name constraints for resources.
 
@@ -70,7 +67,7 @@ This means the name must:
 
 {{< note >}}
 When the `RelaxedServiceNameValidation` feature gate is enabled,
-Service object names are allowed to start with a digit.
+Service object names can start with a digit.
 {{< /note >}}
 
 ### RFC 1035 Label Names
@@ -112,7 +109,6 @@ spec:
     - containerPort: 80
 ```
 
-
 {{< note >}}
 Some resource types have additional restrictions on their names.
 {{< /note >}}
@@ -123,7 +119,6 @@ Some resource types have additional restrictions on their names.
 
 Kubernetes UIDs are universally unique identifiers (also known as UUIDs).
 UUIDs are standardized as ISO/IEC 9834-8 and as ITU-T X.667.
-
 
 ## {{% heading "whatsnext" %}}
 
