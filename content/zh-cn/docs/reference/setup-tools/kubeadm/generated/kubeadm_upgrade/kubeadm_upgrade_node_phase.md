@@ -1,12 +1,11 @@
 <!--
 ### Synopsis
--->
-### 概要
 
-<!--
 Use this command to invoke single phase of the "node" workflow
 -->
-使用此命令调用 node 工作流的某个阶段。
+### 概要
+  
+使用此命令调用 `node` 工作流的某个阶段。
 
 ```shell
 kubeadm upgrade node phase [flags]
@@ -28,12 +27,13 @@ kubeadm upgrade node phase [flags]
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for phase
 -->
-phase 操作的帮助命令。
+<code>phase</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -60,12 +60,27 @@ phase 操作的帮助命令。
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 指向 '真实' 宿主机根文件系统的路径。
+指向“真实”宿主机根文件系统的路径。这将导致 kubeadm 执行 chroot 操作，进入所提供的路径。 
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>  
+</tr>  
 
 </tbody>
 </table>
