@@ -39,6 +39,11 @@ field to `true` if a {{<glossary_tooltip text="controller" term_id="controller">
 `blockOwnerDeletion` field manually to control which dependents block garbage
 collection.
 
+Blocking owner deletion is best-effort. The garbage collector only waits for
+dependents that it has already observed, so an owner object can be removed
+while a recently added dependent still exists. For details, see
+[foreground cascading deletion](/docs/concepts/architecture/garbage-collection/#foreground-deletion).
+
 A Kubernetes admission controller controls user access to change this field for
 dependent resources, based on the delete permissions of the owner. This control
 prevents unauthorized users from delaying owner object deletion.
@@ -77,7 +82,7 @@ bound to a Pod.
 Kubernetes also adds finalizers to an owner resource when you use either
 [foreground or orphan cascading deletion](/docs/concepts/architecture/garbage-collection/#cascading-deletion).
 In foreground deletion, it adds the `foreground` finalizer so that the
-controller must delete dependent resources that also have
+controller must delete dependent resources it has observed that also have
 `ownerReferences.blockOwnerDeletion=true` before it deletes the owner. If you
 specify an orphan deletion policy, Kubernetes adds the `orphan` finalizer so
 that the controller ignores dependent resources after it deletes the owner
