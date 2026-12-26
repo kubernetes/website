@@ -52,6 +52,13 @@ to a cluster as you learn, see
 to understand how those restrictions can prevent you making some changes.
 {{< /caution >}}
 
+{{< note >}}
+Each `kube-apiserver` instance reads these objects from its own cache, so a
+change takes effect on that instance once its cache has seen it, not when the
+write returns. A client that uses a permission right after you grant it can get
+a 403 and should retry the request.
+{{< /note >}}
+
 ### Role and ClusterRole
 
 An RBAC _Role_ or _ClusterRole_ contains rules that represent a set of permissions.
