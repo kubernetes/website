@@ -1,11 +1,10 @@
 <!--
-### Synopsis
--->
-### 概要
+### Synopsis    
 
-<!--
 Upload all the configurations to ConfigMaps
 -->
+### 概要    
+
 将所有配置上传到 ConfigMap。
 
 ```shell
@@ -67,7 +66,7 @@ Do not change any state, just output the actions that would be performed.
 <!--
 help for all
 -->
-all 操作的帮助命令。
+<code>all</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -119,10 +118,26 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-到“真实”主机根文件系统的路径。设置此参数将导致 kubeadm 切换到所提供的路径。
+指向“真实”宿主机根文件系统的路径。这将导致 kubeadm 执行 chroot 操作，进入所提供的路径。  
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td>
+</td>  
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>  
+</tr>  
 
 </tbody>
 </table>
