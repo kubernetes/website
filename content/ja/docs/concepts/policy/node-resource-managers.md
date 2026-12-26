@@ -10,7 +10,7 @@ weight: 50
 
 <!-- body -->
 
-メインのマネージャーであるトポロジーマネージャーは[ポリシー](/ja/docs/tasks/administer-cluster/topology-manager/)に沿って全体のリソース管理プロセスを調整するKubeletコンポーネントです。
+メインのマネージャーであるトポロジーマネージャーは[ポリシー](/docs/tasks/administer-cluster/topology-manager/)に沿って全体のリソース管理プロセスを調整するKubeletコンポーネントです。
 
 個々のマネージャーの設定は下記のドキュメントで詳しく説明されてます。
 
