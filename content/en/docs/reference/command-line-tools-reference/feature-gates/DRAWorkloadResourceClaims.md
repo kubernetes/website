@@ -9,6 +9,7 @@ stages:
   - stage: alpha
     defaultValue: false
     fromVersion: "1.36"
+    toVersion: "1.36"
   - stage: beta
     defaultValue: false
     fromVersion: "1.37"
