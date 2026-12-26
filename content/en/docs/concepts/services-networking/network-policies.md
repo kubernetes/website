@@ -481,5 +481,8 @@ It is recommended not to modify policies/pods/namespaces in ways that might affe
 
 - See the [Declare Network Policy](/docs/tasks/administer-cluster/declare-network-policy/)
   walkthrough for further examples.
+- See [Cluster Network Policy](/docs/concepts/services-networking/cluster-network-policy/)
+  for the cluster-scoped API that administrators use to set cluster-wide rules alongside
+  NetworkPolicy.
 - See more [recipes](https://github.com/ahmetb/kubernetes-network-policy-recipes) for common
   scenarios enabled by the NetworkPolicy resource.

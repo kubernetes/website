@@ -1,0 +1,55 @@
+<svg version="1.1" viewBox="0 0 820 540" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#37474f"/>
+    </marker>
+  </defs>
+
+  <!-- Admin tier -->
+  <rect x="60" y="30" width="300" height="72" rx="10" fill="#326ce5"/>
+  <text x="210" y="62" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="600">Admin tier</text>
+  <text x="210" y="84" text-anchor="middle" fill="#ffffff" font-size="13">ClusterNetworkPolicy</text>
+
+  <!-- NetworkPolicy tier -->
+  <rect x="60" y="170" width="300" height="72" rx="10" fill="#eceff4" stroke="#9aa4b2" stroke-width="1.5"/>
+  <text x="210" y="202" text-anchor="middle" fill="#1a2733" font-size="17" font-weight="600">NetworkPolicy</text>
+  <text x="210" y="224" text-anchor="middle" fill="#45535f" font-size="13">developer owned, per namespace</text>
+
+  <!-- Baseline tier -->
+  <rect x="60" y="310" width="300" height="72" rx="10" fill="#326ce5"/>
+  <text x="210" y="342" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="600">Baseline tier</text>
+  <text x="210" y="364" text-anchor="middle" fill="#ffffff" font-size="13">ClusterNetworkPolicy</text>
+
+  <!-- Default -->
+  <rect x="60" y="450" width="300" height="60" rx="30" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="210" y="486" text-anchor="middle" fill="#1b5e20" font-size="15" font-weight="600">Default: connection allowed</text>
+
+  <!-- vertical flow arrows -->
+  <line x1="210" y1="102" x2="210" y2="166" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="210" y1="242" x2="210" y2="306" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="210" y1="382" x2="210" y2="446" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="222" y="139" fill="#37474f" font-size="12.5">Pass, or no rule matches</text>
+  <text x="222" y="279" fill="#37474f" font-size="12.5">no NetworkPolicy selects the pod</text>
+  <text x="222" y="419" fill="#37474f" font-size="12.5">no rule matches</text>
+
+  <!-- dashed connectors to side notes -->
+  <line x1="360" y1="66" x2="405" y2="66" stroke="#b0bac4" stroke-width="1.5" stroke-dasharray="3,4"/>
+  <line x1="360" y1="206" x2="405" y2="206" stroke="#b0bac4" stroke-width="1.5" stroke-dasharray="3,4"/>
+  <line x1="360" y1="346" x2="405" y2="346" stroke="#b0bac4" stroke-width="1.5" stroke-dasharray="3,4"/>
+
+  <!-- Admin note -->
+  <text x="412" y="50" font-size="13" fill="#1a2733">A matching rule applies its action:</text>
+  <text x="412" y="70" font-size="13"><tspan fill="#2e7d32" font-weight="600">Accept</tspan><tspan fill="#1a2733"> accepts, </tspan><tspan fill="#c62828" font-weight="600">Deny</tspan><tspan fill="#1a2733"> drops. Both stop evaluation.</tspan></text>
+  <text x="412" y="90" font-size="13"><tspan fill="#326ce5" font-weight="600">Pass</tspan><tspan fill="#1a2733"> skips the rest of this tier.</tspan></text>
+
+  <!-- NetworkPolicy note -->
+  <text x="412" y="190" font-size="13" fill="#1a2733">A NetworkPolicy that selects the pod decides:</text>
+  <text x="412" y="210" font-size="13"><tspan fill="#2e7d32" font-weight="600">allow</tspan><tspan fill="#1a2733"> if a rule matches, otherwise </tspan><tspan fill="#c62828" font-weight="600">deny</tspan><tspan fill="#1a2733">. Both stop evaluation.</tspan></text>
+  <text x="412" y="230" font-size="13" fill="#1a2733">If none selects the pod, evaluation continues.</text>
+
+  <!-- Baseline note -->
+  <text x="412" y="330" font-size="13" fill="#1a2733">A matching rule applies its action:</text>
+  <text x="412" y="350" font-size="13"><tspan fill="#2e7d32" font-weight="600">Accept</tspan><tspan fill="#1a2733"> accepts, </tspan><tspan fill="#c62828" font-weight="600">Deny</tspan><tspan fill="#1a2733"> drops.</tspan></text>
+  <text x="412" y="370" font-size="13" fill="#1a2733">Sets defaults that developers can override.</text>
+</svg>
