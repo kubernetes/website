@@ -13,7 +13,7 @@ stages:
   - stage: beta
     defaultValue: false
     fromVersion: "1.36"
-    toVersion: "1.37"
+    toVersion: "1.36"
   - stage: stable
     defaultValue: true
     locked: true
