@@ -527,7 +527,7 @@ kubectl apply --server-side -f manifest.yaml
 To preview the operation without persisting changes, use server-side dry run:
 
 ```shell
-kubectl apply --server-side --dry-run=server -f manifest.yaml
+kubectl apply --server-side --dry-run=server -f manifest.yaml -o yaml
 ```
 
 A server-side dry run does not persist changes or transfer field ownership. Additionally,
