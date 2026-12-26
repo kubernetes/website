@@ -54,7 +54,7 @@ special controllers:
 [ValidatingAdmissionWebhook](#validatingadmissionwebhook), and
 [ValidatingAdmissionPolicy](#validatingadmissionpolicy).
 The two webhook controllers execute the mutating and validating (respectively)
-[admission control webhooks](/docs/reference/access-authn-authz/extensible-admission-controllers/#admission-webhooks)
+[admission control webhooks](/docs/reference/access-authn-authz/extensible-admission-controllers/#what-are-admission-webhooks)
 which are configured in the API. MutatingAdmissionPolicy and ValidatingAdmissionPolicy provides a way to embed
 declarative mutation/validation code within the API, without relying on any external HTTP
 callouts.
