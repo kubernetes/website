@@ -21,4 +21,4 @@ stages:
 
 removed: true  
 ---
-Enable [advanced auditing](/docs/tasks/debug/debug-cluster/audit/#advanced-audit)
+Enable [advanced auditing](/docs/tasks/debug/debug-cluster/audit/)
