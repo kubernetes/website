@@ -91,12 +91,26 @@ management policies to determine some placement preferences on the node.
 {{< feature-state feature_gate_name="WindowsCPUAndMemoryAffinity" >}}
 
 <!--
-CPU Manager support can be enabled on Windows by using the `WindowsCPUAndMemoryAffinity` feature gate
-and it requires support in the container runtime.
-Once the feature gate is enabled, follow the steps below to configure the [CPU manager policy](#configuration).
+In Kubernetes v1.38 and later, the `WindowsCPUAndMemoryAffinity` feature gate is enabled by default.
+The default CPU Manager policy is still set to `none`, so enabling the feature gate alone does not change
+workload behavior. To assign exclusive CPUs to eligible containers, configure the
+[`static` policy](#static-policy-configuration).
+
+Windows CPU affinity requires CRI v1 with the `WindowsCpuGroupAffinity` field and containerd v2.3.5
+or later with its paired runhcs release. Containerd v2.3.5 uses
+[runhcs v0.15.0-rc.4](https://github.com/containerd/containerd/blob/v2.3.5/script/setup/runhcs-version).
+The kubelet does not check the container runtime version or query its affinity capabilities. If the
+runtime does not support CPU affinity, the container starts without CPU affinity.
 -->
-可以通过使用 "WindowsCPUAndMemoryAffinity" 特性门控在 Windows 上启用 CPU 管理器支持。
-这个能力还需要容器运行时的支持。
+在 Kubernetes v1.38 及更高版本中，`WindowsCPUAndMemoryAffinity` 特性门控默认启用。
+CPU 管理器的默认策略仍为 `none`，因此仅启用此特性门控不会改变工作负载行为。
+要为符合条件的容器分配独占 CPU，请配置 [`static` 策略](#static-policy-configuration)。
+
+Windows CPU 亲和性要求 CRI v1 包含 `WindowsCpuGroupAffinity` 字段，并要求使用
+containerd v2.3.5 或更高版本以及与其配套的 runhcs 版本。containerd v2.3.5 使用
+[runhcs v0.15.0-rc.4](https://github.com/containerd/containerd/blob/v2.3.5/script/setup/runhcs-version)。
+kubelet 不会检查容器运行时版本，也不会查询其亲和性能力。如果运行时不支持 CPU 亲和性，
+容器仍会在没有 CPU 亲和性的情况下启动。
 
 <!--
 ## Configuration
@@ -232,7 +246,7 @@ CPU `requests` also run on CPUs in the shared pool. Only containers that are
 both part of a `Guaranteed` pod and have integer CPU `requests` are assigned
 exclusive CPUs.
 --->
-### `static` 策略配置
+### `static` 策略配置   {#static-policy-configuration}
 
 此策略管理一个 CPU 共享池，该共享池最初包含节点上所有的 CPU 资源。
 可独占性 CPU 资源数量等于节点的 CPU 总量减去通过 kubelet `--kube-reserved`
@@ -244,6 +258,20 @@ exclusive CPUs.
 共享池是 `BestEffort` 和 `Burstable` Pod 运行的 CPU 集合。
 `Guaranteed` Pod 中的容器，如果声明了非整数值的 CPU `requests`，也将运行在共享池的 CPU 上。
 只有 `Guaranteed` Pod 中，指定了整数型 CPU `requests` 的容器，才会被分配独占 CPU 资源。
+
+<!--
+By default, the kubelet rejects as infeasible any in-place CPU resize of a `Guaranteed`
+pod on a node that uses this policy, including pods with fractional CPU `requests`.
+When the `InPlacePodVerticalScalingExclusiveCPUs` feature gate is enabled, the kubelet
+can resize the exclusive CPUs of containers in `Guaranteed` pods in place, subject to
+limitations. For details, see
+[Resize CPU Resources of Pods with Exclusive CPUs](/docs/tasks/configure-pod-container/resize-exclusive-cpus/).
+-->
+默认情况下，在使用此策略的节点上，kubelet 会将 `Guaranteed` Pod 的任何原地 CPU
+调整请求作为不可行请求拒绝，包括 CPU `requests` 为非整数的 Pod。
+启用 `InPlacePodVerticalScalingExclusiveCPUs` 特性门控后，kubelet 可以在一定限制下，
+原地调整 `Guaranteed` Pod 中容器的独占 CPU。详情请参阅
+[调整使用独占 CPU 的 Pod 的 CPU 资源](/zh-cn/docs/tasks/configure-pod-container/resize-exclusive-cpus/)。
 
 {{< note >}}
 <!--
