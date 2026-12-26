@@ -13,15 +13,21 @@ card:
 
 このツールの名前は、`kubectl` です。
 
-`kubectl`コマンドラインツールを使うと、Kubernetesクラスターを制御できます。環境設定のために、`kubectl`は、`$HOME/.kube`ディレクトリにある`config`という名前のファイルを探します。他の[kubeconfig](/ja/docs/concepts/configuration/organize-cluster-access-kubeconfig/)ファイルは、`KUBECONFIG`環境変数を設定するか、[`--kubeconfig`](/ja/docs/concepts/configuration/organize-cluster-access-kubeconfig/)フラグを設定することで指定できます。
+`kubectl`コマンドラインツールを使うと、Kubernetesクラスターを制御できます。
+環境設定のために、`kubectl`は、`$HOME/.kube`ディレクトリにある`config`という名前のファイルを探します。
+他の[kubeconfig](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)ファイルは、`KUBECONFIG`環境変数を設定するか、[`--kubeconfig`](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)フラグを設定することで指定できます。
 
-この概要では、`kubectl`の構文を扱い、コマンド操作を説明し、一般的な例を示します。サポートされているすべてのフラグやサブコマンドを含め、各コマンドの詳細については、[kubectl](/docs/reference/generated/kubectl/kubectl-commands/)リファレンスドキュメントを参照してください。
+この概要では、`kubectl`の構文を扱い、コマンド操作を説明し、一般的な例を示します。
+サポートされているすべてのフラグやサブコマンドを含め、各コマンドの詳細については、[kubectl](/docs/reference/generated/kubectl/kubectl-commands/)リファレンスドキュメントを参照してください。
 
-インストール方法については、[kubectlのインストールおよびセットアップ](/ja/docs/tasks/tools/#kubectl)をご覧ください。クイックガイドは、[チートシート](/ja/docs/reference/kubectl/cheatsheet/)をご覧ください。`docker`コマンドラインツールに慣れている方は、[`kubectl` for Docker Users](/docs/reference/kubectl/docker-cli-to-kubectl/)でKubernetesの同等のコマンドを説明しています。
+概要については[kubectlコマンドラインツール](/docs/concepts/overview/kubectl/)をご覧ください。
+インストール方法については、[kubectlのインストールおよびセットアップ](/docs/tasks/tools/#kubectl)をご覧ください。
+クイックガイドは、[チートシート](/docs/reference/kubectl/quick-reference/)をご覧ください。
+`docker`コマンドラインツールに慣れている方は、[`kubectl` for Docker Users](/docs/reference/kubectl/docker-cli-to-kubectl/)でKubernetesの同等のコマンドを説明しています。
 
 <!-- body -->
 
-## 構文
+## 構文 {#syntax}
 
 ターミナルウィンドウから`kubectl`コマンドを実行するには、以下の構文を使用します。
 
@@ -48,15 +54,15 @@ kubectl [command] [TYPE] [NAME] [flags]
    * リソースをタイプと名前で指定する場合
 
       * タイプがすべて同じとき、リソースをグループ化するには`TYPE1 name1 name2 name<#>`とします。<br/>
-      例: `kubectl get pod example-pod1 example-pod2`
+        例: `kubectl get pod example-pod1 example-pod2`
 
       * 複数のリソースタイプを個別に指定するには、`TYPE1/name1 TYPE1/name2 TYPE2/name3 TYPE<#>/name<#>`とします。<br/>
-      例: `kubectl get pod/example-pod1 replicationcontroller/example-rc1`
+        例: `kubectl get pod/example-pod1 replicationcontroller/example-rc1`
 
    * リソースを1つ以上のファイルで指定する場合は、`-f file1 -f file2 -f file<#>`とします。
 
-      * 特に設定ファイルについては、YAMLの方がより使いやすいため、[JSONではなくYAMLを使用してください](/ja/docs/concepts/configuration/overview/#一般的な設定のtips)。<br/>
-     例: `kubectl get pod -f ./pod.yaml`
+      * 特に設定ファイルについては、YAMLの方がより使いやすいため、JSONではなくYAMLを使用してください。<br/>
+        例: `kubectl get -f ./pod.yaml`
 
 * `flags`: オプションのフラグを指定します。例えば、`-s`または`--server`フラグを使って、Kubernetes APIサーバーのアドレスやポートを指定できます。<br/>
 
@@ -68,13 +74,19 @@ kubectl [command] [TYPE] [NAME] [flags]
 
 ## クラスター内認証と名前空間のオーバーライド {#in-cluster-authentication-and-namespace-overrides}
 
-デフォルトでは、`kubectl`は最初にPod内で動作しているか、つまりクラスター内で動作しているかどうかを判断します。まず、`KUBERNETES_SERVICE_HOST`と`KUBERNETES_SERVICE_PORT`の環境変数を確認し、サービスアカウントのトークンファイルが`/var/run/secrets/kubernetes.io/serviceaccount/token`に存在するかどうかを確認します。3つともクラスター内で見つかった場合、クラスター内認証とみなされます。
+デフォルトでは、`kubectl`は最初にPod内で動作しているか、つまりクラスター内で動作しているかどうかを判断します。
+まず、`KUBERNETES_SERVICE_HOST`と`KUBERNETES_SERVICE_PORT`の環境変数を確認し、サービスアカウントのトークンファイルが`/var/run/secrets/kubernetes.io/serviceaccount/token`に存在するかどうかを確認します。
+3つともクラスター内で見つかった場合、クラスター内認証とみなされます。
 
-後方互換性を保つため、クラスター内認証時に`POD_NAMESPACE`環境変数が設定されている場合には、サービスアカウントトークンのデフォルトの名前空間が上書きされます。名前空間のデフォルトに依存しているすべてのマニフェストやツールは、この影響を受けます。
+後方互換性を保つため、クラスター内認証時に`POD_NAMESPACE`環境変数が設定されている場合には、サービスアカウントトークンのデフォルトの名前空間が上書きされます。
+名前空間のデフォルトに依存しているすべてのマニフェストやツールは、この影響を受けます。
 
 **`POD_NAMESPACE`環境変数**
 
-`POD_NAMESPACE`環境変数が設定されている場合、名前空間に属するリソースのCLI操作は、デフォルトで環境変数の値になります。例えば、変数に`seattle`が設定されている場合、`kubectl get pods`は、`seattle`名前空間のPodを返します。これは、Podが名前空間に属するリソースであり、コマンドで名前空間が指定されていないためです。`kubectl api-resources`の出力を見て、リソースが名前空間に属するかどうかを判断してください。
+`POD_NAMESPACE`環境変数が設定されている場合、名前空間に属するリソースのCLI操作は、デフォルトで環境変数の値になります。
+例えば、変数に`seattle`が設定されている場合、`kubectl get pods`は、`seattle`名前空間のPodを返します。
+これは、Podが名前空間に属するリソースであり、コマンドで名前空間が指定されていないためです。
+`kubectl api-resources`の出力を見て、リソースが名前空間に属するかどうかを判断してください。
 
 明示的に`--namespace <value>`を使用すると、この動作は上書きされます。
 
@@ -86,13 +98,16 @@ kubectl [command] [TYPE] [NAME] [flags]
 * `KUBERNETES_SERVICE_PORT`環境変数が設定されている
 * kubectlコマンドラインで名前空間を明示的に指定しない
 
-kubectlはクラスター内で実行されているとみなして、そのServiceAccountの名前空間(これはPodの名前空間と同じです)を検索し、その名前空間に対して機能します。これは、クラスターの外の動作とは異なります。kubectlがクラスターの外で実行され、名前空間を指定しない場合、kubectlコマンドは、クライアント構成の現在のコンテキストに設定されている名前空間に対して動作します。kubectlのデフォルトの名前空間を変更するには、次のコマンドを使用できます。
+kubectlはクラスター内で実行されているとみなして、そのServiceAccountの名前空間(これはPodの名前空間と同じです)を検索し、その名前空間に対して機能します。
+これは、クラスターの外の動作とは異なります。
+kubectlがクラスターの外で実行され、名前空間を指定しない場合、kubectlコマンドは、クライアント構成の現在のコンテキストに設定されている名前空間に対して動作します。
+kubectlのデフォルトの名前空間を変更するには、次のコマンドを使用できます。
 
 ```shell
 kubectl config set-context --current --namespace=<namespace-name>
 ```
 
-## 操作
+## 操作 {#operations}
 
 以下の表に、`kubectl`のすべての操作の簡単な説明と一般的な構文を示します。
 
@@ -105,7 +120,7 @@ kubectl config set-context --current --namespace=<namespace-name>
 `apply`            | `kubectl apply -f FILENAME [flags]`| ファイルまたは標準出力から、リソースの設定変更を適用します。
 `attach`        | `kubectl attach POD -c CONTAINER [-i] [-t] [flags]` | 実行中のコンテナにアタッチして、出力ストリームを表示するか、コンテナ(標準入力)と対話します。
 `auth`    | `kubectl auth [flags] [options]` | 認可を検査します。
-`autoscale`    | <code>kubectl autoscale (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) [--min=MINPODS] --max=MAXPODS [--cpu-percent=CPU] [flags]</code> | ReplicationControllerで管理されているPodのセットを、自動的にスケールします。
+`autoscale`    | <code>kubectl autoscale (-f FILENAME &#124; TYPE NAME &#124; TYPE/NAME) [--min=MINPODS] --max=MAXPODS [--cpu=CPU] [flags]</code> | ReplicationControllerで管理されているPodのセットを、自動的にスケールします。
 `certificate`    | `kubectl certificate SUBCOMMAND [options]` | 証明書のリソースを変更します。
 `cluster-info`    | `kubectl cluster-info [flags]` | クラスター内のマスターとサービスに関するエンドポイント情報を表示します。
 `completion`    | `kubectl completion SHELL [options]` | 指定されたシェル(bashまたはzsh)のシェル補完コードを出力します。
@@ -210,15 +225,17 @@ kubectl config set-context --current --namespace=<namespace-name>
 | `storageclasses` | `sc` | storage.k8s.io/v1 | false | StorageClass |
 | `volumeattachments` |  | storage.k8s.io/v1 | false | VolumeAttachment |
 
-## 出力オプション
+## 出力オプション {#output-options}
 
-ある特定のコマンドの出力に対してフォーマットやソートを行う方法については、以下の節を参照してください。どのコマンドが様々な出力オプションをサポートしているかについては、[kubectl](/docs/reference/kubectl/kubectl/)リファレンスドキュメントをご覧ください。
+ある特定のコマンドの出力に対してフォーマットやソートを行う方法については、以下の節を参照してください。
+どのコマンドが様々な出力オプションをサポートしているかについては、[kubectl](/docs/reference/kubectl/kubectl/)リファレンスドキュメントをご覧ください。
 
-### 出力のフォーマット
+### 出力のフォーマット {#formatting-output}
 
-すべての`kubectl`コマンドのデフォルトの出力フォーマットは、人間が読みやすいプレーンテキスト形式です。特定のフォーマットで、詳細をターミナルウィンドウに出力するには、サポートされている`kubectl`コマンドに`-o`または`--output`フラグのいずれかを追加します。
+すべての`kubectl`コマンドのデフォルトの出力フォーマットは、人間が読みやすいプレーンテキスト形式です。
+特定のフォーマットで、詳細をターミナルウィンドウに出力するには、サポートされている`kubectl`コマンドに`-o`または`--output`フラグのいずれかを追加します。
 
-#### 構文
+#### 構文 {#syntax-1}
 
 ```shell
 kubectl [command] [TYPE] [NAME] -o <output_format>
@@ -231,13 +248,14 @@ kubectl [command] [TYPE] [NAME] -o <output_format>
 `-o custom-columns=<spec>` | [カスタムカラム](#custom-columns)のコンマ区切りのリストを使用して、テーブルを表示します。
 `-o custom-columns-file=<filename>` | `<filename>`ファイル内の[カスタムカラム](#custom-columns)のテンプレートを使用して、テーブルを表示します。
 `-o json`     | JSON形式のAPIオブジェクトを出力します。
-`-o jsonpath=<template>` | [jsonpath](/ja/docs/reference/kubectl/jsonpath/)式で定義されたフィールドを表示します。
-`-o jsonpath-file=<filename>` | `<filename>`ファイル内の[jsonpath](/ja/docs/reference/kubectl/jsonpath/)式で定義されたフィールドを表示します。
+`-o jsonpath=<template>` | [jsonpath](/docs/reference/kubectl/jsonpath/)式で定義されたフィールドを表示します。
+`-o jsonpath-file=<filename>` | `<filename>`ファイル内の[jsonpath](/docs/reference/kubectl/jsonpath/)式で定義されたフィールドを表示します。
+`-o kyaml`    | [KYAML](/docs/reference/encodings/kyaml/)形式のAPIオブジェクトを出力します。
 `-o name`     | リソース名のみを表示します。
 `-o wide`     | 追加情報を含めて、プレーンテキスト形式で出力します。Podの場合は、Node名が含まれます。
-`-o yaml`     | YAML形式のAPIオブジェクトを出力します。
+`-o yaml`     | YAML形式のAPIオブジェクトを出力します。KYAMLはKubernetes固有のYAMLの方言で、YAMLとして解析できます。
 
-##### 例
+##### 例 {#example}
 
 この例において、以下のコマンドは1つのPodの詳細を、YAML形式のオブジェクトとして出力します。
 
@@ -249,9 +267,10 @@ kubectl get pod web-pod-13je7 -o yaml
 
 #### カスタムカラム {#custom-columns}
 
-カスタムカラムを定義して、必要な詳細のみをテーブルに出力するには、`custom-columns`オプションを使います。カスタムカラムをインラインで定義するか、`-o custom-columns=<spec>`または`-o custom-columns-file=<filename>`のようにテンプレートファイルを使用するかを選択できます。
+カスタムカラムを定義して、必要な詳細のみをテーブルに出力するには、`custom-columns`オプションを使います。
+カスタムカラムをインラインで定義するか、`-o custom-columns=<spec>`または`-o custom-columns-file=<filename>`のようにテンプレートファイルを使用するかを選択できます。
 
-##### 例
+##### 例 {#examples}
 
 インラインで定義する例は、以下の通りです。
 
@@ -278,15 +297,16 @@ NAME           RSRC
 submit-queue   610995
 ```
 
-#### サーバーサイドカラム
+#### サーバーサイドカラム {#server-side-columns}
 
 `kubectl`は、サーバーからオブジェクトに関する特定のカラム情報を受け取ることをサポートしています。
 つまり、与えられた任意のリソースについて、サーバーはそのリソースに関連する列や行を返し、クライアントが表示できるようにします。
 これにより、サーバーが表示の詳細をカプセル化することで、同一クラスターに対して使用されているクライアント間で、一貫した人間が読みやすい出力が可能です。
 
-この機能は、デフォルトで有効になっています。無効にするには、`kubectl get`コマンドに`--server-print=false`フラグを追加します。
+この機能は、デフォルトで有効になっています。
+無効にするには、`kubectl get`コマンドに`--server-print=false`フラグを追加します。
 
-##### 例
+##### 例 {#examples-1}
 
 Podの状態に関する情報を表示するには、以下のようなコマンドを使用します。
 
@@ -301,17 +321,19 @@ NAME       AGE
 pod-name   1m
 ```
 
-### オブジェクトリストのソート
+### オブジェクトリストのソート {#sorting-list-objects}
 
-ターミナルウィンドウで、オブジェクトをソートされたリストに出力するには、サポートされている`kubectl`コマンドに`--sort-by`フラグを追加します。`--sort-by`フラグで任意の数値フィールドや文字列フィールドを指定することで、オブジェクトをソートします。フィールドの指定には、[jsonpath](/ja/docs/reference/kubectl/jsonpath/)式を使用します。
+ターミナルウィンドウで、オブジェクトをソートされたリストに出力するには、サポートされている`kubectl`コマンドに`--sort-by`フラグを追加します。
+`--sort-by`フラグで任意の数値フィールドや文字列フィールドを指定することで、オブジェクトをソートします。
+フィールドの指定には、[jsonpath](/docs/reference/kubectl/jsonpath/)式を使用します。
 
-#### 構文
+#### 構文 {#syntax-2}
 
 ```shell
 kubectl [command] [TYPE] [NAME] --sort-by=<jsonpath_exp>
 ```
 
-##### 例
+##### 例 {#example-1}
 
 名前でソートしたPodのリストを表示するには、以下のように実行します。
 
@@ -319,7 +341,7 @@ kubectl [command] [TYPE] [NAME] --sort-by=<jsonpath_exp>
 kubectl get pods --sort-by=.metadata.name
 ```
 
-## 例: 一般的な操作
+## 例: 一般的な操作 {#examples-common-operations}
 
 よく使われる`kubectl`の操作に慣れるために、以下の例を使用してください。
 
@@ -376,7 +398,12 @@ kubectl describe pods
 ```
 
 {{< note >}}
-`kubectl get`コマンドは通常、同じリソースタイプの1つ以上のリソースを取得するために使用します。豊富なフラグが用意されており、例えば`-o`や`--output`フラグを使って、出力フォーマットをカスタマイズできます。`-w`や`--watch`フラグを指定することで、特定のオブジェクトの更新を監視できます。`kubectl describe`コマンドは、指定されたリソースに関する多くの側面を説明することに重点を置いています。ユーザーに対してビューを構築するために、APIサーバーへ複数のAPIコールを呼び出すことができます。例えば、`kubectl describe node`コマンドは、Nodeに関する情報だけでなく、その上で動いているPodやNodeで生成されたイベントなどをまとめて表示します。
+`kubectl get`コマンドは通常、同じリソースタイプの1つ以上のリソースを取得するために使用します。
+豊富なフラグが用意されており、例えば`-o`や`--output`フラグを使って、出力フォーマットをカスタマイズできます。
+`-w`や`--watch`フラグを指定することで、特定のオブジェクトの更新を監視できます。
+`kubectl describe`コマンドは、指定されたリソースに関する多くの側面を説明することに重点を置いています。
+ユーザーに対してビューを構築するために、APIサーバーへ複数のAPIコールを呼び出すことができます。
+例えば、`kubectl describe node`コマンドは、Nodeに関する情報だけでなく、その上で動いているPodやNodeで生成されたイベントなどをまとめて表示します。
 {{< /note >}}
 
 `kubectl delete` - ファイル、標準出力、または指定したラベルセレクター、名前、リソースセレクター、リソースを指定して、リソースを削除します。
@@ -425,7 +452,7 @@ kubectl diff -f pod.json
 cat service.yaml | kubectl diff -f -
 ```
 
-## 例: プラグインの作成と使用
+## 例: プラグインの作成と使用 {#examples-creating-and-using-plugins}
 
 `kubectl`プラグインの書き方や使い方に慣れるために、以下の例を使用してください。
 
@@ -475,7 +502,8 @@ The following kubectl-compatible plugins are available:
 /usr/local/bin/kubectl-bar
 ```
 
-`kubectl plugin list`コマンドは、実行不可能なプラグインや、他のプラグインの影に隠れてしまっているプラグインなどについて、警告することもできます。例えば、以下のようになります。
+`kubectl plugin list`コマンドは、実行不可能なプラグインや、他のプラグインの影に隠れてしまっているプラグインなどについて、警告することもできます。
+例えば、以下のようになります。
 ```shell
 sudo chmod -x /usr/local/bin/kubectl-foo # 実行権限を削除します。
 kubectl plugin list
@@ -523,7 +551,7 @@ Current user: plugins-user
 * `kubectl`リファレンスドキュメントをお読みください。
   * kubectl[コマンドリファレンス](/docs/reference/kubectl/kubectl/)
   * [コマンドライン引数](/docs/reference/generated/kubectl/kubectl-commands/)リファレンス
-* [`kubectl`の使用規則](/ja/docs/reference/kubectl/conventions/)について学習してください。
-* kubectlの[JSONPathのサポート](/ja/docs/reference/kubectl/jsonpath/)についてお読みください。
+* [`kubectl`の使用規則](/docs/reference/kubectl/conventions/)について学習してください。
+* kubectlの[JSONPathのサポート](/docs/reference/kubectl/jsonpath/)についてお読みください。
 * [プラグインを使用して kubectl を拡張する](/docs/tasks/extend-kubectl/kubectl-plugins)方法についてお読みください。
   * プラグインについてより詳しく知りたい場合は、[example CLI plugin](https://github.com/kubernetes/sample-cli-plugin)をご覧ください。
