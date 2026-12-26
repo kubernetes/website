@@ -1323,7 +1323,7 @@ describes all of the relevant command line arguments in more detail.
 : The name of a custom OpenID Connect claim for specifying user groups. The claim in the token must be an array of strings. No default.
 
 `--oidc-groups-prefix`
-:  Prefix prepended to group claims to prevent clashes with existing names (such as `system:` groups). For example, the value `oidc:` will create group names like `oidc:engineering` and `oidc:infra`. The default prefix is `oidc:`
+:  Prefix prepended to group claims to prevent clashes with existing names (such as `system:` groups). For example, the value `oidc:` will create group names like `oidc:engineering` and `oidc:infra`. There is no default prefix: if you don't provide this argument, group names are not prefixed.
 
 `--oidc-issuer-url`
 : The URL of the OpenID issuer. The URL scheme **must** be `https`. If the issuer's OIDC discovery URL is `https://accounts.provider.example/.well-known/openid-configuration`, the value should be `https://accounts.provider.example`.
@@ -1332,7 +1332,7 @@ describes all of the relevant command line arguments in more detail.
 : A claim that must be present in a token before Kubernetes authenticates a client. Format is `key=value`. You can specify this argument more than once.
 
 `--oidc-signing-algs`
-: The signing algorithms accepted. Allowed values are: RS256, RS384, RS512, ES256, ES384, ES512, PS256, PS384, PS512. Values are defined by [RFC 7518](https://tools.ietf.org/html/rfc7518#section-3.1).  Default is `RS512`.
+: The signing algorithms accepted. Allowed values are: RS256, RS384, RS512, ES256, ES384, ES512, PS256, PS384, PS512. Values are defined by [RFC 7518](https://tools.ietf.org/html/rfc7518#section-3.1).  Default is `RS256`.
 
 #### ServiceAccount configuration {#api-server-authn-config-cli-sa}
 
