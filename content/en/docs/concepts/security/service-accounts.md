@@ -240,7 +240,7 @@ the Secrets from this ServiceAccount are subject to certain mounting restriction
    Pod's ServiceAccount.
 1. The name of each Secret referenced using `envFrom` in a Pod must also appear in the `secrets`
    field of the Pod's ServiceAccount.
-1. The name of each Secret referenced using `imagePullSecrets` in a Pod must also appear in the `secrets`
+1. The name of each Secret referenced using `imagePullSecrets` in a Pod must also appear in the `imagePullSecrets`
    field of the Pod's ServiceAccount.
 
 By understanding and enforcing these restrictions, cluster administrators can maintain a tighter security profile and ensure that secrets are accessed only by the appropriate resources.
