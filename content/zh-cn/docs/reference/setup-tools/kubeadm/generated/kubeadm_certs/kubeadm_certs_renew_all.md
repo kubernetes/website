@@ -1,19 +1,19 @@
-<!-- 
+<!--  
 Renew all available certificates 
+
+### Synopsis
 -->
 续订所有可用证书。
 
-<!--
-### Synopsis
--->
 ### 概要
 
 <!--
 Renew all known certificates necessary to run the control plane. Renewals are run unconditionally, regardless of expiration date. Renewals can also be run individually for more control.
 -->
-续订运行控制平面所需的所有已知证书。续订是无条件进行的，与到期日期无关。续订也可以单独运行以进行更多控制。
+续订运行控制平面所需的所有已知证书。续订是无条件进行的，与到期日期无关。
+续订也可以单独运行以进行更多控制。
 
-```
+```shell
 kubeadm certs renew all [flags]
 ```
 
@@ -22,7 +22,7 @@ kubeadm certs renew all [flags]
 -->
 ### 选项
 
-   <table style="width: 100%; table-layout: fixed;">
+<table style="width: 100%; table-layout: fixed;">
 <colgroup>
 <col span="1" style="width: 10px;" />
 <col span="1" />
@@ -39,10 +39,12 @@ kubeadm certs renew all [flags]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
+<p>
 <!--
-<p>The path where to save and store the certificates.</p>
+The path where to save and store the certificates.
 -->
-<p>存储证书的路径。</p>
+存储证书的路径。
+</p>
 </td>
 </tr>
 
@@ -51,10 +53,12 @@ kubeadm certs renew all [flags]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
+<p>
 <!--
-<p>Path to a kubeadm configuration file.</p>
+Path to a kubeadm configuration file.
 -->
-<p>kubeadm 配置文件的路径。</p>
+kubeadm 配置文件的路径。
+</p>
 </td>
 </tr>
 
@@ -63,10 +67,12 @@ kubeadm certs renew all [flags]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
+<p>
 <!--
-<p>help for all</p>
+help for all
 -->
-<p>all 操作的帮助命令。</p>
+all 操作的帮助命令。
+</p>
 </td>
 </tr>
 
@@ -80,11 +86,13 @@ kubeadm certs renew all [flags]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
+<p>
 <!--
-<p>The kubeconfig file to use when talking to the cluster. If the flag is not set, a set of standard locations can be searched for an existing kubeconfig file.</p>
+The kubeconfig file to use when talking to the cluster. If the flag is not set, a set of standard locations can be searched for an existing kubeconfig file.
 -->
-<p>与集群通信时使用的 kubeconfig 文件。
-如果未设置该参数，则可以在一组标准位置中搜索现有的 kubeconfig 文件。</p>
+与集群通信时使用的 kubeconfig 文件。
+如果未设置该参数，则可以在一组标准位置中搜索现有的 kubeconfig 文件。
+</p>
 </td>
 </tr>
 
@@ -93,10 +101,12 @@ kubeadm certs renew all [flags]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
+<p>
 <!--
 Use the Kubernetes certificate API to renew certificates
 -->
 使用 Kubernetes 证书 API 续订证书。
+</p>
 </td>
 </tr>
 
@@ -108,7 +118,7 @@ Use the Kubernetes certificate API to renew certificates
 -->
 ### 从父命令继承的选项
 
-   <table style="width: 100%; table-layout: fixed;">
+<table style="width: 100%; table-layout: fixed;">
 <colgroup>
 <col span="1" style="width: 10px;" />
 <col span="1" />
@@ -119,13 +129,35 @@ Use the Kubernetes certificate API to renew certificates
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td><td style="line-height: 130%; word-wrap: break-word;">  
+<p>
 <!--
-<p>[EXPERIMENTAL] The path to the 'real' host root filesystem.</p>
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-<p>[实验] 到 '真实' 主机根文件系统的路径。</p>
+指向“真实”宿主机根文件系统的路径。这将促使 kubeadm 执行 chroot
+操作，进入所提供的路径。
+</p>
 </td>
 </tr>
+
+</tbody>
+</table>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td>  
+</td>  
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity  
+-->  
+用于表示日志详细程度的数值。  
+</p>  
+</td>  
+</tr>  
 
 </tbody>
 </table>
