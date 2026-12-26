@@ -1,14 +1,7 @@
-{{- $referenceApiVersion := .Params.api_metadata.apiVersion -}} {{- $referenceApiType := .Params.api_metadata.kind -}}
-{{- $allInboundConceptPages := partialCached "docs/api-reference-hyperlink-map.gotemplate" (.Site.GetPage "section" "docs/concepts" ) -}}
-{{- $thisPageInboundConceptPages := slice -}}
-{{- range $index, $page := $allInboundConceptPages -}}
-  {{- $matched := false -}}
-  {{- range $page.Params.api_metadata -}}
-    {{- if (and (eq .apiVersion $referenceApiVersion) (eq .kind $referenceApiType )) -}}
-      {{- $thisPageInboundConceptPages = $thisPageInboundConceptPages | append $page -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
+{{- $thisPageInboundConceptPages := partial "docs/api-reference-concept-pages.html" . -}}
+{{- /* With a single concept page, its description is already used as the page lead.
+       Keep this rule in sync with docs/page-lead.html. */ -}}
+{{- $showConceptDescription := ne (len $thisPageInboundConceptPages) 1 -}}
 
 {{- $pageUrl := slice -}}
 
@@ -21,8 +14,10 @@
      <li>
        <div><a href="{{ .RelPermalink }}">{{ .Title}}</a></div>
        {{- $pageUrl = .RelPermalink -}}
+       {{- if $showConceptDescription -}}
        {{- with .Description -}}
        <p class="concept-page-description">{{ . }}</p>
+       {{- end -}}
        {{- end -}}
        <div class="concept-page-toc">
         {{- with .Fragments -}}
