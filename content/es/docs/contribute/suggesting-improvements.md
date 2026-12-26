@@ -18,8 +18,6 @@ En la mayoría de casos, las nuevas contribuciones en la documentación de Kuber
 luego revisan, categorizan y etiquetan los issues según sea necesario. Luego, tú u otro miembro
 de la comunidad de Kubernetes abre una pull request con los cambios para solventar el issue.
 
-
-
 <!-- body -->
 
 ## Abrir un issue {#opening-an-issue}
