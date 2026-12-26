@@ -32,9 +32,9 @@ Kubernetes надає кілька вбудованих ресурсів роб�
 
 Хоча стандартні ресурси робочого навантаження (наприклад, Deployments та Jobs) керують життєвим циклом Podʼів, ви можете мати складні вимоги до планування, де групи Podʼів мають розглядатися як єдине ціле.
 
-[Workload API](/docs/concepts/workloads/workload-api/) дозволяє визначати `PodGroupTemplates` для групування Podʼів та застосування до них розширених політик планування, таких як [групове планування](/docs/concepts/scheduling-eviction/gang-scheduling/). Контролери створюють обʼєкти [PodGroup](/docs/concepts/workloads/podgroup-api/) з цих шаблонів під час виконання, а `Pods` посилаються на свій `PodGroup` через поле `spec.schedulingGroup`. Це особливо корисно для пакетної обробки та робочих навантажень машинного навчання, де необхідне розміщення "все або нічого".
+[Workload API](/docs/concepts/workloads/workload-api/) дозволяє визначати `PodGroupTemplates` для групування Podʼів та застосування до них розширених політик планування, таких як [групове планування](/docs/concepts/scheduling-eviction/gang-scheduling/). Контролери створюють обʼєкти [PodGroup](/docs/concepts/workloads/podgroup-api/) з цих шаблонів під час виконання, а Podʼи посилаються на свою PodGroup через поле `spec.schedulingGroup`. Це особливо корисно для пакетної обробки та робочих навантажень машинного навчання, де необхідне розміщення «все або нічого».
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Окрім читання про кожен вид API для керування робочими навантаженнями, ви можете дізнатися, як виконувати конкретні завдання:
 

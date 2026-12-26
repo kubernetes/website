@@ -419,7 +419,7 @@ Kubernetes пропонує кілька варіантів контролю д�
 * [`cert-manager`](https://github.com/cert-manager/cert-manager/tree/master/internal/webhook)
 * [Gatekeeper Open Policy Agent (OPA)](https://open-policy-agent.github.io/gatekeeper/website/docs/mutation)
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * [Використання вебхуків для автентифікації та авторизації](/docs/reference/access-authn-authz/webhook/)
 * [Дізнайтеся про MutatingAdmissionPolicies](/docs/reference/access-authn-authz/mutating-admission-policy/)

@@ -25,7 +25,7 @@ VerticalPodAutoscaler реалізовано як ресурс API Kubernetes і
 
 VerticalPodAutoscaler визначається як {{< glossary_tooltip text="Custom Resource Definition" term_id="customresourcedefinition" >}} (CRD) в Kubernetes. На відміну від HorizontalPodAutoscaler, який є частиною основного API Kubernetes, VPA необхідно встановлювати окремо у вашому кластері.
 
-Поточна стабільна версія API — `autoscaling.k8s.io/v1`. Більш детальну інформацію про встановлення VPA та API можна знайти в [репозиторії VPA на GitHub](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler).
+Поточна стабільна версія API — `autoscaling.k8s.io/v1`. Більш детальну інформацію про встановлення VPA та API можна знайти в [репозиторії VPA на GitHub](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler).
 
 ## Як працює VerticalPodAutoscaler? {#how-does-a-verticalpodautoscaler-work}
 
@@ -242,6 +242,6 @@ RequestsOnly
 
 Наприклад, якщо поле `max` у ресурсі Container LimitRange перевищено, обидва компоненти VPA знижують обмеження до значення, визначеного в полі `max`, і запит пропорційно зменшується, щоб зберегти співвідношення запиту до обмеження в специфікації Podʼа.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Якщо ви налаштовуєте автомасштабування у своєму кластері, ви також можете розглянути можливість використання [автомасштабування вузлів](/docs/concepts/cluster-administration/node-autoscaling/), щоб переконатися, що ви використовуєте потрібну кількість вузлів. Ви також можете дізнатися більше про [_горизонтальне_ автомасштабування Podʼів](/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/).

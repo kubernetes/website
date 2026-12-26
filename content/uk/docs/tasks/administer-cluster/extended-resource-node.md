@@ -26,7 +26,7 @@ kubectl get nodes
 
 Щоб оголосити новий розширений ресурс на вузлі, надішліть HTTP-запит PATCH до API-сервера Kubernetes. Наприклад, припустимо, що до одного з ваших вузлів підключено чотири dongle. Ось приклад запиту PATCH, який оголошує чотири ресурси dongle для вашого вузла.
 
-```
+```none
 PATCH /api/v1/nodes/<your-node-name>/status HTTP/1.1
 Accept: application/json
 Content-Type: application/json-patch+json
@@ -64,7 +64,7 @@ curl --header "Content-Type: application/json-patch+json" \
 
 Вивід показує, що вузол має місткість 4 dongle:
 
-```
+```none
 "capacity": {
   "cpu": "2",
   "memory": "2049008Ki",
@@ -73,7 +73,7 @@ curl --header "Content-Type: application/json-patch+json" \
 
 Опишіть свій вузол:
 
-```
+```shell
 kubectl describe node <your-node-name>
 ```
 
@@ -118,7 +118,7 @@ Capacity:
 
 Ось запит PATCH, який видаляє оголошення dongle з вузла.
 
-```
+```none
 PATCH /api/v1/nodes/<your-node-name>/status HTTP/1.1
 Accept: application/json
 Content-Type: application/json-patch+json
@@ -149,7 +149,7 @@ curl --header "Content-Type: application/json-patch+json" \
 
 Перевірте, що оголошення dongle було видалено:
 
-```
+```shell
 kubectl describe node <your-node-name> | grep dongle
 ```
 

@@ -253,7 +253,7 @@ example1   blue   S
 example2   blue   M
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся, як [розширити API Kubernetes за допомогою шару агрегації](/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation/).
 - Дізнайтеся, як [розширити API Kubernetes за допомогою CustomResourceDefinition](/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/).

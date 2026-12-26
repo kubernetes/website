@@ -17,7 +17,7 @@ weight: 180
 
 _PriorityClasses_ дозволяють вам встановити важливість Podʼів відносно інших Podʼів. Якщо ви призначаєте клас пріоритету Podʼу, Kubernetes встановлює поле `.spec.priority` для цього Podʼа на основі PriorityClass, який ви вказали (ви не можете встановити `.spec.priority` безпосередньо). Якщо або коли Pod не може бути запланований, і проблема повʼязана з нестачею ресурсів, {{< glossary_tooltip term_id="kube-scheduler" text="kube-scheduler" >}} намагається {{< glossary_tooltip text="витіснити" term_id="preemption" >}} Podʼи з нижчим пріоритетом, щоб зробити можливим планування Podʼа з вищим пріоритетом.
 
-PriorityClass — це обʼєкт API в межах кластера, який зіставляє назву класу пріоритету з цілочисельним значенням пріоритету. Більші числа вказують на вищий пріоритет.
+PriorityClass — це обʼєкт API в межах кластера, який зіставляє назву класу пріоритету з цілочисельним значенням пріоритету. Більші числа вказують на вищий пріоритет.
 
 ### Визначення PriorityClass {#defining-a-priorityclass}
 
@@ -72,7 +72,7 @@ spec:
     image: nginx
 {{< /highlight >}}
 
-[RuntimeClass](/docs/concepts/containers/runtime-class/) — це обʼєкт у межах кластера, який представляє середовище виконання контейнерів, доступне на деяких або всіх ваших вузлах.
+[RuntimeClass](/docs/concepts/containers/runtime-class/) — це обʼєкт у межах кластера, який представляє середовище виконання контейнерів, доступне на деяких або всіх ваших вузлах.
 
 Адміністратор кластера встановлює та налаштовує конкретні середовища виконання, що підтримують RuntimeClass.
 
@@ -276,7 +276,7 @@ spec:
         cpu: "500m"
 {{< /highlight >}}
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Прочитайте про [Пріоритет і витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 - Прочитайте про [RuntimeClasses](/docs/concepts/containers/runtime-class/)

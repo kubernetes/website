@@ -74,7 +74,7 @@ kubectl get persistentvolumeclaims --namespace=quota-object-example
 
 У виводі показано, що PersistentVolumeClaim існує і має статус Pending:
 
-```
+```none
 NAME             STATUS
 pvc-quota-demo   Pending
 ```
@@ -93,7 +93,7 @@ kubectl apply -f https://k8s.io/examples/admin/resource/quota-objects-pvc-2.yaml
 
 У виводі показано, що другий PersistentVolumeClaim не було створено, оскільки це перевищило б квоту для простору імен.
 
-```
+```none
 persistentvolumeclaims "pvc-quota-demo-2" is forbidden:
 exceeded quota: object-quota-demo, requested: persistentvolumeclaims=1,
 used: persistentvolumeclaims=1, limited: persistentvolumeclaims=1

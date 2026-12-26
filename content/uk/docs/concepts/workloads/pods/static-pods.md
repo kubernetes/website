@@ -8,7 +8,7 @@ weight: 150
 
 Статичні Podʼи завжди привʼязані до одного {{< glossary_tooltip text="kubelet" term_id="kubelet" >}} на конкретному вузлі.
 
-Основне призначення статичних Podʼів — запуск самостійно розміщеної панелі управління: іншими словами, використання kubelet для контролю окремих [компонентів панелі управління](/docs/concepts/overview/components/#control-plane-components). Наприклад, [kubeadm](/docs/reference/setup-tools/kubeadm/) використовує статичні Podʼи для запуску `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` та `etcd` на вузлах панелі управління.
+Основне призначення статичних Podʼів — запуск самостійно розміщеної панелі управління: іншими словами, використання kubelet для контролю окремих [компонентів панелі управління](/docs/concepts/overview/components/#control-plane-components). Наприклад, [kubeadm](/docs/reference/setup-tools/kubeadm/) використовує статичні Podʼи для запуску `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` та `etcd` на вузлах панелі управління.
 
 {{< note >}}
 Якщо ваш кластер запускає компоненти панелі управління як Podʼи, вони, ймовірно, є статичними Podʼами. Ви можете розпізнати їхні дзеркальні Podʼи в просторі імен `kube-system` за анотацією `kubernetes.io/config.mirror`.
@@ -37,7 +37,7 @@ Kubelet передає {{< glossary_tooltip text="мітки" term_id="label" >}
 
 Статичні Podʼи запускаються kubelet до того, як API-сервер стане доступним, що робить їх придатними для ініціалізації компонентів панелі управління. DaemonSets потребують запущеної панелі управління.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся, як [створювати статичні Podʼи](/docs/tasks/configure-pod-container/static-pod/).
 - Дізнайтеся про [компоненти Kubernetes](/docs/concepts/overview/components/) та як панель управління використовує статичні Podʼи.

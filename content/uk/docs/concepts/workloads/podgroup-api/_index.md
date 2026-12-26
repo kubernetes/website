@@ -7,7 +7,7 @@ no_list: true
 <!-- overview -->
 {{< feature-state feature_gate_name="GenericWorkload" >}}
 
-PodGroup — це обʼєкт часу виконання, який представляє групу Podʼів, запланованих разом як єдине ціле. У той час як [Workload API](/docs/concepts/workloads/workload-api/) визначає шаблони політик планування, PodGroups є їхніми аналогами часу виконання, які містять як саму політику, так і статус планування для конкретного екземпляра цієї групи.
+PodGroup — це обʼєкт часу виконання, який представляє групу Podʼів, запланованих разом як єдине ціле. У той час як [Workload API](/docs/concepts/workloads/workload-api/) визначає шаблони політик планування, PodGroups є їхніми аналогами часу виконання, які містять як саму політику, так і статус планування для конкретного екземпляра цієї групи.
 
 <!-- body -->
 
@@ -32,16 +32,15 @@ spec:
       minCount: 4
 ```
 
-### Посилання на шаблон {#template-reference}
+### Посилання на Workload {#workload-reference}
 
-Необовʼязкове поле `spec.podGroupTemplateRef` повʼязує PodGroup з PodGroupTemplate у Workload, з якого його було створено. Це корисно для спостереження та інструментів.
+Необовʼязкове поле `spec.workloadRef` повʼязує PodGroup із PodGroupTemplate у Workload, з якого його було створено. Це корисно для спостереження та інструментів.
 
 ```yaml
 spec:
-  podGroupTemplateRef:
-    workload:
-      workloadName: training-policy
-      podGroupTemplateName: worker
+  workloadRef:
+    workloadName: training-policy
+    templateName: worker
 ```
 
 ### Пріоритет і режим порушення {#priority-and-disruption-mode}
@@ -84,13 +83,13 @@ spec:
 
 ### Статус {#status}
 
-Планувальник оновлює `status.conditions`, щоб повідомити, чи група була успішно запланована. Основним станом є `PodGroupInitiallyScheduled`, який є `True`, коли всі необхідні Podʼи були розміщені, і `False`, коли планування не вдається.
+Планувальник оновлює `status.conditions`, щоб повідомити, чи група була успішно запланована. Основним станом є `PodGroupInitiallyScheduled`, який є `True`, коли всі необхідні Podʼи були розміщені, і `False`, коли планування не вдається. Коли Pod не може бути запланований через те, що планування його PodGroup загалом не вдалося, стан `PodScheduled` для Podʼа вказує на батьківську PodGroup, замість того щоб повторювати деталі невдачі групи; перевірте стани PodGroup для отримання детальної причини.
 
 {{< note >}}
-Стан `PodGroupInitiallyScheduled` відображає лише початкове рішення планувальника. Планувальник не оновлює її, якщо Podʼи пізніше зазнають збою або будуть виселені. Детальніше див. у розділі [Обмеження](/docs/concepts/workloads/podgroup-api/lifecycle/#limitations).
+Стан `PodGroupInitiallyScheduled` відображає лише початкове рішення планувальника. Планувальник не оновлює його, якщо Podʼи пізніше зазнають збою або будуть виселені. Детальніше див. у розділі [Обмеження](/docs/concepts/workloads/podgroup-api/lifecycle/#limitations).
 {{< /note >}}
 
-Див. сторінку [Життєвий цикл PodGroup](/docs/concepts/workloads/podgroup-api/lifecycle/#podgroup-status) для повного списку станів та причин.
+Див. розділ [стани PodGroup](/docs/concepts/scheduling-eviction/podgroup-scheduling/#podgroup-conditions) для повного списку станів та причин.
 
 ## Створення PodGroup {#creating-a-podgroup}
 
@@ -149,10 +148,9 @@ kind: PodGroup
 metadata:
   name: training-worker-0
 spec:
-  podGroupTemplateRef:
-    workload:
-      workloadName: training-policy
-      podGroupTemplateName: worker
+  workloadRef:
+    workloadName: training-policy
+    templateName: worker
   schedulingPolicy:
     gang:
       minCount: 4
@@ -183,7 +181,7 @@ Workload виступає як довговічне визначення пол�
 `PodGroup`, який вказує `spec.parentCompositePodGroupName`, також повинен вказувати `spec.workloadRef`, повʼязуючи `PodGroup` з його шаблоном у `Workload`. Автономним обʼєктам `PodGroup` (створеним без `spec.workloadRef`) не дозволяється вказувати батьківський `CompositePodGroup`.
 {{< /note >}}
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [життєвий цикл PodGroup](/docs/concepts/workloads/podgroup-api/lifecycle/) детально.
 * Прочитайте про [Workload API](/docs/concepts/workloads/workload-api/), який надає PodGroupTemplates.

@@ -39,7 +39,7 @@ FOO_SERVICE_PORT=<порт, на якому працює сервіс>
 
 Сервіси мають виділені IP-адреси, які доступні для контейнера через DNS, якщо увімкнено [надбудову DNS](https://releases.k8s.io/v{{< skew currentPatchVersion >}}/cluster/addons/dns/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [хуки життєвого циклу контейнера](/docs/concepts/containers/container-lifecycle-hooks/).
 * Отримайте практичний досвід [прикріплення обробників до подій життєвого циклу контейнера](/docs/tasks/configure-pod-container/attach-handler-lifecycle-event/).

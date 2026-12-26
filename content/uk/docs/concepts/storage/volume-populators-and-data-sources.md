@@ -119,7 +119,7 @@ Kubernetes підтримує джерела даних томів між про
      volumeMode: Filesystem
    ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [постійні томи](/docs/concepts/storage/persistent-volumes/).
 * Дізнайтеся про [клонування томів CSI](/docs/concepts/storage/volume-pvc-datasource/).

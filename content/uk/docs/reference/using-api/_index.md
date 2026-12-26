@@ -80,7 +80,7 @@ REST API є фундаментальною основою Kubernetes. Усі о�
 
 Kubernetes зберігає свій серіалізований стан у вигляді ресурсів API, записуючи їх в {{< glossary_tooltip term_id="etcd" >}}.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [домовленості API](https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#api-conventions)
 - Прочитайте проєктну документацію [агрегатора](https://git.k8s.io/design-proposals-archive/api-machinery/aggregated-api-servers.md)

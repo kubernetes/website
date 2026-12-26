@@ -137,6 +137,6 @@ Podʼи з еквівалентними обмеженнями плануван�
 
 Очікується, що обмеження та умови будуть змінюватися в майбутніх версіях.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Перегляньте [довідку конфігурації kube-scheduler (v1)](/docs/reference/config-api/kube-scheduler-config.v1/)

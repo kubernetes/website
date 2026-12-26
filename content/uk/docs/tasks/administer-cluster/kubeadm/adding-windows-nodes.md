@@ -108,8 +108,10 @@ sudo kubeadm token create
 Якщо ви не маєте значення `--discovery-token-ca-cert-hash`, ви можете отримати його, виконавши такі команди на вузлі панелі управління:
 
 ```bash
-sudo cat /etc/kubernetes/pki/ca.crt | openssl x509 -pubkey  | openssl rsa -pubin -outform der 2>/dev/null | \
-   openssl dgst -sha256 -hex | sed 's/^.* //'
+sudo cat /etc/kubernetes/pki/ca.crt | \
+  openssl x509 -pubkey  | \
+  openssl rsa -pubin -outform der 2>/dev/null | \
+  openssl dgst -sha256 -hex | sed 's/^.* //'
 ```
 
 Вивід буде подібний до:
@@ -120,7 +122,8 @@ sudo cat /etc/kubernetes/pki/ca.crt | openssl x509 -pubkey  | openssl rsa -pubin
 
 Вивід команди `kubeadm join` має виглядати приблизно так:
 
-```
+
+```console
 [preflight] Running pre-flight checks
 
 ... (log output of join workflow) ...

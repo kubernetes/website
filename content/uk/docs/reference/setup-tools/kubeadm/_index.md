@@ -19,7 +19,7 @@ kubeadm виконує необхідні дії для запуску міні�
 
 Щоб встановити kubeadm, дивіться [посібник з встановлення](/docs/setup/production-environment/tools/kubeadm/install-kubeadm).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * [kubeadm init](/docs/reference/setup-tools/kubeadm/kubeadm-init) — для запуску вузла панелі управління Kubernetes
 * [kubeadm join](/docs/reference/setup-tools/kubeadm/kubeadm-join) — для запуску робочого вузла Kubernetes та додавання його до кластера

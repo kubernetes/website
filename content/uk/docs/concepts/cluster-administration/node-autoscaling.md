@@ -171,6 +171,6 @@ Karpenter автоматично надає вузли на основі кон�
 
 [Cluster Proportional Autoscaler](https://github.com/kubernetes-sigs/cluster-proportional-autoscaler) та [Cluster Proportional Vertical Autoscaler](https://github.com/kubernetes-sigs/cluster-proportional-vertical-autoscaler) забезпечують горизонтальне та вертикальне автомасштабування робочих навантажень на основі кількості вузлів у кластері. Докладніше читайте в розділі [автомасштабування на основі розміру кластера](/docs/concepts/workloads/autoscaling#autoscaling-based-on-cluster-size).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Прочитайте про [автомасштабування на рівні робочих навантажень](/docs/concepts/workloads/autoscaling/)

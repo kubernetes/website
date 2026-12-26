@@ -78,8 +78,7 @@ weight: 90
 Якщо ви хочете визначити, яке сімейство IP використовувати для одного стека, або задати порядок сімейств IP для подвійного стека, ви можете вибрати сімейства адрес, встановивши необовʼязкове поле `.spec.ipFamilies` у Service.
 
 {{< note >}}
-Поле `.spec.ipFamilies` умовно змінюване: ви можете додавати або видаляти вторинне
-сімейство IP-адрес, але не можете змінювати основне сімейство IP-адрес наявного Service.
+Поле `.spec.ipFamilies` умовно змінюване: ви можете додавати або видаляти вторинне сімейство IP-адрес, але не можете змінювати основне сімейство IP-адрес наявного Service.
 {{< /note >}}
 
 Ви можете встановити `.spec.ipFamilies` в будь-яке з таких значень масиву:
@@ -117,7 +116,7 @@ weight: 90
 
 Ці приклади демонструють стандартну поведінку, коли подвійний стек щойно увімкнено в кластері, де вже існують Services. (Оновлення наявного кластера до версії 1.21 або новішої вмикає подвійний стек.)
 
-1. Коли в кластері увімкнено подвійний стек, панель управління налаштовує наявні Services (чи то `IPv4`, чи `IPv6`), встановлюючи `.spec.ipFamilyPolicy` у `SingleStack`, а `.spec.ipFamilies` — у сімейство адрес наявного Service. Кластерний IP наявного Service зберігається в `.spec.clusterIPs`.
+1. Коли в кластері увімкнено подвійний стек, панель управління налаштовує наявні Services (чи то `IPv4`, чи `IPv6`), встановлюючи `.spec.ipFamilyPolicy` у `SingleStack`, а `.spec.ipFamilies` — у сімейство адрес наявного Service. Кластерний IP наявного Service зберігається в `.spec.clusterIPs`.
 
    {{% code_sample file="service/networking/dual-stack-default-svc.yaml" %}}
 
@@ -152,7 +151,7 @@ weight: 90
      loadBalancer: {}
    ```
 
-1. Коли в кластері увімкнено подвійний стек, панель управління налаштовує наявні [headless Services](/docs/concepts/services-networking/service/#headless-services) із селекторами, встановлюючи `.spec.ipFamilyPolicy` у `SingleStack`, а `.spec.ipFamilies` — у сімейство адрес першого діапазону кластерних IP Services (налаштованого через прапорець `--service-cluster-ip-range` для kube-apiserver), навіть якщо `.spec.clusterIP` встановлено в `None`.
+1. Коли в кластері увімкнено подвійний стек, панель управління налаштовує наявні [headless Services](/docs/concepts/services-networking/service/#headless-services) із селекторами, встановлюючи `.spec.ipFamilyPolicy` у `SingleStack`, а `.spec.ipFamilies` — у сімейство адрес першого діапазону кластерних IP Services (налаштованого через прапорець `--service-cluster-ip-range` для kube-apiserver), навіть якщо `.spec.clusterIP` встановлено в `None`.
 
    {{% code_sample file="service/networking/dual-stack-default-svc.yaml" %}}
 
@@ -206,7 +205,7 @@ Services можна перемикати з одностекового режи�
      ipFamilyPolicy: PreferDualStack
    ```
 
-1. Щоб перемкнути Service з двостекового режиму на одностековий, змініть `.spec.ipFamilyPolicy` з `PreferDualStack` або `RequireDualStack` на `SingleStack`. Коли ви переводите цей Service з двостекового режиму на одностековий, Kubernetes залишає лише перший елемент масиву `.spec.clusterIPs`, встановлює `.spec.clusterIP` на цю IP-адресу, а `.spec.ipFamilies` — на сімейство адрес `.spec.clusterIPs`.
+1. Щоб перемкнути Service з двостекового режиму на одностековий, змініть `.spec.ipFamilyPolicy` з `PreferDualStack` або `RequireDualStack` на `SingleStack`. Коли ви переводите цей Service з двостекового режиму на одностековий, Kubernetes залишає лише перший елемент масиву `.spec.clusterIPs`, встановлює `.spec.clusterIP` на цю IP-адресу, а `.spec.ipFamilies` — на сімейство адрес `.spec.clusterIPs`.
 
 ### Headless Services без селектора {#headless-services-without-selector}
 
@@ -243,7 +242,7 @@ Kubernetes у Windows не підтримує одностекову мереж�
 
 Докладніше про різні режими мережі у Windows читайте в розділі [Мережа у Windows](/docs/concepts/services-networking/windows-networking#network-modes).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * [Перевірте двостекову мережу IPv4/IPv6](/docs/tasks/network/validate-dual-stack)
 * [Увімкніть двостекову мережу за допомогою kubeadm](/docs/setup/production-environment/tools/kubeadm/dual-stack-support/)

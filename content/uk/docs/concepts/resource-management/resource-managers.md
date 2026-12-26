@@ -194,7 +194,7 @@ spec:
 
 {{< feature-state feature_gate_name="MemoryManager" >}}
 
-*Менеджер памʼяті* — це компонент kubelet, який забезпечує ексклюзивне виділення ресурсів памʼяті. Для прийняття рішень щодо призначення ресурсів він консультується з менеджером топології. Щоб дізнатися більше, прочитайте [Керування політиками управління памʼяттю на вузлі](/docs/tasks/administer-cluster/memory-manager/).
+*Менеджер памʼяті* — це компонент kubelet, який забезпечує ексклюзивне виділення ресурсів памʼяті. Для прийняття рішень щодо призначення ресурсів він консультується з менеджером топології. Щоб дізнатися більше, прочитайте [Керування політиками управління памʼяттю на вузлі](/docs/tasks/administer-cluster/memory-manager/).
 
 ### Політики призначення памʼяті Podʼам {#memory-management-policies}
 
@@ -210,7 +210,7 @@ spec:
 
 {{< feature-state for_k8s_version="v1.26" state="stable" >}}
 
-*Менеджер пристроїв* — це компонент kubelet, який виділяє апаратні пристрої Podʼам за допомогою API втулків пристроїв. Для прийняття рішень щодо призначення ресурсів він консультується з менеджером топології, використовуючи інформацію про топологію, надану втулками пристроїв. Щоб дізнатися більше, прочитайте [Інтеграція втулків пристроїв з менеджером топології](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/#device-plugin-integration-with-the-topology-manager).
+*Менеджер пристроїв* — це компонент kubelet, який виділяє апаратні пристрої Podʼам за допомогою API втулків пристроїв. Для прийняття рішень щодо призначення ресурсів він консультується з менеджером топології, використовуючи інформацію про топологію, надану втулками пристроїв. Щоб дізнатися більше, прочитайте [Інтеграція втулків пристроїв з менеджером топології](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/#device-plugin-integration-with-the-topology-manager).
 
 ## Менеджери ресурсів на рівні Podʼів {#pod-level-resource-managers}
 
@@ -220,6 +220,6 @@ spec:
 
 Щоб дізнатися більше, перегляньте окрему сторінку концепції [Менеджери ресурсів на рівні Podʼів](/docs/concepts/resource-management/pod-level-resource-managers/) або прочитайте, як [призначати ресурси CPU та памʼяті на рівні Podʼів](/docs/tasks/configure-pod-container/assign-pod-level-resources/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - [Менеджери ресурсів вузла](/docs/concepts/policy/node-resource-managers/)

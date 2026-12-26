@@ -112,6 +112,6 @@ test-pod   1/1     Running   0          15s   10.0.0.4   node-2
 
 4. Для `.preferredDuringSchedulingIgnoredDuringExecution` всі оновлення дозволені. Це повʼязано з тим, що бажані умови не є авторитетними, і тому контролери політики не перевіряють ці умови.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Прочитайте [PodSchedulingReadiness KEP](https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/3521-pod-scheduling-readiness) для отримання більш детальної інформації

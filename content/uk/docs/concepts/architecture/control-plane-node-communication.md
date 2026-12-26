@@ -64,7 +64,7 @@ Kubernetes підтримує [тунелі SSH](https://www.ssh.com/academy/ssh
 
 Для налаштування служби Konnectivity у своєму кластері скористайтеся завданням [служби Konnectivity](/docs/tasks/extend-kubernetes/setup-konnectivity/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [компоненти панелі управління Kubernetes](/docs/concepts/architecture/#control-plane-components)
 * Дізнайтеся більше про [модель "Hubs and Spoke"](https://book.kubebuilder.io/multiversion-tutorial/conversion-concepts.html#hubs-spokes-and-other-wheel-metaphors)

@@ -25,23 +25,34 @@ weight: 180
 
 Створіть Pod:
 
-    kubectl apply -f https://k8s.io/examples/pods/lifecycle-events.yaml
+```shell
+kubectl apply -f https://k8s.io/examples/pods/lifecycle-events.yaml
+```
 
 Перевірте, що контейнер у Podʼі працює:
 
-    kubectl get pod lifecycle-demo
+```shell
+kubectl get pod lifecycle-demo
+```
 
 Отримайте доступ до оболонки контейнера, який працює в Podʼі:
 
-    kubectl exec -it lifecycle-demo -- /bin/bash
+```shell
+kubectl exec -it lifecycle-demo -- /bin/bash
+```
 
 У своїй оболонці перевірте, що обробник postStart створив файл `message`:
 
-    root@lifecycle-demo:/# cat /usr/share/message
+```shell
+root@lifecycle-demo:/# cat /usr/share/message
+```
 
 Вивід показує текст, записаний обробником postStart:
 
-    Hello from the postStart handler
+```none
+Hello from the postStart handler
+```
+
 
 <!-- discussion -->
 

@@ -79,7 +79,7 @@ DRA оркеструється через низку різних API. Вико�
 * Операція DRA kubeletplugin gRPC NodePrepareResources: відстежуйте {{< highlight promql "hl_inline=true" >}}histogram_quantile(0.99, sum(rate(dra_grpc_operations_duration_seconds_bucket{method_name=~".*NodePrepareResources"}[5m])) by (le)){{< /highlight >}}.
 * Операція DRA kubeletplugin gRPC NodeUnprepareResources: відстежуйте {{< highlight promql "hl_inline=true" >}} histogram_quantile(0.99, sum(rate(dra_grpc_operations_duration_seconds_bucket{method_name=~".*NodeUnprepareResources"}[5m])) by (le)){{< /highlight >}}.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * [Дізнайтеся більше про DRA](/docs/concepts/resource-management/dynamic-resource-allocation/)
 * Прочитайте [Довідник метрик Kubernetes](/docs/reference/instrumentation/metrics/)

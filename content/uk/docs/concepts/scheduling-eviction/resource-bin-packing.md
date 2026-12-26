@@ -228,7 +228,7 @@ NodeScore   =  ((5 * 5) + (7 * 1) + (10 * 3)) / (5 + 1 + 3)
 
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [фреймворк планування](/docs/concepts/scheduling-eviction/scheduling-framework/)
 - Дізнайтеся більше про [конфігурацію планувальника](/docs/reference/scheduling/config/)

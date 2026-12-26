@@ -46,7 +46,7 @@ kube-scheduler вибирає вузол для Podʼа в два етапи:
 1. [Політики планування](/docs/reference/scheduling/policies) дозволяють налаштувати _Предикати_ для фільтрації та _Пріоритети_ для оцінювання.
 2. [Профілі планування](/docs/reference/scheduling/config/#profiles) дозволяють налаштувати втулки, які реалізують різні етапи планування, включаючи: `QueueSort`, `Filter`, `Score`, `Bind`, `Reserve`, `Permit` та інші. Ви також можете налаштувати kube-scheduler для запуску різних профілів.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [налаштування продуктивності планувальника](/docs/concepts/scheduling-eviction/scheduler-perf-tuning/)
 * Дізнайтеся про [обмеження топології розміщення Podʼів](/docs/concepts/scheduling-eviction/topology-spread-constraints/)

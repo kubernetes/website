@@ -28,6 +28,28 @@ description: >
 
 Коли налаштовано кілька [модулів авторизації](#authorization-modules), кожен перевіряється по черзі. Якщо будь-який авторизатор _схвалює_ або _відхиляє_ запит, це рішення негайно повертається і жоден інший авторизатор не перевіряється. Якщо всі модулі _не мають думки_ щодо запиту, то запит відхиляється. Загальний вердикт "відхилено" означає, що API-сервер відхиляє запит і відповідає зі статусом HTTP 403 (Forbidden).
 
+### Умовна авторизація {#conditional-authorization}
+
+{{< feature-state feature_gate_name="ConditionalAuthorization" >}}
+
+Умовна авторизація дає змогу застосовувати точніші політики контролю доступу, які охоплюють етапи авторизації та допуску. Наприклад, авторизатор може дозволити користувачеві Alice створювати PersistentVolumeClaims, але лише коли `spec.storageClassName` дорівнює `dev`.
+
+Починаючи з Kubernetes v1.38 авторизатори можуть повернути відповідь про _умовне_ рішення на додачу до стандартних вердиктів _allow_, _deny_ або _no opinion_. Умовна відповідь означає, що остаточне рішення про авторизацію залежить від вмісту запиту до API або збереженого обʼєкта, а не лише від метаданих, таких як назва ресурсу або простір імен.
+
+Коли авторизатор повертає умовну відповідь:
+
+1. Під час **етапу авторизації** авторизатор частково оцінює свої політики на основі доступних метаданих і повертає набір умов, які мають бути виконані, щоб запит було дозволено.
+2. Під час **етапу допуску** контролер допуску `AuthorizationConditionsEnforcer` розвʼязує умови, створені авторизатором на етапі авторизації, викликаючи цього авторизатора з обʼєктом запиту та отримуючи остаточний allow або deny. Для відомого типу умов `authorizer.kubernetes.io/cel` API-сервер може обчислити умову всередині процесу замість нового виклику вебхука.
+
+Умовна авторизація підтримується для запитів, які перехоплює контролер допуску:
+
+- дієслів `create`, `update`, `patch`, `delete`, `deletecollection`;
+- запитів connect (наприклад, `pods/exec`, `pods/portforward`).
+
+Для запитів читання (`get`, `list`, `watch`) та інших операцій авторизатори повинні повернути лише безумовні рішення Allow, Deny або NoOpinion.
+
+Докладніше про створення й обчислення умов див. у розділі [Як працює умовна авторизація](#how-conditional-authorization-works).
+
 ## Атрибути запиту, що використовуються для авторизації {#request-attributes-used-in-authorization}
 
 Kubernetes розглядає тільки наступні атрибути запиту до API:
@@ -98,14 +120,14 @@ API-сервер Kubernetes може авторизувати запит, вик
 : Режим ABAC в Kubernetes визначає парадигму управління доступом, згідно з якою права доступу надаються користувачам за допомогою політик, які обʼєднують атрибути разом. Політики можуть використовувати будь-який тип атрибутів (атрибути користувача, атрибути ресурсу, обʼєкта, середовища тощо).
 
 `RBAC` ([контроль доступу на основі ролей](/docs/reference/access-authn-authz/rbac/))
-: Kubernetes RBAC — це метод регулювання доступу до компʼютерних або мережевих ресурсів на основі ролей окремих користувачів в організації. У цьому контексті доступ — це можливість окремого користувача виконувати певне завдання, наприклад, переглядати, створювати або змінювати файл.  
+: Kubernetes RBAC — це метод регулювання доступу до компʼютерних або мережевих ресурсів на основі ролей окремих користувачів в організації. У цьому контексті доступ — це можливість окремого користувача виконувати певне завдання, наприклад, переглядати, створювати або змінювати файл.
   В цьому режимі Kubernetes використовує групу API `rbac.authorization.k8s.io` для прийняття рішень щодо авторизації, що дозволяє вам динамічно налаштовувати політики дозволів через API Kubernetes.
 
 `Node`
 : Спеціальний режим авторизації, який надає дозволи для kubeletʼів на основі Podʼів, запланованих для запуску на них. Щоб дізнатися більше про режим авторизації Node, див. [Авторизація вузлів](/docs/reference/access-authn-authz/node/).
 
 `Webhook`
-: [Режим вебхука](/docs/reference/access-authn-authz/webhook/) Kubernetes для авторизації робить синхронний HTTP-виклик, блокуючи запит до тих пір, поки віддалений HTTP-сервіс не відповість на нього. Ви можете написати власне програмне забезпечення для обробки виклику або використовувати рішення з екосистеми.
+: [Режим вебхука](/docs/reference/access-authn-authz/webhook/) Kubernetes для авторизації робить синхронний HTTP-виклик, блокуючи запит до тих пір, поки віддалений HTTP-сервіс не відповість на нього. Ви можете написати власне програмне забезпечення для обробки виклику або використовувати рішення з екосистеми. Авторизатори вебхука можуть повернути [умовні відповіді](#conditional-authorization), коли ввімкнено функціональну можливість `ConditionalAuthorization`.
 
 <a id="warning-always-allow" />
 
@@ -206,6 +228,25 @@ authorizers:
       #   - Deny: відхилити запит без звернення до наступних авторизаторів
       # Обовʼязково, немає типового значення.
       failurePolicy: Deny
+      # conditionsReview додає підтримку умовної авторизації цього вебхука.
+      # Коли цей блок установлено, авторизатор вебхука може повернути умовні
+      # відповіді (ConditionsMap / Union), які обчислюються через API AuthorizationConditionsReview.
+      # Необовʼязково; якщо блок пропущено, цей вебхук підтримує лише безумовні
+      # рішення (Allow / Deny / NoOpinion).
+      conditionsReview:
+        # kubeConfigContextName — назва контексту у kubeconfig-файлі вебхука,
+        # який використовують для запитів AuthorizationConditionsReview.
+        # Допустимо лише для connectionInfo.type = KubeConfigFile.
+        # Необовʼязково; якщо не встановлено, використовується типовий контекст
+        # kubeconfig, і API-сервер надсилає як SubjectAccessReview, так і
+        # AuthorizationConditionsReview на ту саму точку доступу, яка має
+        # розрізняти їх за TypeMeta.
+        kubeConfigContextName: authorization-conditions
+        # Версія API authorization.k8s.io AuthorizationConditionsReview,
+        # яку надсилають і очікують від вебхука під час обчислення умов.
+        # Допустиме значення: v1alpha1
+        # Обовʼязково (без типового значення), коли встановлено conditionsReview.
+        version: v1alpha1
       connectionInfo:
         # Керує тим, як вебхук повинен спілкуватися з сервером.
         # Допустимі значення:
@@ -289,6 +330,179 @@ Kubernetes перевіряє модулі авторизації в поряд�
 Ви не можете поєднувати аргумент командного рядка `--authorization-mode` з аргументом командного рядка `--authorization-config`, який використовується для [налаштування авторизації за допомогою локального файлу](#using-configuration-file-for-authorization).
 
 Для отримання додаткової інформації про аргументи командного рядка для API-сервера читайте [довідник `kube-apiserver`](/docs/reference/command-line-tools-reference/kube-apiserver/).
+
+## Як працює умовна авторизація {#how-conditional-authorization-works}
+
+{{< feature-state feature_gate_name="ConditionalAuthorization" >}}
+
+Коли ввімкнено функціональну можливість `ConditionalAuthorization`, етапи авторизації та допуску працюють разом для застосування точних політик:
+
+1. **Етап авторизації**. Авторизатор частково оцінює свої політики на основі доступних метаданих, таких як користувач, дієслово, ресурс і простір імен. Якщо політику неможливо повністю оцінити без вмісту запиту, авторизатор повертає умови.
+
+2. **Обробка запиту**. Якщо рішення авторизації було умовним allow (запит можна дозволити за виконання умов), API-сервер продовжує стандартну обробку запиту, зокрема зміни контролерами допуску.
+
+3. **Етап допуску**. Контролер допуску `AuthorizationConditionsEnforcer` (який гарантовано увімкнено під час використання умовної авторизації) обчислює всі повернуті умови для повністю зміненого запиту й збережених обʼєктів. Якщо умови дозволяють запит, він продовжується; інакше запит відхиляється.
+
+### Вбудоване обчислення CEL {#built-in-cel-evaluation}
+
+Умови з вбудованим типом `authorizer.kubernetes.io/cel` Kubernetes API-сервер може обробити власним обчислювачем CEL, уникаючи зворотного виклику до вебхука, підвищуючи продуктивність і зберігаючи ті самі гарантії безпеки. API-сервер також може надсилати до вебхука запит `AuthorizationConditionsReview` для обчислення цього відомого типу умови.
+
+Для власних типів умов можна використовувати власний вебхук. Налаштуйте `AuthorizationConfiguration.conditionsReview`, як показано в [прикладі вище](#authz-config-example). Власні типи умов (наприклад, `type: example.com/custom-policy`) завжди потребують зворотного виклику, оскільки їх може обчислити лише вебхук.
+
+Через це авторизатор вебхука має вміти обчислювати всі створені ним умови — зокрема умови `authorizer.kubernetes.io/cel` — через API `AuthorizationConditionsReview`.
+
+У прикладах нижче умови використовують вирази CEL (Common Expression Language), наприклад `object.spec.storageClassName == 'dev'`, із типом `type: authorizer.kubernetes.io/cel` (поле type можна пропустити для виразів CEL).
+
+### Обчислення умови {#condition-evaluation}
+
+#### Що таке умова? {#condition-what-is-it}
+
+У контексті умовної авторизації умова — це відкладена перевірка, визначена авторизатором. Контролер допуску використовує її для визначення, чи авторизовано користувача виконати дію з огляду на визначений контекст у момент допуску.
+
+#### Що таке мапа умов? {#conditions-map-what-is-it}
+
+Мапа умов (`conditionsMap`) — це мапа унікальних умов із ефектом `Allow`, `Deny` або `NoOpinion`.
+
+#### Як обчислюють умови? {#conditions-how-are-evaluated}
+
+Ефект умови визначається списком, до якого вона належить у `conditionsMap` (`allowConditions`, `denyConditions` або `noOpinionConditions`):
+
+- **Deny** (умова в `denyConditions`). Якщо умова обчислюється як `true`, запит негайно відхиляють, а оцінювання інших авторизаторів припиняється.
+- **NoOpinion** (умова в `noOpinionConditions`). Якщо умова обчислюється як `true`, у цього авторизатора немає рішення, але інші авторизатори в ланцюжку можуть дозволити або відхилити запит.
+- **Allow** (умова в `allowConditions`). Якщо умова обчислюється як `true`, вона сприяє дозволу запиту, якщо цьому не суперечать умови Deny або NoOpinion.
+
+У межах однієї `conditionsMap` групи ефектів розглядаються в порядку пріоритету: `Deny`, потім `NoOpinion`, а потім `Allow`, як показано на схемі нижче.
+
+#### Обʼєднання рішень різних авторизаторів {#combining-decisions}
+
+Кілька авторизаторів можуть повертати умови для одного запиту. Спочатку умови кожного авторизатора зводяться до одного вердикту, як описано вище. Потім ці вердикти обʼєднуються в порядку авторизаторів у ланцюжку; перший остаточний вердикт визначає результат:
+
+- `Deny` відхиляє запит, інші авторизатори не викликаються.
+- `Allow` дозволяє запит, інші авторизатори не викликаються.
+- `ConditionsMap` обчислюється на етапі допуску. Результат цього обчислення вважається рішенням відповідного авторизатора в ланцюжку.
+- `NoOpinion` пропускається, і оцінювання переходить до наступного авторизатора.
+
+Якщо всі авторизатори повертають `NoOpinion`, ланцюжок загалом не має рішення, і запит відхиляється.
+
+Коли обʼєднаний авторизатор повідомляє цей результат, він використовує рішення типу `Union`. Приклад наведено в розділі [Перевірка доступу до API](#checking-api-access).
+
+```mermaid
+%%{init: {"themeCSS":".node.authz_success{--authz-fill:var(--bs-success-bg-subtle);--authz-stroke:var(--bs-success-border-subtle);--authz-text:var(--bs-success-text-emphasis);}.node.authz_deny_check{--authz-fill:var(--bs-danger-bg-subtle);--authz-stroke:var(--bs-danger-border-subtle);--authz-text:var(--bs-danger-text-emphasis);}.node.authz_error_check{--authz-fill:var(--bs-warning-bg-subtle);--authz-stroke:var(--bs-warning-border-subtle);--authz-text:var(--bs-warning-text-emphasis);}.node.authz_no_opinion_check{--authz-fill:color-mix(in srgb,#8e246d 25%,var(--bs-body-bg));--authz-stroke:color-mix(in srgb,#8e246d 60%,var(--bs-body-bg));--authz-text:var(--bs-body-color);}.node.authz_no_opinion_error{--authz-fill:color-mix(in srgb,#58264e 25%,var(--bs-body-bg));--authz-stroke:color-mix(in srgb,#58264e 60%,var(--bs-body-bg));--authz-text:var(--bs-body-color);}.node.authz_denied{--authz-fill:var(--bs-danger-bg-subtle);--authz-stroke:var(--bs-danger-border-subtle);--authz-text:var(--bs-danger-text-emphasis);}.node.authz_no_opinion{--authz-fill:color-mix(in srgb,#912671 25%,var(--bs-body-bg));--authz-stroke:color-mix(in srgb,#912671 60%,var(--bs-body-bg));--authz-text:var(--bs-body-color);}.node.authz_allowed{--authz-fill:var(--bs-success-bg-subtle);--authz-stroke:var(--bs-success-border-subtle);--authz-text:var(--bs-success-text-emphasis);}.node[class*='authz_']{color:var(--authz-text)!important;}.node[class*='authz_'] rect,.node[class*='authz_'] polygon,.node[class*='authz_'] circle{fill:var(--authz-fill)!important;stroke:var(--authz-stroke)!important;}.node[class*='authz_'] .label,.node[class*='authz_'] .nodeLabel,.node[class*='authz_'] text{color:var(--authz-text)!important;fill:var(--authz-text)!important;}"} }%%
+graph LR
+    Start([Оцінювання умов]) --> Q1{Будь-яка умова<br>effect=Deny<br>обчислюється<br>як true?}
+
+    Q1 -- Так ------> DENY((ВІДХИЛИТИ))
+    Q1 -- Ні --> Q2{Будь-яка умова<br>effect=Deny<br>обчислюється<br>з помилкою?}
+
+    Q2 -- "Так (з помилкою)" --> DENY
+    Q2 -- Ні --> Q3{Будь-яка умова<br>effect=NoOpinion<br>обчислюється<br>з помилкою?}
+
+    Q3 -- Так --> NO_OPINION((НЕМАЄ РІШЕННЯ))
+    Q3 -- Ні --> Q4{Будь-яка умова<br>effect=NoOpinion<br>обчислюється<br>з помилкою?}
+
+    Q4 -- "Так (з помилкою)" --> NO_OPINION
+    Q4 -- Ні --> Q5{Будь-яка умова<br>effect=Allow<br>обчислюється<br>як true?}
+
+    Q5 -- Так --> ALLOW((ДОЗВОЛИТИ))
+    Q5 -- Ні --> NO_OPINION
+
+    %% Styling
+    style Start fill:#dcf0d1,stroke:#333
+    style Q1 fill:#fce4e4,stroke:#333
+    style Q2 fill:#f9b19e,stroke:#333
+    style Q3 fill:#8e246d,stroke:#333,color:#fff
+    style Q4 fill:#58264e,stroke:#333,color:#fff
+    style Q5 fill:#dcf0d1,stroke:#333
+
+    style DENY fill:#a63228,stroke:#333,color:#fff
+    style NO_OPINION fill:#912671,stroke:#333,color:#fff
+    style ALLOW fill:#2e5a3d,stroke:#333,color:#fff
+```
+
+#### Розуміння ефекту NoOpinion {#understanding-noopinion-effect}
+
+Ефект NoOpinion корисний для винесення спільних попередніх умов із кількох умов Allow. Замість того, щоб повторювати ту саму попередню умову в кожній умові Allow, її можна вказати один раз як умову NoOpinion.
+
+Наприклад, припустімо, потрібно дозволити певні операції лише тоді, коли простір імен має конкретну мітку. Без NoOpinion цю перевірку довелося б повторювати:
+
+```yaml
+conditionsMap:
+  allowConditions:
+  - id: allow-create-pods
+    condition: "namespace.metadata.labels['team'] == 'platform' && object.spec.containers.size() <= 5"
+    type: authorizer.kubernetes.io/cel
+  - id: allow-create-deployments
+    condition: "namespace.metadata.labels['team'] == 'platform' && object.spec.replicas <= 10"
+    type: authorizer.kubernetes.io/cel
+```
+
+З NoOpinion спільну попередню умову можна винести окремо:
+
+```yaml
+conditionsMap:
+  noOpinionConditions:
+  - id: team-precondition
+    condition: "namespace.metadata.labels['team'] != 'platform'"
+    type: authorizer.kubernetes.io/cel
+  allowConditions:
+  - id: allow-create-pods
+    condition: "object.spec.containers.size() <= 5"
+    type: authorizer.kubernetes.io/cel
+  - id: allow-create-deployments
+    condition: "object.spec.replicas <= 10"
+    type: authorizer.kubernetes.io/cel
+```
+
+Коли `namespace.metadata.labels['team'] != 'platform'`, умова NoOpinion обчислюється як `true`, тож цей авторизатор не має рішення (фактично це має пріоритет над усіма умовами Allow). Коли мітка має значення `platform`, умова NoOpinion обчислюється як `false` і ігнорується, а умови Allow обчислюються звичайним чином.
+
+Такий підхід зрозуміліший і простіший у супроводі, особливо коли багато умов Allow мають спільну попередню умову.
+
+#### Обробка помилок обчислення {#handling-evaluation-errors}
+
+Авторизатор повідомляє `evaluationError`, якщо йому не вдалося обчислити умову. Типові причини: некоректний вираз, тайм-аут зовнішнього запиту або відсутні дані. На відміну від `reason` (див. приклад нижче), це поле змінює те, як API-сервер обробляє рішення:
+
+| Рішення | Установлено `evaluationError` | Результат |
+|---------|------------------------------|-----------|
+| `Allow` | так | Запит продовжується. Помилка не показується клієнту. |
+| `Deny` | так | Запит завершується з `500 Internal Server Error`, а не `403 Forbidden`. Причина відхилення (`reason`) клієнту не показується. |
+| `NoOpinion` | так | Оцінювання продовжується для решти авторизаторів. Якщо один із них дозволяє або відхиляє запит, помилку відкинуто. Якщо жоден не приймає рішення, запит завершується з `500 Internal Server Error`. |
+
+Авторизатор, який має повернути звичайний `403`, повинен повернути `Deny` із непорожнім `reason` і без `evaluationError`. Установлюйте `evaluationError` лише тоді, коли помилка справді свідчить про неповноту даних, про яку має знати оператор.
+
+Ті самі правила застосовуються до умов, які API-сервер обчислює всередині процесу. У `ConditionsMap` умову з помилкою обробляють консервативно, ніби вона обчислилася як `true` для власного ефекту:
+
+- помилка в записі `denyConditions` призводить до рішення `Deny`;
+- помилка в записі `noOpinionConditions` призводить до рішення `NoOpinion`;
+- помилка в записі `allowConditions` призводить до рішення `NoOpinion`, ніколи до `Allow`.
+
+Оскільки групи ефектів розглядаються в порядку пріоритету, група з результатом `true` визначає результат, а решта умов не обчислюється. Тому про помилки в таких умовах, як у тій самій групі, так і в групі з нижчим пріоритетом, ніколи не повідомляють.
+
+Вебхук, який повідомляє про невдале обчислення, повертає:
+
+```yaml
+apiVersion: authorization.k8s.io/v1alpha1
+kind: AuthorizationConditionsReview
+response:
+  # Потрібно скопіювати з request.admissionRequest.uid.
+  uid: 705ab4f5-6393-11e8-b7cc-42010a800002
+  decision:
+    type: NoOpinion
+    noOpinion:
+      reason: 'не вдалося обчислити умову "example.com/owner-match"'
+      evaluationError: "не вдалося отримати доступ до зовнішньої бази політик: тайм-аут зʼєднання"
+```
+
+#### Повернення лише можливих рішень {#returning-only-possible-decisions}
+
+Авторизатор має повертати лише рішення, можливі для умов, які йому доручили обчислити. Для `ConditionsMap` це означає:
+
+- `NoOpinion` завжди дозволено;
+- `Allow` дозволено лише тоді, коли мапа містить `allowConditions`;
+- `Deny` дозволено лише тоді, коли мапа містить `denyConditions`.
+
+API-сервер може уточнити рішення перед його надсиланням, наприклад, вилучивши умови, які вже обчислив як `false`. Тому авторизатор має визначати можливі результати за рішенням у `request.decision`, а не за рішенням, яке він сформував спочатку.
+
+Якщо авторизатор повертає результат, який був неможливим, API-сервер відкидає його та завершує запит із найбільш суворим результатом, дозволеним умовами: `Deny`, якщо було можливе відхилення, інакше `NoOpinion`. Оскільки це також реєструється як помилка обчислення, таке захисне рішення `Deny` повертає `500 Internal Server Error`.
 
 ## Підвищення привілеїв через створення або редагування робочих навантажень {#privilege-escalation-via-pod-creation}
 
@@ -378,6 +592,10 @@ LocalSubjectAccessReview
 SelfSubjectRulesReview
 : Перегляд, який повертає набір дій, які користувач може виконати в межах простору імен. Корисно для користувачів для швидкого узагальнення їх власного доступу, або для інтерфейсів користувача для приховування/відображення дій.
 
+AuthorizationConditionsReview
+: {{< feature-state feature_gate_name="ConditionalAuthorization" >}}
+  Дозволяє обчислювати умови авторизації, повернуті умовними авторизаторами. API-сервер використовує його під час допуску, також його можуть викликати агреговані API-сервери.
+
 Ці API можна опитати, створивши звичайні ресурси Kubernetes, де поле відповіді `status` поверненого обʼєкта є результатом запиту. Наприклад:
 
 ```bash
@@ -410,6 +628,89 @@ status:
   allowed: true
   denied: false
 {{< /highlight >}}
+
+Коли ввімкнено функціональну можливість `ConditionalAuthorization`, можна запитати умовну авторизацію, задавши для `spec.authorizationOptions.handledDecisionTypes` типи умовних рішень у `SelfSubjectAccessReview`. Якщо авторизатор повертає умовну відповідь, статус містить поле `conditionalDecision` замість простого `allowed: true` або `denied: true`. Наприклад:
+
+{{< highlight yaml "linenos=false,hl_lines=6-12 17-26" >}}
+apiVersion: authorization.k8s.io/v1
+kind: SelfSubjectAccessReview
+metadata:
+  creationTimestamp: null
+spec:
+  authorizationOptions:
+    handledDecisionTypes:
+    - Allow
+    - Deny
+    - NoOpinion
+    - ConditionsMap
+    - Union
+  resourceAttributes:
+    group: ""
+    resource: persistentvolumeclaims
+    verb: create
+status:
+  allowed: false
+  conditionalDecision:
+    type: ConditionsMap
+    conditionsMap:
+      allowConditions:
+      - id: storage-class-restriction
+        condition: object.spec.storageClassName == "dev"
+        type: authorizer.kubernetes.io/cel
+        description: "Користувач може створювати PersistentVolumeClaims лише зі значенням storageClassName 'dev'"
+{{< /highlight >}}
+
+Поле `conditionalDecision` повертається лише тоді, коли `handledDecisionTypes` містить умовні типи; інакше перевірка завершується безпечно з безумовним результатом, навіть якщо авторизатор повернув би умови. Це поле працює так само, як у [запитах на умовну авторизацію вебхука](/docs/reference/access-authn-authz/webhook/#conditional-authorization-requests), де описано повний набір правил.
+
+`conditionalDecision` представляє впорядкований список наборів умов від різних авторизаторів. Кожен набір містить одну або кілька умов, які потрібно обчислити для фактичного обʼєкта запиту на етапі допуску.
+
+Коли в ланцюжку налаштовано кілька авторизаторів за допомогою [AuthorizationConfiguration](#using-configuration-file-for-authorization), і принаймні один із них повертає умовне рішення, відповідь використовує `type: Union`, щоб показати дерево рішень усіх авторизаторів:
+
+{{< highlight yaml "linenos=false,hl_lines=20-41" >}}
+apiVersion: authorization.k8s.io/v1
+kind: SubjectAccessReview
+metadata:
+  creationTimestamp: null
+spec:
+  resourceAttributes:
+    group: ""
+    resource: configmaps
+    verb: create
+    namespace: default
+  authorizationOptions:
+    handledDecisionTypes:
+    - Allow
+    - Deny
+    - NoOpinion
+    - ConditionsMap
+    - Union
+status:
+  allowed: false
+  conditionalDecision:
+    type: Union
+    union:
+    - authorizerName: privileged-check.authorizer.kubernetes.io
+      decision:
+        type: NoOpinion
+        noOpinion:
+          reason: "не привілейований користувач"
+    - authorizerName: allow.authorizer.kubernetes.io
+      decision:
+        type: ConditionsMap
+        conditionsMap:
+          allowConditions:
+          - id: allow-safe-prefix
+            condition: object.metadata.name.startsWith('safe-')
+            type: authorizer.kubernetes.io/cel
+            description: "дозволяти лише ConfigMap із префіксом safe-"
+    - authorizerName: rbac.authorizer.kubernetes.io
+      decision:
+        type: NoOpinion
+        noOpinion:
+          reason: "немає відповідних правил RBAC"
+{{< /highlight >}}
+
+Масив `union` містить рішення кожного авторизатора в порядку їх налаштування в ланцюжку. Докладніше про обʼєднання цих рішень в остаточний вердикт див. у розділі [Обʼєднання рішень різних авторизаторів](#combining-decisions).
 
 ## {{% heading "whatsnext" %}} {#what-s-next}
 

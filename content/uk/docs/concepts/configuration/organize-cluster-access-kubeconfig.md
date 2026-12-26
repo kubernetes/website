@@ -127,7 +127,7 @@ contexts:
   name: development
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - [Налаштування доступу до кількох кластерів](/docs/tasks/access-application-cluster/configure-access-multiple-clusters/)
 - [`kubectl config`](/docs/reference/generated/kubectl/kubectl-commands#config)

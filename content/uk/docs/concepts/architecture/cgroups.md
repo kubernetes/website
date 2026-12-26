@@ -27,7 +27,7 @@ cgroup v2 пропонує кілька поліпшень порівняно з
 - Нові можливості, такі як [Pressure Stall Information](https://www.kernel.org/doc/html/latest/accounting/psi.html)
 - Розширене управління розподілом ресурсів та ізоляція між різними ресурсами
   - Обʼєднаний облік різних типів виділення памʼяті (мережева памʼять, памʼять ядра і т. д.)
-  - Облік відкладених змін ресурсів, таких як запис кешу сторінок
+  - Облік відкладених змін ресурсів, таких як зворотний запис кешу сторінок
 
 Деякі можливості Kubernetes використовують виключно cgroup v2 для поліпшення управління ресурсами та ізоляцією. Наприклад, можливість [MemoryQoS](/docs/concepts/workloads/pods/pod-qos/#memory-qos-with-cgroup-v2) покращує якість обслуговування памʼяті та покладається на примітиви cgroup v2.
 
@@ -103,7 +103,7 @@ Kubernetes оголосив cgroup v1 застарілим. Видалення �
 
 Kubelet більше стандартно не буде запускатися на вузлі cgroup v1. Щоб вимкнути це налаштування, адміністратор кластера повинен встановити `failCgroupV1` на false у [файлі конфігурації kubelet](/docs/tasks/administer-cluster/kubelet-config-file/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [cgroups](https://man7.org/linux/man-pages/man7/cgroups.7.html)
 - Дізнайтеся більше про [середовище виконання контейнерів](/docs/concepts/containers/cri/)

@@ -58,7 +58,7 @@ node-3       Ready    v1.19.6   containerd://1.4.1
 
 1. Прочитайте початкові команди для процесу kubelet:
 
-   ```
+   ```shell
    tr \\0 ' ' < /proc/"$(pgrep kubelet)"/cmdline
    ```
 

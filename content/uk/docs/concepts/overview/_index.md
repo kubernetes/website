@@ -112,7 +112,7 @@ Kubernetes:
 * Ізоляція ресурсів: передбачувана продуктивність застосунків.
 * Використання ресурсів: висока ефективність та щільність.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Подивіться на [Компоненти Kubernetes](/docs/concepts/overview/components/)
 * Подивіться на [API Kubernetes](/docs/concepts/overview/kubernetes-api/)

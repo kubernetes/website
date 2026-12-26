@@ -44,7 +44,7 @@ Kubernetes дотримується гарантій життєвого цикл
 
 Годинники не завжди точні, але різниця повинна бути дуже малою. Майте на увазі цей ризик під час встановлення ненульового TTL.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Прочитайте [Автоматичне очищення Jobs](/docs/concepts/workloads/controllers/job/#clean-up-finished-jobs-automatically)
 

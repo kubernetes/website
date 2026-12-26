@@ -24,7 +24,7 @@ API-сервери розширення повинні мати мережеви
 
 Якщо ваш API-сервер розширення не може відповідати цій вимозі щодо затримки, розгляньте зміни, які дозволять їй відповідати.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Щоб агрегатор запрацював у вашому середовищі, [налаштуйте шар агрегації](/docs/tasks/extend-kubernetes/configure-aggregation-layer/).
 * Потім [налаштуйте API-сервер розширення](/docs/tasks/extend-kubernetes/setup-extension-api-server/) для роботи із шаром агрегації.

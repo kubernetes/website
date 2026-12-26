@@ -40,7 +40,7 @@ Kubelet використовує різні параметри для прийн
 
 Kubelet використовує такі сигнали виселення:
 
-| Сигнал виселення         | Опис                                                                                  | Linux Only |
+| Сигнал виселення         | Опис                                                                                  | Лише Linux |
 |--------------------------|---------------------------------------------------------------------------------------|------------|
 | `memory.available`       | `memory.available` := `node.status.capacity[memory]` - `node.stats.memory.workingSet` |            |
 | `nodefs.available`       | `nodefs.available` := `node.stats.fs.available`                                       |            |
@@ -60,7 +60,7 @@ Kubelet використовує такі сигнали виселення:
 {{< note >}}
 {{< feature-state feature_gate_name="HugepageAwareEviction" >}}
 На вузлах із налаштованими [hugepages](/docs/tasks/manage-hugepages/scheduling-hugepages/) kubelet віднімає загальну місткість hugepages вузла від `memory.available`, яку використовує менеджер виселення. Без цього коригування зарезервована під hugepages оперативна памʼять завищує `AvailableBytes`, оскільки контролер cgroup памʼяті не відстежує виділення hugetlb у своєму робочому наборі. Це може затримати виселення та призвести до OOM-завершень. Щоб відновити попередню поведінку, вимкніть функціональну можливість [`HugepageAwareEviction`](/docs/reference/command-line-tools-reference/feature-gates/#HugepageAwareEviction).
-{{</note>}}
+{{< /note >}}
 
 На Windows-вузлах значення `memory.available` отримується з глобального рівня комітів памʼяті вузла (запитується через системний виклик [`GetPerformanceInfo()`](https://learn.microsoft.com/windows/win32/api/psapi/nf-psapi-getperformanceinfo)) шляхом віднімання глобального значення [`CommitTotal`](https://learn.microsoft.com/windows/win32/api/psapi/ns-psapi-performance_information) від [`CommitLimit`](https://learn.microsoft.com/windows/win32/api/psapi/ns-psapi-performance_information) вузла. Зверніть увагу, що значення `CommitLimit` може змінюватися, якщо змінюється розмір файлу підкачки вузла!
 
@@ -78,7 +78,8 @@ Kubelet розпізнає три конкретні ідентифікатор�
 
 {{< note >}}
 {{< feature-state feature_gate_name="KubeletSeparateDiskGC" >}}
-Можливість _split image filesystem_ додає нові сигнали виселення, пороги та метрики для `containerfs`. Щоб використовувати `containerfs`, у випуску Kubernetes v{{< skew currentVersion >}} потрібно увімкнути функціональну можливість [`KubeletSeparateDiskGC`](/docs/reference/command-line-tools-reference/feature-gates/#KubeletSeparateDiskGC). Для Kubernetes v{{< skew currentVersion >}} підтримку файлової системи `containerfs` пропонує лише CRI-O (v1.29 або вище). {{</note>}}
+Можливість _split image filesystem_ додає нові сигнали виселення, пороги та метрики для `containerfs`. Щоб використовувати `containerfs`, у випуску Kubernetes v{{< skew currentVersion >}} потрібно увімкнути функціональну можливість [`KubeletSeparateDiskGC`](/docs/reference/command-line-tools-reference/feature-gates/#KubeletSeparateDiskGC). Для Kubernetes v{{< skew currentVersion >}} підтримку файлової системи `containerfs` пропонує лише CRI-O (v1.29 або вище).
+{{< /note >}}
 
 Kubelet підтримує три поширені схеми розміщення файлових систем контейнерів:
 
@@ -153,7 +154,7 @@ Kubelet має наступні стандартні жорсткі пороги
 
 ## Інтервал моніторингу виселення {#eviction-monitoring-interval}
 
-Kubelet оцінює пороги виселення, виходячи з налаштованого `housekeeping-interval`, стандартне значення якого — `10s`.
+Kubelet оцінює пороги виселення, виходячи з налаштованого `housekeeping-interval`, стандартне значення якого — `10s`.
 
 ## Стани вузла {#node-conditions}
 
@@ -169,7 +170,7 @@ Kubelet зіставляє сигнали виселення зі станами
 
 Панель управління також [зіставляє](/docs/concepts/scheduling-eviction/taint-and-toleration/#taint-nodes-by-condition) ці стани вузла на taints.
 
-Kubelet оновлює стани вузла відповідно до налаштованого `nodeStatusUpdateFrequency`, стандартне значення якого — `10s`.
+Kubelet оновлює стани вузла відповідно до налаштованого `nodeStatusUpdateFrequency`, стандартне значення якого — `10s`.
 
 ### Коливання станів вузла {#node-condition-oscillation}
 
@@ -220,9 +221,9 @@ Kubelet використовує наступні параметри для ви
 1. Podʼи `BestEffort` або `Burstable`, де використання перевищує запити. Ці Podʼи виселяються на основі їх пріоритету, а потім за тим, наскільки їхнє використання перевищує запит.
 2. Podʼи `Guaranteed` та `Burstable`, де використання менше за запити, виселяються останніми, на основі їх пріоритету.
 
-{{<note>}}
+{{< note >}}
 Kubelet не використовує [клас QoS](/docs/concepts/workloads/pods/pod-qos/) Podʼа для визначення порядку виселення. Ви можете використовувати клас QoS для оцінки найбільш ймовірного порядку виселення Podʼів під час звільнення ресурсів, таких як памʼять. Класифікація QoS не застосовується до запитів EphemeralStorage, тому вищезазначений сценарій не буде застосовуватися, якщо вузол, наприклад, перебуває під `DiskPressure`.
-{{</note>}}
+{{< /note >}}
 
 Podʼи `Guaranteed` гарантовані лише тоді, коли для всіх контейнерів вказано запити та обмеження, і вони є однаковими. Ці Podʼи ніколи не будуть виселятися через споживання ресурсів іншим Podʼом. Якщо системний демон (наприклад, `kubelet` та `journald`) споживає більше ресурсів, ніж було зарезервовано за допомогою розподілів `systemReserved` або `kubeReserved`, і на вузлі залишилися лише `Guaranteed` або `Burstable` Podʼи, які використовують менше ресурсів, ніж запити, то kubelet повинен вибрати Pod для виселення для збереження стабільності вузла та обмеження впливу нестачі ресурсів на інші Podʼи. У цьому випадку він вибере Podʼи з найнижчим пріоритетом першими.
 
@@ -250,9 +251,9 @@ Kubelet сортує Podʼи по-різному залежно від того,
 
 ### Мінімальне звільнення ресурсів під час виселення {#minimum-eviction-reclaim}
 
-{{<note>}}
+{{< note >}}
 Станом на Kubernetes v{{< skew currentVersion >}} ви не можете встановити власне значення для метрики `containerfs.available`. Конфігурація для цієї конкретної метрики буде встановлена автоматично, щоб відображати значення, задані для `nodefs` або `imagefs`, залежно від конфігурації.
-{{</note>}}
+{{< /note >}}
 
 У деяких випадках виселення Podʼів звільняє лише невелику кількість дефіцитного ресурсу. Це може призвести до того, що kubelet раз у раз досягатиме налаштованих порогів виселення та ініціюватиме кілька виселень.
 
@@ -291,9 +292,11 @@ Kubelet встановлює значення `oom_score_adj` для кожно�
 | `BestEffort`       | 1000                                                                              |
 | `Burstable`        | _min(max(2, 1000 - (1000 × memoryRequestBytes) / machineMemoryCapacityBytes), 999)_ |
 
-{{<note>}}
+{{< note >}}
 Kubelet також встановлює значення `oom_score_adj` рівне `-997` для будь-яких контейнерів у Podʼах, які мають {{<glossary_tooltip text="пріоритет" term_id="pod-priority">}} `system-node-critical`.
-{{</note>}}
+{{< /note >}}
+
+Коли `Burstable` Pod вказує [запит памʼяті на рівні Podʼа](/docs/concepts/configuration/manage-resources-containers/#pod-level-resource-specification) (`spec.resources.requests.memory`), `memoryRequestBytes` для кожного контейнера включає як запит на памʼять контейнера, так і рівну частку будь-якого невикористаного запиту памʼяті на рівні Podʼа (`max(podMemoryRequest - aggregateContainerMemoryRequests, 0) / containerCount`).
 
 Якщо kubelet не може звільнити памʼять до того, як вузол зазнає OOM, `oom_killer` обчислює оцінку `oom_score` на основі відсотка памʼяті, яку він використовує на вузлі, а потім додає `oom_score_adj`, щоб отримати ефективну оцінку `oom_score` для кожного контейнера. Потім він примусово завершує роботу контейнера з найвищою оцінкою.
 
@@ -354,9 +357,10 @@ systemReserved:
 
 Ви можете обійти цю проблему, встановивши для контейнерів, які ймовірно виконують інтенсивну діяльність з операцій введення/виведення, однакове обмеження памʼяті та запит памʼяті. Вам потрібно оцінити або виміряти оптимальне значення обмеження памʼяті для цього контейнера.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся про [Виселення, ініційоване API](/docs/concepts/scheduling-eviction/api-eviction/)
+- Дізнайтеся про [API EvictionRequest](/docs/concepts/scheduling-eviction/evictionrequest-api/)
 - Дізнайтеся про [Пріоритет та витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 - Дізнайтеся про [PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/)
 - Дізнайтеся про [Якість обслуговування](/docs/tasks/configure-pod-container/quality-service-pod/) (QoS)

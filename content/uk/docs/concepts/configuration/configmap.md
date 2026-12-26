@@ -234,7 +234,7 @@ immutable: true
 
 Після того, як ConfigMap позначено як незмінний, відмінити цю зміну або змінити вміст поля `data` або `binaryData` неможливо. Ви можете лише видалити та створити ConfigMap знову. Оскільки поточні Podʼи підтримують точку монтування для видаленого ConfigMap, рекомендується створити заново ці Podʼи.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [Secret](/docs/concepts/configuration/secret/).
 - Прочитайте про [Налаштування Podʼа для використання ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/).

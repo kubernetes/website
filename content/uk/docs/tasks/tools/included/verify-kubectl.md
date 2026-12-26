@@ -2,7 +2,7 @@
 title: "Перевірка встановлення kubectl"
 description: "Як перевірити встановлення kubectl."
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

@@ -84,7 +84,7 @@ status:
 
 Kubernetes надає механізм для моніторингу та звітування про справність динамічно виділених ресурсів інфраструктури. Для застосунків зі збереженням стану, що працюють на спеціалізованому обладнанні, критично важливо знати, коли пристрій вийшов з ладу або став несправним. Також корисно дізнаватися, чи відновлюється пристрій.
 
-Щоб використовувати цю функціональність, функціональна можливість [`ResourceHealthStatus`](/docs/reference/command-line-tools-reference/feature-gates/resource-health-status/) має бути увімкнена (бета та типово увімкнена з v1.36), а драйвер DRA має реалізовувати службу gRPC `DRAResourceHealth`.
+Щоб використовувати цю функціональність, функціональна можливість [`ResourceHealthStatus`](/docs/reference/command-line-tools-reference/feature-gates/#ResourceHealthStatus) має бути увімкнена (бета та типово увімкнена з v1.36), а драйвер DRA має реалізовувати службу gRPC `DRAResourceHealth`.
 
 Коли драйвер DRA виявляє, що виділений пристрій став несправним, він повідомляє цей статус назад до kubelet. Ця інформація про справність потім безпосередньо відображається в статусі Podʼа. kubelet заповнює поле `allocatedResourcesStatus` у статусі кожного контейнера, деталізуючи справність кожного пристрою, призначеного цьому контейнеру. Кожен запис про справність ресурсу може містити необовʼязкове поле `message` з додатковим контекстом, зрозумілим людині, про стан справності, наприклад, деталі помилки або причини збою.
 
@@ -113,9 +113,9 @@ Kubernetes надає механізм для моніторингу та зві
      name: check-gpus
    spec:
      driver: example.com/gpu
-     # Optional: filter to a specific pool
+     # Необовʼязково: фільтр для певного пулу
      # poolName: my-pool
-     # Optional: limit number of pools returned (default: 100, max: 1000)
+     # Необовʼязково: обмеження кількості повернутих пулів (типово 100, максимум 1000)
      # limit: 10
    ```
 
@@ -131,6 +131,8 @@ Kubernetes надає механізм для моніторингу та зві
    kubectl get resourcepoolstatusrequest/check-gpus -o yaml
    ```
 
+   Для зручного підсумку, який також перераховує будь-які Warning-події, виконайте `kubectl describe resourcepoolstatusrequest/check-gpus`.
+
    Статус включає:
    - `poolCount`: загальна кількість пулів, що відповідають фільтру (може перевищувати кількість перелічених пулів, якщо результат обрізано обмеженням).
    - `pools`: список деталей пулів, кожен з яких містить:
@@ -138,15 +140,14 @@ Kubernetes надає механізм для моніторингу та зві
      - `generation`: останнє покоління пулу, яке спостерігалось в ResourceSlices.
      - `resourceSliceCount`: кількість ResourceSlices, що складають пул.
      - `totalDevices`: загальна кількість пристроїв у пулі.
-     - `allocatedDevices`: пристрої, наразі виділені заявкам.
-     - `availableDevices`: пристрої, доступні для виділення
-       (totalDevices - allocatedDevices - unavailableDevices).
-     - `unavailableDevices`: пристрої, недоступні через позначки taint або інші стани.
+     - `allocatedDevices`: пристрої, наразі виділені заявкам. Виділення з адміністративним доступом не враховуються.
+     - `availableDevices`: пристрої, доступні для виділення (totalDevices - allocatedDevices - unavailableDevices).
+     - `unavailableDevices`: пристрої, які не виділено, але на яких встановлено позначку taint `NoSchedule` або `NoExecute` — або безпосередньо на пристрої, або через [DeviceTaintRule](/docs/concepts/resource-management/dynamic-resource-allocation/device-taints/#device-taints-and-tolerations). Пристрій одночасно виділений і позначений taint рахується лише як виділений.
      - `nodeName`: вузол, повʼязаний із пулом, якщо такий є.
-     - `validationError`: встановлюється, коли дані пулу не вдалося повністю перевірити (наприклад, під час розгортання покоління). Коли встановлено, поля кількості пристроїв можуть бути невстановленими.
-     - `partitionSummary`: для пулів з [пристроями, що розділяються на розділи](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#partitionable-devices), можливість виділення за типом розділу (див. [Підсумок розділів](#resource-pool-partition-summary)).
-     - `shareableSummary`: для пулів з [пристроями, що можуть спільно використовуватися](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity), сукупне використання ємності (див. [Підсумок спільного використання](#resource-pool-shareable-summary)).
-   - `conditions`: включає типи умов `Complete` (успіх) або `Failed` (помилка).
+     - `validationError`: встановлюється, коли дані пулу не вдалося повністю перевірити. Повідомлення починається з префікса причини, наприклад `PoolIncomplete:` для пулу, драйвер якого ще не завершив його публікацію (див. [Неповні пули](#resource-pool-incomplete)). Коли встановлено, поля кількості пристроїв можуть бути невстановленими.
+     - `partitionSummary`: для пулів з [подільними пристроями](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#partitionable-devices), можливість виділення за типом розділу (див. [Підсумок розділів](#resource-pool-partition-summary)).
+     - `shareableSummary`: для пулів з [пристроями, що можуть спільно використовуватися](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity), сукупне використання ємності (див. [Підсумок спільного використання](#resource-pool-shareable-summary)).
+   - `conditions`: остаточний статус містить умову `Complete` (успіх) або `Failed` (помилка). До цього статус може містити лише умову `WaitingForPools` (див. [Неповні пули](#resource-pool-incomplete)).
 
 1. Видаліть запит, коли закінчите:
 
@@ -154,22 +155,36 @@ Kubernetes надає механізм для моніторингу та зві
    kubectl delete resourcepoolstatusrequest/check-gpus
    ```
 
-Обʼєкти ResourcePoolStatusRequest обробляються один раз контролером у kube-controller-manager. Специфікація є незмінною після створення, а весь обʼєкт стає незмінним після заповнення статусу. Щоб отримати оновлені дані про доступність, видаліть і перестворіть запит. Завершені запити автоматично очищаються через 1 годину.
+Обʼєкти ResourcePoolStatusRequest обробляються один раз контролером у kube-controller-manager. Специфікація є незмінною після створення, а весь обʼєкт стає незмінним, коли статус містить умову `Complete` або `Failed`. Щоб отримати оновлені дані про доступність, видаліть і перестворіть запит. Завершені запити автоматично очищаються через 1 годину, а запити, що ніколи не завершуються, очищаються через 24 години.
+
+Якщо запит не вдається, контролер записує попереджувальну подію `CalculationFailed` на ньому, а повідомлення умови `Failed` пояснює причину.
 
 Ця функція вимагає явних дозволів RBAC на ресурс ResourcePoolStatusRequest. Жодна типова ClusterRole не включає цей дозвіл.
 
 Статус пулу ресурсів контролюється функціональною можливістю [`DRAResourcePoolStatus`](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourcePoolStatus) у `kube-apiserver` та `kube-controller-manager`.
 
+### Неповні пули {#resource-pool-incomplete}
+
+Пул може охоплювати кілька ResourceSlices, які драйвер публікує по одному. Якщо частину ResourceSlices пулу не опубліковано під час першої обробки запиту контролером, контролер одразу не повідомляє часткові кількості. Натомість він:
+
+1. Встановлює статус, який містить лише умову `WaitingForPools` зі значенням `True`. Поле `lastTransitionTime` умови записує час початку очікування. Під час очікування `poolCount` дорівнює 0, а `pools` порожній.
+2. Чекає до 15 секунд від цього часу, щоб драйвер завершив публікацію. Оскільки час початку зберігається в запиті, перезапуск kube-controller-manager не скидає й не пропускає очікування.
+3. Записує остаточний статус з умовою `Complete`. Якщо пул усе ще неповний, його `validationError` починається з `PoolIncomplete:`, поля кількості пристроїв не встановлено, а контролер записує попереджувальну подію `PoolIncomplete` у запиті.
+
+Статус очікування може бути замінено остаточним статусом лише один раз; після цього запит не змінюється. Якщо драйвер завершить публікацію пізніше, створіть новий запит, щоб побачити повний пул.
+
 ### Підсумок розділів {#resource-pool-partition-summary}
 
 {{< feature-state feature_gate_name="DRAPartitionableDevicesType" >}}
 
-Один фізичний пристрій, такий як GPU, може бути опублікований як кілька типів розділів (наприклад, повний GPU проти половинного розділу MIG), які використовують ті самі спільні лічильники. Оскільки ці розділи конкурують за ту саму базову ємність, проста кількість пристроїв не показує, скільки пристроїв кожного типу ще можна виділити. Для пулів з [пристроями, що розділяються на розділи](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#partitionable-devices) представлення `partitionSummary` відповідає на це питання. Для кожного типу розділу воно повідомляє:
+Один фізичний пристрій, такий як GPU, може бути опублікований як кілька типів розділів (наприклад, повний GPU проти половинного розділу MIG), які використовують ті самі спільні лічильники. Оскільки ці розділи конкурують за ту саму базову ємність, проста кількість пристроїв не показує, скільки пристроїв кожного типу ще можна виділити. Для пулів з [пристроями, що розділяються на розділи](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#partitionable-devices) представлення `partitionSummary` відповідає на це питання. Для кожного типу розділу воно повідомляє:
 
 - `attribute`: повне імʼя атрибута пристрою, значення якого групує цей запис. Це `spec.partitionTypeAttribute` обʼєкта ResourceSlice або `spec.defaultPartitionTypeAttribute` запиту, коли ResourceSlice не оголошує жодного.
 - `type`: значення цього атрибута на пристрої (наприклад, `Full` або `Half`).
 - `total`: кількість пристроїв цього типу розділу в пулі.
 - `allocatable`: скільки *додаткових* пристроїв цього типу розділу ще можна було б виділити з урахуванням поточного споживання спільних лічильників.
+
+Зазначений атрибут має бути рядковим. Якщо атрибут типу розділу подільного пристрою відсутній або не є рядком (наприклад, має ціле, булеве значення або значення версії), пул повідомляє про помилку перевірки замість підсумку розділів. Для [атрибутів типу список](/docs/reference/command-line-tools-reference/feature-gates/#DRAListTypeAttributes) немає спеціальної обробки: нерядковий атрибут просто не є допустимим атрибутом типу розділу.
 
 Названий атрибут має бути рядковим атрибутом. Якщо атрибут типу розділу пристрою, що розділяється на розділи, відсутній або не є рядком (наприклад, ціле число, булеве значення або версія), пул повідомляє про помилку перевірки замість підсумку розділів. Немає спеціальної обробки для [атрибутів типу список](/docs/reference/command-line-tools-reference/feature-gates/#DRAListTypeAttributes); нерядковий атрибут просто не є дійсним атрибутом типу розділу.
 
@@ -200,17 +215,17 @@ spec:
 
 Коли ні ResourceSlice, ні запит не вказують атрибут, пул з пристроями, що розділяються на розділи, не повідомляє `partitionSummary`.
 
-Представлення `partitionSummary` контролюється функціональною можливістю [`DRAPartitionableDevicesType`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPartitionableDevicesType) у `kube-apiserver` та `kube-controller-manager`, яка, своєю чергою, вимагає увімкнення функціональних можливостей [`DRAResourcePoolStatus`](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourcePoolStatus) та [`DRAPartitionableDevices`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPartitionableDevices).
+Представлення `partitionSummary` контролюється функціональною можливістю [`DRAPartitionableDevicesType`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPartitionableDevicesType) у `kube-apiserver` та `kube-controller-manager`, яка, своєю чергою, вимагає увімкнення функціональної можливості [`DRAResourcePoolStatus`](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourcePoolStatus).
 
 ### Підсумок спільного використання {#resource-pool-shareable-summary}
 
-Для пулів, що містять [пристрої, які можуть спільно використовуватися](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity) (пристрої, які встановлюють `allowMultipleAllocations` і можуть споживатися кількома заявками), `shareableSummary` повідомляє сукупне використання ємності в межах пулу:
+Для пулів, що містять [пристрої, які можуть спільно використовуватися](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity) (пристрої, які встановлюють `allowMultipleAllocations` і можуть споживатися кількома заявками), `shareableSummary` повідомляє сукупне використання ємності в межах пулу:
 
-- `fullyAvailableDevices`: пристрої, що можуть спільно використовуватися, у яких не спожито жодної ємності.
-- `partiallyAvailableDevices`: пристрої, що можуть спільно використовуватися, у яких спожито частину, але не всю ємність.
+- `fullyAvailableDevices`: пристрої, які можна спільно використовувати й для яких немає виділень, окрім виділень із адміністративним доступом.
+- `partiallyAvailableDevices`: пристрої, які можна спільно використовувати та для яких є принаймні одне виділення, окрім виділень із адміністративним доступом, незалежно від того, скільки ємності ще залишилося.
 - `capacity`: для кожної назви ємності сукупні обсяги `total`, `consumed` та `available` (`total` мінус `consumed`, ніколи не відʼємне) у межах пулу.
 
-`shareableSummary` заповнюється лише тоді, коли принаймні один пристрій у пулі може спільно використовуватися. Він є частиною функції [статусу пулу ресурсів](#resource-pool-status) (функціональна можливість [`DRAResourcePoolStatus`](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourcePoolStatus)) і не вимагає `DRAPartitionableDevicesType`; пристрої, що можуть спільно використовуватися, які він підсумовує, походять із функції [споживчої ємності](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity).
+`shareableSummary` заповнюється лише тоді, коли принаймні один пристрій у пулі може спільно використовуватися. Він є частиною функції [статусу пулу ресурсів](#resource-pool-status) (функціональна можливість [`DRAResourcePoolStatus`](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourcePoolStatus)) і не вимагає `DRAPartitionableDevicesType`; пристрої, що можуть спільно використовуватися, які він підсумовує, походять із функції [споживчої ємності](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity).
 
 ## Метадані пристроїв DRA в контейнерах {#device-metadata}
 

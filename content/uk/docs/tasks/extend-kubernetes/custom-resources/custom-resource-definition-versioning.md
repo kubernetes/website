@@ -244,7 +244,7 @@ spec:
     deprecated: true
     # Це перевизначає стандартне попередження, яке повертається клієнтам API, що надсилають запити до API v1alpha1.
     deprecationWarning: "example.com/v1alpha1 CronTab is deprecated; see http://example.com/v1alpha1-v1 for instructions to migrate to example.com/v1 CronTab"
-    
+
     schema: ...
   - name: v1beta1
     served: true
@@ -681,10 +681,10 @@ API-сервери надсилають першу версію `ConversionRevie
   "request": {
     # Випадковий uid, що унікально ідентифікує цей виклик конвертації
     "uid": "705ab4f5-6393-11e8-b7cc-42010a800002",
-    
+
     # Група API та версія, до яких слід конвертувати обʼєкти
     "desiredAPIVersion": "example.com/v1",
-    
+
     # Список обʼєктів для конвертації.
     # Може містити один або кілька обʼєктів в одній або кількох версіях.
     "objects": [
@@ -727,10 +727,10 @@ API-сервери надсилають першу версію `ConversionRevie
   "request": {
     # Випадковий uid, що унікально ідентифікує цей виклик конвертації
     "uid": "705ab4f5-6393-11e8-b7cc-42010a800002",
-    
+
     # Група API та версія, до яких слід конвертувати обʼєкти
     "desiredAPIVersion": "example.com/v1",
-    
+
     # Список обʼєктів для конвертації.
     # Може містити один або кілька обʼєктів в одній або кількох версіях.
     "objects": [

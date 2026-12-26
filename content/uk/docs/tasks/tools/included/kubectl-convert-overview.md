@@ -3,7 +3,7 @@ title: "Огляд kubectl-convert"
 description: >-
   Втулок kubectl, який дозволяє конвертувати маніфести з однієї версії API Kubernetes в іншу.
 headless: true
-_build:
+build:
   list: never
   render: never
   publishResources: false

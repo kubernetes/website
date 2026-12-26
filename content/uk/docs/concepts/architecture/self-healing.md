@@ -38,7 +38,7 @@ Kubernetes розроблено з можливостями самозцілен
 
 - **Помилки застосунків:** Kubernetes може перезапускати контейнери, але проблеми в самому застосунку необхідно вирішувати окремо.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся більше про [Podʼи](/docs/concepts/workloads/pods/)
 - Дізнайтеся про [контролери Kubernetes](/docs/concepts/architecture/controller/)

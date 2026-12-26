@@ -24,11 +24,14 @@ weight: 60
 
 - В ефемерних контейнерів не може бути портів, тому такі поля, як `ports`, `livenessProbe`, `readinessProbe`, заборонені.
 - Виділення ресурсів для Podʼа незмінне, тому встановлення `resources` заборонене.
+- Встановлення параметрів простору імен на рівні контейнера, таких як `hostCgroupNamespace`, також заборонено.
 - Для повного списку дозволених полів дивіться [довідкову документацію EphemeralContainer](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#ephemeralcontainer-v1-core).
 
 Ефемерні контейнери створюються за допомогою спеціального обробника `ephemeralcontainers` в API замість того, щоб додавати їх безпосередньо до `pod.spec`, тому не можна додати ефемерний контейнер за допомогою `kubectl edit`.
 
 Як і звичайний контейнер, ефемерний контейнер не можна змінити або видалити після додавання до Podʼа.
+
+Щоб додати або видалити контейнери застосунку в запущеному Podʼі, дивіться [Динамічні контейнери](/docs/concepts/workloads/pods/dynamic-containers/).
 
 {{< note >}}
 Ефемерні контейнери не підтримуються [статичними Podʼами](/docs/tasks/configure-pod-container/static-pod/).
@@ -42,6 +45,12 @@ weight: 60
 
 Під час використання ефемерних контейнерів корисно увімкнути [спільний простір імен процесів (process namespace sharing)](/docs/tasks/configure-pod-container/share-process-namespace/), щоб ви могли переглядати процеси в інших контейнерах.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## Керування доступом {#access-control}
+
+Додавання ефемерного контейнера до запущеного Podʼа використовує субресурс `ephemeralcontainers` Podʼа, а не поле `pod.spec`. Це навмисне рішення. Деякі втулки допуску та політики безпеки не розпізнають ефемерні контейнери, а окрема поверхня API для їх створення дає адміністраторам кластера змогу явно визначити, хто може додавати контейнери до вже запущених Podʼів.
+
+З тієї ж причини субресурс `pods/ephemeralcontainers` **не** входить до стандартних [ClusterRoles `admin` і `edit` для користувачів](/docs/reference/access-authn-authz/rbac/#user-facing-roles). Щоб дозволити користувачам додавати ефемерні контейнери (наприклад, за допомогою [`kubectl debug`](/docs/reference/kubectl/generated/kubectl_debug/)), адміністратори кластера мають явно надати права `patch` (і зазвичай `update`) на `pods/ephemeralcontainers`. Рекомендовані підходи описано в розділі [Налагодження запущених Podʼів: дозволи для ефемерних контейнерів](/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container-permissions).
+
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся, як [налагоджувати Podʼи за допомогою ефемерних контейнерів](/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container).

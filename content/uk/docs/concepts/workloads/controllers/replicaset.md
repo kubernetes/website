@@ -345,7 +345,7 @@ kubectl autoscale rs frontend --max=10 --min=3 --cpu=50%
 
 ReplicaSets є наступниками [ReplicationControllers](/docs/concepts/workloads/controllers/replicationcontroller/). Обидва мають те саме призначення та поводяться схоже, за винятком того, що ReplicationController не підтримує вимоги селектора на основі множини, як описано в [посібнику про мітки](/docs/concepts/overview/working-with-objects/labels/#label-selectors). Тому ReplicaSets мають перевагу над ReplicationControllers.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся про [Podʼи](/docs/concepts/workloads/pods).
 - Дізнайтеся про [Deployments](/docs/concepts/workloads/controllers/deployment/).

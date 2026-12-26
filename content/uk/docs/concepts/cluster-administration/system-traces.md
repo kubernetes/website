@@ -94,7 +94,7 @@ kubelet у Kubernetes v{{< skew currentVersion >}} збирає відрізки
 
 Інструментування трасування все ще активно розробляється і може змінюватися різними способами. Це стосується назв відрізків, приєднаних атрибутів, інструментованих точок доступу тощо. Поки ця можливість не стане стабільною, гарантій зворотної сумісності для інструментування трасування немає.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Прочитайте про [початок роботи з OpenTelemetry Collector](https://opentelemetry.io/docs/collector/getting-started/)
 * Прочитайте про [конфігурацію експортера OTLP](https://opentelemetry.io/docs/languages/sdk-configuration/otlp-exporter/)

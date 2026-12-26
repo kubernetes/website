@@ -36,7 +36,7 @@ API [Secret](/docs/concepts/configuration/secret/) надає базовий з�
 
 ### Контроль допуску {#admission-control}
 
-[Контролери допуску](/docs/reference/access-authn-authz/admission-controllers/) — це втулки, які перехоплюють запити до API Kubernetes і можуть перевіряти або змінювати їх на основі певних полів запиту. Продумане проєктування цих контролерів допомагає уникнути ненавмисних порушень, коли API Kubernetes змінюється з оновленнями версій. Міркування щодо проєктування дивіться в розділі [Рекомендації щодо використання вебхуків допуску](/docs/concepts/cluster-administration/admission-webhooks-good-practices/).
+[Контролери допуску](/docs/reference/access-authn-authz/admission-controllers/) — це втулки, які перехоплюють запити до API Kubernetes і можуть перевіряти або змінювати їх на основі певних полів запиту. Продумане проєктування цих контролерів допомагає уникнути ненавмисних порушень, коли API Kubernetes змінюється з оновленнями версій. Міркування щодо проєктування дивіться в розділі [Рекомендації щодо використання вебхуків допуску](/docs/concepts/cluster-administration/admission-webhooks-good-practices/).
 
 ### Аудит {#auditing}
 
@@ -72,7 +72,7 @@ VMware vSphere | https://www.vmware.com/solutions/security/hardening-guides |
 
 Докладніше про механізми політик у Kubernetes читайте в розділі [Політики](/docs/concepts/policy/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Дізнайтеся про повʼязані теми безпеки Kubernetes:
 

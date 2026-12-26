@@ -531,7 +531,7 @@ kubectl whoami
 Current user: plugins-user
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Ознайомтеся з документацією `kubectl`:
   * [довідник команд](/docs/reference/kubectl/kubectl/) kubectl

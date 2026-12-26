@@ -312,7 +312,7 @@ my-nginx-2035384211-u3t6x   1/1       Running   0          23m       fe
 
 Додаткову інформацію див. у [kubectl label](/docs/reference/generated/kubectl/kubectl-commands/#label).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся, як [додати мітку до вузла](/docs/tasks/configure-pod-container/assign-pods-nodes/#add-a-label-to-a-node)
 * Знайдіть [Відомі мітки, анотації та taints](/docs/reference/labels-annotations-taints/)

@@ -22,9 +22,9 @@ _Ефемерні томи_ призначені для таких сценар�
 
 Kubernetes підтримує кілька різновидів ефемерних томів для різних цілей:
 
-- [emptyDir](/docs/concepts/storage/volumes/#emptydir): порожній під час запуску Podʼа, сховище надається локально з базової теки kubelet (зазвичай кореневий диск) або з оперативної памʼяті
-- [configMap](/docs/concepts/storage/volumes/#configmap), [downwardAPI](/docs/concepts/storage/volumes/#downwardapi), [secret](/docs/concepts/storage/volumes/#secret): вставляють різні види даних Kubernetes у Pod
-- [image](/docs/concepts/storage/volumes/#image): дозволяє монтувати файли образів контейнерів або артефакти безпосередньо в Pod.
+- [emptyDir](/docs/reference/storage/volume-types/#emptydir): порожній під час запуску Podʼа, сховище надається локально з базової теки kubelet (зазвичай кореневий диск) або з оперативної памʼяті
+- [configMap](/docs/reference/storage/volume-types/#configmap), [downwardAPI](/docs/reference/storage/volume-types/#downwardapi), [secret](/docs/reference/storage/volume-types/#secret): вставляють різні види даних Kubernetes у Pod
+- [image](/docs/reference/storage/volume-types/#image): дозволяє монтувати файли образів контейнерів або артефакти безпосередньо в Pod.
 - [ефемерні томи CSI](#csi-ephemeral-volumes): схожі на попередні види томів, але надаються спеціальними драйверами {{< glossary_tooltip text="CSI" term_id="csi" >}}, які спеціально [підтримують цю можливість](https://kubernetes-csi.github.io/docs/ephemeral-local-volumes.html)
 - [загальні ефемерні томи](#generic-ephemeral-volumes), які можуть надавати всі драйвери сховища, що також підтримують постійні томи
 
@@ -149,11 +149,22 @@ spec:
 
 Звичайна [квота простору імен для PVC](/docs/concepts/policy/resource-quotas/#storage-resource-quota) однаково застосовується, тому навіть якщо користувачам дозволено використовувати цей новий механізм, вони не можуть обходити з його допомогою інші політики.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+### Динамічне додавання та видалення ефемерних томів на вузлі {#dynamic-ephemeral-volumes}
+
+{{< feature-state feature_gate_name="DynamicNodeLocalEphemeralVolumes" >}}
+
+Коли ввімкнено функціональну можливість `DynamicNodeLocalEphemeralVolumes`, ви можете динамічно додавати та видаляти підтримувані локальні ефемерні томи вузла (`emptyDir`, `configMap`, `secret`, `projected` та `image`) у `.spec.volumes` в працюючому Podʼі за допомогою субресурсу Podʼа `/dynamic`, без повторного створення Podʼа.
+
+Поле `volumeMounts` наявних контейнерів залишається незмінним. Динамічно додані томи можна монтувати в нових контейнерах застосунків (доданих через `/dynamic`, коли функціональна можливість `DynamicContainers` також увімкнена) або в новостворених [ефемерних контейнерах](/docs/concepts/workloads/pods/ephemeral-containers/), і видаляти з `.spec.volumes`, коли жоден контейнер більше їх не монтує. Перебіг підготовки та демонтування підтримуваних томів на рівні вузла відображається в `status.volumeStatuses[*].hostPhase` (`Pending`, `HostMounted`, `Unmounting`).
+
+Для покрокових інструкцій і обмежень перевірки дивіться [Динамічне додавання та видалення ефемерних томів](/docs/tasks/configure-pod-container/configure-dynamic-volumes/).
+
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 ### Ефемерні томи, керовані kubelet {#ephemeral-volumes-managed-by-kubelet}
 
-Дивіться [локальне тимчасове сховище](/docs/concepts/storage/ephemeral-storage/).
+- Дивіться [Локальне тимчасове сховище](/docs/concepts/storage/ephemeral-storage/).
+- Дивіться [Динамічне додавання та видалення ефемерних томів](/docs/tasks/configure-pod-container/configure-dynamic-volumes/) та [KEP-6395: Dynamic Node-Local Ephemeral Volumes](https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/6395-dynamic-node-local-ephemeral-volumes).
 
 ### Ефемерні томи CSI {#csi-ephemeral-volumes-1}
 

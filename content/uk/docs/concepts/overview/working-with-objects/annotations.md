@@ -76,7 +76,7 @@ spec:
     - containerPort: 80
 ```
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [мітки та селектори](/docs/concepts/overview/working-with-objects/labels/).
 * Подивіться [Відомі мітки, анотації та taints](/docs/reference/labels-annotations-taints/)

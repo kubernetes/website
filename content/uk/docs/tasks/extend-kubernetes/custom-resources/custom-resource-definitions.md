@@ -1648,16 +1648,11 @@ spec:
 kubectl apply -f my-crontab.yaml
 ```
 
-Тоді буде створено нові точки доступу RESTful API у просторі імен за адресами:
+Якщо ви створили `my-new-cron-object` у просторі імен `default`, ви можете отримати доступ до його субресурсів `status` і `scale` за такими шляхами:
 
 ```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/status
-```
-
-та
-
-```none
-/apis/stable.example.com/v1/namespaces/*/crontabs/scale
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/status
+/apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object/scale
 ```
 
 Власний ресурс можна масштабувати за допомогою команди `kubectl scale`. Наприклад, наведена нижче команда встановлює `.spec.replicas` створеного вище власного ресурсу на 5:
