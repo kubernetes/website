@@ -50,7 +50,7 @@ Podがライフサイクルを進むにつれて、kubeletは以下のCondition�
 1. `Initialized`: すべての[Initコンテナ](/docs/concepts/workloads/pods/init-containers/)が正常に完了したことを示します。
    Initコンテナを持たないPodでは、サンドボックスの作成前に`True`に設定されます。
 1. `ContainersReady`: Pod内のすべてのコンテナが準備完了であることを示します。
-   コンテナのReadinessは、設定されている場合は[Readiness Probe](/docs/concepts/configuration/liveness-readiness-startup-probes/)によって判定されます。
+   コンテナのReadinessは、設定されている場合は[Readiness Probe](/docs/concepts/workloads/pods/probes/#readiness-probe)によって判定されます。
 1. `Ready`: Podがリクエストを処理でき、一致するすべての[Service](/docs/concepts/services-networking/service/)の負荷分散プールに追加されるべきであることを示します。
    `Ready`でないPodはServiceのエンドポイントから削除されます。
 
@@ -233,5 +233,5 @@ PodのコンテナがReadyでも、カスタムConditionの少なくとも1つ�
 
 - [Podのライフサイクル](/docs/concepts/workloads/pods/pod-lifecycle/)について学ぶ。
 - [Disruption](/docs/concepts/workloads/pods/disruptions/)について学ぶ。
-- [コンテナのProbe](/docs/concepts/configuration/liveness-readiness-startup-probes/)と、それらがPodのReadinessにどう影響するかについて学ぶ。
+- [コンテナのProbe](/docs/concepts/workloads/pods/probes/)と、それらがPodのReadinessにどう影響するかについて学ぶ。
 - [Podのリソースをインプレースでリサイズする](/docs/tasks/configure-pod-container/resize-container-resources/)方法を学ぶ。

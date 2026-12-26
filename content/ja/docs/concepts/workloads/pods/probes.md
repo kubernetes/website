@@ -1,7 +1,7 @@
 ---
 title: Liveness、ReadinessおよびStartup Probe
 content_type: concept
-weight: 40
+weight: 65
 ---
 
 <!-- overview -->
