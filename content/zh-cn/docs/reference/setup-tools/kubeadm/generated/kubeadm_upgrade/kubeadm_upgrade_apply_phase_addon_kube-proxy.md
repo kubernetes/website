@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Upgrade the kube-proxy addon
 -->
 ### 概要
 
-<!--
-Upgrade the kube-proxy addon
--->
 升级 kube-proxy 插件。
 
 ```shell
@@ -67,7 +66,7 @@ Do not change any state, just output the actions that would be performed.
 <!--
 help for all
 -->
-all 操作的帮助命令。
+<code>all</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -107,10 +106,11 @@ Path to a directory that contains files named &quot;target[suffix][+patchtype].x
 -->
 指向一个目录的路径，目录中包含名为 &quot;target[suffix][+patchtype].extension&quot; 的文件。
 例如 &quot;kube-apiserver0+merge.yaml&quot; 或 &quot;etcd.json&quot;。
-&quot;target&quot; 可以是 &quot;kube-apiserver&quot;、&quot;kube-controller-manager&quot;、&quot;kube-scheduler&quot;、&quot;etcd&quot;、
-&quot;kubeletconfiguration&quot;、&quot;corednsdeployment&quot;、&quot;kubeproxydaemonset&quot; 之一。
-&quot;patchtype&quot; 可以是 &quot;strategic&quot;、&quot;merge&quot; 或 &quot;json&quot;，对应 kubectl 所支持的补丁格式。
-默认 &quot;patchtype&quot; 为 &quot;strategic&quot;。
+&quot;target&quot; 可以是 &quot;kube-apiserver&quot;、&quot;kube-controller-manager&quot;、
+&quot;kube-scheduler&quot;、&quot;etcd&quot;、&quot;kubeletconfiguration&quot;、
+&quot;corednsdeployment&quot;、&quot;kubeproxydaemonset&quot; 之一。
+&quot;patchtype&quot; 可以是 &quot;strategic&quot;、&quot;merge&quot; 或 &quot;json&quot;，
+对应 kubectl 所支持的补丁格式。默认 &quot;patchtype&quot; 为 &quot;strategic&quot;。
 &quot;extension&quot; 必须是 &quot;json&quot; 或 &quot;yaml&quot;。
 &quot;suffix&quot; 是一个可选字符串，可用于按字母与数字顺序确定哪些补丁优先应用。
 </p>
@@ -143,10 +143,26 @@ Path to a directory that contains files named &quot;target[suffix][+patchtype].x
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-到“真实”主机根文件系统的路径。设置此参数将导致 kubeadm 切换到所提供的路径。
+指向“真实”宿主机根文件系统的路径。这将导致 kubeadm 执行 chroot
+操作，进入所提供的路径。  
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>  
+</tr>  
 
 </tbody>
 </table>
