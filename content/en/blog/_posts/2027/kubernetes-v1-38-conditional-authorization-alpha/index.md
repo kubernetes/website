@@ -19,8 +19,8 @@ With conditional authorization in v1.38, the administrator can express access co
 - Allow `alice` to **update** deployments, but only to change the Deployment object's labels (and no other fields)
 - Allow `alice` to **create** configmaps in namespace `team-a`, but only when the name is `webapp-config`
    - This use-case has been requested and discussed in [kubernetes/kubernetes#54080](https://github.com/kubernetes/kubernetes/issues/54080), [kubernetes/kubernetes#80295](https://github.com/kubernetes/kubernetes/issues/80295), and [kubernetes/kubernetes#132213](https://github.com/kubernetes/kubernetes/issues/132213) throughout the years
-- Allow `bob` to **create** or **update** persistentvolumeclaims`, but only PersistentVolumeClaim objects with the `storageClassName` field set to `basic-ssd`.
-- Allow `bob` to **create** resourceclaims` in namespace `prod`, but only with `adminAccess: false`
+- Allow `bob` to **create** or **update** persistentvolumeclaims, but only PersistentVolumeClaim objects with the `storageClassName` field set to `basic-ssd`.
+- Allow `bob` to **create** resourceclaims in namespace `prod`, but only with `adminAccess: false`
    - In this sense, conditional authorization is a generalization of the [Dynamic Resource Allocation (DRA) AdminAccess](https://www.kubernetes.dev/resources/keps/5018/) feature.
 - Allow a controller to only add or remove its own [finalizer](/docs/concepts/overview/working-with-objects/finalizers/)
 
@@ -61,22 +61,22 @@ A Kubernetes API **write** request goes through the following [phases](/docs/con
 
 Note: A read request skips phases 3-5, and thus goes directly from Authorization to Storage, where the requested object is read instead of being written.
 
-{{< mermaid >}}
+<!-- mermaid source, HTML encoded
 flowchart TD
-    client([Request]) -- "+ RequestInfo" --> authn
-    authn["Authentication"] -- "+ UserInfo" --> authz
-    authz["Authorization"]
-    authz -- "reads (get, list, watch)<br>skip decoding and admission" --> storage
-    authz -- "writes<br>(create, update, patch, delete, deletecollection)" --> decode
-    decode["Decode request body (if any)"] -- "+ new/old object" --> mutating
-    mutating["Mutating admission"] --> validating
-    validating["Validating admission"] --> storage
-    storage["Storage<br><i>etcd</i>"] --> ok([200])
-    authn --> e401([401])
-    authz --> e403([403])
-    decode --> e400([400])
-    mutating --> e4xx([4xx])
-    validating --> e4xx
+    client([Request]) -- &quot;+ RequestInfo&quot; --&gt; authn
+    authn[&quot;Authentication&quot;] -- &quot;+ UserInfo&quot; --&gt; authz
+    authz[&quot;Authorization&quot;]
+    authz -- &quot;reads (get, list, watch)&lt;br&gt;skip decoding and admission&quot; --&gt; storage
+    authz -- &quot;writes&lt;br&gt;(create, update, patch, delete, deletecollection)&quot; --&gt; decode
+    decode[&quot;Decode request body (if any)&quot;] -- &quot;+ new/old object&quot; --&gt; mutating
+    mutating[&quot;Mutating admission&quot;] --&gt; validating
+    validating[&quot;Validating admission&quot;] --&gt; storage
+    storage[&quot;Storage&lt;br&gt;&lt;i&gt;etcd&lt;/i&gt;&quot;] --&gt; ok([200])
+    authn --&gt; e401([401])
+    authz --&gt; e403([403])
+    decode --&gt; e400([400])
+    mutating --&gt; e4xx([4xx])
+    validating --&gt; e4xx
     %% hidden links (styled stroke:none below) keep the status codes in one row
     e401 --- e403 --- e400 --- e4xx
     linkStyle 13,14,15 stroke:none,stroke-width:0
@@ -89,10 +89,15 @@ flowchart TD
     class e401,e403,e400,e4xx err;
     class ok ok;
     class client plain;
-{{< /mermaid >}}
+-->
 
-Figure 1. Read and write requests through the API server stages, and the
-information each stage adds.
+{{< figure
+  src="figure-1.svg"
+  alt="A flow chart diagram showing the flow of requests through Kubernetes authorization and admission checks, to be read top to bottom. Blue boxes with white text signify stages in request processing."
+  class="diagram-large" clicktozoom="true"
+  title="Figure 1"
+  caption="Read and write requests through the API server stages, and the information each stage adds."
+>}}
 
 Because Kubernetes RBAC authorizer can only grant, and validating admission control could only deny, the administrator first had to _over-grant_ using RBAC API objects, then create a deny policy using ValidatingAdmissionPolicies to compensate for the over-grant to get the intended right-sized behavior.
 This approach has certain limitations:
@@ -118,24 +123,24 @@ The solution to this problem is to:
 
 Figure 2 shows how this splits evaluation of a uniform authorization decision into two stages for a write request.
 
-{{< mermaid >}}
+<!-- mermaid source, HTML encoded
 flowchart TD
-    authorizer["Authorizer<br><i>for example a webhook</i>"]
-    client([Request]) -- "+ RequestInfo" --> authn
-    authn["Authentication"] -- "+ UserInfo" --> authz
-    authz["Authorization"] <-. "partial evaluation of SubjectAccessReview<br>=> Allow / Deny / NoOpinion / Conditions" .-> authorizer
-    authorizer <-. "AuthorizationConditionsReview, if not evaluated in-process:<br>evaluate the ConditionsAwareDecision<br>on the new/old object" .-> enforcer
-    authz -- "+ ConditionsAwareDecision" --> decode
-    decode["Decode request body"] -- "+ new/old object" --> mutating
-    mutating["Mutating admission"] --> enforcer
+    authorizer[&quot;Authorizer&lt;br&gt;&lt;i&gt;for example a webhook&lt;/i&gt;&quot;]
+    client([Request]) -- &quot;+ RequestInfo&quot; --&gt; authn
+    authn[&quot;Authentication&quot;] -- &quot;+ UserInfo&quot; --&gt; authz
+    authz[&quot;Authorization&quot;] &lt;-. &quot;partial evaluation of SubjectAccessReview&lt;br&gt;=&gt; Allow / Deny / NoOpinion / Conditions&quot; .-&gt; authorizer
+    authorizer &lt;-. &quot;AuthorizationConditionsReview, if not evaluated in-process:&lt;br&gt;evaluate the ConditionsAwareDecision&lt;br&gt;on the new/old object&quot; .-&gt; enforcer
+    authz -- &quot;+ ConditionsAwareDecision&quot; --&gt; decode
+    decode[&quot;Decode request body&quot;] -- &quot;+ new/old object&quot; --&gt; mutating
+    mutating[&quot;Mutating admission&quot;] --&gt; enforcer
     subgraph validating [Validating admission]
-        enforcer["AuthorizationConditionsEnforcer"]
+        enforcer[&quot;AuthorizationConditionsEnforcer&quot;]
     end
-    enforcer --> storage
-    storage["Storage<br><i>etcd</i>"] --> ok([200])
-    authn --> e401([401])
-    authz --> e403a([403])
-    enforcer --> e403b([403])
+    enforcer --&gt; storage
+    storage[&quot;Storage&lt;br&gt;&lt;i&gt;etcd&lt;/i&gt;&quot;] --&gt; ok([200])
+    authn --&gt; e401([401])
+    authz --&gt; e403a([403])
+    enforcer --&gt; e403b([403])
     %% hidden links (styled stroke:none below) keep the status codes in one row
     e401 --- e403a --- e403b
     linkStyle 12,13 stroke:none,stroke-width:0
@@ -151,9 +156,17 @@ flowchart TD
     class e401,e403a,e403b err;
     class ok ok;
     class client plain;
-{{< /mermaid >}}
+-->
 
-Figure 2. Conditional authorization: the authorizer returns a SubjectAccessReview result that includes a [`ConditionsAwareDecision`](/docs/reference/kubernetes-api/definitions/conditions-aware-decision-v1-authorization/) at authorization time, the AuthorizationConditionsEnforcer validating admission plugin evaluates it against the objects for write requests.
+{{< figure
+  src="figure-2.svg"
+  alt="A flow chart diagram showing the flow of requests through Kubernetes authorization and admission checks, including conditional authorization. It is to be read top to bottom. Blue boxes with white text signify stages in write request processing."
+  class="diagram-large" clicktozoom="true"
+  title="Figure 2"
+  caption="Conditional authorization: the authorizer returns a SubjectAccessReview result that includes a [`ConditionsAwareDecision`](/docs/reference/kubernetes-api/definitions/conditions-aware-decision-v1-authorization/) at authorization time, the AuthorizationConditionsEnforcer validating admission plugin evaluates it against the objects for write requests."
+>}}
+
+
 
 The authorizer can realize this by implementing partial evaluation, by marking the data that is unknown at authorization time (the new and old API objects) as _unknown_ during the authorization-time evaluation. On a high level, expressions relating only to known data are evaluated normally, but expressions related to unknown data are left unchanged. The output of partial evaluation of a boolean expression is thus `true`, `false` or another (_residual_) expression. Partial evaluation is supported by for example [Cedar Policy](https://cedarpolicy.com/blog/tpe), [CEL](https://pkg.go.dev/cel.dev/cel-go@v0.33.4/cel#PartialVars), and [OPA](https://www.openpolicyagent.org/docs/filtering/partial-evaluation). The conditional authorization feature is not specific to any single format, but works with any authorization engine.
 
