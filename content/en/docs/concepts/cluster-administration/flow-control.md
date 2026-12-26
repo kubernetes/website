@@ -326,7 +326,7 @@ working upward. The first match wins.
 {{< caution >}}
 Only the first matching FlowSchema for a given request matters. If multiple
 FlowSchemas match a single inbound request, it will be assigned based on the one
-with the highest `matchingPrecedence`. If multiple FlowSchemas with equal
+with the numerically lowest `matchingPrecedence`. If multiple FlowSchemas with equal
 `matchingPrecedence` match the same request, the one with lexicographically
 smaller `name` will win, but it's better not to rely on this, and instead to
 ensure that no two FlowSchemas have the same `matchingPrecedence`.
