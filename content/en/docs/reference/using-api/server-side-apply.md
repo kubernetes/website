@@ -521,8 +521,20 @@ Client-side apply users who manage a resource with `kubectl apply` can start
 using server-side apply with the following flag.
 
 ```shell
-kubectl apply --server-side [--dry-run=server]
+kubectl apply --server-side -f manifest.yaml
 ```
+
+To preview the operation without persisting changes, use server-side dry run:
+
+```shell
+kubectl apply --server-side --dry-run=server -f manifest.yaml -o yaml
+```
+
+A server-side dry run does not persist changes or transfer field ownership. Additionally,
+when migrating from client-side apply, the dry-run output might not reflect fields that will
+be removed by the actual server-side apply.
+For more details, see
+[kubernetes/kubernetes#125607](https://github.com/kubernetes/kubernetes/issues/125607).
 
 By default, field management of the object transfers from client-side apply to
 kubectl server-side apply, without encountering conflicts.
@@ -537,14 +549,23 @@ client-side apply, then this field is not owned by client-side apply and
 creates conflicts on `kubectl apply --server-side`.
 {{< /caution >}}
 
-This behavior applies to server-side apply with the `kubectl` field manager.
-As an exception, you can opt-out of this behavior by specifying a different,
-non-default field manager, as seen in the following example. The default field
-manager for kubectl server-side apply is `kubectl`.
+When using a different field manager, kubectl transfers ownership of all fields
+managed by client-side apply to that manager. With the default `kubectl` field
+manager, fields recorded in the `last-applied-configuration` annotation can be
+taken over without conflicts only when their values still match the live
+object. With a different field manager, conflicts can occur when changing
+these fields. Fields managed by client-side apply but omitted from the new
+manifest can be removed during this process.
+
+If another tool needs to manage part of an object originally managed by
+client-side apply, first migrate the object to server-side apply using its
+complete configuration. For example:
 
 ```shell
-kubectl apply --server-side --field-manager=my-manager [--dry-run=server]
+kubectl apply view-last-applied <resource> <name> -o yaml | kubectl apply --server-side -f -
 ```
+
+The other tool can then use server-side apply with its own field manager.
 
 ### Downgrading from server-side apply to client-side apply
 
