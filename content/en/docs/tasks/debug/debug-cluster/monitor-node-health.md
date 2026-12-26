@@ -12,7 +12,7 @@ weight: 20
 *Node Problem Detector* is a daemon for monitoring and reporting about a node's health.
 You can run Node Problem Detector as a `DaemonSet` or as a standalone daemon.
 Node Problem Detector collects information about node problems from various daemons
-and reports these conditions to the API server as Node [Condition](/docs/concepts/architecture/nodes/#condition)s
+and reports these conditions to the API server as Node [Condition](/docs/reference/node/node-status/#condition)s
 or as [Event](/docs/reference/kubernetes-api/cluster-resources/event-v1)s.
 
 To learn how to install and use Node Problem Detector, see

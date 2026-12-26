@@ -111,7 +111,7 @@ installation instructions. The list does not try to be exhaustive.
   [node problem detector](https://github.com/kubernetes/node-problem-detector)
   runs on Linux nodes and reports system issues as either
   [Events](/docs/reference/kubernetes-api/cluster-resources/event-v1/) or
-  [Node conditions](/docs/concepts/architecture/nodes/#condition).
+  [Node conditions](/docs/reference/node/node-status/#condition).
 
 ## Instrumentation
 
