@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Upload the kubeadm ClusterConfiguration to a ConfigMap
 -->
 ### 概要
 
-<!--
-Upload the kubeadm ClusterConfiguration to a ConfigMap
--->
 将 kubeadm ClusterConfiguration 上传到 ConfigMap。
 
 ```shell
@@ -28,7 +27,8 @@ kubeadm upgrade apply phase upload-config kubeadm [flags]
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td>
+<td>    
+</td>   
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
@@ -43,7 +43,8 @@ kubeadm 配置文件的路径。
 <td colspan="2">--dry-run</td>
 </tr>
 <tr>
-<td></td>
+<td>    
+</td>   
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
@@ -58,7 +59,8 @@ Do not change any state, just output the actions that would be performed.
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td>
+<td>    
+</td>   
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
@@ -78,7 +80,8 @@ kubeadm 操作的帮助命令。
 </td>
 </tr>
 <tr>
-<td></td>
+<td>    
+</td>   
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
@@ -109,16 +112,31 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td>
+<td>    
+</td>   
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-到“真实”主机根文件系统的路径。设置此参数将导致 kubeadm 切换到所提供的路径。
+指向“真实”宿主机根文件系统的路径。这将导致 kubeadm 执行 chroot 操作，进入所提供的路径。  
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td><td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>
+</td>  
+</tr>  
 
 </tbody>
 </table>
