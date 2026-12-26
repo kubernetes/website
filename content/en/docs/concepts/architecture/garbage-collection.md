@@ -57,8 +57,7 @@ You can check for that kind of Event by running
 
 ## Cascading deletion {#cascading-deletion}
 
-Kubernetes checks for and deletes objects that no longer have owner
-references, like the pods left behind when you delete a ReplicaSet. When you
+Kubernetes checks for and deletes objects whose referenced owner is gone, like the pods left behind when you delete a ReplicaSet. When you
 delete an object, you can control whether Kubernetes deletes the object's
 dependents automatically, in a process called *cascading deletion*. There are
 two types of cascading deletion, as follows:
