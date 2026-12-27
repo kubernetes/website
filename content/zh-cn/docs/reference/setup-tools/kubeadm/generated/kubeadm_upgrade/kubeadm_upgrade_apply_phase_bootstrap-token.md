@@ -1,12 +1,11 @@
 <!--
 ### Synopsis
+
+Configures bootstrap token and cluster-info RBAC rules
 -->
 ### 概要
 
-<!--
-Configures bootstrap token and cluster-info RBAC rules
--->
-配置启动引导令牌和 cluster-info 的 RBAC 规则
+配置启动引导令牌和 `cluster-info` 的 RBAC 规则
 
 ```shell
 kubeadm upgrade apply phase bootstrap-token [flags]
@@ -25,7 +24,8 @@ kubeadm upgrade apply phase bootstrap-token [flags]
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to a kubeadm configuration file.
@@ -39,7 +39,8 @@ kubeadm 配置文件的路径。
 <td colspan="2">--dry-run</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Do not change any state, just output what actions would be performed.
@@ -53,12 +54,13 @@ Do not change any state, just output what actions would be performed.
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for bootstrap-token
 -->
-bootstrap-token 操作的帮助命令。
+<code>bootstrap-token</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -68,16 +70,18 @@ bootstrap-token 操作的帮助命令。
 <!--
 --kubeconfig string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Default: "/etc/kubernetes/admin.conf"
 -->
---kubeconfig string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;默认值: "/etc/kubernetes/admin.conf"
+--kubeconfig string&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;默认值："/etc/kubernetes/admin.conf"
 </td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The kubeconfig file to use when talking to the cluster. If the flag is not set, a set of standard locations can be searched for an existing kubeconfig file.
 -->
-用于和集群通信的 KubeConfig 文件。如果它没有被设置，那么 kubeadm 将会搜索一个已经存在于标准路径的 KubeConfig 文件。
+用于和集群通信的 KubeConfig 文件。如果它没有被设置，那么 kubeadm
+将会搜索一个已经存在于标准路径的 KubeConfig 文件。
 </p>
 </td>
 </tr>
@@ -98,14 +102,32 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;"><p>
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>     
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-到“真实”主机根文件系统的路径。指定此参数将导致 kubeadm 切换到所提供的路径。
+到“真实”主机根文件系统的路径。配置此参数将导致 kubeadm chroot
+到所提供的路径。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
