@@ -1,19 +1,17 @@
 <!--
 Run upgrade node pre-flight checks
+
+### Synopsis
+
+Run pre-flight checks for kubeadm upgrade node.
 -->
 执行升级节点的预检。
 
-<!--
-### Synopsis
--->
 ### 概要
 
-<!--
-Run pre-flight checks for kubeadm upgrade node.
--->
 执行 kubeadm 升级节点的预检。
 
-```
+```shell
 kubeadm upgrade node phase preflight [flags]
 ```
 
@@ -33,7 +31,8 @@ kubeadm upgrade node phase preflight [flags]
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to a kubeadm configuration file.
@@ -47,12 +46,13 @@ kubeadm 配置文件的路径。
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for preflight
 -->
-preflight 操作的帮助命令。
+<code>preflight</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -61,12 +61,14 @@ preflight 操作的帮助命令。
 <td colspan="2">--ignore-preflight-errors strings</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 A list of checks whose errors will be shown as warnings. Example: 'IsPrivilegedUser,Swap'. Value 'all' ignores errors from all checks.
 -->
-错误将显示为警告的检查清单。示例：'IsPrivilegedUser,Swap'。值为 'all' 表示忽略所有检查的错误。
+错误将显示为警告的检查清单。示例：'IsPrivilegedUser,Swap'。值为 'all'
+表示忽略所有检查的错误。
 </p>
 </td>
 </tr>
@@ -90,15 +92,31 @@ A list of checks whose errors will be shown as warnings. Example: 'IsPrivilegedU
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 指向 “真实” 主机根文件系统的路径。
+指向“真实”宿主机根文件系统的路径。这将促使 kubeadm 执行 chroot 操作，进入所提供的路径。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>

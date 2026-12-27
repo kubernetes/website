@@ -10,7 +10,7 @@ Upgrade commands for a node in the cluster
 <!--
 The "node" command executes the following phases:
 -->
-"node" 命令执行以下阶段：
+`node` 命令执行以下阶段：
 
 <!--
 ```
@@ -102,7 +102,9 @@ Do not change any state, just output the actions that would be performed.
 <td colspan="2">--etcd-upgrade&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;默认值：true</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td   
+<td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
 Perform the upgrade of etcd.
@@ -122,7 +124,7 @@ Perform the upgrade of etcd.
 <!--
 help for node
 -->
-node 操作的帮助命令。
+<code>node</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -179,8 +181,7 @@ Path to a directory that contains files named &quot;target[suffix][+patchtype].e
 &quot;etcd&quot;、&quot;kubeletconfiguration&quot;、
 &quot;corednsdeployment&quot;、&quot;kubeproxydaemonset&quot; 之一。
 &quot;patchtype&quot; 可以是 &quot;strategic&quot;、&quot;merge&quot; 
-或者 &quot;json&quot; 之一，
-并且它们与 kubectl 支持的补丁格式相同。
+或者 &quot;json&quot; 之一，并且它们与 kubectl 支持的补丁格式相同。
 默认的 &quot;patchtype&quot; 是 &quot;strategic&quot;。
 &quot;extension&quot; 必须是&quot;json&quot; 或&quot;yaml&quot;。
 &quot;suffix&quot; 是一个可选字符串，可用于确定首先按字母顺序应用哪些补丁。
@@ -226,12 +227,27 @@ List of phases to be skipped
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 指向"真实"宿主机根文件系统的路径。
+指向“真实”宿主机根文件系统的路径。这将促使 kubeadm 执行 chroot 操作，进入所提供的路径。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
