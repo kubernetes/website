@@ -32,7 +32,7 @@ _Deployment_ забезпечує декларативні оновлення д
 
 * [Створення Deployment для розгортання ReplicaSet](#creating-a-deployment). ReplicaSet створює Podʼи у фоновому режимі. Перевірте стан розгортання, щоб дізнатися, чи воно успішне.
 * [Оголошення нового стану Podʼів](#updating-a-deployment) шляхом оновлення PodTemplateSpec в Deployment. Створюється новий ReplicaSet, і Deployment поступово нарощує кількість його елементів, водночас зменшуючи старий ReplicaSet, забезпечуючи контрольовану заміну Podʼів. Кожен новий ReplicaSet оновлює ревізію Deployment.
-* [Відкочування до попередньої ревізії Deployment](#rolling-back-a-deployment), якщо поточний стан Deployment нестабільний. Кожен відкочування оновлює ревізію Deployment.
+* [Відкочування до попередньої ревізії Deployment](#rolling-back-a-deployment), якщо поточний стан Deployment нестабільний. Кожне відкочування оновлює ревізію Deployment.
 * [Масштабування Deployment для обробки більшого навантаження](#scaling-a-deployment).
 * [Призупинення розгортання Deployment](#pausing-and-resuming-a-deployment), щоб застосувати кілька виправлень до його PodTemplateSpec, а потім відновити його для початку нового розгортання.
 * [Використання стану Deployment](#deployment-status) як індикатора того, що розгортання застрягло.
@@ -301,8 +301,7 @@ _Deployment_ забезпечує декларативні оновлення д
       Normal  ScalingReplicaSet  14s   deployment-controller  Scaled down replica set nginx-deployment-2035384211 to 0
   ```
 
-  Тут ви бачите, що під час створення Deployment спочатку було створено ReplicaSet (nginx-deployment-2035384211) та масштабовано його до 3 реплік безпосередньо. Коли ви оновили Deployment, було створено новий ReplicaSet (nginx-deployment-1564180365) та масштабовано його до 1, потім Deployment дочекався, коли він запуститься. Потім було зменшено розмір старого ReplicaSet
-  до 2 і масштабовано новий ReplicaSet до 2, таким чином, щоб принаймні 3 Podʼи були доступні, і не більше 4 Podʼів в будь-який момент. Потім було продовжено масштабування нового та старого ReplicaSet, з однаковою стратегією поетапного оновлення. Зрештою у вас буде 3 доступні репліки в новому ReplicaSet, а старий ReplicaSet буде зменшено до 0.
+  Тут ви бачите, що під час створення Deployment спочатку було створено ReplicaSet (nginx-deployment-2035384211) та масштабовано його до 3 реплік безпосередньо. Коли ви оновили Deployment, було створено новий ReplicaSet (nginx-deployment-1564180365) та масштабовано його до 1, потім Deployment дочекався, коли він запуститься. Потім було зменшено розмір старого ReplicaSet до 2 і масштабовано новий ReplicaSet до 2, таким чином, щоб принаймні 3 Podʼи були доступні, і не більше 4 Podʼів в будь-який момент. Потім було продовжено масштабування нового та старого ReplicaSet, з однаковою стратегією поетапного оновлення. Зрештою у вас буде 3 доступні репліки в новому ReplicaSet, а старий ReplicaSet буде зменшено до 0.
 
 {{< note >}}
 Kubernetes не враховує Podʼи, які завершують роботу, коли розраховує кількість `availableReplicas`, яка повинна бути між `replicas - maxUnavailable` та `replicas + maxSurge`. Внаслідок цього ви можете помітити, що під час розгортання є більше Podʼів, ніж очікувалося, і що загальні ресурси, які використовує Deployment, перевищують `replicas + maxSurge` до того моменту, поки не мине `terminationGracePeriodSeconds` для Podʼів, що завершують роботу.
@@ -314,9 +313,7 @@ Kubernetes не враховує Podʼи, які завершують робот
 
 Якщо ви оновите Deployment під час наявного процесу розгортання, Deployment створить новий ReplicaSet відповідно до оновлення, почне масштабувати його і перекине (roll over) ReplicaSet, який масштабував раніше: він додасть його до свого списку старих ReplicaSets і почне зменшувати його масштаб.
 
-Наприклад, припустимо, ви створюєте Deployment для створення 5 реплік `nginx:1.14.2`, але потім оновлюєте Deployment для створення 5 реплік `nginx:1.16.1`, коли вже створено тільки 3 репліки `nginx:1.14.2`. У цьому випадку Deployment негайно починає
-знищувати 3 Podʼи `nginx:1.14.2`, які вже створено, і починає створювати
-Podʼи `nginx:1.16.1`. Deployment не чекає, доки буде створено 5 реплік `nginx:1.14.2`, перш ніж змінити напрямок.
+Наприклад, припустимо, ви створюєте Deployment для створення 5 реплік `nginx:1.14.2`, але потім оновлюєте Deployment для створення 5 реплік `nginx:1.16.1`, коли вже створено тільки 3 репліки `nginx:1.14.2`. У цьому випадку Deployment негайно починає знищувати 3 Podʼи `nginx:1.14.2`, які вже створено, і починає створювати Podʼи `nginx:1.16.1`. Deployment не чекає, доки буде створено 5 реплік `nginx:1.14.2`, перш ніж змінити напрямок.
 
 ### Оновлення селектора міток {#label-selector-updates}
 
@@ -534,7 +531,7 @@ Podʼи `nginx:1.16.1`. Deployment не чекає, доки буде створ
 
    Deployment тепер повернуто до попередньої стабільної ревізії. Як ви можете бачити, контролер Deployment генерує подію `DeploymentRollback` щодо відкочування до ревізії 2.
 
-2. Перевірте, чи відкочування був успішним і Deployment працює як очікується, виконавши:
+2. Перевірте, чи відкочування було успішним і Deployment працює як очікується, виконавши:
 
    ```shell
    kubectl get deployment nginx-deployment
@@ -623,6 +620,21 @@ kubectl autoscale deployment/nginx-deployment --min=10 --max=15 --cpu-percent=80
 ```none
 deployment.apps/nginx-deployment scaled
 ```
+
+{{< alert color="info" title="Примітка" >}}
+Коли увімкнено функціональну можливість [`WorkloadWithDeployment`](/docs/reference/command-line-tools-reference/feature-gates/), а Deployment використовує [групове планування (gang scheduling)](#automatic-podgroup-management), розмір групи визначається значенням `schedulingPolicy.gang.minCount` або `.spec.replicas`, якщо `minCount` не задано.
+
+Розмір групи можна змінити двома способами:
+
+* Задати, оновити або прибрати `.spec.scheduling.schedulingPolicy.gang.minCount`.
+* Змінити `.spec.replicas`, коли `minCount` не задано.
+
+Контролер Deployment оновлює шаблон Workload, а контролер ReplicaSet узгоджує мінімальну кількість Podʼів у PodGroup перед керуванням Podʼами. Для додатної кількості реплік оновлення застосовуються до наступних циклів планування без перестворення PodGroup чи виселення запущених Podʼів. Додаткові Podʼи залишаються в стані Pending, якщо вимоги планування неможливо задовольнити.
+
+Для додатної кількості реплік `gang.minCount` не може перевищувати `.spec.replicas`. Отже, явно заданий `minCount` є мінімумом для ручного та горизонтального автоматичного масштабування Podʼів. Якщо не задавати `minCount`, розмір групи змінюватиметься відповідно до кількості реплік.
+
+Масштабування до нуля дозволено навіть за явно заданого `minCount`. Workload зберігає явно задане значення або 1, якщо його не задано, а PodGroup видаляється. У разі масштабування вище нуля PodGroup створюється знову перед створенням Podʼів. Додатна кількість реплік, менша за явно заданий `minCount`, відхиляється.
+{{< /alert >}}
 
 ### Пропорційне масштабування {#proportional-scaling}
 
@@ -954,8 +966,7 @@ Kubernetes не вживає ніяких заходів щодо Deployment, щ
 Якщо ви призупините розгортання Deployment, Kubernetes не перевірятиме прогрес відносно вказаного вами крайнього терміну. Ви можете безпечно призупинити розгортання Deployment в середині процесу розгортання та відновити його, не активуючи стан перевищення крайнього терміну.
 {{< /note >}}
 
-Ви можете зіткнутися з тимчасовими помилками у Deployment, або через низький таймаут, який ви встановили, або через будь-який інший вид помилок, який можна розглядати як тимчасовий. Наприклад, припустімо, що у вас недостатні квоти. Якщо ви
-опишете Deployment, ви помітите такий розділ:
+Ви можете зіткнутися з тимчасовими помилками у Deployment, або через низький таймаут, який ви встановили, або через будь-який інший вид помилок, який можна розглядати як тимчасовий. Наприклад, припустімо, що у вас недостатні квоти. Якщо ви опишете Deployment, ви помітите такий розділ:
 
 ```shell
 kubectl describe deployment nginx-deployment
@@ -1015,8 +1026,7 @@ Conditions:
   ReplicaFailure  True    FailedCreate
 ```
 
-Ви можете вирішити проблему недостатньої квоти, зменшивши масштаб вашого Deployment, зменшивши масштаб інших контролерів, які ви можете виконувати, або збільшивши квоту у вашому просторі імен. Якщо ви задовольните умови квоти
-і контролер Deployment завершить розгортання, ви побачите, що статус Deployment оновлюється успішним станом (`status: "True"` та `reason: NewReplicaSetAvailable`).
+Ви можете вирішити проблему недостатньої квоти, зменшивши масштаб вашого Deployment, зменшивши масштаб інших контролерів, які ви можете виконувати, або збільшивши квоту у вашому просторі імен. Якщо ви задовольните умови квоти і контролер Deployment завершить розгортання, ви побачите, що статус Deployment оновлюється успішним станом (`status: "True"` та `reason: NewReplicaSetAvailable`).
 
 ```none
 Conditions:
@@ -1067,11 +1077,89 @@ echo $?
 
 Навіть з ненульовим обмеженням історії ревізій ви можете мати більше ReplicaSets, ніж ви налаштували. Наприклад, якщо Podʼи зациклені на збоях і з часом запускається кілька подій поетапного оновлення, ви можете мати більше ReplicaSets, ніж встановлено `.spec.revisionHistoryLimit`, оскільки Deployment ніколи не досягає завершеного стану.
 
-## Канаркові розгортання {#canary-deployments}
+## Канаркові розгортання (canary deployments) {#canary-deployments}
 
 Якщо ви хочете впроваджувати релізи для підмножини користувачів чи серверів, використовуючи Deployment, ви можете створити кілька Deployments, по одному для кожного релізу, дотримуючись канаркового шаблону, описаного в розділі [керування ресурсами](/docs/concepts/workloads/management/#canary-deployments).
 
 Щоб дізнатися, що це передбачає, пройдіть навчальний посібник [Розгортання релізу за допомогою канаркового розгортання](/docs/tutorials/stateless-application/canary-deployment/).
+
+## Автоматичне керування PodGroup {#automatic-podgroup-management}
+
+{{< feature-state feature_gate_name="WorkloadWithDeployment" >}}
+
+Коли увімкнено функціональну можливість [`WorkloadWithDeployment`](/docs/reference/command-line-tools-reference/feature-gates/), контролер Deployment перетворює конфігурацію `.spec.scheduling` Deployment на [Workload](/docs/concepts/workloads/workload-api/). Контролер ReplicaSet створює [PodGroup](/docs/concepts/workloads/podgroup-api/) для кожної активної ревізії ReplicaSet перед створенням її Podʼів. Це забезпечує підтримку явно заданих вимог до планування, як-от [групове планування (gang scheduling)](/docs/concepts/scheduling-eviction/gang-scheduling/), спільне розміщення за топологією та поведінка в разі переривань.
+
+Ця можливість потребує увімкнення функціональних можливостей `WorkloadWithDeployment` і `GenericWorkload` та {{< glossary_tooltip text="групи API" term_id="api-group" >}} `scheduling.k8s.io/v1beta1`. Спільне розміщення за топологією додатково потребує функціональної можливості `TopologyAwareWorkloadScheduling`, а спільні заявки на ресурси — функціональної можливості `DRAWorkloadResourceClaims`.
+
+Якщо `.spec.scheduling` не задано, контролери не створюють обʼєкти Workload або PodGroup, а Deployment використовує стандартне планування кожного Podʼа окремо.
+
+### Конфігурація планування {#scheduling-configuration}
+
+Поле `.spec.scheduling` приймає такі поля:
+
+* `schedulingPolicy`: якщо вказано, має бути задано рівно одне з полів `basic` або `gang`. Якщо в налаштованому `.spec.scheduling` політику не вказано, типово застосовується `basic`. Для групового планування поле `minCount` визначає мінімальну кількість Podʼів, які мають бути придатними до спільного планування. Для додатної кількості реплік незаданий `gang.minCount` типово дорівнює `.spec.replicas` Deployment. Див. [політики планування PodGroup](/docs/concepts/workloads/workload-api/policies/).
+* `schedulingConstraints`: обмеження спільного розміщення Podʼів Deployment за [топологією](/docs/concepts/workloads/workload-api/topology-aware-scheduling/).
+* `disruptionMode`: визначає, чи перериває витіснення планувальником Podʼи окремо (`single`) або групою (`all`). Див. [переривання та пріоритет](/docs/concepts/workloads/workload-api/disruption-and-priority/).
+* `resourceClaims`: динамічні заявки на ресурси, спільні для Podʼів кожної PodGroup.
+
+Усі поля `.spec.scheduling` незмінні після створення Deployment, окрім `schedulingPolicy.gang.minCount`, яке можна задати, оновити або прибрати, щоб змінити розмір групи. Поле `.spec.scheduling` не можна додати або видалити після створення.
+
+### Приклад групового планування {#example-gang-scheduling}
+
+Наведений Deployment запитує групове планування для своїх трьох Podʼів, розміщених в одній зоні та перериваних разом:
+
+{{% code_sample file="controllers/deployment-gang-scheduling.yaml" %}}
+
+У випуску Alpha Deployment із груповим плануванням потребує стратегії розгортання Recreate. API-сервер відхиляє стратегію RollingUpdate для Deployment, що використовує групове планування.
+
+Під час обробки цього Deployment контролери Deployment і ReplicaSet:
+
+1. Створюють обʼєкт [Workload](/docs/concepts/workloads/workload-api/) у тому самому просторі імен, що містить `podGroupTemplate`, сформований з `.spec.scheduling` (тут це [політика gang](/docs/concepts/workloads/workload-api/policies/) з `minCount: 3`).
+1. Створюють ReplicaSet для ревізії Deployment.
+1. Створюють обʼєкт PodGroup з цього шаблону. PodGroup є одиницею планування під час виконання та містить вбудовану копію політики.
+1. Створюють Podʼи, вказуючи в `.spec.schedulingGroup.podGroupName` назву PodGroup, щоб привʼязати кожен Pod до його групи планування.
+
+Workload належить Deployment і зберігається між розгортаннями. Кожен PodGroup належить своєму ReplicaSet і посилається на Workload через `spec.workloadRef`. Кожна ревізія ReplicaSet має незалежний контекст планування. Видалення Deployment призводить до видалення його Workload, ReplicaSet, PodGroup і Podʼів збирачем сміття.
+
+### Приклад стандартного планування {#example-default-scheduling}
+
+Deployment без `.spec.scheduling` використовує стандартне планування кожного Podʼа окремо: Deployment створює ReplicaSet, який визначає всі очікувані Podʼи, ReplicaSet створює Podʼи, а планувальник розглядає лише один новий Pod за раз, вирішуючи, де його запустити. Обʼєкти Workload або PodGroup не створюються.
+
+Наведений Deployment використовує цю типову поведінку:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+spec:
+  replicas: 3
+  # .spec.scheduling не задано → обʼєкти Workload і PodGroup не створюються.
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-server
+    spec:
+      containers:
+      - name: server
+        image: server-image:v1
+```
+
+Якщо натомість встановити `.spec.scheduling: {}`, типово застосовується базова політика планування. У цьому випадку контролери створюють обʼєкти Workload і PodGroup, але не вимагають мінімальної кількості Podʼів у групі.
+
+### Обмеження випуску Alpha {#workload-integration-limitations}
+
+* Кожному активному ReplicaSet відповідає рівно один PodGroup. Значення `gang.minCount`, менше за `.spec.replicas`, не розділяє репліки на кілька незалежно планованих PodGroup.
+* Групове планування потребує стратегії розгортання Recreate. RollingUpdate разом із груповим плануванням відхиляється.
+* Змінним є лише `schedulingPolicy.gang.minCount`. Усі інші поля `.spec.scheduling` незмінні після створення.
+* Планування, кероване контролерами, не підтримує зовнішньо керовані обʼєкти Workload або PodGroup. Одночасне встановлення `.spec.scheduling` та `.spec.template.spec.schedulingGroup` відхиляється.
+* Привʼязка до топології залишається незмінною протягом життєвого циклу PodGroup. Podʼи на заміну можуть залишатися в стані Pending, якщо у вибраному домені топології бракує потужності, навіть якщо вона доступна в іншому домені.
+* `disruptionMode` впливає лише на витіснення планувальником, а не на добровільне виселення через API виселення. PodDisruptionBudget застосовуються незалежно під час добровільного виселення і не блокують розгортання Recreate або масштабування контролером.
+* Спільні заявки на ресурси потребують функціональної можливості `DRAWorkloadResourceClaims`. Коли її вимкнено, `.spec.scheduling.resourceClaims` зберігається в Deployment, але API-сервер вилучає його з PodGroup.
+* Вимкнення `WorkloadWithDeployment`, коли Deployment з увімкненим плануванням мають запущені Podʼи, може призвести до співіснування Podʼів із посиланнями на групу планування та без них. Після повторного увімкнення цієї можливості для відновлення може знадобитися перестворення неузгоджених Podʼів або їхнього ReplicaSet.
 
 ## Написання специфікації Deployment {#writing-a-deployment-spec}
 
@@ -1129,7 +1217,7 @@ Deployment може примусово завершити Podʼи, мітки я
 Це гарантує завершення Podʼів перед створенням лише для оновлень. Якщо ви оновлюєте Deployment, всі Podʼи старої ревізії будуть негайно завершені. Успішне видалення очікується перед створенням будь-якого Podʼа нової ревізії. Якщо ви вручну видаляєте Pod, життєвим циклом керує ReplicaSet, і заміну буде створено негайно (навіть якщо старий Pod все ще перебуває в стані Terminating). Якщо вам потрібна гарантія "at most" для ваших Podʼів, вам слід розглянути використання [StatefulSet](/docs/concepts/workloads/controllers/statefulset/).
 {{< /note >}}
 
-#### Поетапне оновлення Deployment {#rolling-update-deployment}
+#### Поетапне оновлення Deployment (rolling update) {#rolling-update-deployment}
 
 Deployment оновлює Podʼи в режимі поетапного оновлення (поступово зменшуючи масштаб старих ReplicaSets і збільшуючи масштаб нового), коли `.spec.strategy.type==RollingUpdate`. Ви можете вказати `maxUnavailable` та `maxSurge`, щоб контролювати процес поетапного оновлення.
 
@@ -1141,7 +1229,7 @@ Deployment оновлює Podʼи в режимі поетапного онов�
 
 ##### Максимальне перевищення {#max-surge}
 
-`.spec.strategy.rollingUpdate.maxSurge` — це необовʼязкове поле, яке вказує максимальну кількість Podʼів, які можуть бути створені понад бажану кількість Podʼів. Значення може бути абсолютним числом (наприклад, 5) або відсотком від бажаної кількості Podʼів (наприклад, 10%). Значення не може бути 0, якщо `maxUnavailable` дорівнює 0. Абсолютне число обчислюється з відсотків округленням угору. Стандартне значення - 25%.
+`.spec.strategy.rollingUpdate.maxSurge` — це необовʼязкове поле, яке вказує максимальну кількість Podʼів, які можуть бути створені понад бажану кількість Podʼів. Значення може бути абсолютним числом (наприклад, 5) або відсотком від бажаної кількості Podʼів (наприклад, 10%). Значення не може бути 0, якщо `maxUnavailable` дорівнює 0. Абсолютне число обчислюється з відсотків округленням угору. Стандартне значення — 25%.
 
 Наприклад, якщо це значення встановлено на 30%, новий ReplicaSet може бути масштабований негайно, коли починається поетапне оновлення, таким чином, щоб загальна кількість старих і нових Podʼів не перевищувала 130% від бажаної кількості Podʼів. Щойно старі Podʼи буде завершено, новий ReplicaSet може бути масштабований ще більше, забезпечуючи, що загальна кількість Podʼів, які працюють в будь-який час під час оновлення, становить найбільше 130% від бажаної кількості Podʼів.
 
@@ -1246,7 +1334,7 @@ spec:
 
 ### Progress Deadline Seconds {#progress-deadline-seconds}
 
-`.spec.progressDeadlineSeconds` — це необовʼязкове поле, яке вказує кількість секунд, протягом яких ви хочете чекати на просування вашого Deployment, перш ніж система повідомить, що Deployment [не зміг просуватися](#failed-deployment), — це відображається як стан з `type: Progressing`, `status: "False"` та `reason: ProgressDeadlineExceeded` в статусі ресурсу. Контролер Deployment буде продовжувати повторювати спроби Deployment. Стандартно це значення становить 600.
+`.spec.progressDeadlineSeconds` — це необовʼязкове поле, яке вказує кількість секунд, протягом яких ви хочете чекати на просування вашого Deployment, перш ніж система повідомить, що Deployment [не зміг просуватися](#failed-deployment), — це відображається як стан з `type: Progressing`, `status: "False"` та `reason: ProgressDeadlineExceeded` в статусі ресурсу. Контролер Deployment буде продовжувати повторювати спроби Deployment. Стандартно це значення становить 600.
 
 Якщо вказано це поле, воно повинно бути більше, ніж значення `.spec.minReadySeconds`.
 
@@ -1274,7 +1362,7 @@ Podʼи, що завершують роботу через видалення а
 
 `.spec.paused` — це необовʼязкове булеве поле для призупинення та відновлення Deployment. Єдина відмінність між призупиненим Deployment і тим, який не призупинений, полягає в тому, що будь-які зміни в PodTemplateSpec призупиненого Deployment не викличуть нових розгортань, поки він призупинений. Deployment типово не призупинений під час створення.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся більше про [Podʼи](/docs/concepts/workloads/pods).
 * [Запустіть stateless-застосунок за допомогою Deployment](/docs/tasks/run-application/run-stateless-application-deployment/).
