@@ -10,65 +10,11 @@ weight: 40
 
 <!-- body -->
 
-## Пристрої, що розділяються на розділи {#partitionable-devices}
+## Подільні пристрої {#partitionable-devices}
 
 {{< feature-state feature_gate_name="DRAPartitionableDevices" >}}
 
-Пристрої, представлені в DRA, не обовʼязково мають бути єдиним блоком, підключеним до однієї машини, але також можуть бути логічним пристроєм, що складається з кількох пристроїв, підключених до кількох машин. Ці пристрої можуть використовувати ресурси базових фізичних пристроїв, що перекриваються, тобто коли один логічний пристрій виділяється, інші пристрої стають недоступними.
-
-В API ResourceSlice це представлено як список іменованих CounterSets, кожен з яких містить набір іменованих лічильників. Лічильники представляють ресурси, доступні на фізичному пристрої, які використовуються логічними пристроями, опублікованими через DRA.
-
-Логічні пристрої можуть вказувати список ConsumesCounters. Кожен запис містить посилання на CounterSet та набір іменованих лічильників із кількостями, які вони споживатимуть. Отже, щоб пристрій можна було виділити, згадані набори лічильників повинні мати достатню кількість для лічильників, на які посилається пристрій.
-
-CounterSets мають бути вказані в окремих ResourceSlices від пристроїв. Пристрої можуть споживати лічильники з будь-якого CounterSet, визначеного в тому самому пулі ресурсів, що й пристрій.
-
-Ось приклад двох пристроїв, кожен з яких споживає 6Gi памʼяті зі спільного лічильника з 8Gi памʼяті. Таким чином, лише один із пристроїв може бути виділений у будь-який момент часу. Планувальник обробляє це, і це прозоро для споживача, оскільки API ResourceClaim не змінюється.
-
-```yaml
-apiVersion: resource.k8s.io/v1
-kind: ResourceSlice
-metadata:
-  name: resourceslice-with-countersets
-spec:
-  nodeName: worker-1
-  pool:
-    name: pool
-    generation: 1
-    resourceSliceCount: 2
-  driver: dra.example.com
-  sharedCounters:
-  - name: gpu-1-counters
-    counters:
-      memory:
-        value: 8Gi
----
-apiVersion: resource.k8s.io/v1
-kind: ResourceSlice
-metadata:
-  name: resourceslice-with-devices
-spec:
-  nodeName: worker-1
-  pool:
-    name: pool
-    generation: 1
-    resourceSliceCount: 2
-  driver: dra.example.com
-  devices:
-  - name: device-1
-    consumesCounters:
-    - counterSet: gpu-1-counters
-      counters:
-        memory:
-          value: 6Gi
-  - name: device-2
-    consumesCounters:
-    - counterSet: gpu-1-counters
-      counters:
-        memory:
-          value: 6Gi
-```
-
-Пристрої, що розділяються на розділи, контролюються функціональною можливістю [`DRAPartitionableDevices`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPartitionableDevices) у `kube-apiserver` та `kube-scheduler`.
+Драйвер DRA може оголошувати логічні пристрої, які використовують одні й ті самі фізичні ресурси, наприклад подільні GPU, що спільно використовують обсяг памʼяті. Драйвер публікує доступні ресурси як спільні лічильники в пулі ресурсів і визначає фіксовані обсяги, які споживає кожен логічний пристрій. Планувальник використовує залишкові значення лічильників, щоб визначити, які пристрої можна виділити разом. Див. [Подільні пристрої](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#partitionable-devices) для налаштування та прикладів.
 
 ## Групи сумісності пристроїв {#device-compatibility-groups}
 
@@ -76,9 +22,9 @@ spec:
 
 Групи сумісності пристроїв дозволяють драйверу DRA оголошувати, які розділені пристрої можуть бути спільно виділені на тому самому фізичному обладнанні. Без цієї функції несумісні комбінації пристроїв виявляються лише тоді, коли kubelet готує Pod на вузлі — що призводить до невдалої підготовки. З групами сумісності планувальник відхиляє несумісні комбінації на етапі планування, до початку будь-якої роботи на стороні вузла.
 
-Це найбільш корисно для обладнання, яке підтримує взаємовиключні режими роботи. Наприклад, GPU, який може працювати в режимі MIG або в режимі vGPU: пристрій у режимі MIG та пристрій у режимі vGPU не можуть бути спільно виділені, оскільки вони несумісним чином споживають фізичні ресурси, що перекриваються. Оголошуючи `compatibilityGroups`, драйвер робить це обмеження видимим для планувальника.
+Це найбільш корисно для обладнання, яке підтримує взаємовиключні режими роботи. Наприклад, GPU, який може працювати в режимі MIG або в режимі vGPU: подільний пристрій у режимі MIG та подільний пристрій у режимі vGPU не можуть бути спільно виділені, оскільки вони несумісним чином споживають фізичні ресурси, що перекриваються. Оголошуючи `compatibilityGroups`, драйвер робить це обмеження видимим для планувальника.
 
-Ця функція ґрунтується на [пристроях, що розділяються на розділи](#partitionable-devices): поле `compatibilityGroups` знаходиться в записах `device.consumesCounters[]`, які існують лише для пристроїв, що розділяються на розділи. Обидві функціональні можливості `DRADeviceCompatibilityGroups` та `DRAPartitionableDevices` мають бути увімкнені в `kube-apiserver` та `kube-scheduler`.
+Ця функція ґрунтується на [подільних пристроях](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#partitionable-devices): поле `compatibilityGroups` знаходиться в записах `device.consumesCounters[]`, які існують лише для подільних пристроїв. Обидві функціональні можливості `DRADeviceCompatibilityGroups` та `DRAPartitionableDevices` мають бути увімкнені в `kube-apiserver` та `kube-scheduler`.
 
 ### Як це працює {#device-compatibility-groups-how-it-works}
 
@@ -162,95 +108,25 @@ spec:
 
 Лише непорожній список вважається встановленим полем: `compatibilityGroups: null` та `compatibilityGroups: []` обробляються так само, як і пропуск поля. Пристрої з ними поводяться точно так само, як пристрої без груп — вони не змушують планувальник вважати пул неповним.
 
-Групи сумісності пристроїв контролюються функціональною можливістю [`DRADeviceCompatibilityGroups`](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceCompatibilityGroups) у kube-apiserver та kube-scheduler. Функціональна можливість [`DRAPartitionableDevices`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPartitionableDevices) також має бути увімкнена.
+Групи сумісності пристроїв контролюються функціональною можливістю [`DRADeviceCompatibilityGroups`](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceCompatibilityGroups) у kube-apiserver та kube-scheduler.
 
-## Споживча ємність {#consumable-capacity}
+## Споживана місткість {#consumable-capacity}
 
 {{< feature-state feature_gate_name="DRAConsumableCapacity" >}}
 
-Функція споживчої ємності дозволяє одним і тим самим пристроям споживатися кількома незалежними ResourceClaim, при цьому планувальник Kubernetes керує тим, скільки ємності пристрою використовує кожна заявка. Це аналогічно тому, як Podʼи можуть спільно використовувати ресурси на вузлі; ResourceClaim можуть спільно використовувати ресурси на пристрої.
+Споживана місткість дозволяє кільком ResourceClaim використовувати частину одного й того самого пристрою, так само як кілька Podʼів спільно використовують ресурси на вузлі. Планувальник відстежує, скільки місткості використовує кожен запит, і забезпечує, щоб загальне використання не перевищувало місткість пристрою. Докладніше про налаштування та приклади див. у розділі [Споживана місткість](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity).
 
-Драйвер пристрою може встановити поле `allowMultipleAllocations`, додане в `.spec.devices` обʼєкта `ResourceSlice`, щоб дозволити виділення цього пристрою кільком незалежним ResourceClaim або кільком запитам у межах одного ResourceClaim.
+### Дробовий діапазон місткості {#fractional-capacity-range}
 
-Коли ви запитуєте рівно один вид пристрою в `ResourceClaim`, встановіть `spec.devices.requests[].exactly.capacity`, щоб вказати вимоги до ресурсів пристрою для кожного виділення. Для пріоритетного списку різних альтернатив встановіть `capacity` у
-відповідних записах `spec.devices.requests[].firstAvailable[]`.
+{{< feature-state feature_gate_name="DRAFractionalCapacityRange" >}}
 
-Для пристрою, який дозволяє кілька виділень, запитана ємність береться з, або споживається з, його загальної ємності, концепція, відома як **споживча ємність**. Тоді планувальник гарантує, що сукупна спожита ємність у всіх заявках не перевищує загальну ємність пристрою. Крім того, автори драйверів можуть використовувати обмеження `requestPolicy` для окремих ємностей пристроїв, щоб контролювати, як ці ємності споживаються. Наприклад, автор драйвера може вказати, що певна ємність споживається лише приростами по 1Gi.
+Драйвери можуть використовувати дробові кількості в політиці запиту місткості пристрою, щоб робочі навантаження могли запитувати дрібніші обсяги. Докладніше про округлення запитів і приклад ResourceSlice див. у розділі [Дробовий діапазон місткості](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#fractional-capacity-range).
 
-Ось приклад мережевого пристрою, який дозволяє кілька виділень і містить споживчу ємність пропускної здатності.
+## Спільна споживана місткість {#consumable-capacity-shared}
 
-```yaml
-kind: ResourceSlice
-apiVersion: resource.k8s.io/v1
-metadata:
-  name: resourceslice
-spec:
-  nodeName: worker-1
-  pool:
-    name: pool
-    generation: 1
-    resourceSliceCount: 1
-  driver: dra.example.com
-  devices:
-  - name: eth1
-    allowMultipleAllocations: true
-    attributes:
-      name:
-        string: "eth1"
-    capacity:
-      bandwidth:
-        requestPolicy:
-          default: "1M"
-          validRange:
-            min: "1M"
-            step: "8"
-        value: "10G"
-```
+{{< feature-state feature_gate_name="DRASharedConsumableCapacity" >}}
 
-Споживчу ємність можна запитати, як показано в прикладі нижче.
-
-```yaml
-apiVersion: resource.k8s.io/v1
-kind: ResourceClaimTemplate
-metadata:
-  name: bandwidth-claim-template
-spec:
-  spec:
-    devices:
-      requests:
-      - name: req-0
-        exactly:
-          deviceClassName: resource.example.com
-          capacity:
-            requests:
-              bandwidth: 1G
-```
-
-Результат виділення міститиме спожиту ємність та ідентифікатор частки.
-
-```yaml
-apiVersion: resource.k8s.io/v1
-kind: ResourceClaim
-...
-status:
-  allocation:
-    devices:
-      results:
-      - consumedCapacity:
-          bandwidth: 1G
-        device: eth1
-        shareID: "a671734a-e8e5-11e4-8fde-42010af09327"
-```
-
-У цьому прикладі було вибрано пристрій, який допускає кілька виділень. Однак будь-який пристрій `resource.example.com` із принаймні запитаною пропускною здатністю 1G міг би задовольнити вимогу. Якби було вибрано пристрій, який не допускає кілька виділень, виділення призвело б до використання всього пристрою. Щоб примусово використовувати лише пристрої, які допускають кілька виділень, ви можете використати критерій CEL `device.allowMultipleAllocations == true`.
-
-### Обмеження DistinctAttribute {#distinctattribute-constraint}
-
-Коли ви запитуєте кілька пристроїв у ResourceClaim, ви можете використати обмеження DistinctAttribute, щоб гарантувати, що кожен виділений пристрій має різне значення для вказаного атрибута. Це обмеження було введено разом із функцією споживчої ємності.
-
-Обмеження DistinctAttribute особливо корисне під час роботи з пристроями, які допускають кілька виділень. Воно запобігає виділенню одного й того самого пристрою кілька разів у межах одного ResourceClaim, навіть якщо цей пристрій дозволяє кілька виділень.
-
-Окрім запобігання дублюванню виділень, це обмеження допомагає оптимізувати продуктивність, гарантуючи розподіл пристроїв на основі їхніх атрибутів. Наприклад, ви можете використати його для розподілу пристроїв між різними NUMA-вузлами, щоб оптимізувати пропускну здатність памʼяті та зменшити конкуренцію.
+Спільна споживана місткість розширює [подільні пристрої](#partitionable-devices) і використовує ті самі запити місткості ResourceClaim, що й [споживана місткість](#consumable-capacity). Наприклад, робочі навантаження можуть запитувати різні обсяги пропускної здатності від віртуальних функцій, які спільно використовують одне фізичне мережеве зʼєднання. Планувальник відстежує кожне виділення відносно того самого спільного лічильника, щоб загальне використання не перевищувало пропускну здатність лінії. Докладніше про налаштування та приклади див. у розділі [Спільна споживана місткість](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity-shared).
 
 ## Деталізована авторизація статусу {#granular-status-authorization}
 
@@ -258,8 +134,7 @@ status:
 
 Починаючи з Kubernetes v1.36, DRA застосовує детальні перевірки авторизації для оновлень статусу `ResourceClaim`, використовуючи синтетичні субресурси та дієслова, що враховують вузли.
 
-Інструкції з посилення безпеки, включаючи приклади RBAC для планувальника та драйверів DRA, див. у
-[Посібнику із зміцнення безпеки — динамічне виділення ресурсів](/docs/concepts/security/hardening-guide/dynamic-resource-allocation/).
+Інструкції з посилення безпеки, включаючи приклади RBAC для планувальника та драйверів DRA, див. у [Посібнику із зміцнення безпеки — динамічне виділення ресурсів](/docs/concepts/security/hardening-guide/dynamic-resource-allocation/).
 
 Покрокову процедуру для адміністратора кластера див. у [Посиленні безпеки динамічного виділення ресурсів у вашому кластері](/docs/tasks/administer-cluster/hardening-dra/).
 
@@ -336,3 +211,31 @@ status:
 Щоб запобігти плануванню Podʼів на вузлах, де `kubelet` не підтримує пропуск операцій DRA (що призвело б до збою `kubelet` в очікуванні відсутнього втулка вузла), ця функція інтегрується з [Оголошеними функціями вузла](/docs/concepts/scheduling-eviction/node-declared-features/). Коли Pod використовує ResourceClaim із налаштованим `skipNodeOperations`, планувальник Kubernetes перевіряє, що цільовий вузол оголошує підтримку функції `DRAOptionalNodeOperations` у своєму `.status.declaredFeatures`, перш ніж планувати Pod.
 
 Необовʼязкові операції з вузлами контролюються функціональною можливістю [`DRAOptionalNodeOperations`](/docs/reference/command-line-tools-reference/feature-gates/#DRAOptionalNodeOperations) у `kube-apiserver`, `kube-scheduler` та `kubelet`.
+
+## Витіснення {#preemption}
+
+{{< feature-state feature_gate_name="DRAPreemption" >}}
+
+Типово `kube-scheduler` не витісняє Podʼи з нижчим пріоритетом, щоб звільнити пристрої DRA. Увімкнення функціональної можливості `DRAPreemption` дозволяє `kube-scheduler` витісняти Podʼи з нижчим пріоритетом через стандартний процес [пріоритету та витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/). Ця функція не вводить нових типів або полів API й враховує `preemptionPolicy: Never`.
+
+### Обмеження {#preemption-limitations}
+
+`DRAPreemption` має такі обмеження:
+
+- **Лише ResourceClaim, що належать Podʼу**: Невиділені заявки, які потрібні Podʼу-витіснювачеві, мають належати цьому Podʼу, наприклад бути створені з ResourceClaimTemplate. Для жертв лише заявки, які належать Podʼу-жертві та не зарезервовано іншими споживачами, моделюються як звільнені.
+- **Лише пристрої локального вузла**: Звільняються лише заявки, виділені пристрої яких обмежені одним вузлом (`spec.nodeName` у ResourceSlice або `nodeName` окремого пристрою, якщо `spec.perDeviceNodeSelection` дорівнює `true`). Заявки з пристроями, які використовують `nodeSelector` або `allNodes`, пропускаються.
+- **Лише ексклюзивно виділені пристрої**: Спільні виділення через [споживану місткість](#consumable-capacity) (`shareID` і `consumedCapacity`) і споживання лічильників залежно від запиту (`consumedCounters`) усе одно вважаються спожитими і не звільняються або утримуються. Виділення з `adminAccess: true` ігноруються.
+- **Без розширених ресурсів на основі DRA**: Витіснення Podʼами з [розподілом розширених ресурсів за допомогою DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource) або витіснення таких Podʼів не підтримується.
+- **Без PodGroup**: Podʼи, які належать до PodGroup (`.spec.schedulingGroup`), не запускають витіснення DRA і не моделюються як такі, що звільняють пристрої DRA.
+- **Лише стан в памʼяті**: Утримання пристроїв і відстежувані заявки жертв живуть лише в памʼяті `kube-scheduler` і губляться під час перезапуску: звільнені пристрої може зайняти інший Pod або Pod-витіснювач може повторити витіснення. Кілька планувальників не мають спільного стану; Cluster Autoscaler може бачити `.status.nominatedNodeName`, але не пристрої, які утримуються.
+
+### Як це працює {#preemption-how-it-works}
+
+Коли Pod із вищим пріоритетом не може виділити свої ResourceClaim на жодному вузлі, `kube-scheduler` оцінює кандидатні вузли для витіснення:
+
+- **Моделювання**: На кожному кандидатному вузлі планувальник моделює видалення Podʼів із нижчим пріоритетом і звільнення придатних ResourceClaim, зокрема фіксованих спільних лічильників [подільних пристроїв](#partitionable-devices), і залишає будь-яку жертву, видалення якої не потрібне для розміщення Podʼа, що очікує.
+- **Виселення**: Привʼязані Podʼи-жертви видаляються зі звичайним періодом плавного завершення. Для Podʼа-жертви, який ще очікує на PreBind, наприклад через [умови привʼязування пристроїв](/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions), скасування привʼязки повертає його до черги планування замість видалення, а його заявка вивільняється.
+- **Завершення вивільнення**: Після видалення Podʼа-жертви контролер ResourceClaim у kube-controller-manager асинхронно вивільняє його ResourceClaim. `kube-scheduler` відстежує їх у памʼяті за вузлом і не дозволяє номінованому Podʼу-витіснювачу розпочати нове витіснення, доки хоча б одна заявка залишається виділеною. Якщо контролер несправний або відстає, Pod-витіснювач залишається в стані `Pending` зі встановленим `.status.nominatedNodeName`, а його стан `PodScheduled` повідомляє про очікування вивільнення, замість витіснення додаткових Podʼів на інших вузлах.
+- **Утримання пристроїв**: Поки Pod-витіснювача номіновано на вузол, `kube-scheduler` утримує змодельовані ексклюзивно виділені пристрої в памʼяті, щоб Podʼи з нижчим або рівним пріоритетом не могли їх зайняти. Podʼи з вищим пріоритетом усе одно можуть зайняти звільнені пристрої після вивільнення. Утримання завершується, коли Pod-витіснювач заплановано або видалено чи його номінацію скасовано або замінено.
+
+Витіснення DRA контролюється функціональною можливістю [`DRAPreemption`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPreemption) у `kube-scheduler`. Її не потрібно вмикати в kube-apiserver, kube-controller-manager або kubelet. Вимкнення функції скидає утримання в памʼяті без постійного стану, який треба очищувати.
