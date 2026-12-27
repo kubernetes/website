@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Upgrade the default kubeadm addons
 -->
 ### 概要
 
-<!--
-Upgrade the default kubeadm addons
--->
 升级默认的 kubeadm 插件。
 
 ```shell
@@ -34,7 +33,7 @@ kubeadm upgrade node phase addon [flags]
 <!--
 help for addon
 -->
-addon 操作的帮助命令。
+<code>addon</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -68,6 +67,21 @@ The path to the 'real' host root filesystem. This will cause kubeadm to chroot i
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
