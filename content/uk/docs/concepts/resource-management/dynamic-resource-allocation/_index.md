@@ -55,11 +55,11 @@ DRA надає гнучкий спосіб категоризації, запи�
 
 ## Обмеження {#limitations}
 
-* Планувальник Kubernetes не підтримує [витіснення](/docs/concepts/scheduling-eviction/pod-priority-preemption/) для ресурсів DRA. Це означає, що наявний Pod, який працює на вузлі і використовує ресурси DRA, не може бути витіснений Podʼом з вищим пріоритетом, який також потребує ресурси DRA. Pod з високим пріоритетом залишатиметься в стані очікування, поки пристрій не стане доступним, що відбувається, коли конфліктуючий Pod завершує роботу або видаляється вручну.
+* Типово планувальник Kubernetes не підтримує [витіснення](/docs/concepts/scheduling-eviction/pod-priority-preemption/) для ресурсів DRA. Без увімкненого витіснення наявний Pod, який працює на вузлі і використовує ресурси DRA, не може бути витіснений Podʼом з вищим пріоритетом, який також потребує ресурси DRA. Pod з високим пріоритетом залишатиметься в стані очікування, поки пристрій не стане доступним (коли конфліктуючий Pod завершує роботу або видаляється вручну). Починаючи з Kubernetes v1.38, альфа-підтримка витіснення DRA доступна за умови увімкнення функціональної можливості [`DRAPreemption`](/docs/reference/command-line-tools-reference/feature-gates/#DRAPreemption) у `kube-scheduler`. Див. [Витіснення DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#preemption) для деталей та обмежень.
 
 ## {{% heading "whatsnext" %}} {#what-s-next}
 
-- [Налаштування DRA у кластері](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)
-- [Виділення пристроїв для робочих навантажень за допомогою DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/)
-- [Доступ до метаданих пристроїв DRA](/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata/)
-- Для отримання додаткової інформації про дизайн дивіться KEP: [Dynamic Resource Allocation with Structured Parameters](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4381-dra-structured-parameters).
+* [Налаштування DRA у кластері](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)
+* [Виділення пристроїв для робочих навантажень за допомогою DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/)
+* [Доступ до метаданих пристроїв DRA](/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata/)
+* Для отримання додаткової інформації про дизайн дивіться KEP: [Dynamic Resource Allocation with Structured Parameters](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4381-dra-structured-parameters).
