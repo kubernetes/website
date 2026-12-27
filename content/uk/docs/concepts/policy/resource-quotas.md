@@ -107,7 +107,7 @@ ResourceQuota.
 
 - `examplegpu.deviceclass.resource.k8s.io/devices: 4`
 
-Коли увімкнено [виділення розширених ресурсів за допомогою DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource), той самий клас пристроїв із назвою `examplegpu` можна запитувати через розширений ресурс або явно, коли в полі ExtendedResourceName класу пристроїв задано, скажімо, `example.com/gpu`, тоді ви можете визначити квоту так:
+Коли увімкнено [виділення розширених ресурсів за допомогою DRA](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource), той самий клас пристроїв із назвою `examplegpu` можна запитувати через розширений ресурс або явно, коли в полі ExtendedResourceName класу пристроїв задано, скажімо, `example.com/gpu`, тоді ви можете визначити квоту так:
 
 - `requests.example.com/gpu: 4`
 
@@ -405,7 +405,7 @@ Pod вважається таким, що не завершується, якщ�
 
 Ви можете використовувати ResourceQuota з цією областю дії для керування такими ресурсами:
 
-* `count.pods`
+* `count/pods`
 * `pods`
 * `cpu`
 * `memory`
@@ -422,7 +422,7 @@ Pod вважається таким, що _завершується_, якщо �
 
 Ви можете використовувати ResourceQuota з цією областю дії для керування такими ресурсами:
 
-* `count.pods`
+* `count/pods`
 * `pods`
 * `cpu`
 * `memory`
@@ -666,7 +666,7 @@ PVC посилається на повʼязаний VolumeAttributesClass че�
 
 Детальніше про це читайте в розділі [Обмеження використання сховища](/docs/tasks/administer-cluster/limit-storage-consumption/).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Перегляньте [детальний приклад використання квоти ресурсів](/docs/tasks/administer-cluster/quota-api-object/).
 - Прочитайте [довідник API](/docs/reference/kubernetes-api/core/resource-quota-v1/) ResourceQuota.
