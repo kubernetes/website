@@ -865,10 +865,10 @@ spec:
 Kustomize has the concepts of **bases** and **overlays**. A **base** is a directory with a `kustomization.yaml`, which contains a
 set of resources and associated customization. A base could be either a local directory or a directory from a remote repo,
 as long as a `kustomization.yaml` is present inside. An **overlay** is a directory with a `kustomization.yaml` that refers to other
-kustomization directories as its `bases`. A **base** has no knowledge of an overlay and can be used in multiple overlays.
+kustomization directories through its `resources` field. A **base** has no knowledge of an overlay and can be used in multiple overlays.
 
-The `kustomization.yaml` in an **overlay** directory may refer to multiple `bases`, combining all the resources defined
-in these bases into a unified configuration. Additionally, it can apply customizations on top of these resources to meet specific
+The `kustomization.yaml` in an **overlay** directory may list multiple bases in its `resources` field, combining all the resources defined
+in these bases into a unified configuration. The older `bases` field is deprecated; use `resources` instead. Additionally, it can apply customizations on top of these resources to meet specific
 requirements.
 
 Here is an example of a base:
