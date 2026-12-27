@@ -39,7 +39,7 @@ schedulingPolicy:
 ```yaml
 schedulingPolicy:
   gang:
-    # Кількість Podʼів, які повинні бути заплановані одночасно
+    # Кількість Podʼів, які мають бути придатними до одночасного планування
     # для того, щоб група була прийнята.
     minCount: 4
 ```
@@ -54,7 +54,7 @@ schedulingPolicy:
 
 {{< feature-state feature_gate_name="CompositePodGroup" >}}
 
-Коли увімкнено функціональну можливість [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup) та {{< glossary_tooltip text="групу API" term_id="api-group" >}} `scheduling.k8s.io/v1alpha3`, `CompositePodGroupTemplates` у Workload та обʼєкти `CompositePodGroup` також оголошують політику планування.
+Коли увімкнено функціональну можливість [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup) та {{< glossary_tooltip text="групу API" term_id="api-group" >}} `scheduling.k8s.io/v1beta1`, `CompositePodGroupTemplates` у Workload та обʼєкти `CompositePodGroup` також оголошують політику планування.
 
 У той час як політика планування в `PodGroup` керує колекцією окремих Podʼів, політика планування `CompositePodGroup` керує його безпосередніми **дочірніми групами** (які можуть бути як обʼєктами `CompositePodGroup`, так і `PodGroup`).
 
@@ -68,16 +68,22 @@ schedulingPolicy:
 ```yaml
 schedulingPolicy:
   gang:
-    # Мінімальна кількість дочірніх груп, які повинні бути заплановані
-    # одночасно, щоб ця складова група була прийнята.
+    # Мінімальна кількість дочірніх груп, які мають бути придатними
+    # до одночасного планування, щоб цю складену групу було прийнято.
     minGroupCount: 2
 ```
 
+{{< note >}}
+`CompositePodGroup` із політикою планування `gang` може мати лише дочірні групи з політикою планування `gang`.
+
+Якщо обʼєкт `Workload` не відповідає цій умові, `kube-apiserver` відхиляє його під час створення. Аналогічно, `kube-scheduler` не переходить до планування ієрархій `CompositePodGroup`, які не дотримуються цієї вимоги.
+{{< /note >}}
+
 ### Встановлення складених політик через шаблони {#setting-composite-policies-via-templates}
 
-Під час використання [Workload API](/docs/concepts/workloads/workload-api/) політики планування для `CompositePodGroups` визначаються всередині `CompositePodGroupTemplates`. Контролери робочого навантаження копіюють `schedulingPolicy`, вказану в шаблонах, у кожен `CompositePodGroup`, створений під час виконання. На відміну від кінцевих `PodGroupTemplates`, де `minCount` можна оновлювати, `minGroupCount` у `CompositePodGroupTemplate` є незмінним.
+Під час використання [Workload API](/docs/concepts/workloads/workload-api/) політики планування для `CompositePodGroups` визначаються всередині `CompositePodGroupTemplates`. Контролери робочого навантаження копіюють `schedulingPolicy`, вказану в шаблонах, у кожен `CompositePodGroup`, створений під час виконання.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся про [PodGroup API](/docs/concepts/workloads/podgroup-api/) щоб зрозуміти, як політики застосовуються під час виконання.
 - Дізнайтеся про [Workload API](/docs/concepts/workloads/workload-api/), який визначає PodGroupTemplates.
