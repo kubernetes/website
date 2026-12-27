@@ -1,13 +1,13 @@
-<!-- 
+<!--
 ### Synopsis
+
+Upload the kubeadm ClusterConfiguration to a ConfigMap called kubeadm-config in the kube-system namespace. This enables correct configuration of system components and a seamless user experience when upgrading.
 -->
 ### 概要
 
-<!--
-Upload the kubeadm ClusterConfiguration to a ConfigMap called kubeadm-config in the kube-system namespace. This enables correct configuration of system components and a seamless user experience when upgrading.
--->
-将 kubeadm ClusterConfiguration 上传到 kube-system 命名空间中名为 kubeadm-config 的 ConfigMap 中。
-这样就可以正确配置系统组件，并在升级时提供无缝的用户体验。
+将 kubeadm ClusterConfiguration 上传到 kube-system 命名空间中名为
+kubeadm-config 的 ConfigMap 中。这样就可以正确配置系统组件，
+并在升级时提供无缝的用户体验。
 
 <!--
 Alternatively, you can use kubeadm config.
@@ -24,7 +24,10 @@ kubeadm init phase upload-config kubeadm [flags]
 ### 示例
 
 <!--
+```
 # upload the configuration of your cluster
+kubeadm init phase upload-config kubeadm --config=myConfig.yaml
+```
 -->
 ```shell
 # 上传集群配置
@@ -47,7 +50,8 @@ kubeadm init phase upload-config kubeadm --config=myConfig.yaml
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to a kubeadm configuration file.
@@ -61,7 +65,8 @@ kubeadm 配置文件的路径。
 <td colspan="2">--cri-socket string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to the CRI socket to connect. If empty kubeadm will try to auto-detect this value; use this option only if you have more than one CRI installed or if you have non-standard CRI socket.
@@ -76,7 +81,8 @@ Path to the CRI socket to connect. If empty kubeadm will try to auto-detect this
 <td colspan="2">--dry-run</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Don't apply any changes; just output what would be done.
@@ -90,7 +96,8 @@ Don't apply any changes; just output what would be done.
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for kubeadm
@@ -109,7 +116,8 @@ kubeadm 操作的帮助命令。
 </td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The kubeconfig file to use when talking to the cluster. If the flag is not set, a set of standard locations can be searched for an existing kubeconfig file.
@@ -139,15 +147,31 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 到'真实'主机根文件系统的路径。
+指向“真实”主机根文件系统的路径。这将导致 kubeadm chroot 到指定的路径中。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
