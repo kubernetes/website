@@ -4,12 +4,16 @@ content_type: concept
 weight: 10
 ---
 
+<!-- placeholder for Topology-Aware Beta -->
+
 <!-- overview -->
 {{< feature-state feature_gate_name="TopologyAwareWorkloadScheduling" >}}
 
 Топологічно орієнтоване планування робочих навантажень (*Topology-Aware Scheduling*, TAS) є можливістю Workload API, яка оптимізує розміщення Podʼів у межах кластера.
 
 TAS забезпечує, щоб усі Podʼи в межах PodGroup були розміщені в одному топологічному домені, наприклад, в одній серверній стійці або в одній зоні. Це мінімізує затримки між Podʼами та запобігає фрагментації робочого навантаження по інфраструктурі кластера.
+
+Для використання TAS потрібно увімкнути функціональну можливість [`TopologyAwareWorkloadScheduling`](/docs/reference/command-line-tools-reference/feature-gates/#TopologyAwareWorkloadScheduling) як на kube-apiserver, так і на kube-scheduler. За усталеною конфігурацією цю можливість вимкнено; вона залежить від функціональної можливості [`GenericWorkload`](/docs/reference/command-line-tools-reference/feature-gates/#GenericWorkload).
 
 ## Топологічно орієнтоване планування з політикою `gang` {#topology-aware-scheduling-with-gang-scheduling-policy}
 
@@ -19,9 +23,7 @@ TAS забезпечує, щоб усі Podʼи в межах PodGroup були 
 
 Якщо нові Podʼи додаються до PodGroup, у якому деякі Podʼи вже заплановані (наприклад, якщо Podʼи створюються повторно), планувальник змусить усі нові Podʼи розміститися саме в тому топологічному домені, де наразі перебувають наявні Podʼи. Якщо в цьому конкретному домені недостатньо ресурсів для нових Podʼів, вони залишаться в стані очікування — навіть якщо це означає, що на даний момент буде заплановано менше ніж `minCount` Podʼів.
 
-{{< note >}}
-Станом на v1.36 топологічно орієнтоване планування не ініціює витіснення робочих навантажень або Podʼів. Якщо жодного здійсненного розміщення не вдається знайти без витіснення, PodGroup стає непридатним для планування.
-{{< /note >}}
+Якщо жодного здійсненного розміщення не вдається знайти, планувальник може скористатися [витісненням з урахуванням робочих навантажень](/docs/concepts/scheduling-eviction/workload-aware-preemption/), щоб звільнити місце для PodGroup. Витіснення враховує топологічне обмеження, тому планувальник витісняє лише ті жертви, які заважають запуску всього PodGroup в одному топологічному домені.
 
 ## Топологічно орієнтоване планування з політикою `basic` {#topology-aware-scheduling-with-basic-scheduling-policy}
 
@@ -33,17 +35,19 @@ TAS забезпечує, щоб усі Podʼи в межах PodGroup були 
 
 ## Налаштування API: обмеження планування {#api-configuration-scheduling-constraints}
 
-Кожен PodGroup (або PodGroupTemplate) може за бажанням оголосити поле `schedulingConstraints`, яке інтерпретується алгоритмом [планування PodGroup на основі розміщення](/docs/concepts/scheduling-eviction/podgroup-scheduling/#placement-scheduling-algorithm). Якщо обмеження визначені в PodGroupTemplate, вони будуть скопійовані до PodGroups, що на нього посилаються.
+Кожен PodGroup (або PodGroupTemplate) може за бажанням оголосити поле `schedulingConstraints`, яке інтерпретується алгоритмом [планування PodGroup на основі розміщення](/docs/concepts/scheduling-eviction/podgroup-scheduling/#placement-scheduling-algorithm). Якщо обмеження визначені в PodGroupTemplate, очікується, що контролер, який створює PodGroup на основі цього шаблону, скопіює їх до кожного PodGroup. Поле `schedulingConstraints` є незмінним, тому для зміни обмежень потрібно повторно створити PodGroup.
 
-Станом на Kubernetes v1.36 API підтримує топологічні обмеження.
+Станом на Kubernetes v1.38 API підтримує топологічні обмеження.
 
 {{< note >}}
-Станом на Kubernetes v1.36 ви можете вказати лише одне топологічне обмеження для кожного PodGroup.
+Станом на Kubernetes v1.38 ви можете вказати лише одне топологічне обмеження для кожного PodGroup.
 {{< /note >}}
 
 ### Топологічне обмеження {#topology-constraint}
 
 Щоб визначити топологічне обмеження для PodGroup, потрібно встановити `key`, який відповідає мітці вузла Kubernetes, що представляє цільовий топологічний домен (наприклад, стійку або зону). Планувальник суворо забезпечує, щоб усі Podʼи в межах PodGroup були розміщені на вузлах, які мають точно однакове значення для цієї мітки.
+
+Вузли, на яких ця мітка відсутня або її значення порожнє, не належать до жодного топологічного домену. Планувальник не розміщує Podʼи цього PodGroup на таких вузлах. Якщо жоден вузол із міткою не може розмістити PodGroup, його Podʼи залишаються в стані очікування.
 
 Ось приклад PodGroup, налаштованого з топологічним обмеженням:
 
@@ -69,7 +73,7 @@ spec:
 
 Такі багаторівневі вимоги до спільного розміщення можна виразити за допомогою API `CompositePodGroup` та вказуючи топологічні обмеження на різних рівнях ієрархії груп.
 
-Використання API `CompositePodGroup` вимагає увімкнення функціональної можливості [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup) та {{< glossary_tooltip text="групи API" term_id="api-group" >}} `scheduling.k8s.io/v1alpha3`.
+Використання API `CompositePodGroup` вимагає увімкнення функціональної можливості [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup) та {{< glossary_tooltip text="групи API" term_id="api-group" >}} `scheduling.k8s.io/v1beta1`.
 
 ### Визначення багаторівневих топологічних обмежень {#multi-level-topology-constraints-resolution}
 
@@ -80,7 +84,7 @@ spec:
 Kubernetes не накладає жодних суворих вимог на фізичну ієрархію топологічних міток — топологічні ключі є довільними мітками вузлів. Однак порядок, у якому ви вказуєте топологічні обмеження від батьківської до дочірньої групи, визначає порядок, у якому планувальник поділяє топологічні домени.
 
 {{< note >}}
-Станом на Kubernetes v1.37 ви можете вказати лише одне топологічне обмеження в кожному `CompositePodGroup`.
+Станом на Kubernetes v1.38 ви можете вказати лише одне топологічне обмеження в кожному `CompositePodGroup`.
 {{< /note >}}
 
 ### Приклад {#example}
@@ -88,7 +92,7 @@ Kubernetes не накладає жодних суворих вимог на ф�
 Наступний приклад налаштовує `Workload`, у якому батьківський `CompositePodGroupTemplate` обмежує все робоче навантаження однією зоною доступності (`topology.example.com/zone`), тоді як два дочірні елементи `PodGroupTemplate` (`workers` та `driver`) обмежують свої відповідні Podʼи серверними стійками (`topology.example.com/rack`) у межах цієї зони:
 
 ```yaml
-apiVersion: scheduling.k8s.io/v1alpha3
+apiVersion: scheduling.k8s.io/v1beta1
 kind: Workload
 metadata:
   name: example-workload
@@ -124,7 +128,7 @@ spec:
 - Два дочірні обʼєкти `PodGroup` (`workers` та `driver`), кожен з яких посилається на кореневий `CompositePodGroup` як на свою батьківську групу.
 
 ```yaml
-apiVersion: scheduling.k8s.io/v1alpha3
+apiVersion: scheduling.k8s.io/v1beta1
 kind: CompositePodGroup
 metadata:
   name: workload-root
@@ -202,7 +206,7 @@ spec:
 
 Можливі розміщення, згенеровані для сусіднього PodGroup `workload-driver`, ідентичні тим, що згенеровані для `workload-workers`, оскільки обидві групи вказують той самий топологічний ключ (`topology.example.com/rack`).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся про [політики груп Podʼів](/docs/concepts/workloads/workload-api/policies/).
 - Дізнайтеся про [втулки, повʼязані з топологічно орієнтованим плануванням](/docs/concepts/scheduling-eviction/topology-aware-scheduling/)
