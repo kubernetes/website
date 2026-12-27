@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Upgrade the control plane
 -->
 ### 概要
 
-<!--
-Upgrade the control plane
--->
 升级控制平面。
 
 ```shell
@@ -191,6 +190,20 @@ The path to the 'real' host root filesystem. This will cause kubeadm to chroot i
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p></td>  
+</tr>  
 
 </tbody>
 </table>

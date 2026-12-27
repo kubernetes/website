@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Run post upgrade tasks
 -->
 ### 概要
 
-<!--
-Run post upgrade tasks
--->
 运行升级后的任务
 
 ```shell
@@ -28,7 +27,8 @@ kubeadm upgrade apply phase post-upgrade [flags]
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to a kubeadm configuration file.
@@ -42,7 +42,8 @@ kubeadm 配置文件的路径。
 <td colspan="2">--dry-run</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Do not change any state, just output the actions that would be performed.
@@ -56,7 +57,8 @@ Do not change any state, just output the actions that would be performed.
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for post-upgrade
@@ -75,7 +77,8 @@ post-upgrade 操作的帮助命令。
 </td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The kubeconfig file to use when talking to the cluster. If the flag is not set, a set of standard locations can be searched for an existing kubeconfig file.
@@ -105,7 +108,8 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
@@ -114,6 +118,20 @@ The path to the 'real' host root filesystem. This will cause kubeadm to chroot i
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p></td>  
+</tr>  
 
 </tbody>
 </table>

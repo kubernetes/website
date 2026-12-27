@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Run preflight checks before upgrade
 -->
 ### 概要
 
-<!--
-Run preflight checks before upgrade
--->
 执行升级前的预检。
 
 ```shell
@@ -43,7 +42,8 @@ Show unstable versions of Kubernetes as an upgrade alternative and allow upgradi
 <td colspan="2">--allow-release-candidate-upgrades</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Show release candidate versions of Kubernetes as an upgrade alternative and allow upgrading to a release candidate versions of Kubernetes.
@@ -57,7 +57,8 @@ Show release candidate versions of Kubernetes as an upgrade alternative and allo
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to a kubeadm configuration file.
@@ -71,7 +72,8 @@ kubeadm 配置文件的路径。
 <td colspan="2">--dry-run</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Do not change any state, just output the actions that would be performed.
@@ -85,7 +87,8 @@ Do not change any state, just output the actions that would be performed.
 <td colspan="2">-f, --force</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Force upgrading although some requirements might not be met. This also implies non-interactive mode.
@@ -99,7 +102,8 @@ Force upgrading although some requirements might not be met. This also implies n
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for preflight
@@ -113,7 +117,8 @@ preflight 操作的帮助命令。
 <td colspan="2">--ignore-preflight-errors strings</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 A list of checks whose errors will be shown as warnings. Example: 'IsPrivilegedUser,Swap'. Value 'all' ignores errors from all checks.
@@ -132,7 +137,8 @@ A list of checks whose errors will be shown as warnings. Example: 'IsPrivilegedU
 </td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The kubeconfig file to use when talking to the cluster. If the flag is not set, a set of standard locations can be searched for an existing kubeconfig file.
@@ -147,7 +153,8 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td colspan="2">-y, --yes</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Perform the upgrade and do not prompt for confirmation (non-interactive mode).
@@ -176,7 +183,8 @@ Perform the upgrade and do not prompt for confirmation (non-interactive mode).
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
@@ -185,6 +193,21 @@ The path to the 'real' host root filesystem. This will cause kubeadm to chroot i
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>  
+</tr>  
 
 </tbody>
 </table>
