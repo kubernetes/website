@@ -27,17 +27,21 @@ weight: 70
 
    PodGroup не потрапляє до активної черги планування, доки не будуть виконані обидві умови.
 
-2. Після досягнення кворуму планувальник намагається знайти розміщення для всіх незапланованих Podʼів у групі. Він використовує [цикл планування PodGroup](/docs/concepts/scheduling-eviction/podgroup-scheduling/), щоб прийняти одне, атомарне рішення щодо планування. Втулок `GangScheduling` реалізує точку розширення `PlacementFeasible`, яка викликається для кожного оцінюваного Podʼа під час циклу. Це використовується, щоб визначити, чи виконується обмеження `minCount`, шляхом порівняння кількості успішно розміщених Podʼів (включно з тими, що вже були заплановані в попередніх циклах) зі значенням `minCount`.
+2. Після досягнення кворуму планувальник намагається знайти розміщення для всіх незапланованих Podʼів у групі. Він використовує [цикл планування PodGroup](/docs/concepts/scheduling-eviction/podgroup-scheduling/), щоб прийняти одне, атомарне рішення щодо планування. Втулок `GangScheduling` реалізує точку розширення [`PlacementFeasible`](/docs/reference/scheduling/config/#extension-points), яка викликається для кожного оцінюваного Podʼа під час циклу. Це використовується, щоб визначити, чи виконується обмеження `minCount`, шляхом порівняння кількості успішно розміщених Podʼів (включно з тими, що вже були заплановані в попередніх циклах) зі значенням `minCount`.
 
 3. Якщо планувальник знаходить дійсні розміщення щонайменше для `minCount` Podʼів, він дозволяє цим успішно розміщеним Podʼам привʼязатися до призначених їм вузлів. Якщо він не може знайти достатньо розміщень для задоволення вимоги `minCount`, жоден з Podʼів не планується. Натомість вони переміщуються до черги непридатних для планування Podʼів, щоб чекати на звільнення ресурсів кластера, що дозволяє тим часом планувати інші робочі навантаження.
+
+{{< note >}}
+Починаючи з Kubernetes v1.38, втулок `GangScheduling` більше не реалізує точку розширення `Permit`; він працює лише через `PreEnqueue` та `PlacementFeasible`. Якщо власна конфігурація `KubeSchedulerConfiguration` явно перелічує `GangScheduling` у `plugins.permit.enabled`, вилучіть цей запис перед оновленням — інакше `kube-scheduler` не запуститься.
+{{< /note >}}
 
 ## Ієрархічне групове планування з CompositePodGroups {#hierarchical-gang-scheduling-with-compositepodgroups}
 
 {{< feature-state feature_gate_name="CompositePodGroup" >}}
 
-Коли увімкнено функціональну можливість [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup) та {{< glossary_tooltip text="групу API" term_id="api-group" >}} `scheduling.k8s.io/v1alpha3`, групове планування поширює свою підтримку на `CompositePodGroups`.
+Коли увімкнено функціональну можливість [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup) та {{< glossary_tooltip text="групу API" term_id="api-group" >}} `scheduling.k8s.io/v1beta1`, групове планування поширює свою підтримку на `CompositePodGroups`.
 
-На відміну від `PodGroups`, які групують Podʼи, `CompositePodGroups` групують дочірні групи разом — або `PodGroups`, або інші `CompositePodGroups`. `CompositePodGroup` визначає політику планування, яка застосовується до його дочірніх груп під час планування:
+На відміну від `PodGroups`, які групують Podʼи, `CompositePodGroups` групують дочірні групи разом — або `PodGroups`, або інші `CompositePodGroups`. `CompositePodGroup` визначає політику планування, яка застосовується до його дочірніх груп під час планування:
 
 * політика `gang` з полем `minGroupCount`, яке вказує мінімальну кількість дочірніх груп (або обʼєктів `CompositePodGroup`, або `PodGroup`), які повинні бути заплановані разом як єдиний атомарний блок.
 * політика `basic`, яка вказує, що дочірні групи можна планувати незалежно.
@@ -66,7 +70,7 @@ weight: 70
 
 З урахуванням кількості дочірніх груп, які були успішно заплановані, та дочірніх груп, які ще не були оцінені в поточному циклі планування, `PlacementFeasible` визначає, чи обмеження політики групи все ще може бути досягнуте, дозволяючи циклу планування достроково припинити оцінювання `CompositePodGroup`, якщо його основна політика планування вже не може бути задоволена.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [PodGroup API](/docs/concepts/workloads/podgroup-api/) та його [життєвий цикл](/docs/concepts/workloads/podgroup-api/lifecycle/).
 * Дізнайтеся про [CompositePodGroup API](/docs/concepts/workloads/compositepodgroup-api/).
