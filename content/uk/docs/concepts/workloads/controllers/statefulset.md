@@ -167,7 +167,7 @@ StatefulSet дозволяє послабити його гарантії пос
 : Стратегія оновлення `RollingUpdate` реалізує автоматизовані поетапні оновлення для Podʼів у StatefulSet. Це значення є стандартною стратегією оновлення.
 
 `Recreate`
-: {{< feature-state feature_gate_name="StatefulSetRecreateStrategy" >}} Стратегія оновлення `Recreate` видаляє всі Podʼи StatefulSet перед створенням нових Podʼів, які відображають зміни, внесені в `.spec.template` StatefulSet. Використання цієї стратегії вимагає увімкнення функціональної можливості [`StatefulSetRecreateStrategy`](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy). Див. [Recreate](#recreate) для деталей.
+: {{< feature-state feature_gate_name="StatefulSetRecreateStrategy" >}} Стратегія оновлення `Recreate` видаляє всі Podʼи StatefulSet перед створенням нових Podʼів, які відображають зміни, внесені в `.spec.template` StatefulSet. Ця стратегія вмикається через функціональну можливість [`StatefulSetRecreateStrategy`](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy), яка є типово увімкненою. Див. [Recreate](#recreate) для деталей.
 
 ## Поетапні оновлення {#rolling-updates}
 
@@ -181,15 +181,11 @@ StatefulSet дозволяє послабити його гарантії пос
 
 ### Максимальна кількість недоступних Podʼів {#maximum-unavailable-pods}
 
-{{< feature-state for_k8s_version="v1.35" state="beta" >}}
+{{< feature-state feature_gate_name="MaxUnavailableStatefulSet" >}}
 
 Ви можете контролювати максимальну кількість Podʼів, які можуть бути недоступні під час оновлення, вказавши поле `.spec.updateStrategy.rollingUpdate.maxUnavailable`. Значення може бути абсолютним числом (наприклад, `5`) або відсотком від бажаних Podʼів (наприклад, `10%`). Абсолютне число обчислюється з відсоткового значення заокругленням вгору. Це поле не може бути 0. Стандартне значення — 1.
 
 Це поле застосовується до всіх Podʼів у діапазоні від `0` до `replicas - 1`. Якщо є будь-який недоступний Pod у діапазоні від `0` до `replicas - 1`, він буде враховуватися в `maxUnavailable`.
-
-{{< note >}}
-Поле `maxUnavailable` перебуває на стадії бета і є стандартно увімкненим.
-{{< /note >}}
 
 ### Примусове відкочування {#forced-rollback}
 
@@ -209,7 +205,7 @@ StatefulSet дозволяє послабити його гарантії пос
 
 Видалення завжди прибирає всі Podʼи разом, незалежно від [політики керування Podʼами](#pod-management-policies). Після того, як всі Podʼи завершать роботу, нові Podʼи створюються відповідно до цієї політики: з `OrderedReady` (стандартно) Podʼи перестворюються по одному, у порядку зростання індексів, чекаючи, доки кожен стане Running та Ready, перш ніж створювати наступний; з `Parallel` всі Podʼи перестворюються одночасно.
 
-Оскільки це альфа-функція, ви повинні увімкнути функціональну можливість [`StatefulSetRecreateStrategy`](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy) на kube-controller-manager та kube-apiserver, щоб використовувати цю стратегію.
+Оскільки це бета-функція, функціональна можливість [`StatefulSetRecreateStrategy`](/docs/reference/command-line-tools-reference/feature-gates/#StatefulSetRecreateStrategy) є типово увімкненою. Для вимкнення цієї функціональної можливості потрібно явно вимкнути її на kube-controller-manager та kube-apiserver.
 
 ## Історія ревізій {#revision-history}
 
@@ -227,7 +223,7 @@ StatefulSets використовують ControllerRevisions для веден�
 
 #### Ключові властивості {#key-properties}
 
-Дивіться [ControllerRevision](/docs/reference/kubernetes-api/workload-resources/controller-revision-v1/), щоб дізнатися більше про ключові властивості та інші деталі.
+Дивіться [ControllerRevision](/docs/reference/kubernetes-api/apps/controller-revision-v1/), щоб дізнатися більше про ключові властивості та інші деталі.
 
 ---
 
@@ -337,7 +333,7 @@ spec:
 ...
 ```
 
-{{<glossary_tooltip text="Контролер" term_id="controller">}} StatefulSet додає [посилання на власника](/docs/concepts/overview/working-with-objects/owners-dependents/#owner-references-in-object-specifications) до своїх PVC, які потім видаляються {{<glossary_tooltip text="збирачем сміття" term_id="garbage-collection">}} після завершення Podʼа. Це дозволяє Podʼу чисто демонтувати всі томи перед видаленням PVC (і перед видаленням PV і тому, що лежать в їх основі, залежно від політики збереження). Коли ви встановлюєте політику `whenDeleted` у `Delete`, посилання на власника на екземпляр StatefulSet додається до всіх PVC, повʼязані із цим StatefulSet.
+{{<glossary_tooltip text="Контролер" term_id="controller">}} StatefulSet додає [посилання на власника](/docs/concepts/overview/working-with-objects/owners-dependents/#owner-references-in-object-specifications) до своїх PVC, які потім видаляються {{<glossary_tooltip text="збирачем сміття" term_id="garbage-collection">}} після завершення Podʼа. Це дозволяє Podʼу належно демонтувати всі томи перед видаленням PVC (а також повʼязаного PV і тому, залежно від політики збереження). Коли ви встановлюєте політику `whenDeleted` у `Delete`, посилання на власника на екземпляр StatefulSet додається до всіх PVC, повʼязаних із цим StatefulSet.
 
 Політика `whenScaled` повинна видаляти PVC тільки під час зменшення масштабу Podʼа, а не під час видалення Podʼа з іншої причини. Під час узгодження контролер StatefulSet порівнює очікувану кількість реплік із фактичними Podʼами, що присутні на кластері. Будь-який Pod StatefulSet, ідентифікатор якого більший за кількість реплік, засуджується та позначається для видалення. Якщо політика `whenScaled` є `Delete`, засуджені Podʼи спочатку встановлюються власниками відповідних PVC шаблону StatefulSet, перед видаленням Podʼа. Це призводить до того, що PVC видаляються збирачем сміття лише після завершення засуджених Podʼів.
 
@@ -351,7 +347,7 @@ spec:
 
 Якщо [HorizontalPodAutoscaler](/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) (або будь-який подібний API для горизонтального масштабування) керує масштабуванням StatefulSet, не встановлюйте `.spec.replicas`. Замість цього дозвольте {{<glossary_tooltip text="панелі управління" term_id="control-plane" >}} Kubernetes автоматично керувати полем `.spec.replicas`.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся про [Podʼи](/docs/concepts/workloads/pods).
 * Дізнайтеся, як використовувати StatefulSets
