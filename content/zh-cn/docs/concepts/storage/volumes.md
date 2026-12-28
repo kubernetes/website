@@ -308,7 +308,7 @@ Some uses for an `emptyDir` are:
 `emptyDir` 的一些用途：
 
 * 缓存空间，例如基于磁盘的归并排序。
-* 为耗时较长的计算任务提供检查点，以便任务能方便地从崩溃前状态恢复执行。
+* 为耗时较长的计算任务提供检查点，以便任务能方便地从崩溃前状态恢复执行。
 * 在 Web 服务器容器服务数据时，保存内容管理器容器获取的文件。
 
 <!--
@@ -324,8 +324,8 @@ disks, files you write count against the memory limit of the container that wrot
 此处的介质可以是磁盘、SSD 或网络存储，这取决于你的环境。
 你可以将 `emptyDir.medium` 字段设置为 `"Memory"`，
 以告诉 Kubernetes 为你挂载 tmpfs（基于 RAM 的文件系统）。
-虽然 tmpfs 速度非常快，但是要注意它与磁盘不同，
-并且你所写入的所有文件都会计入容器的内存消耗，受容器内存限制约束。
+虽然 tmpfs 速度非常快，但是要注意它与磁盘不同，
+并且你所写入的所有文件都会计入容器的内存消耗，受容器内存限制约束。
 
 <!--
 A size limit can be specified for the default medium, which limits the capacity
@@ -564,7 +564,7 @@ Kubernetes {{< skew latestVersion >}} **不**包含 `gitRepo` 卷驱动。
 如果需要制备已挂载 Git 仓库的 Pod，你可以将
 [EmptyDir](#emptydir) 卷挂载到
 [Init 容器](/zh-cn/docs/concepts/workloads/pods/init-containers/)中，
-使用 Git 命令完成仓库的克隆操作，然后将 [EmptyDir](#emptydir) 卷挂载到 Pod 的容器中。
+使用 Git 命令完成仓库的克隆操作，然后将 [EmptyDir](#emptydir) 卷挂载到 Pod 的容器中。
 
 ---
 
@@ -688,7 +688,7 @@ The available values for `type` are:
 |:------|:---------|
 | `‌""` | 空字符串（默认）用于向后兼容，这意味着在安装 hostPath 卷之前不会执行任何检查。 |
 | `DirectoryOrCreate` | 如果在给定路径上什么都不存在，那么将根据需要创建空目录，权限设置为 0755，具有与 kubelet 相同的组和属主信息。 |
-| `Directory` | 在给定路径上必须存在的目录。|
+| `Directory` | 在给定路径上必须存在的目录。|
 | `FileOrCreate` | 如果在给定路径上什么都不存在，那么将在那里根据需要创建空文件，权限设置为 0644，具有与 kubelet 相同的组和所有权。|
 | `File` | 在给定路径上必须存在的文件。|
 | `Socket` | 在给定路径上必须存在的 UNIX 套接字。|
@@ -1218,7 +1218,7 @@ The Kubernetes scheduler uses the PersistentVolume `nodeAffinity` to schedule
 these Pods to the correct node.
 -->
 使用 `local` 卷时，你需要设置 PersistentVolume 对象的 `nodeAffinity` 字段。
-Kubernetes 调度器使用 PersistentVolume 的 `nodeAffinity` 信息来将使用 `local`
+Kubernetes 调度器使用 PersistentVolume 的 `nodeAffinity` 信息来将使用 `local`
 卷的 Pod 调度到正确的节点。
 
 <!--
@@ -1240,7 +1240,7 @@ such as node resource requirements, node selectors, Pod affinity, and Pod anti-a
 `WaitForFirstConsumer`。要了解更多详细信息，请参考
 [local StorageClass 示例](/zh-cn/docs/concepts/storage/storage-classes/#local)。
 延迟卷绑定的操作可以确保 Kubernetes 在为 PersistentVolumeClaim 作出绑定决策时，会评估
-Pod 可能具有的其他节点约束，例如：如节点资源需求、节点选择器、Pod 亲和性和 Pod 反亲和性。
+Pod 可能具有的其他节点约束，例如：如节点资源需求、节点选择器、Pod 亲和性和 Pod 反亲和性。
 
 <!--
 An external static provisioner can be run separately for improved management of
@@ -1248,7 +1248,7 @@ the local volume lifecycle. Note that this provisioner does not support dynamic
 provisioning yet. For an example on how to run an external local provisioner, see the
 [local volume provisioner user guide](https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner).
 -->
-你可以在 Kubernetes 之外单独运行静态驱动以改进对 `local` 卷的生命周期管理。
+你可以在 Kubernetes 之外单独运行静态驱动以改进对 `local` 卷的生命周期管理。
 请注意，此驱动尚不支持动态配置。
 有关如何运行外部 `local` 卷驱动，请参考
 [`local` 卷驱动用户指南](https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner)。
@@ -1259,7 +1259,7 @@ The local PersistentVolume requires manual cleanup and deletion by the
 user if the external static provisioner is not used to manage the volume
 lifecycle.
 -->
-如果不使用外部静态驱动来管理卷的生命周期，用户需要手动清理和删除 `local` 类型的持久卷。
+如果不使用外部静态驱动来管理卷的生命周期，用户需要手动清理和删除 `local` 类型的持久卷。
 {{< /note >}}
 
 ### nfs
@@ -1305,7 +1305,7 @@ Also note that you can't specify NFS mount options in a Pod spec. You can either
 use [/etc/nfsmount.conf](https://man7.org/linux/man-pages/man5/nfsmount.conf.5.html).
 You can also mount NFS volumes via PersistentVolumes, which do allow you to set mount options.
 -->
-在使用 NFS 卷之前，你必须运行自己的 NFS 服务器并将目标 share 导出备用。
+在使用 NFS 卷之前，你必须运行自己的 NFS 服务器并将目标 share 导出备用。
 
 还需要注意，不能在 Pod 规约中指定 NFS 挂载可选项。
 可以选择设置服务端的挂载可选项，或者使用
@@ -1343,10 +1343,10 @@ Kubernetes. [Portworx](https://portworx.com/use-case/kubernetes-storage/) finger
 in a server, tiers based on capabilities, and aggregates capacity across multiple servers.
 Portworx runs in-guest in virtual machines or on bare metal Linux nodes.
 -->
-`portworxVolume` 是一个可伸缩的块存储层，能够以超融合（hyperconverged）的方式与 Kubernetes 一起运行。
+`portworxVolume` 是一个可伸缩的块存储层，能够以超融合（hyperconverged）的方式与 Kubernetes 一起运行。
 [Portworx](https://portworx.com/use-case/kubernetes-storage/)
-支持对服务器上存储的指纹处理、基于存储能力进行分层以及跨多个服务器整合存储容量。
-Portworx 可以以 in-guest 方式在虚拟机中运行，也可以在裸金属 Linux 节点上运行。
+支持对服务器上存储的指纹处理、基于存储能力进行分层以及跨多个服务器整合存储容量。
+Portworx 可以以 in-guest 方式在虚拟机中运行，也可以在裸金属 Linux 节点上运行。
 
 <!--
 A `portworxVolume` can be dynamically created through Kubernetes, or it can also
@@ -1540,7 +1540,7 @@ the `hostPath` volume `/var/log/pods`.
 The `hostPath` volume takes the `Pod` name from the `downwardAPI`.
 The host directory `/var/log/pods/pod1` is mounted at `/logs` in the container.
 -->
-在这个示例中，`Pod` 使用 `subPathExpr` 来 `hostPath` 卷 `/var/log/pods` 中创建目录 `pod1`。
+在这个示例中，`Pod` 使用 `subPathExpr` 来 `hostPath` 卷 `/var/log/pods` 中创建目录 `pod1`。
 `hostPath` 卷采用来自 `downwardAPI` 的 Pod 名称生成目录名。
 宿主机目录 `/var/log/pods/pod1` 被挂载到容器的 `/logs` 中。
 
@@ -1643,7 +1643,7 @@ Previously, all volume plugins were "in-tree". The "in-tree" plugins were built,
 and shipped with the core Kubernetes binaries. This meant that adding a new storage system to
 Kubernetes (a volume plugin) required checking code into the core Kubernetes code repository.
 -->
-以前，所有卷插件（如上面列出的卷类型）都是“树内（In-Tree）”的。
+以前，所有卷插件（如上面列出的卷类型）都是“树内（In-Tree）”的。
 “树内”插件是与 Kubernetes 的核心组件一同构建、链接、编译和交付的。
 这意味着向 Kubernetes 添加新的存储系统（卷插件）需要将代码合并到 Kubernetes 核心代码库中。
 
@@ -1784,7 +1784,7 @@ persistent volume:
   `ControllerPublishVolumeRequest`, `NodeStageVolumeRequest`, and
   `NodePublishVolumeRequest`.
 -->
-* `volumeAttributes`：一个字符串到字符串的映射表，用来设置卷的静态属性。
+* `volumeAttributes`：一个字符串到字符串的映射表，用来设置卷的静态属性。
   该映射必须与 CSI 驱动程序返回的 `CreateVolumeResponse` 中的 `volume.attributes`
   字段的映射相对应；
   [CSI 规范](https://github.com/container-storage-interface/spec/blob/master/spec.md#createvolume)中有相应的定义。
@@ -1798,10 +1798,10 @@ persistent volume:
   optional, and may be empty if no secret is required. If the Secret
   contains more than one secret, all secrets are passed.
 -->
-* `controllerPublishSecretRef`：对包含敏感信息的 Secret 对象的引用；
-  该敏感信息会被传递给 CSI 驱动来完成 CSI `ControllerPublishVolume` 和
+* `controllerPublishSecretRef`：对包含敏感信息的 Secret 对象的引用；
+  该敏感信息会被传递给 CSI 驱动来完成 CSI `ControllerPublishVolume` 和
   `ControllerUnpublishVolume` 调用。
-  此字段是可选的；在不需要 Secret 时可以是空的。
+  此字段是可选的；在不需要 Secret 时可以是空的。
   如果 Secret 包含多个 Secret 条目，则所有的 Secret 条目都会被传递。
 
 <!--
@@ -2006,8 +2006,8 @@ volume plugin path on each node, and in some cases, the control plane nodes as w
 Pods interact with FlexVolume drivers through the `flexVolume` in-tree volume plugin.
 -->
 FlexVolume 是一个使用基于 exec 的模型来与驱动程序对接的树外插件接口。
-用户必须在每个节点上的预定义卷插件路径中安装 FlexVolume
-驱动程序可执行文件，在某些情况下，控制平面节点中也要安装。
+用户必须在每个节点上的预定义卷插件路径中安装 FlexVolume
+驱动程序可执行文件，在某些情况下，控制平面节点中也要安装。
 
 Pod 通过 `flexvolume` 树内插件与 FlexVolume 驱动程序交互。
 
@@ -2060,7 +2060,7 @@ other containers in the same Pod, or even to other pods on the same node.
 Mount propagation of a volume is controlled by the `mountPropagation` field
 in `containers[*].volumeMounts`. Its values are:
 -->
-挂载卷的传播能力允许将容器安装的卷共享到同一 Pod 中的其他容器，甚至共享到同一节点上的其他 Pod。
+挂载卷的传播能力允许将容器安装的卷共享到同一 Pod 中的其他容器，甚至共享到同一节点上的其他 Pod。
 
 卷的挂载传播特性由 `containers[*].volumeMounts` 中的 `mountPropagation` 字段控制，
 它的值包括：
@@ -2079,8 +2079,8 @@ in `containers[*].volumeMounts`. Its values are:
   cri-dockerd (Docker) is known to choose `rslave` mount propagation when the
   mount source contains the Docker daemon's root directory (`/var/lib/docker`).
 -->
-* `None` - 此卷挂载将不会感知到主机后续在此卷或其任何子目录上执行的挂载变化。
-  类似的，容器所创建的卷挂载在主机上是不可见的。这是默认模式。
+* `None` - 此卷挂载将不会感知到主机后续在此卷或其任何子目录上执行的挂载变化。
+  类似的，容器所创建的卷挂载在主机上是不可见的。这是默认模式。
 
   该模式等同于 [`mount(8)`](https://man7.org/linux/man-pages/man8/mount.8.html) 中描述的
   `rprivate` 挂载传播选项。
@@ -2107,8 +2107,8 @@ in `containers[*].volumeMounts`. Its values are:
 
   换句话说，如果主机在此挂载卷中挂载任何内容，容器将能看到它被挂载在那里。
 
-  类似的，配置了 `Bidirectional` 挂载传播选项的 Pod 如果在同一卷上挂载了内容，挂载传播设置为
-  `HostToContainer` 的容器都将能看到这一变化。
+  类似的，配置了 `Bidirectional` 挂载传播选项的 Pod 如果在同一卷上挂载了内容，挂载传播设置为
+  `HostToContainer` 的容器都将能看到这一变化。
 
   该模式等同于 [`mount(8)`](https://man7.org/linux/man-pages/man8/mount.8.html)
   中描述的 `rslave` 挂载传播选项。
@@ -2125,7 +2125,7 @@ in `containers[*].volumeMounts`. Its values are:
   [`mount(8)`](https://man7.org/linux/man-pages/man8/mount.8.html)
 -->
 * `Bidirectional` - 这种卷挂载和 `HostToContainer` 挂载表现相同。
-  另外，容器创建的卷挂载将被传播回至主机和使用同一卷的所有 Pod 的所有容器。
+  另外，容器创建的卷挂载将被传播回至主机和使用同一卷的所有 Pod 的所有容器。
 
   该模式的典型用例是带有 FlexVolume 或 CSI 驱动的 Pod，或者需要通过
   `hostPath` 卷在主机上挂载某些东西的 Pod。
@@ -2408,4 +2408,4 @@ rejects Pods that use `bindMountOptions`. This field has no effect on Windows no
 Follow an example of [deploying WordPress and MySQL with Persistent Volumes](/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/).
 -->
 参考[使用持久卷部署 WordPress 和 MySQL](/zh-cn/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)
-示例。
+示例。
