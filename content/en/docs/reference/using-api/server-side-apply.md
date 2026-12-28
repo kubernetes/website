@@ -567,6 +567,10 @@ kubectl apply view-last-applied <resource> <name> -o yaml | kubectl apply --serv
 
 The other tool can then use server-side apply with its own field manager.
 
+After migrating to server-side apply, a tool should continue using server-side
+apply for subsequent updates. Switching back to client-side apply can cause fields
+managed by other tools to be removed when they next apply their configurations.
+
 ### Downgrading from server-side apply to client-side apply
 
 If you manage a resource with `kubectl apply --server-side`,
