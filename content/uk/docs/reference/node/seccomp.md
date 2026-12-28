@@ -39,6 +39,9 @@ Pod у прикладі вище працює як `Unconfined`, тоді як `
 `Localhost`
 : Застосовується `localhostProfile`, який має бути доступний на диску вузла (у Linux це `/var/lib/kubelet/seccomp`). Доступність профілю seccomp перевіряється {{< glossary_tooltip text="середовищем виконання контейнерів" term_id="container-runtime" >}} під час створення контейнера. Якщо профіль не існує, то створення контейнера завершиться з помилкою `CreateContainerError`.
 
+`OCI`
+: Профіль, на який посилається `oci.ref`, завантажується з реєстру OCI {{< glossary_tooltip text="середовищем виконання контейнерів" term_id="container-runtime" >}} та обʼєднується з базовим профілем, тому він може лише посилювати обмеження навантаження. Цей тип потребує [функціональної можливості `SecurityProfileOCI`](/docs/reference/command-line-tools-reference/feature-gates/#SecurityProfileOCI) та середовища виконання контейнерів, яке підтримує завантаження профілів seccomp. Докладніше див. у розділі [Профілі seccomp із реєстрів OCI](/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci).
+
 ### Профілі `Localhost` {#localhost-profiles}
 
 Профілі Seccomp — це JSON-файли, що відповідають схемі, визначеній [специфікацією середовища виконання OCI](https://github.com/opencontainers/runtime-spec/blob/f329913/config-linux.md#seccomp). Профіль, як правило, визначає дії на основі відповідних системних викликів, але також дозволяє передавати конкретні значення як аргументи до системних викликів. Наприклад:
