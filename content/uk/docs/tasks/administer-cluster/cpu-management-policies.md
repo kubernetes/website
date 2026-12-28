@@ -33,7 +33,9 @@ Kubernetes приховує від користувача багато аспе�
 
 {{< feature-state feature_gate_name="WindowsCPUAndMemoryAffinity" >}}
 
-Підтримку CPU Manager можна увімкнути у Windows за допомогою функціональної можливості `WindowsCPUAndMemoryAffinity`, і для цього потрібна підтримка в середовищі виконання контейнерів. Після ввімкнення функціональної можливості виконайте наведені нижче кроки, щоб налаштувати [політику CPU Manager](#configuration).
+У Kubernetes v1.38 і новіших версіях функціональна можливість `WindowsCPUAndMemoryAffinity` стандартно увімкнена. Стандартною політикою CPU Manager залишається `none`, тому саме лише увімкнення функціональної можливості не змінює поведінку робочих навантажень. Щоб призначати ексклюзивні CPU відповідним контейнерам, налаштуйте [політику `static`](#static-policy-configuration).
+
+Для спорідненості CPU у Windows потрібні CRI v1 з полем `WindowsCpuGroupAffinity` і containerd v2.3.5 або новішої версії з відповідним випуском runhcs. Containerd v2.3.5 використовує [runhcs v0.15.0-rc.4](https://github.com/containerd/containerd/blob/v2.3.5/script/setup/runhcs-version). Kubelet не перевіряє версію середовища виконання контейнерів і не запитує його можливості щодо спорідненості. Якщо середовище виконання не підтримує спорідненість CPU, контейнер запускається без неї.
 
 ## Налаштування {#configuration}
 
@@ -75,6 +77,8 @@ could not restore state from checkpoint: configured policy "static" differs from
 ### Налаштування політики `static` {#static-policy-configuration}
 
 Ця політика керує спільним пулом CPU, який спочатку містить усі CPU вузла. Кількість CPU, які можна виділити ексклюзивно, дорівнює загальній кількості CPU на вузлі мінус будь-які резервування CPU, задані параметрами kubelet `--kube-reserved` або `--system-reserved`. Починаючи з 1.17, список зарезервованих CPU можна явно задати параметром kubelet `--reserved-cpus`. Явний список CPU, заданий `--reserved-cpus`, має пріоритет над резервуванням CPU, заданим `--kube-reserved` і `--system-reserved`. CPU, зарезервовані цими параметрами, беруться в цілій кількості з початкового спільного пулу в порядку зростання фізичного ідентифікатора ядра. Цей спільний пул — це набір CPU, на яких працюють усі контейнери в Podʼах `BestEffort` і `Burstable`. Контейнери в Podʼах `Guaranteed` з дробовими `requests` CPU також працюють на CPU зі спільного пулу. Ексклюзивні CPU призначаються лише контейнерам, які водночас належать до Podʼа `Guaranteed` і мають цілочисельні `requests` CPU.
+
+Стандартно kubelet відхиляє як нездійсненну будь-яку зміну CPU на місці для Podʼа класу `Guaranteed` на вузлі з цією політикою, зокрема для Podʼів із дробовими `requests` CPU. Якщо увімкнено функціональну можливість `InPlacePodVerticalScalingExclusiveCPUs`, kubelet може змінювати ексклюзивні CPU контейнерів у Podʼах класу `Guaranteed` на місці з певними обмеженнями. Докладніше дивіться [Зміна розміру ресурсів CPU Podʼів із ексклюзивними CPU](/docs/tasks/configure-pod-container/resize-exclusive-cpus/).
 
 {{< note >}}
 Коли статичну політику ввімкнено, kubelet вимагає резервування CPU, більшого за нуль, за допомогою `--kube-reserved` та/або `--system-reserved` або `--reserved-cpus`. Це тому, що нульове резервування CPU дозволило б спільному пулу стати порожнім.
