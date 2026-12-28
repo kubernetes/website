@@ -33,7 +33,7 @@ export GOPATH=$HOME/<workspace>
 Отримайте локальну копію наступних репозиторіїв:
 
 ```shell
-git clone github.com/kubernetes-sigs/reference-docs
+git clone https://github.com/kubernetes-sigs/reference-docs
 ```
 
 Перейдіть до теки `gen-apidocs` репозиторію `reference-docs` та встановіть необхідні пакунки Go:
