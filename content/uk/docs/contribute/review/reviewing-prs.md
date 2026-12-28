@@ -184,7 +184,7 @@ failed to transform "scss/main.scss" (text/x-scss): SCSS processing failed
 
 Ранні відгуки на дописи в блозі вітаються в Google Doc або HackMD. Просіть відгуків заздалегідь у [Slack-каналі #sig-docs-blog](https://kubernetes.slack.com/archives/CJDHVD54J).
 
-Перш ніж рецензувати PR до блогу, ознайомтеся з [настановами щодо блогу](/docs/contribute/blog/guidelines/) і з [поданням дописів у блог і прикладів використання](/docs/contribute/new-content/blogs-case-studies/).
+Перш ніж рецензувати PR до блогу, ознайомтеся з [настановами щодо блогу](/docs/contribute/blog/guidelines/) і з [поданням статей для блогу](/docs/contribute/blog/article-submission/).
 
 Переконайтеся, що ви також знаєте про [evergreen](/docs/contribute/blog/#maintenance-evergreen) статті та про те, як вирішити, чи є стаття evergreen.
 
