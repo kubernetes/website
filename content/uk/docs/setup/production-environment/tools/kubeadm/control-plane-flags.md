@@ -163,7 +163,7 @@ node:
     directory: /home/user/somedir
 ```
 
-Тека має містити файли з назвами `target[suffix][+patchtype].extension`. Наприклад, `kube-apiserver0+merge.yaml` або просто `etcd.json`.
+Тека має містити файли з назвами `target[suffix][+patchtype].extension`. Наприклад, `kube-apiserver0+merge.yaml` або просто `etcd.json`. Файли патчів у підтеках також читаються: рекурсивно, у лексикографічному порядку, з обходом у глибину.
 
 - `target` може бути одним із `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `etcd`,
 `kubeletconfiguration` та `corednsdeployment`.
