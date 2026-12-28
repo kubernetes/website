@@ -29,7 +29,7 @@ weight: 30
 
 Також потрібно використовувати версію `kubeadm`, яка може розгорнути ту версію Kubernetes, яку ви хочете використовувати у своєму новому кластері.
 
-[Політика підтримки версій і версійної розбіжності Kubernetes](/docs/setup/release/version-skew-policy/#supported-versions) стосується як `kubeadm`, так і Kubernetes загалом. Ознайомтеся з цією політикою, щоб дізнатися, які версії Kubernetes і `kubeadm` підтримуються. Цю сторінку написано для Kubernetes {{< param "version" >}}.
+[Політика підтримки версій і версійної розбіжності Kubernetes](/releases/version-skew-policy/#supported-versions) стосується як `kubeadm`, так і Kubernetes загалом. Ознайомтеся з цією політикою, щоб дізнатися, які версії Kubernetes і `kubeadm` підтримуються. Цю сторінку написано для Kubernetes {{< param "version" >}}.
 
 Загальний стан можливостей інструменту `kubeadm` — загальна доступність (GA). Деякі окремі можливості ще активно розробляються. Реалізація створення кластера може дещо змінюватися з розвитком інструменту, але загалом реалізація має бути досить стабільною.
 
@@ -219,7 +219,7 @@ kubectl apply -f <add-on.yaml>
 ```
 
 {{< note >}}
-Лише кілька втулків CNI підтримують Windows. Докладніше й інструкції з налаштування див. у [Додавання робочих вузлів Windows](/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/#network-config).
+Лише кілька втулків CNI підтримують Windows. Докладніше й інструкції з налаштування див. у [Додавання робочих вузлів Windows](/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes/#network-configuration).
 {{< /note >}}
 
 Можна встановити лише одну мережу для Podʼів на кластер.
