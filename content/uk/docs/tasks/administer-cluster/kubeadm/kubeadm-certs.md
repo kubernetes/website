@@ -42,7 +42,9 @@ kind: ClusterConfiguration
 encryptionAlgorithm: <ALGORITHM>
 ```
 
-`<ALGORITHM>` може бути одним з: `RSA-2048` (стандартно), `RSA-3072`, `RSA-4096` або `ECDSA-P256`.
+`<ALGORITHM>` може бути одним з: `RSA-2048` (стандартно), `RSA-3072`, `RSA-4096`, `ECDSA-P256`, `ECDSA-P384`, `ML-DSA-44`, `ML-DSA-65` або `ML-DSA-87`.
+
+Якщо ви вибрали алгоритм ML-DSA, інші компоненти кластера, зокрема kube-apiserver та etcd, також мають підтримувати ML-DSA; інакше створення кластера може завершитися невдачею.
 
 ## Вибір терміну дії сертифіката {#choosing-cert-validity-period}
 
@@ -405,6 +407,8 @@ sudo kubeadm certs generate-csr
 
 Повторіть цей крок для всіх вузлів, що мають файли CSR.
 
+Наведений нижче скрипт потребує OpenSSL версії 3.0 або новішої. Він використовує `-copy_extensions copy`, щоб зберегти розширення із CSR, зокрема альтернативні імена субʼєкта (SAN). Сертифікатам API-сервера та сервера etcd потрібні ці SAN, щоб клієнти могли перевірити DNS-імʼя або IP-адресу сервера. Підписуйте лише створені kubeadm CSR, які ви перевірили та яким довіряєте.
+
 Запишіть такий скрипт у теку `/etc/kubernetes`, перейдіть до цієї теки та виконайте скрипт. Скрипт згенерує сертифікати для всіх файлів CSR, які є в дереві `/etc/kubernetes`.
 
 ```bash
@@ -424,7 +428,7 @@ do
         SERIAL_FLAG="-CAcreateserial"
     fi
     openssl x509 -req -days "${DAYS}" -CA ./pki/ca.crt -CAkey ./pki/ca.key ${SERIAL_FLAG} \
-        -in "${FILE}.csr" -out "${FILE}.crt"
+        -copy_extensions copy -in "${FILE}.csr" -out "${FILE}.crt"
     sleep 2
 done
 
@@ -434,18 +438,18 @@ do
     echo "* Обробка ${FILE} ..."
     FILE=${FILE%.*} # Відкинути розширення
     if [ -f "./pki/etcd/ca.srl" ]; then
-        SERIAL_FLAG=-CAserial ./pki/etcd/ca.srl
+        SERIAL_FLAG="-CAserial ./pki/etcd/ca.srl"
     else
         SERIAL_FLAG=-CAcreateserial
     fi
     openssl x509 -req -days "${DAYS}" -CA ./pki/etcd/ca.crt -CAkey ./pki/etcd/ca.key ${SERIAL_FLAG} \
-        -in "${FILE}.csr" -out "${FILE}.crt"
+        -copy_extensions copy -in "${FILE}.csr" -out "${FILE}.crt"
 done
 
 # Обробіть CSR для front-proxy
 echo "* Обробка ./pki/front-proxy-client.csr ..."
 openssl x509 -req -days "${DAYS}" -CA ./pki/front-proxy-ca.crt -CAkey ./pki/front-proxy-ca.key -CAcreateserial \
-    -in ./pki/front-proxy-client.csr -out ./pki/front-proxy-client.crt
+    -copy_extensions copy -in ./pki/front-proxy-client.csr -out ./pki/front-proxy-client.crt
 ```
 
 ### Вбудовування сертифікатів у файли kubeconfig {#embedding-certificates-in-kubeconfig-files}
