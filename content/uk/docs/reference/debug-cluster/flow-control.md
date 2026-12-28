@@ -22,7 +22,7 @@ kubectl get prioritylevelconfigurations -o custom-columns="uid:{metadata.uid},na
 
 ## Точки доступу для налагодження {#debug-endpoints}
 
-З увімкненою можливістю `APIPriorityAndFairness` `kube-apiserver` обслуговує такі додаткові шляхи на своїх HTTP(S) портах.
+`kube-apiserver` обслуговує такі додаткові шляхи на своїх HTTP(S) портах.
 
 Вам потрібно переконатися, що у вас є дозволи для доступу до цих точок доступу. Вам не потрібно нічого робити, якщо ви адміністратор. Дозволи можуть бути надані за необхідністю відповідно до документації [RBAC](/docs/reference/access-authn-authz/rbac/) для доступу до `/debug/api_priority_and_fairness/` шляхом зазначення `nonResourceURLs`.
 
