@@ -88,7 +88,7 @@ map[cpu:250m memory:120Mi]
 
 Після того як Pod заплановано на вузол, kubelet на цьому вузлі створює нову {{< glossary_tooltip text="cgroup" term_id="cgroup" >}} для Podʼа. Саме в цій cgroup базове середовище виконання контейнерів створюватиме контейнери.
 
-Якщо для ресурсу задано ліміт на рівні Podʼа або ліміт для кожного контейнера (клас QoS Guaranteed або Burstable QoS із визначеними лімітами), kubelet встановлює верхнє обмеження для cgroup Podʼа, повʼязаного з цим ресурсом (`cpu.cfs_quota_us` для CPU та `memory.limit_in_bytes` для памʼяті в cgroup v1 або `cpu.max` та `memory.max` у cgroup v2). Це верхнє обмеження базується на ліміті ресурсу Podʼа (на рівні Podʼа або як сукупне значення контейнерів) плюс `overhead`, визначене в PodSpec.
+Якщо для ресурсу задано ліміт на рівні Podʼа або ліміт для кожного контейнера (клас QoS Guaranteed або Burstable QoS із визначеними лімітами), kubelet встановлює верхнє обмеження для cgroup Podʼа, повʼязаної з цим ресурсом (`cpu.cfs_quota_us` для CPU та `memory.limit_in_bytes` для памʼяті в cgroup v1 або `cpu.max` та `memory.max` у cgroup v2). Це верхнє обмеження базується на ліміті ресурсу Podʼа (на рівні Podʼа або як сукупне значення контейнерів) плюс `overhead`, визначене в PodSpec.
 
 Для CPU, якщо Pod має Guaranteed або Burstable QoS, kubelet встановлює `cpu.shares` (або `cpu.weight` у cgroup v2) на основі запиту CPU Podʼа (на рівні Podʼа або як сукупне значення контейнерів) плюс `overhead`, визначене в PodSpec.
 
