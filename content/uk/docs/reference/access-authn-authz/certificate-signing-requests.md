@@ -148,6 +148,25 @@ kube-controller-manager реалізує [підписування панелл�
 
 Будь-яка довіра за межами описаних випадків є суто випадковою. Наприклад, деякі дистрибутиви можуть приймати `kubernetes.io/legacy-unknown` як клієнтські сертифікати для kube-apiserver, але це не є стандартом. Жодне з цих використань не повʼязане з токенами секретів ServiceAccount `.data[ca.crt]`. Цей пакет CA гарантовано лише для верифікації зʼєднання з API-сервером за допомогою типового Service (`kubernetes.default.svc`).
 
+#### Підписувачі PodCertificate {#podcertificate-signers}
+
+Описані в цьому розділі підписувачі PodCertificate — це вбудовані підписувачі, які підписують сертифікати для Podʼів, що запитують том `podCertificate`.
+
+1. `kubernetes.io/service-serving`: підписує сертифікати сервера для повних доменних імен (FQDN) Podʼів і Service
+    1. {{< feature-state feature_gate_name="KubeServingCertificatesSigner" >}}
+    1. Розподіл довіри: використовує ClusterTrustBundle, визначений імʼям підписувача.
+    1. Субʼєкт: відсутній
+    1. Розширення X.509: використовує DNS SAN, визначені анотаціями проєктованого тому `podCertificate.userAnnotations` Podʼа
+        - `"kubernetes.io/add-pod-fqdn": "true"`
+            - додає FQDN Podʼа до DNS SAN сертифіката
+            - потребує, щоб було задано `spec.subdomain` Podʼа
+        - `"kubernetes.io/service-names": "<comma-delimeted-service-names>"`
+            - додає FQDN усіх Service до DNS SAN сертифіката
+            - Pod має відповідати селекторам міток усіх Service
+    1. Використання ключів: ["digital signature"] або ["digital signature", "key encipherment"] для ключів RSA
+    1. Розширене використання ключів: ["server auth"]
+    1. Термін дії сертифіката: максимум 1 день.
+
 ### Власні підписувачі {#custom-signers}
 
 Ви можете ввести власних підписувачів, які матимуть схожі імена з префіксами, але такі, що вказують на ваш власний домен. Наприклад, якщо ви є представником проєкту з відкритими сирцями, який використовує доменне імʼя `open-fictional.example`, тоді ви можете використовувати `issuer.open-fictional.example/service-mesh` як імʼя підписувача.
