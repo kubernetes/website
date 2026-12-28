@@ -1,5 +1,6 @@
 ---
 title: "GAIA: Gateway for AI and Agents"
+date: 2027-01-05
 draft: true
 slug: gaia-gateway-for-ai-and-agents
 author: >
@@ -16,8 +17,8 @@ As Chris Aniszczyk said in his keynote at KubeCon + CloudNativeCon North America
 We already see parallel efforts starting to make AI workloads first-class citizens
 in the ecosystem, in areas such as scheduling, device management, and model serving.
 
-Today, we're happy to announce Gateway for AI and Agents (GAIA), a new initiative inside the
-[Gateway API](https://github.com/kubernetes-sigs/gateway-api) subproject of SIG Network.
+As 2027 begins, we're happy to announce Gateway for AI and Agents (GAIA), a new initiative inside the
+[Gateway API](https://gateway-api.sigs.k8s.io) subproject of SIG Network.
 GAIA is where the Kubernetes community will define and iterate on all Gateway-related
 networking APIs for AI, inference and agents, making them first-class citizens in the gateway layer.
 
@@ -78,7 +79,7 @@ Over time, it also created friction:
 
 GAIA removes this friction by moving the work into one place, with one review process.
 
-![GAIA consolidation](consolidation.png)
+![GAIA consolidation](gaia-consolidation.svg)
 
 
 ## What is changing
