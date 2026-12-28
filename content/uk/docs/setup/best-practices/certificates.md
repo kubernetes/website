@@ -100,7 +100,7 @@ etcd також реалізує взаємний TLS (mutual TLS) для авт
 
 [^1]: будь-яка інша IP-адреса чи DNS-імʼя, за якими ви звертаєтеся до свого кластера (як у [kubeadm](/docs/reference/setup-tools/kubeadm/): стабільна IP-адреса та/або DNS-імʼя балансувальника навантаження, `kubernetes`, `kubernetes.default`, `kubernetes.default.svc`, `kubernetes.default.svc.cluster`, `kubernetes.default.svc.cluster.local`)
 
-де `kind` відповідає одному або кільком варіантам використання ключа x509 (key usage), які також задокументовано в `.spec.usages` типу [CertificateSigningRequest](/docs/reference/kubernetes-api/authentication-resources/certificate-signing-request-v1#CertificateSigningRequest):
+де `kind` відповідає одному або кільком варіантам використання ключа x509 (key usage), які також задокументовано в `.spec.usages` типу [CertificateSigningRequest](/docs/reference/kubernetes-api/certificates/certificate-signing-request-v1/#CertificateSigningRequest):
 
 | kind   | Використання ключа                                                               |
 |--------|-----------------------------------------------------------------------------------|
