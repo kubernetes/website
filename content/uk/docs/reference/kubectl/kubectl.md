@@ -344,6 +344,14 @@ kubectl [flags]
 </tr>
 
 <tr>
+<td colspan="2">KUBECTL_DRAIN_NODE_CONDITIONS</td>
+</tr>
+<tr>
+<td></td><td style="line-height: 130%; word-wrap: break-word;">Якщо встановлено значення true, `kubectl drain` повідомляє про перебіг drain за допомогою станів вузла `DrainInProgress` і `Drained`. `kubectl uncordon` очищує спостереження про drain, які повідомляє kubectl. Ця функціональна можливість має альфа-статус.
+</td>
+</tr>
+
+<tr>
 <td colspan="2">KUBECTL_EXPLAIN_OPENAPIV3</td>
 </tr>
 <tr>
@@ -356,30 +364,6 @@ kubectl [flags]
 </tr>
 <tr>
 <td></td><td style="line-height: 130%; word-wrap: break-word;">Якщо встановлено true, зовнішні втулки можна використовувати як субкоманди для вбудованих команд, якщо субкоманда не існує. На стадії alpha цю можливість можна використовувати лише для команди create (наприклад, kubectl create networkpolicy).
-</td>
-</tr>
-
-<tr>
-<td colspan="2">KUBECTL_PORT_FORWARD_WEBSOCKETS</td>
-</tr>
-<tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">Якщо встановлено true, команда kubectl port-forward спробує передавати дані, використовуючи протокол веб-сокетів. Якщо перехід до веб-сокетів не вдасться, команди повернуться до використання поточного протоколу SPDY.
-</td>
-</tr>
-
-<tr>
-<td colspan="2">KUBECTL_REMOTE_COMMAND_WEBSOCKETS</td>
-</tr>
-<tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">Якщо встановлено true, команди kubectl exec, cp та attach спробують передавати дані, використовуючи протокол веб-сокетів. Якщо перехід до веб-сокетів не вдасться, команди повернуться до використання поточного протоколу SPDY.
-</td>
-</tr>
-
-<tr>
-<td colspan="2">KUBECTL_KUBERC</td>
-</tr>
-<tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">Коли встановлено true, файл kuberc береться до уваги для визначення налаштувань користувача.
 </td>
 </tr>
 
