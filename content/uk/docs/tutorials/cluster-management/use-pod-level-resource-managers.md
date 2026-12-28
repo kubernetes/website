@@ -34,10 +34,7 @@ min-kubernetes-server-version: v1.36
 - **Адміністративний доступ** (root або `sudo`) на робочому(их) вузлі(ах) для зміни [конфігурації `kubelet`](/docs/reference/config-api/kubelet-config.v1beta1/) та перезапуску сервісу `kubelet`.
 - Доступ до `kubectl` з дозволом створювати простори імен та Podʼи.
 
-Переконайтеся, що такі [функціональні можливості](/docs/reference/command-line-tools-reference/feature-gates/) увімкнено для вашої панелі управління та робочих вузлів:
-
-- `PodLevelResources`
-- `PodLevelResourceManagers`
+Переконайтеся, що [функціональну можливість `PodLevelResourceManagers`](/docs/reference/command-line-tools-reference/feature-gates/#PodLevelResourceManagers) увімкнено для вашої панелі управління та робочих вузлів.
 
 ## Створення простору імен {#create-namespace}
 
