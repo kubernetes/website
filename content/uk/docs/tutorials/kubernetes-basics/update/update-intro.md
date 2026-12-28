@@ -143,10 +143,10 @@ kubectl get pods
 
 Зверніть увагу, що деякі Podʼи мають статус `ImagePullBackOff`.
 
-Щоб отримати більше відомостей про проблему, використовуйте команду `describe pods`:
+Щоб отримати більше відомостей про проблему, використовуйте команду `describe pods` із прапорцем `--show-events`:
 
 ```shell
-kubectl describe pods
+kubectl describe pods --show-events=true
 ```
 
 У розділі `Events` виводу для проблемних Podʼів зверніть увагу, що версії образу `v10` у репозиторії немає.
