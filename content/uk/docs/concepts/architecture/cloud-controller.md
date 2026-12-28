@@ -50,7 +50,7 @@ Cloud-controller-manager працює в панелі управління як 
 
 Хмарні провайдери можуть повертати додаткові мітки вузла через `InstanceMetadata.AdditionalLabels`. Типово контролер вузлів хмари застосовує ці мітки під час ініціалізації вузла.
 
-Щоб також синхронізувати додаткові мітки на вже ініціалізованих вузлах, увімкніть функціональну можливість `CloudNodeAdditionalLabelsReconciliation` у реалізації cloud-controller-manager, яка його підтримує:
+Щоб також синхронізувати додаткові мітки на вже ініціалізованих вузлах, увімкніть функціональну можливість `CloudNodeAdditionalLabelsReconciliation` у реалізації cloud-controller-manager, яка її підтримує:
 
 ```text
 --feature-gates=CloudNodeAdditionalLabelsReconciliation=true
