@@ -68,6 +68,9 @@ weight: 15
 					<li><code>spec.hostNetwork</code></li>
 					<li><code>spec.hostPID</code></li>
 					<li><code>spec.hostIPC</code></li>
+					<li><code>spec.containers[*].hostCgroupNamespace</code></li>
+					<li><code>spec.initContainers[*].hostCgroupNamespace</code></li>
+					<li><code>spec.ephemeralContainers[*].hostCgroupNamespace</code></li>
 				</ul>
 				<p><strong>Дозволені значення</strong></p>
 				<ul>
@@ -464,6 +467,23 @@ weight: 15
 				<ul>
 					<li>Undefined/nil</li>
 					<li><code>NET_BIND_SERVICE</code></li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<td style="white-space: nowrap">Параметри cgroup</td>
+			<td>
+				<p>Надання контейнеру доступу для запису до власного піддерева cgroup має бути заборонене. {{< feature-state for_k8s_version="v1.38" state="alpha" >}}</p>
+				<p><strong>Обмежені поля</strong></p>
+				<ul>
+					<li><code>spec.containers[*].securityContext.cgroupOptions.mountMode</code></li>
+					<li><code>spec.initContainers[*].securityContext.cgroupOptions.mountMode</code></li>
+					<li><code>spec.ephemeralContainers[*].securityContext.cgroupOptions.mountMode</code></li>
+				</ul>
+				<p><strong>Дозволені значення</strong></p>
+				<ul>
+					<li>Undefined/nil</li>
+					<li><code>ReadOnly</code></li>
 				</ul>
 			</td>
 		</tr>
