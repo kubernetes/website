@@ -180,7 +180,7 @@ kube-dns   ClusterIP   10.0.0.10    <none>        53/UDP,53/TCP   8m
 Далі в цьому розділі ми вважатимемо, що у вас є Service із довготривалою IP-адресою (my-nginx) і DNS-сервер, який призначив цій IP-адресі імʼя. Тут ми використовуємо надбудову кластера CoreDNS (назва застосунку `kube-dns`), тож ви можете звертатися до Service з будь-якого Podʼа у вашому кластері стандартними методами (наприклад, `gethostbyname()`). Якщо CoreDNS не працює, ви можете увімкнути його, звірившись з [README CoreDNS](https://github.com/coredns/deployment/tree/master/kubernetes) або [Встановленням CoreDNS](/docs/tasks/administer-cluster/coredns/#installing-coredns). Запустімо ще один застосунок curl, щоб перевірити це:
 
 ```shell
-kubectl run curl --image=radial/busyboxplus:curl -i --tty --rm
+kubectl run curl --image=busybox:1.28 -i --tty --rm
 ```
 
 ```
@@ -191,7 +191,7 @@ Hit enter for command prompt
 Потім натисніть Enter і виконайте `nslookup my-nginx`:
 
 ```shell
-[ root@curl-131556218-9fnch:/ ]$ nslookup my-nginx
+/ # nslookup my-nginx
 Server:    10.0.0.10
 Address 1: 10.0.0.10
 
