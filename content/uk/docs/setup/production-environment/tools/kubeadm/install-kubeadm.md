@@ -102,7 +102,7 @@ nc 127.0.0.1 6443 -zv -w 2
 Докладніше див. [Середовища виконання контейнерів](/docs/setup/production-environment/container-runtimes/).
 
 {{< note >}}
-Docker Engine не реалізує [CRI](/docs/concepts/architecture/cri/), що є вимогою для роботи середовища виконання контейнерів з Kubernetes. Тому потрібно встановити додатковий сервіс [cri-dockerd](https://mirantis.github.io/cri-dockerd/). cri-dockerd — це проєкт на основі колишньої вбудованої підтримки Docker Engine, яку було [вилучено](/dockershim) з kubelet у версії 1.24.
+Docker Engine не реалізує [CRI](/docs/concepts/containers/cri/), що є вимогою для роботи середовища виконання контейнерів з Kubernetes. Тому потрібно встановити додатковий сервіс [cri-dockerd](https://mirantis.github.io/cri-dockerd/). cri-dockerd — це проєкт на основі колишньої вбудованої підтримки Docker Engine, яку було [вилучено](/dockershim) з kubelet у версії 1.24.
 {{< /note >}}
 
 Наведені нижче таблиці містять відомі точки доступу для підтримуваних операційних систем:
@@ -152,7 +152,7 @@ kubeadm **не** встановлює `kubelet` або `kubectl` і не кер�
 
 Докладніше про розбіжності версій див.:
 
-* [Політика версій і розбіжності версій](/docs/setup/release/version-skew-policy/) Kubernetes
+* [Політика версій і розбіжності версій](/releases/version-skew-policy/) Kubernetes
 * [Політика розбіжності версій](/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/#version-skew-policy), специфічна для kubeadm
 
 {{% legacy-repos-deprecation %}}
