@@ -451,22 +451,22 @@ For an EndpointSlice that you create yourself, or in your own code,
 you should also pick a value to use for the label
 [`endpointslice.kubernetes.io/managed-by`](/docs/reference/labels-annotations-taints/#endpointslicekubernetesiomanaged-by).
 If you create your own controller code to manage EndpointSlices, consider using a
-value similar to `"my-domain.example/name-of-controller"`. If you are using a third
+value similar to `my-domain.example/name-of-controller`. If you are using a third
 party tool, use the name of the tool in all-lowercase and change spaces and other
 punctuation to dashes (`-`).
 If people are directly using a tool such as `kubectl` to manage EndpointSlices,
-use a name that describes this manual management, such as `"staff"` or
-`"cluster-admins"`. You should
-avoid using the reserved value `"controller"`, which identifies EndpointSlices
+use a name that describes this manual management, such as _staff_ or
+_cluster-admins_. You should
+avoid using the reserved value _controller_, which identifies EndpointSlices
 managed by Kubernetes' own control plane.
 -->
 对于你自己或在你自己代码中创建的 EndpointSlice，你还应该为
 [`endpointslice.kubernetes.io/managed-by`](/zh-cn/docs/reference/labels-annotations-taints/#endpointslicekubernetesiomanaged-by)
 标签设置一个值。如果你创建自己的控制器代码来管理 EndpointSlice，
-请考虑使用类似于 `"my-domain.example/name-of-controller"` 的值。
+请考虑使用类似于 `my-domain.example/name-of-controller` 的值。
 如果你使用的是第三方工具，请使用全小写的工具名称，并将空格和其他标点符号更改为短划线（`-`）。
 如果直接使用 `kubectl` 之类的工具来管理 EndpointSlice 对象，请使用用来描述这种手动管理的名称，
-例如 `"staff"` 或 `"cluster-admins"`。你要避免使用保留值 `"controller"`；
+例如 _staff_ 或 _cluster-admins_。你要避免使用保留值 _controller_；
 该值标识由 Kubernetes 自己的控制平面管理的 EndpointSlice。
 
 <!--
@@ -548,7 +548,7 @@ EndpointSlices 并在其中存储新的端点信息。
 
 <!--
 The EndpointSlice API is the evolution of the older
-[Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+[Endpoints](/docs/reference/kubernetes-api/core/endpoints-v1/)
 API. The deprecated Endpoints API has several problems relative to
 EndpointSlice:
 
@@ -560,7 +560,7 @@ EndpointSlice:
 Because of this, it is recommended that all clients use the
 EndpointSlice API rather than Endpoints.
 -->
-EndpointSlices API 是旧版 [Endpoints](/zh-cn/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+EndpointSlices API 是旧版 [Endpoints](/zh-cn/docs/reference/kubernetes-api/core/endpoints-v1/)
 API 的演进版本。与 EndpointSlices 相比，已弃用的 Endpoints API 存在以下几个问题：
 
 - 不支持双栈集群。
@@ -1951,14 +1951,14 @@ For more context, read the following:
 
 * [Virtual IPs and Service Proxies](/docs/reference/networking/virtual-ips/)
 * [EndpointSlices](/docs/concepts/services-networking/endpoint-slices/)
-* [Service API reference](/docs/reference/kubernetes-api/service-resources/service-v1/)
-* [EndpointSlice API reference](/docs/reference/kubernetes-api/service-resources/endpoint-slice-v1/)
-* [Endpoint API reference (legacy)](/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+* [Service API reference](/docs/reference/kubernetes-api/core/service-v1/)
+* [EndpointSlice API reference](/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/)
+* [Endpoint API reference (legacy)](/docs/reference/kubernetes-api/core/endpoints-v1/)
 -->
 更多上下文，可以阅读以下内容：
 
 * [虚拟 IP 和 Service 代理](/zh-cn/docs/reference/networking/virtual-ips/)
 * [EndpointSlice](/zh-cn/docs/concepts/services-networking/endpoint-slices/)
-* [Service API 参考](/zh-cn/docs/reference/kubernetes-api/service-resources/service-v1/)
-* [EndpointSlice API 参考](/zh-cn/docs/reference/kubernetes-api/service-resources/endpoint-slice-v1/)
-* [Endpoints API 参考](/zh-cn/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+* [Service API 参考](/zh-cn/docs/reference/kubernetes-api/core/service-v1/)
+* [EndpointSlice API 参考](/zh-cn/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/)
+* [Endpoints API 参考](/zh-cn/docs/reference/kubernetes-api/core/endpoints-v1/)
