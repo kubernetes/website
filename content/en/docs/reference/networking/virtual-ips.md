@@ -391,8 +391,8 @@ As an alternative to the basic operation, a node that hosts the backend Pod for 
 apply the packet rewriting directly, rather than placing this burden on the node where the client
 Pod is running. This is called _direct server return_.
 
-To use this, you must run kube-proxy with the `--enable-dsr` command line argument **and**
-enable the `WinDSR` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/).
+To use this, you must run kube-proxy with the `--enable-dsr` command line argument **or**
+set `winkernel.enableDSR` to `true` in the kube-proxy configuration.
 
 Direct server return also optimizes the case for Pod return traffic even when both Pods
 are running on the same node.

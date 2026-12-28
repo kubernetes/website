@@ -18,6 +18,8 @@ stages:
     locked: true
     defaultValue: true
     fromVersion: "1.34"
+    toVersion: "1.37"
 
+removed: true
 ---
 Allows kube-proxy to run in overlay mode for Windows.
