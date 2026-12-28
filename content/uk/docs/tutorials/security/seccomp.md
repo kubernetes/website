@@ -22,6 +22,7 @@ Seccomp — це скорочення від secure computing mode (безпеч
 * Спостерігати порушення профілю seccomp
 * Навчитися створювати деталізовані профілі seccomp
 * Навчитися застосовувати стандартний профіль seccomp середовища виконання контейнерів
+* Навчитися використовувати профіль seccomp з реєстру OCI
 
 ## {{% heading "prerequisites" %}} {#before-you-begin}
 
@@ -419,6 +420,60 @@ docker exec -it kind-worker bash -c \
   ]
 }
 ```
+
+## Створення Podʼа з профілем seccomp з реєстру OCI {#seccomp-oci}
+
+{{< feature-state feature_gate_name="SecurityProfileOCI" >}}
+
+Замість копіювання профілю на кожен вузол ви можете опублікувати його в реєстрі OCI та посилатися на нього за дайджестом. Для цього потрібно увімкнути [функціональну можливість `SecurityProfileOCI`](/docs/reference/command-line-tools-reference/feature-gates/#SecurityProfileOCI) на API-сервері та kubelet, а також використовувати середовище виконання контейнерів, яке реалізує виклики профілів безпеки {{< glossary_tooltip text="CRI" term_id="cri" >}}. Кластер, створений за допомогою `kind` у цьому посібнику, не підтримує цю функцію, оскільки його середовище виконання контейнерів ще не може завантажувати профілі seccomp.
+
+Опублікуйте профіль `fine-grained.json` з попередніх кроків як артефакт OCI, наприклад, за допомогою [ORAS](https://oras.land/):
+
+```shell
+oras push registry.example.com/profiles/fine-grained:v1 \
+  --config /dev/null:application/vnd.cncf.seccomp-profile.config.v1+json \
+  profiles/fine-grained.json:application/json
+```
+
+Артефакт містить профіль як єдиний шар, збережений без змін, а тип медіа конфігурації повідомляє середовищу виконання контейнерів, що артефакт є профілем seccomp (опис формату дивіться в розділі [Профілі seccomp з реєстрів OCI](/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci)). ORAS виводить дайджест опублікованого артефакту. Pod посилається на профіль за цим дайджестом, оскільки теґи не приймаються:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oci-pod
+  labels:
+    app: oci-pod
+spec:
+  securityContext:
+    seccompProfile:
+      type: OCI
+      oci:
+        ref: registry.example.com/profiles/fine-grained@sha256:<digest>
+  containers:
+  - name: test-container
+    image: hashicorp/http-echo:1.0
+    args:
+    - "-text=just made some syscalls!"
+    securityContext:
+      allowPrivilegeEscalation: false
+```
+
+Перш ніж створити Pod, kubelet просить середовище виконання контейнерів завантажити профіль, використовуючи ті самі облікові дані, що й для образів контейнерів Podʼа, та записує подію `SecurityProfilePulled` для Podʼа. Середовище виконання обʼєднує завантажений профіль зі своїм типовим профілем seccomp, тому підсумковий профіль може бути лише суворішим за типовий. Якщо профіль не вдається завантажити, Pod залишається в стані `Pending` з подією `SecurityProfilePullFailed`, а kubelet повторює спробу; якщо ж середовище виконання відхиляє профіль як недійсний, Pod переходить у стан помилки з причиною `SecurityProfileRejected`.
+
+Щоб обʼєднати завантажений профіль із профілем на вузлі замість типового профілю середовища виконання, задайте `oci.baseProfile`:
+
+```yaml
+    seccompProfile:
+      type: OCI
+      oci:
+        ref: registry.example.com/profiles/fine-grained@sha256:<digest>
+        baseProfile:
+          type: Localhost
+          localhostProfile: profiles/audit.json
+```
+
+Шлях `localhostProfile` задається відносно теки профілів seccomp kubelet, як і для `type: Localhost`. Базовий профіль `Localhost` під час обʼєднання замінює типовий профіль середовища виконання.
 
 ## {{% heading "whatsnext" %}} {#what-s-next}
 
