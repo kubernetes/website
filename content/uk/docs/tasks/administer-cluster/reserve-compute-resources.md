@@ -26,6 +26,14 @@ Allocatable на вузлі Kubernetes визначається як обсяг 
 
 Node Allocatable доступний як частина обʼєкта `v1.Node` в API та як частина `kubectl describe node` в CLI.
 
+`kubelet` обчислює 'Allocatable', віднімаючи `kubeReserved`, `systemReserved` і пороги виселення від `Capacity` вузла. Для `memory` `kubelet` також віднімає попередньо виділені великі сторінки, про які він повідомляє як про окремі ресурси `hugepages-<size>`.
+
+{{< note >}}
+Для `memory` значення `Capacity` вузла відповідає `MemTotal` з `/proc/meminfo`, а не фізичному обсягу памʼяті, встановленому в машині. Ядро виключає памʼять, зарезервовану під час завантаження, зокрема образ ядра та `crashkernel`, а також памʼять, яку резервує мікропрограма або обладнання.
+
+`Capacity` вузла може змінюватися разом із резервуванням під час завантаження; відповідно, змінюється і 'Allocatable', навіть якщо `kubeReserved` та `systemReserved` не змінилися. Оновлення ядра може спричинити значну зміну. Навіть звичайне перезавантаження того самого ядра може трохи змінити `Capacity` вузла — зазвичай на кілька кілобайтів.
+{{< /note >}}
+
 Ресурси можуть бути зарезервовані для двох категорій системних служб в `kubelet`.
 
 ### Увімкнення QoS та cgroups на рівні Podʼів {#enabling-qos-and-pod-level-cgroups}
@@ -45,12 +53,12 @@ Node Allocatable доступний як частина обʼєкта `v1.Node`
 
 ### Kube Reserved
 
-* **KubeletConfiguration Setting**: `kubeReserved: {}`. Приклад: `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, pid=1000}`
+* **KubeletConfiguration Setting**: `kubeReserved: {}`. Приклад: `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, hugepages-2Mi: 512Mi, pid: "1000"}`
 * **KubeletConfiguration Setting**: `kubeReservedCgroup: ""`
 
 `kubeReserved` призначено для резервування ресурсів для системних демонів Kubernetes, таких як `kubelet`, `container runtime` тощо. Він не призначений для резервування ресурсів для системних служб, які запускаються як Podʼи. `kubeReserved` зазвичай залежить від `pod density` на вузлах.
 
-Крім `cpu`, `memory` та `ephemeral-storage`, можна вказати `pid`, щоб зарезервувати вказану кількість ідентифікаторів процесів для системних демонів Kubernetes.
+Крім `cpu`, `memory`, `ephemeral-storage` та `hugepages-<size>`, можна вказати `pid`, щоб зарезервувати вказану кількість ідентифікаторів процесів для системних демонів Kubernetes.
 
 Для необовʼязкового застосування `kubeReserved` до системних демонів Kubernetes вкажіть батьківську контрольну групу для демонів kube як значення параметра `kubeReservedCgroup` та [додайте `kube-reserved` до `enforceNodeAllocatable`](#enforcing-node-allocatable).
 
@@ -60,12 +68,12 @@ Node Allocatable доступний як частина обʼєкта `v1.Node`
 
 ### System Reserved
 
-* **KubeletConfiguration Setting**: `systemReserved: {}`. Приклад: `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, pid=1000}`
+* **KubeletConfiguration Setting**: `systemReserved: {}`. Приклад: `{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, hugepages-2Mi: 512Mi, pid: "1000"}`
 * **KubeletConfiguration Setting**: `systemReservedCgroup: ""`
 
 `systemReserved` призначено для резервування ресурсів для системних служб операційної системи, таких як `sshd`, `udev` тощо. `systemReserved` повинен резервувати `memory` також для `kernel`, оскільки памʼять `kernel` наразі не враховується для Podʼів у Kubernetes. Рекомендується також резервувати ресурси для сеансів входу користувачів (`user.slice` у світі systemd).
 
-Крім `cpu`, `memory` та `ephemeral-storage`, можна вказати `pid`, щоб зарезервувати вказану кількість ідентифікаторів процесів для системних служб операційної системи.
+Крім `cpu`, `memory`, `ephemeral-storage` та `hugepages-<size>`, можна вказати `pid`, щоб зарезервувати вказану кількість ідентифікаторів процесів для системних служб операційної системи.
 
 Для необовʼязкового застосування `systemReserved` до системних служб вкажіть батьківську контрольну групу для системних служб операційної системи як значення параметра `systemReservedCgroup` та [додайте `system-reserved` до `enforceNodeAllocatable`](#enforcing-node-allocatable).
 
@@ -95,9 +103,11 @@ Node Allocatable доступний як частина обʼєкта `v1.Node`
 
 Планувальник розглядає 'Allocatable' як доступну `capacity` для Podʼів.
 
-`kubelet` стандартно забезпечує дотримання 'Allocatable' для всіх Podʼів. Це забезпечується виселенням Podʼів, коли загальне використання ресурсів усіма Podʼами перевищує 'Allocatable'. Додаткові відомості про політику виселення можна знайти на сторінці [Виселення внаслідок тиску на вузол](/docs/concepts/scheduling-eviction/node-pressure-eviction/). Цим керують, вказуючи значення `pods` для параметра KubeletConfiguration `enforceNodeAllocatable`.
+`kubelet` стандартно забезпечує дотримання 'Allocatable' для всіх Podʼів. Для памʼяті та ефемерного сховища kubelet виселяє Podʼи, коли загальне використання ресурсу всіма Podʼами перевищує його 'Allocatable'. Додаткові відомості про політику виселення можна знайти на сторінці [Виселення внаслідок тиску на вузол](/docs/concepts/scheduling-eviction/node-pressure-eviction/). Цим керують, вказуючи значення `pods` для параметра KubeletConfiguration `enforceNodeAllocatable`.
 
 За бажанням `kubelet` можна налаштувати на примусове застосування `kubeReserved` та `systemReserved`, вказавши значення `kube-reserved` та `system-reserved` в тому самому параметрі. Крім того, можна примусово застосовувати лише ресурси, що піддаються стисненню, вказавши `kube-reserved-compressible` та `system-reserved-compressible`. Зверніть увагу, що для примусового застосування `kubeReserved` або `systemReserved` необхідно вказати відповідно `kubeReservedCgroup` або `systemReservedCgroup`.
+
+Для ресурсів `hugepages-<size>` kubelet забезпечує резервування за допомогою обмежень cgroup без виселення Podʼів. За застосування `pods` kubelet обмежує загальне використання всіма Podʼами до доступного для розподілу обсягу для кожного зарезервованого розміру сторінки. За застосування `kube-reserved` або `system-reserved` kubelet обмежує відповідну cgroup зарезервованим обсягом для цього розміру сторінки. Параметри `kube-reserved-compressible` та `system-reserved-compressible` не застосовують обмеження великих сторінок.
 
 ## Загальні настанови {#general-guidelines}
 
