@@ -314,6 +314,7 @@ When `.spec.suspend` changes from `true` to `false` on an existing CronJob witho
 [starting deadline](#starting-deadline), a Job for the most recent missed schedule is
 started immediately. Jobs for the earlier missed schedules are not started.
 -->
+因 CronJob 挂起而未能按时执行的任务也计入错过的调度次数。
 当现有的 CronJob 将 `.spec.suspend` 从 `true` 改为 `false` 时，
 且没有[开始的最后期限](#starting-deadline)，会立即为最近一次错过的调度创建一个
 Job。更早错过的调度所对应的 Job 不会被创建。

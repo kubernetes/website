@@ -215,12 +215,13 @@ the `.spec.nodeName` field and to use a node selector instead.
 {{< feature-state feature_gate_name="DRADeviceBindingConditions" >}}
 
 <!--
-Device Binding Conditions allow the Kubernetes scheduler to delay Pod binding until
-external resources, such as fabric-attached GPUs or reprogrammable FPGAs, are confirmed
-to be ready.
+_Device binding conditions_ allow the Kubernetes {{< glossary_tooltip text="scheduler" term_id="kube-scheduler" >}}
+to delay Pod binding until external {{< glossary_tooltip text="resources" term_id="infrastructure-resource" >}},
+such as fabric-attached GPUs or reprogrammable FPGAs, are confirmed to be ready.
 -->
-设备绑定条件（Device Binding Conditions）允许 Kubernetes 调度器延迟 Pod 绑定，
-直到外部资源（例如通过交换架构连接的 GPU 或可重新编程的 FPGA）被确认就绪为止。
+借助**设备绑定条件（Device Binding Conditions）**，
+Kubernetes {{< glossary_tooltip text="调度器" term_id="kube-scheduler" >}}可以等到确认外部{{< glossary_tooltip text="资源" term_id="infrastructure-resource" >}}
+（例如通过交换架构连接的 GPU 或可重新编程的 FPGA）已就绪后再绑定 Pod。
 
 <!--
 This waiting behavior is implemented in the
@@ -251,23 +252,24 @@ gates for the scheduler to honor these fields.
 
 <!--
 `bindingConditions`
-: A list of _condition types_ that must be set to True (in the `.status.conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
+: A list of _condition types_ that must be set to True (in the `.status.devices[].conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.
 -->
 `bindingConditions`
-: 在 Pod 可以被绑定之前必须被设置为 True
-  （位于关联 ResourceClaim 的 `.status.conditions` 字段中）的**条件类型**列表。
-  这些条件通常表示就绪信号，例如 DeviceAttached（设备已挂接）或
+: 列出绑定 Pod 前必须满足的**状况类型**。在关联 ResourceClaim 的
+  `.status.devices[].conditions` 字段中，这些类型的状况必须全部为 `True`。
+  这些状况通常表示设备已就绪，例如 DeviceAttached（设备已挂接）或
   DeviceInitialized（设备已初始化）。
 
 <!--
 `bindingFailureConditions`
 : A list of condition types that, if set to True in
-  status.conditions field of the associated ResourceClaim, indicate a failure state.
+  the `status.devices[].conditions` field of the associated ResourceClaim, indicate a failure state.
   If any of these conditions are True, the scheduler will abort binding and reschedule the Pod.
 -->
 `bindingFailureConditions`
-: 条件类型列表，若在关联 ResourceClaim 的 `status.conditions` 字段中被设置为 True，
-  则表示失败状态。如果其中任意条件为 True，调度器将中止绑定并重新调度该 Pod。
+: 列出表示失败的状况类型。如果关联 ResourceClaim 的
+  `status.devices[].conditions` 字段中任一所列类型的状况为 `True`，
+  调度器就会中止绑定并重新调度该 Pod。
 
 <!--
 `bindsToNode`
@@ -286,14 +288,14 @@ gates for the scheduler to honor these fields.
 
 <!--
 All condition types listed in bindingConditions and bindingFailureConditions are evaluated
-from the `status.conditions` field of the ResourceClaim.
+from the `status.devices[].conditions` field of the ResourceClaim.
 External controllers are responsible for updating these conditions using standard Kubernetes
 condition semantics (`type`, `status`, `reason`, `message`, `lastTransitionTime`).
 -->
-bindingConditions 和 bindingFailureConditions 中列出的所有条件类型
-都根据 ResourceClaim 的 `status.conditions` 字段进行评估。
-外部控制器负责使用标准 Kubernetes
-条件语义（`type`、`status`、`reason`、`message`、`lastTransitionTime`）更新这些条件。
+调度器根据 ResourceClaim 的 `status.devices[].conditions` 字段评估
+`bindingConditions` 和 `bindingFailureConditions` 中列出的所有状况类型。
+外部控制器负责使用 Kubernetes 的标准状况语义
+（`type`、`status`、`reason`、`message`、`lastTransitionTime`）更新这些状况。
 
 <!--
 The scheduler waits up to **600 seconds** (default) for all `bindingConditions` to become `True`.
@@ -427,13 +429,13 @@ in the `kube-apiserver` and `kube-scheduler`.
 
 <!--
 Devices managed by DRA can have an underlying footprint composed of node allocatable
-resources, such as `cpu`, `memory`, or `hugepages`.
+resources, such as `cpu`, `memory`, `hugepages-<size>`, or `ephemeral-storage`.
 This feature integrates these DRA-based requests into the scheduler's standard
 accounting alongside regular Pod `spec` requests for these resources.
 -->
-由 DRA 管理的设备可能具有由节点可分配资源（如 `cpu`、`memory` 或 `hugepages`）
-构成的底层占用。此特性将这些基于 DRA 的请求与常规 Pod `spec`
-中对这些资源的请求一起整合到调度器的标准核算中。
+由 DRA 管理的设备可能会占用节点可分配资源，
+例如 `cpu`、`memory`、`hugepages-<size>` 或 `ephemeral-storage`。
+借助此特性，调度器会将这些基于 DRA 的资源请求与 Pod `spec` 中对相同资源的常规请求一起核算。
 
 <!--
 DRA drivers define how devices consume node allocatable resources using two distinct models:
@@ -479,19 +481,33 @@ When authoring a PodSpec using claims for these types of devices, there are a fe
 * A container's total resource requirement is the sum of its container-level resources
   and any node allocatable resources from its associated resource claims.
 
-*   **Claim Sharing Restriction**: Claims that use direct resource mappings (`mapping`) cannot be shared across multiple Pods. Claims for devices 
+*   **Missing limits**: For `cpu`, `memory`, and `ephemeral-storage`, DRA allocations are added to cgroup or eviction limits only when a limit is set in the Pod or container `spec` (otherwise, the resource remains unbounded at the limit level). For `hugepages-<size>`, DRA allocations are enforced even if the container `spec` omits a hugepages limit (unless a Pod-level hugepages limit is set).
+*   **Claim Sharing Restriction**: Claims that use direct resource mappings (`mapping`) cannot be shared across multiple Pods (including across members of the same PodGroup). Claims for devices
     with `overhead` can support device sharing and overhead is tracked per Pod or per container.
 
 *   Pods with DRA claims support in-place resizing for standard requests in `spec`. The scheduler ensures 
     that resized standard requests combined with static DRA allocations still fit on the node.
+*   **ResourceQuota, HPA, and `kubectl describe node`**: `ResourceQuota` accounts for DRA node allocatable resources (enforcing hard limits on `pods/status` updates during `PreBind`), HorizontalPodAutoscaler (HPA) includes them in pod request utilization calculations, and `kubectl describe node` includes them in per-pod rows and node resource totals.
 -->
 * 容器的总资源需求等于其容器级资源与其关联资源申领中的任何节点可分配资源之和。
 
-* **申领共享限制：** 使用直接资源映射（`mapping`）的申领不能在多个 Pod 之间共享。
+* **未设置资源限制时：** 对于 `cpu`、`memory` 和 `ephemeral-storage`，
+  只有在 Pod 或容器的 `spec` 中设置了相应的资源限制，才会将 DRA 分配量计入 cgroup 限制或驱逐阈值。
+  否则，该资源的用量仍不受限。对于 `hugepages-<size>`，即使容器的 `spec` 中未设置大页内存限制，
+  也会按 DRA 分配量实施限制，除非已设置 Pod 级别的大页内存限制。
+
+* **申领共享限制：** 多个 Pod 不能共享使用直接资源映射（`mapping`）的申领，
+  即使这些 Pod 属于同一个 PodGroup 也不例外。
   带有 `overhead` 的设备申领支持设备共享，且开销按每个 Pod 或每个容器追踪。
 
 * 带有 DRA 申领的 Pod 支持对 `spec` 中的标准 requests 进行就地调整大小。
   调度器确保调整后的标准 requests 与静态 DRA 分配结合后仍然能适配节点。
+
+* **ResourceQuota、HPA 和 `kubectl describe node`：**
+  `ResourceQuota` 会统计通过 DRA 分配的节点可分配资源，并在 `PreBind` 阶段更新
+  `pods/status` 时强制执行配额硬限制。
+  HorizontalPodAutoscaler（HPA）在基于 Pod 资源请求计算利用率时也会计入这些资源。
+  `kubectl describe node` 的输出中，每个 Pod 对应的行和节点资源总计都包含这些资源。
 
 <!--
 ### Details for DRA Driver Authors
@@ -522,11 +538,11 @@ The `nodeAllocatableResources` field supports two different use cases:
 <!--
 *   **Mapping**: Used when the DRA device directly represents the standard resource
     (e.g., a CPU or Memory DRA driver). The scheduler calculates the exact quantity
-    by scaling the capacity using `capacityMultiplier`, or scaling the device count
+    by scaling the capacity using `capacityMultiplier` (with `capacityKey`), or scaling the device count
     using `deviceMultiplier`.
 -->
 * **映射（Mapping）：** 当 DRA 设备直接代表标准资源时使用
-  （例如 CPU 或内存 DRA 驱动）。调度器通过使用 `capacityMultiplier` 缩放容量，
+  （例如 CPU 或内存 DRA 驱动）。调度器使用 `capacityMultiplier` 缩放 `capacityKey` 指定的容量，
   或使用 `deviceMultiplier` 缩放设备数量来计算精确的数量。
 
 <!--
@@ -546,13 +562,12 @@ The `nodeAllocatableResources` field supports two different use cases:
 
 <!--
 Here is an example where a CPU DRA driver exposes a CPU socket as a pool of 128
-CPUs using [DRA consumable capacity](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity). The `capacityKey` links the consumed
-`cpu.example.com/cpu` capacity directly to the node's standard `cpu`
-allocatable resource:
+CPUs using [DRA consumable capacity](/docs/concepts/resource-management/dynamic-resource-allocation/capacity-sharing/#consumable-capacity).
+The `capacityKey` links the consumed `cpu` capacity directly to the node's standard `cpu` allocatable resource:
 -->
 以下示例中，CPU DRA 驱动使用 [DRA 可消耗容量](/zh-cn/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#consumable-capacity)将一个
 CPU 插槽作为 128 个 CPU 的池暴露出来。`capacityKey` 将消耗的
-`cpu.example.com/cpu` 容量直接链接到节点的标准 `cpu` 可分配资源：
+`cpu` 容量直接映射到节点的标准可分配资源 `cpu`：
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -570,20 +585,23 @@ spec:
   - name: socket0cpus
     allowMultipleAllocations: true
     capacity:
-      "cpu.example.com/cpu": "128"
+      cpu:
+        value: "128"
     nodeAllocatableResources:
-      mapping:
-        cpu:
-          capacityKey: "cpu.example.com/cpu"
+      cpu:
+        mapping:
+          capacityKey: "cpu"
+          capacityMultiplier: "1"
   - name: socket1cpus
     allowMultipleAllocations: true
     capacity:
-      "cpu.example.com/cpu": "128"
+      cpu:
+        value: "128"
     nodeAllocatableResources:
-      mapping:
-        cpu:
-          capacityKey: "cpu.example.com/cpu"
-          capacityMultiplier: 1
+      cpu:
+        mapping:
+          capacityKey: "cpu"
+          capacityMultiplier: "1"
 ```
 
 <!--
@@ -615,38 +633,59 @@ spec:
       example.com/model:
         string: "model-x"
     nodeAllocatableResources:
-      overhead:
-        memory:
+      memory:
+        overhead:
           perPod: "8Gi"
 ```
 
 <!--
-After a Pod is successfully bound to the node, the exact quantities of 
-node allocatable resources allocated via DRA are aggregated by the `kube-scheduler`
-and embedded directly into the Pod's `status.nodeAllocatableResourceClaimStatuses` field.
-This provides a clear, persistent handoff from the scheduler to the `kubelet`.
+Before binding a Pod to the node, the `kube-scheduler` aggregates the exact quantities of
+node allocatable resources allocated via DRA and records them in the Pod's
+`status.extraNodeAllocatableResources` field (with one pod entry using an empty
+`containerName` and per-container entries keyed by `containerName`).
+This provides a clear, persistent handoff from the scheduler to the `kubelet` and
+other control-plane components.
 -->
-在 Pod 成功绑定到节点后，通过 DRA 分配的精确节点可分配资源数量会由
-`kube-scheduler` 聚合，并直接嵌入到 Pod 的
-`status.nodeAllocatableResourceClaimStatuses` 字段中。
-这提供了从调度器到 `kubelet` 的清晰、持久的交接。
+在将 Pod 绑定到节点之前，`kube-scheduler` 会汇总通过 DRA 分配的各项节点可分配资源的确切数量，
+并将其记录在 Pod 的 `status.extraNodeAllocatableResources` 字段中。
+其中，Pod 级别的条目将 `containerName` 留空，各容器的条目以 `containerName` 为键。
+这样，调度器就能将分配结果持久保存，供 `kubelet` 和其他控制平面组件读取。
 
 <!--
-Crucially, the `kubelet` natively consumes this API to perfectly align system-level boundaries:
-- **cgroups**: Pod and container cgroups would now include DRA based allocations, preventing workloads from being artificially throttled by the kernel.
+Crucially, the `kubelet` natively consumes this API to align system-level boundaries:
+- **cgroups**: Pod and container cgroups include DRA-based allocations, preventing workloads from being artificially throttled by the kernel.
 - **OOM Scores**: The `kubelet` factors the container's DRA memory requests into its effective memory request.
+- **Eviction and Preemption**: The `kubelet` includes DRA allocations in eviction ranking, `ephemeral-storage` limit eviction, and preemption.
 -->
-关键是，`kubelet` 原生地消费此 API 来完美对齐系统级边界：
+`kubelet` 直接使用此 API，使系统级资源限制与实际分配量保持一致：
 
-- **cgroups：** Pod 和容器的 cgroups 现在将包含基于 DRA 的分配，
-  防止工作负载被内核人为地节流。
-- **OOM Scores：** `kubelet` 将容器的 DRA 内存 requests 计算到其有效内存请求中。
+- **cgroups：** Pod 和容器的 cgroups 会计入 DRA 分配量，避免内核对工作负载施加不必要的限制。
+- **OOM 评分：** `kubelet` 会将容器通过 DRA 请求的内存计入该容器的有效内存请求。
+- **驱逐和抢占：** `kubelet` 在确定驱逐顺序、因超出 `ephemeral-storage` 限制而执行驱逐
+  以及执行抢占时，都会考虑 DRA 分配量。
+
+{{< note >}}
+<!--
+In v1.38, `status.extraNodeAllocatableResources` replaces the alpha `status.nodeAllocatableResourceClaimStatuses`
+field, and kubelets with `DRANodeAllocatableResources` enabled declare the `DRAExtraNodeAllocatableResources` node feature.
+If you used the alpha feature gate in v1.37, recreate Pods that use devices with `nodeAllocatableResources` after upgrading.
+-->
+在 v1.38 中，`status.extraNodeAllocatableResources` 取代了 Alpha 阶段的
+`status.nodeAllocatableResourceClaimStatuses` 字段。
+启用了 `DRANodeAllocatableResources` 的 kubelet 会声明
+`DRAExtraNodeAllocatableResources` 节点特性。
+如果你在 v1.37 中启用过此 Alpha 特性门控，请在升级后检查哪些设备设置了
+`nodeAllocatableResources` 字段，并重新创建使用这些设备的 Pod。
+{{< /note >}}
 
 <!--
-Node allocatable resources is an alpha feature and is enabled when the
-[`DRANodeAllocatableResources` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources) is enabled in the `kube-apiserver`,
-`kube-scheduler`, and `kubelet`.
+Node allocatable resources is a beta feature. In v1.38, it is disabled by default under the default
+`--min-compatibility-version` (`1.37`) and enabled by default when `--min-compatibility-version` is
+set to `1.38` or later. You can enable it explicitly via the
+[`DRANodeAllocatableResources` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources)
+in the `kube-apiserver`, `kube-scheduler`, `kubelet`, and `kube-controller-manager`.
 -->
-节点可分配资源是一个 Alpha 特性，当在 `kube-apiserver`、`kube-scheduler` 和
-`kubelet` 中启用 [`DRANodeAllocatableResources` 特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources)
-时即启用。
+节点可分配资源是一项 Beta 特性。在 v1.38 中，如果 `--min-compatibility-version`
+采用默认值 `1.37`，此特性默认关闭；如果将该参数设为 `1.38` 或更高版本，此特性默认开启。
+你可以在 `kube-apiserver`、`kube-scheduler`、`kubelet` 和 `kube-controller-manager`
+中显式启用 [`DRANodeAllocatableResources` 特性门控](/zh-cn/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources)来开启此特性。
