@@ -122,19 +122,19 @@ weight: 120
 
 Вміст параметра `page` є суфіксом URL сторінки довідника API.
 
-Ви можете посилатися на конкретне місце на сторінці, вказавши параметр `anchor`, наприклад, на довідник {{< api-reference page="core/pod-v1" anchor="PodSpec" >}} або розділ {{< api-reference page="core/pod-v1" anchor="environment-variables" >}}
+Ви можете посилатися на конкретне місце на сторінці, вказавши параметр `anchor`, наприклад, на довідник {{< api-reference page="core/pod-v1" anchor="PodSpec" >}} або розділ {{< api-reference page="core/pod-v1" anchor="EnvVar" >}}
 сторінки:
 
 ```
 {{</* api-reference page="core/pod-v1" anchor="PodSpec" */>}}
-{{</* api-reference page="core/pod-v1" anchor="environment-variables" */>}}
+{{</* api-reference page="core/pod-v1" anchor="EnvVar" */>}}
 ```
 
-Ви можете змінити текст посилання, вказавши параметр `text`, наприклад, посилаючись на {{< api-reference page="core/pod-v1" anchor="environment-variables" text="Змінні оточення">}}
+Ви можете змінити текст посилання, вказавши параметр `text`, наприклад, посилаючись на {{< api-reference page="core/pod-v1" anchor="EnvVar" text="Змінні оточення">}}
 розділ сторінки:
 
 ```
-{{</* api-reference page="core/pod-v1" anchor="environment-variables" text="Змінні оточення" */>}}
+{{</* api-reference page="core/pod-v1" anchor="EnvVar" text="Змінні оточення" */>}}
 ```
 
 ## Підписи таблиць {#table-captions}
