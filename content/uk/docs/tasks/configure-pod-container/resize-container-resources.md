@@ -7,8 +7,6 @@ min-kubernetes-server-version: 1.33
 
 <!-- overview -->
 
-{{< feature-state feature_gate_name="InPlacePodVerticalScaling" >}}
-
 Ця сторінка пояснює, як змінити запити й обмеження ресурсів CPU та памʼяті, призначені контейнеру, *без перестворення Podʼа*.
 
 Традиційно зміна вимог до ресурсів Podʼа потребувала видалення наявного Podʼа та створення заміни, чим часто керує [контролер робочого навантаження](/docs/concepts/workloads/controllers/). Зміна розміру Podʼа на місці (In-place Pod Resize) дає змогу змінювати виділення CPU/памʼяті контейнерам у запущеному Podʼі, потенційно уникаючи порушення роботи застосунку. Процес зміни розміру ресурсів Podʼа описано в розділі [Зміна розміру ресурсів CPU та памʼяті, призначених Podʼам](/docs/tasks/configure-pod-container/resize-pod-resources).
@@ -26,9 +24,9 @@ min-kubernetes-server-version: 1.33
 
 {{< include "task-tutorial-prereqs.md" >}} {{< version-check >}}
 
-Функціональна можливість [`InPlacePodVerticalScaling`](/docs/reference/command-line-tools-reference/feature-gates/#InPlacePodVerticalScaling) має бути увімкнена для вашої панелі управління і для всіх вузлів вашого кластера.
+Зміна розміру Podʼа на місці доступна загалом і типово ввімкнена; для неї не потрібне додаткове налаштування.
 
-Щоб увімкнути автоматичне витіснення планувальником відкладених запитів на зміну розміру, функціональна можливість [`InPlacePodVerticalScalingSchedulerPreemption`](/docs/reference/command-line-tools-reference/feature-gates/#InPlacePodVerticalScalingSchedulerPreemption) також має бути увімкнена для вашої панелі управління.
+Щоб увімкнути автоматичне витіснення планувальником відкладених запитів на зміну розміру, функціональна можливість [`InPlacePodVerticalScalingSchedulerPreemption`](/docs/reference/command-line-tools-reference/feature-gates/#InPlacePodVerticalScalingSchedulerPreemption) також має бути увімкнена для вашої панелі управління та вузлів.
 
 Щоб динамічно змінювати розмір томів `emptyDir` на основі памʼяті (`medium: Memory`), функціональна можливість [`InPlacePodVerticalScalingMemoryBackedVolumes`](/docs/reference/command-line-tools-reference/feature-gates/#InPlacePodVerticalScalingMemoryBackedVolumes) також має бути увімкнена для вашої панелі управління та вузлів, а вузли повинні працювати з cgroup v2.
 
@@ -36,12 +34,17 @@ min-kubernetes-server-version: 1.33
 
 ## Статус зміни розміру Podʼа {#pod-resize-status}
 
-Kubelet оновлює стани статусу Podʼа, щоб показати стан запиту на зміну розміру:
+kubelet і `kube-scheduler` оновлюють стани Podʼа, щоб показати стан запиту на зміну розміру:
 
 * `type: PodResizePending`: Kubelet не в змозі негайно виконати запит. Поле `message` надає пояснення чому.
-  * `reason: Infeasible`: Запитана зміна розміру є неможливою на поточному вузлі (наприклад, запитано ресурсів більше ніж є на вузлі).
+  * `reason: Infeasible`: запитувану зміну неможливо виконати на поточному вузлі, наприклад через несумісність зміни CPU або памʼяті на місці з іншою функцією, такою як Swap, або зі статичною політикою менеджера CPU.
   * `reason: Deferred`: запитана зміна розміру зараз неможлива, але може стати можливою пізніше (наприклад, якщо буде вилучено інший Pod). Kubelet повторить спробу зміни розміру.
 * `type: PodResizeInProgress`: Kubelet прийняв зміну розміру й виділив ресурси, але зміни ще застосовуються. Зазвичай це триває недовго, але може зайняти більше часу залежно від типу ресурсу та поведінки середовища виконання. Будь-які помилки під час застосування повідомляються в полі `message` (разом з `reason: Error`).
+* `type: SchedulerEvaluationCompleted` (`reason: DeferredPodResize`): коли ввімкнено функціональну можливість `InPlacePodVerticalScalingSchedulerPreemption`, `kube-scheduler` встановлює цей стан у `True` після завершення перевірки можливості виконання відкладеної зміни розміру та, якщо потрібно, витіснення Podʼів. Замість переходу в `False` kubelet вилучає цей стан, коли приймає зміну розміру (установлюючи `PodResizeInProgress`), коли зміну розміру скасовано або коли він повторно перевіряє її й зʼясовує, що ресурсів вузла все ще недостатньо.
+
+Якщо загальні запити CPU або памʼяті Podʼа перевищують доступну для розподілу місткість вузла або вузол не працює під Linux, API-сервер відхиляє запит на зміну розміру під час допуску (див. [PodResizeValidator](/docs/reference/access-authn-authz/admission-controllers/#podresizevalidator)). У цьому випадку помилку не повідомляють через стани Podʼа.
+
+На вузлах Linux запит на зміну розміру, який не перевищує доступну для розподілу місткість вузла, але перевищує поточну вільну місткість, приймається. Потім kubelet додає стан `PodResizePending` із `reason: Deferred`, як описано вище, і періодично повторює спробу.
 
 ### Як повторюються та витісняються відкладені зміни розміру {#how-deferred-resizes-are-retried-and-preempted}
 
@@ -50,13 +53,14 @@ Kubelet оновлює стани статусу Podʼа, щоб показат�
 {{< note >}}
 {{< feature-state feature_gate_name="InPlacePodVerticalScalingSchedulerPreemption" >}}
 
-Коли функціональну можливість `InPlacePodVerticalScalingSchedulerPreemption` увімкнено, `kube-scheduler` відстежує Podʼи зі статусом зміни розміру `Deferred`. Якщо вузлу бракує місткості для виконання запиту на зміну розміру Podʼа з вищим пріоритетом, планувальник може витіснити (виселити) Podʼи з нижчим пріоритетом на цьому вузлі, щоб звільнити потрібну місткість CPU або памʼяті. Докладніше дивіться [Витіснення для зміни розміру Podʼа на місці](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
+Коли функціональну можливість `InPlacePodVerticalScalingSchedulerPreemption` увімкнено, `kube-scheduler` відстежує Podʼи зі станом зміни розміру `Deferred`, для яких ще не встановлено `SchedulerEvaluationCompleted`. Якщо вузлу бракує місткості для задоволення запиту Podʼа з вищим пріоритетом, планувальник може витісняти Podʼи з нижчим пріоритетом на цьому вузлі, щоб звільнити потрібну місткість CPU або памʼяті. Під час витіснення або якщо його вимкнено на вузлі або воно не може звільнити достатньо ресурсів, планувальник видає попереджувальні події `FailedScheduling`. Після завершення виселення й появи достатньої місткості `kube-scheduler` встановлює `SchedulerEvaluationCompleted` (`reason: DeferredPodResize`). kubelet може прийняти зміну розміру, щойно на вузлі зʼявиться достатньо місткості, не чекаючи на цей стан. Якщо інше робоче навантаження споживе звільнений простір до прийняття зміни, kubelet вилучає `SchedulerEvaluationCompleted`, щоб `kube-scheduler` повторно перевірив Pod. Докладніше див. [Витіснення для зміни розміру Podʼа на місці](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption-for-in-place-pod-resize).
 {{< /note >}}
 
 Якщо є кілька відкладених змін розміру, їх повторюють у такому порядку пріоритету:
 
 * Запити на зміну розміру Podʼів з вищим пріоритетом (на основі PriorityClass) повторюються першими.
-* Якщо два Podʼи мають однаковий пріоритет, зміна розміру Podʼів класу Guaranteed повторюється раніше, ніж Podʼів класу Burstable.
+* Коли ввімкнено функціональну можливість `InPlacePodVerticalScalingSchedulerPreemption`, якщо два Podʼи мають однаковий пріоритет, Podʼи з `preemptionPolicy: PreemptLowerPriority` (типове значення) повторюють спробу раніше, ніж Podʼи з `preemptionPolicy: PreemptNever`.
+* Якщо два Podʼи мають однаковий пріоритет (і ту саму політику витіснення, якщо застосовно), зміна розміру Podʼів класу Guaranteed повторюється раніше, ніж Podʼів класу Burstable.
 * Якщо все інше однакове, перевага надається Podʼам, які довше перебувають у стані Deferred.
 
 Якщо зміну розміру з вищим пріоритетом позначено як очікувану, це не блокує спроб решти очікуваних змін розміру; усі решта очікуваних змін розміру повторюватимуться, навіть якщо зміну з вищим пріоритетом знову буде відкладено.
@@ -102,35 +106,46 @@ Kubelet оновлює стани статусу Podʼа, щоб показат�
 
 {{< feature-state feature_gate_name="InPlacePodVerticalScalingMemoryBackedVolumes" >}}
 
-Коли функціональну можливість `InPlacePodVerticalScalingMemoryBackedVolumes` увімкнено, субресурс `/resize` Podʼа підтримує оновлення `sizeLimit` томів `emptyDir` на основі памʼяті (`medium: Memory`) у запущених Podʼах без перезапуску контейнерів або перестворення Podʼа.
+Коли ввімкнено функціональну можливість `InPlacePodVerticalScalingMemoryBackedVolumes`, субресурс `/resize` Podʼа підтримує динамічне додавання, зміну або видалення `sizeLimit` наявних томів `emptyDir` на основі памʼяті (`medium: Memory`) у запущених Podʼах без перезапуску контейнерів або перестворення Podʼа. Параметри `resizePolicy` контейнера не застосовуються до зміни розміру томів; оновлення лише `sizeLimit` ніколи не перезапускає контейнери.
 
-Коли `sizeLimit` тому оновлюється через субресурс `/resize`, Kubelet динамічно оновлює відповідне монтування `tmpfs` без порушення роботи контейнера, надійно запобігаючи помилкам через брак памʼяті та хибним спрацюванням виселення.
-
-Щоб змінити розмір тому `emptyDir` на основі памʼяті, оновіть `spec.volumes[].emptyDir.sizeLimit`, звертаючись до субресурсу `resize` Podʼа:
+Щоб встановити або оновити `sizeLimit` тому `emptyDir` на основі памʼяті, застосуйте патч до `spec.volumes[].emptyDir.sizeLimit`, націлившись на субресурс `resize` Podʼа:
 
 ```shell
 kubectl patch pod <pod-name> --subresource resize --patch \
   '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":"200Mi"}}]}}'
 ```
 
-Перебіг зміни розміру можна відстежувати за станами статусу Podʼа (`PodResizePending` і `PodResizeInProgress`). Після завершення можна перевірити фактичну місткість тому всередині запущеного контейнера (наприклад, виконавши `df -h` за допомогою `kubectl exec`).
+Щоб видалити наявний `sizeLimit`, унаслідок чого місткість тому визначатиметься лімітом памʼяті Podʼа (або доступною для розподілу памʼяттю вузла, якщо ліміти Podʼа не встановлено), задайте для `sizeLimit` значення `null`:
+
+```shell
+kubectl patch pod <pod-name> --subresource resize --patch \
+  '{"spec":{"volumes":[{"name":"cache-volume", "emptyDir":{"sizeLimit":null}}]}}'
+```
+
+Ключова поведінка під час зміни розміру томів `emptyDir` на основі памʼяті:
+
+* **Ефективна місткість:** Місткість тому обмежується найменшим із значень `sizeLimit` (якщо встановлено), ліміту памʼяті Podʼа (якщо встановлено) та доступної для розподілу памʼяті вузла. Якщо `sizeLimit` не встановлено або перевищує ліміт памʼяті Podʼа, місткість тому автоматично змінюється під час зміни лімітів памʼяті контейнера або Podʼа. Подробиці обліку памʼяті див. у розділі [Міркування щодо томів `emptyDir` на основі памʼяті](/docs/concepts/configuration/manage-resources-containers/#memory-backed-emptydir).
+* **Зменшення `sizeLimit`:** Якщо зменшити `sizeLimit` нижче за обсяг даних, які вже зберігаються в томі, наявне монтування й файли залишаються недоторканими без перезапуску контейнерів. kubelet залишає зміну розміру в стані виконання з `reason: Error` у стані `PodResizeInProgress`, видає подію `ResizeError` і продовжує повторювати спробу, доки обсяг даних у томі не зменшиться нижче запитаного ліміту або не буде задано новий `sizeLimit`.
+
+Ви можете відстежувати прогрес зміни розміру за допомогою станів `PodResizePending` і `PodResizeInProgress` та подій Podʼа, а також перевірити активну місткість тому всередині запущеного контейнера (наприклад, за допомогою `kubectl exec <pod-name> -- df -h /cache`).
 
 ## Обмеження {#limitations}
 
 Для Kubernetes {{< skew currentVersion >}} зміна розміру ресурсів Podʼа на місці має такі обмеження:
 
-* **Типи ресурсів:** змінювати розмір можна лише для ресурсів CPU та памʼяті.
+* **Типи ресурсів:** змінювати розмір можна лише для ресурсів CPU та памʼяті. Якщо ввімкнено функціональну можливість `WorkloadControlledSwap`, можна також змінювати [ліміти swap](/docs/concepts/cluster-administration/swap-memory-management/#resize-swap-limits).
 * **Зменшення памʼяті:** якщо політика перезапуску для зміни розміру памʼяті — `NotRequired` (або не вказана), kubelet докладе максимальних зусиль, щоб запобігти OOM-kill під час зменшення обмежень памʼяті, але не надає жодних гарантій. Якщо перед зменшенням обмежень памʼяті контейнера використання памʼяті перевищує запитане обмеження, зміну розміру буде пропущено, а статус залишиться в стані "In Progress". Це вважається підходом best-effort, оскільки все ще можливий стан гонитви, за якого використання памʼяті різко зросте одразу після перевірки.
 * **Клас QoS:** початковий [клас якості обслуговування (QoS)](/docs/concepts/workloads/pods/pod-qos/) Podʼа (Guaranteed, Burstable або BestEffort) визначається під час створення і **не може** змінитися через зміну розміру. Нові значення ресурсів мають і далі відповідати правилам початкового класу QoS:
   * *Guaranteed*: після зміни розміру запити мають і далі дорівнювати обмеженням як для CPU, так і для памʼяті.
   * *Burstable*: запити й обмеження не можуть одночасно стати рівними *і* для CPU, *і* для памʼяті (бо це змінило б клас на Guaranteed).
   * *BestEffort*: вимоги до ресурсів (`requests` або `limits`) не можна додати (бо це змінило б клас на Burstable або Guaranteed).
-* **Типи контейнерів:** не можна змінювати розмір {{< glossary_tooltip text="init-контейнерів" term_id="init-container" >}}, що не перезапускаються, та {{< glossary_tooltip text="ефемерних контейнерів" term_id="ephemeral-container" >}}. Розмір [sidecar-контейнерів](/docs/concepts/workloads/pods/sidecar-containers/) змінювати можна.
+* **Типи контейнерів:** {{< glossary_tooltip text="Ефемерні контейнери" term_id="ephemeral-container" >}} не можна змінювати в розмірі. [Контейнери sidecar](/docs/concepts/workloads/pods/sidecar-containers/) можна змінювати в розмірі. {{< glossary_tooltip text="Контейнери init" term_id="init-container" >}}, які не перезапускаються, можна змінювати в розмірі, доки вони працюють; для них не можна встановити `resizePolicy: RestartContainer`.
 * **Вилучення ресурсів:** після встановлення запити й обмеження ресурсів не можна повністю вилучити; їх можна лише змінити на інші значення.
 * **Операційна система:** Podʼи Windows не підтримують зміну розміру ресурсів на місці.
-* **Політики вузла:** розмір Podʼів, якими керують [статичні політики менеджера CPU або менеджера памʼяті](/docs/tasks/administer-cluster/cpu-management-policies/), не можна змінювати на місці.
-* **Swap:** Podʼи, що використовують [swap-памʼять](/docs/concepts/architecture/nodes/#swap-memory), не можуть змінювати запити памʼяті, якщо `resizePolicy` для памʼяті не `RestartContainer`.
-* **Зміна розміру томів на основі памʼяті:** зміна розміру томів `emptyDir` на основі памʼяті (`medium: Memory`) на місці потребує вузлів з cgroup v2. На вузлах з cgroup v1 запити на зміну розміру томів на місці відхиляються як неможливі. Розмір томів `emptyDir` на основі диска та постійних томів не можна змінювати через субресурс `/resize` Podʼа.
+* **Статична політика менеджера CPU:** Podʼи, для яких керування здійснюється [статичною політикою менеджера CPU](/docs/tasks/administer-cluster/cpu-management-policies/), типово не можуть змінювати CPU на місці. Коли ввімкнено [функціональну можливість `InPlacePodVerticalScalingExclusiveCPUs`](/docs/reference/command-line-tools-reference/feature-gates/#InPlacePodVerticalScalingExclusiveCPUs), kubelet може змінювати на місці ексклюзивно виділені CPU Podʼів із Guaranteed. Докладніше див. [Зміна розміру ресурсів CPU Podʼів із ексклюзивними CPU](/docs/tasks/configure-pod-container/resize-exclusive-cpus/).
+* **Статична політика менеджера памʼяті:** Podʼи, для яких керування здійснюється [статичною політикою менеджера памʼяті](/docs/tasks/administer-cluster/memory-manager/), не можуть змінювати памʼять на місці.
+* **Swap:** Podʼи, що використовують [swap-памʼять](/docs/concepts/architecture/nodes/#swap-memory), не можуть змінювати запити памʼяті, якщо `resizePolicy` для памʼяті не `RestartContainer`. Якщо ввімкнено функціональну можливість `WorkloadControlledSwap`, більшість таких змін дозволено; див. [зміна лімітів swap на місці](/docs/concepts/cluster-administration/swap-memory-management/#resize-swap-limits).
+* **Зміна розміру томів на основі памʼяті:** Зміна розміру томів `emptyDir` на основі памʼяті (`medium: Memory`) на місці потребує вузлів із cgroup v2. На вузлах із cgroup v1 запити на зміну розміру томів відхиляються з `PodResizePending` (`reason: Infeasible`). Через `/resize` можна лише додавати, змінювати або видаляти `sizeLimit` наявних томів `medium: Memory` типу `emptyDir`; додавання, видалення, перейменування або впорядкування записів томів у `spec.volumes`, зміна статичних Podʼів та зміна томів `emptyDir` на основі диска або постійних томів через `/resize` не підтримуються.
 
 Ці обмеження можуть бути послаблені в майбутніх версіях Kubernetes.
 
@@ -211,31 +226,73 @@ kubectl get pod resize-demo --output=yaml --namespace=qos-example
 * `status.containerStatuses[0].resources` також показує `memory: 300Mi`.
 * `status.containerStatuses[0].restartCount` збільшився до `1` (або більше, якщо перезапуски відбувалися раніше), що вказує на те, що контейнер перезапущено для застосування зміни памʼяті.
 
-## Усунення несправностей: неможливий запит на зміну розміру {#troubleshooting-infeasible-resize-request}
+## Розвʼязання проблем: Запит на зміну розміру відхилено API-сервером {#troubleshooting-resize-request-rejected-by-the-api-server}
 
-Далі спробуйте запитати нерозумну кількість CPU, наприклад 1000 повних ядер (записується як `"1000"`, а не `"1000m"` для міліядер), що, найімовірніше, перевищує місткість вузла.
+Далі спробуйте запитати нереалістичну кількість CPU, наприклад 1000 повних ядер (`"1000"` замість `"1000m"` для міліядер), що, ймовірно, перевищує доступну для розподілу місткість вузла.
 
 ```shell
-# Спроба застосувати патч із надмірно великим запитом CPU
+# Спроба застосувати патч із запитом на явно більшу кількість CPU
 kubectl patch pod resize-demo -n qos-example --subresource resize --patch \
   '{"spec":{"containers":[{"name":"pause", "resources":{"requests":{"cpu":"1000"}, "limits":{"cpu":"1000"}}}]}}'
 ```
 
-Перегляньте подробиці Podʼа:
+Якщо запит перевищує доступну для розподілу місткість вузла, ви побачите приблизно такий вивід:
+
+```shell
+Error from server (Forbidden): pods "resize-demo" is forbidden: node didn't have enough allocatable resources: cpu, requested: 1000000, allocatable: 20000
+```
+
+API-сервер відхилив запит на зміну розміру. Специфікація Podʼа не зміниться, і стан `PodResizePending` не буде додано.
+
+## Розвʼязання проблем: Відкладений запит на зміну розміру {#troubleshooting-pending-resize-request}
+
+Далі запитайте таку кількість CPU, яка не перевищує доступну для розподілу місткість вузла, але збільшує загальні запити CPU усіх Podʼів вузла понад доступну місткість.
+
+Перевірте доступну для розподілу місткість CPU вузла та поточні запити CPU:
+
+```shell
+kubectl describe node
+```
+
+Ви побачите приблизно такий вивід:
+
+```shell
+Allocatable:
+  cpu:                20
+...
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                1900m (9%)  800m (4%)
+```
+
+Точні значення залежать від місткості вашого вузла та Podʼів, які на ньому працюють.
+
+У цьому прикладі інші Podʼи запитують `1100m` CPU (`1900m` загалом мінус `800m` для `resize-demo`). Запитайте `19800m` CPU, що збільшить загальні запити CPU до `20900m` і перевищить доступну для розподілу місткість вузла.
+
+```shell
+kubectl patch pod resize-demo -n qos-example --subresource resize --patch \
+  '{"spec":{"containers":[{"name":"pause", "resources":{"requests":{"cpu":"19800m"}, "limits":{"cpu":"19800m"}}}]}}'
+```
+
+Невдовзі після застосування патча перевірте стан Podʼа:
 
 ```shell
 kubectl get pod resize-demo --output=yaml --namespace=qos-example
 ```
 
-Ви побачите зміни, які вказують на проблему:
+Ви побачите зміни, які вказують на очікування зміни розміру:
 
-* Поле `spec.containers[0].resources` показує _бажаний_ стан (`cpu: "1000"`).
-* До Podʼа додано стан з `type: PodResizePending` і `reason: Infeasible`.
-* Поле `message` цього стану пояснить причину (`Node didn't have enough capacity: cpu, requested: 800000, capacity: ...`)
-* Що важливо, `status.containerStatuses[0].resources` *і далі показуватиме попередні значення* (`cpu: 800m`, `memory: 300Mi`), оскільки Kubelet не застосував неможливу зміну розміру.
-* `restartCount` через цю невдалу спробу не зміниться.
+* Поле `spec.containers[0].resources` показує _бажаний_ стан (`cpu: 19800m`).
+* До Podʼа додано стан з `type: PodResizePending` та `reason: Deferred`.
+* Поле `message` пояснить причину (`Node didn't have enough resource: cpu, requested: 19800, used: 1100, capacity: 20000`).
+* Найважливіше, `status.containerStatuses[0].resources` усе ще показує попередні значення (`cpu: 800m`, `memory: 300Mi`), оскільки kubelet ще не застосував відкладену зміну розміру.
+* Поле `status.containerStatuses[0].restartCount` не зміниться під час цієї відкладеної спроби.
 
-Щоб виправити це, потрібно знову застосувати патч до Podʼа з прийнятними значеннями ресурсів.
+API-сервер приймає запит, але kubelet відкладує зміну розміру.
+
+kubelet періодично повторює спробу зміни розміру й застосовує її, коли звільняється достатньо CPU. Крім того, ви можете повторно застосувати до Podʼа патч із прийнятними значеннями ресурсів.
 
 ## Очищення {#clean-up}
 
@@ -256,6 +313,8 @@ kubectl delete namespace qos-example
 * [Призначення ресурсів CPU і памʼяті на рівні Podʼа](/docs/tasks/configure-pod-container/assign-pod-level-resources/)
 
 ### Для адміністраторів кластерів {#for-cluster-administrators}
+
+* [Зміна розміру ресурсів CPU Podʼів із ексклюзивними CPU](/docs/tasks/configure-pod-container/resize-exclusive-cpus/)
 
 * [Налаштування стандартних запитів і обмежень памʼяті для простору імен](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)
 
