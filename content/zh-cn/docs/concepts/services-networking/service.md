@@ -1035,7 +1035,7 @@ support providing NodePort Services on localhost. For kube-proxy:
 服务代理用来实现 NodePort Service 的机制，并不总是支持在本机回路上提供 NodePort Service。对于 kube-proxy：
 
 - 当使用 `iptables` 模式且 `--nodeport-addresses` 的取值包含 `127.0.0.1` 时，
-  NodePort Service 将将在 `127.0.0.1` 上可用。但这需要启用一个内核 sysctl（`route_localnet`），
+  NodePort Service 将在 `127.0.0.1` 上可用。但这需要启用一个内核 sysctl（`route_localnet`），
   在某些集群中可能会带来不安全的副作用。可以通过为 kube-proxy 传入 `--iptables-localhost-nodeports false`，
   或将 `--nodeport-addresses` 设置为不包含 `127.0.0.1` 的范围，来禁用 IPTables 模式下的本机回路 NodePort Service。
 
