@@ -256,12 +256,12 @@ There are other supported scaling patterns. For details, see
 <!--
 ## Disable DNS horizontal autoscaling
 
-There are a few options for tuning DNS horizontal autoscaling. Which option to
+There are a few options for disabling DNS horizontal autoscaling. Which option to
 use depends on different conditions.
 -->
 ## 禁用 DNS 水平自动扩缩   {#disable-dns-horizontal-autoscaling}
 
-有几个可供调优的 DNS 水平自动扩缩选项。具体使用哪个选项因环境而异。
+有几种方式可以禁用 DNS 水平自动扩缩。具体采用哪种方式取决于实际情况。
 
 <!--
 ### Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas

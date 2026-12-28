@@ -102,11 +102,11 @@ You can shut down your cluster in a graceful manner by gracefully shutting down 
 具体做法是先关闭工作节点，再关闭控制平面。
 
 <!--
-### Mark worker nodes unschedulable
+### Mark all nodes unschedulable
 
 Make all nodes in the cluster unschedulable using `kubectl cordon`
 -->
-### 将工作节点标记为不可调度 {#mark-worker-nodes-unschedulable}
+### 将所有节点标记为不可调度 {#mark-all-nodes-unschedulable}
 
 使用 `kubectl cordon` 将集群中的所有节点标记为不可调度。
 
