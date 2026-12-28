@@ -3,7 +3,6 @@ Output a kubeconfig file for an additional user
 
 ### Synopsis
 -->
-
 ### 概要
 
 为其他用户输出一个 kubeconfig 文件。
@@ -157,6 +156,19 @@ The path to the 'real' host root filesystem. This will cause kubeadm to chroot i
 到“真实”主机根文件系统的路径。设置此标志将导致 kubeadm 切换到所提供的路径。
 </p>
 </td>
+</tr>
+
+<tr>
+<td colspan="2">-v, --v int</td>
+</tr>
+<tr>
+<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<p>
+<!--
+number for the log level verbosity
+-->
+日志级别详细程度的数字。
+</p></td>
 </tr>
 
 </tbody>

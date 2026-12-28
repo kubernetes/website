@@ -26,6 +26,13 @@ Preference stores elements of KubeRC configuration file
 <code>Preference</code> 存储 KubeRC 配置文件的元素
 </p>
 
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
+
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
@@ -138,6 +145,13 @@ AliasOverride stores the alias definitions.
 <code>AliasOverride</code> 存储别名定义。
 </p>
 
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
+
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
 <tbody>
@@ -165,7 +179,8 @@ built-in command will be used.
 <!--
 command is the single or set of commands to execute, such as &quot;set env&quot; or &quot;create&quot;
 -->
-<code>command</code> 是要执行的单个或一组命令，例如 &quot;set env&quot; 或 &quot;create&quot;
+<code>command</code> 是要执行的单个或一组命令，例如 &quot;set env&quot; 或
+&quot;create&quot;
 </p>
 </td>
 </tr>
@@ -193,7 +208,7 @@ appendArgs stores the arguments such as resource names, etc.
 These arguments are appended to the USER_ARGS.
 -->
 <code>appendArgs</code> 存储如资源名称等参数。
-这些参数附加到 USER_ARGS 中。
+这些参数附加到 <code>USER_ARGS</code> 中。
 </p>
 </td>
 </tr>
@@ -231,6 +246,13 @@ default values.
 -->
 <code>CommandDefaults</code> 存储命令及其关联参数的默认值。
 </p>
+
+<p>
+<!--  
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p> 
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
@@ -281,6 +303,13 @@ value of an option.
 -->
 <code>CommandOptionDefault</code> 存储参数的名称和指定的默认值。
 </p>
+
+<p> 
+<!--   
+Deprecated: this type deprecated in v1.38+, use kubectl.config.k8s.io/v1 instead.
+-->  
+已弃用：此类型在 v1.38+ 中已弃用，请改用 kubectl.config.k8s.io/v1。
+</p>  
 
 <table class="table">
 <thead><tr><th width="30%"><!--Field-->字段</th><th><!--Description-->描述</th></tr></thead>
