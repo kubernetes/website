@@ -63,7 +63,7 @@ clusterDNS:
 
 Виконавши `kubeadm config print init-defaults --component-configs KubeletConfiguration`, ви можете переглянути всі стандартні значення для цієї структури.
 
-Також можна застосовувати специфічні для екземпляра патчі поверх базового `KubeletConfiguration`. Докладніше див. [Налаштування kubelet](/docs/setup/production-environment/tools/kubeadm/control-plane-flags#customizing-the-kubelet).
+Також можна застосовувати специфічні для екземпляра патчі поверх базового `KubeletConfiguration`. Докладніше див. [Налаштування kubelet](/docs/setup/production-environment/tools/kubeadm/control-plane-flags/#kubelet).
 
 ### Послідовність дій під час використання `kubeadm init` {#workflow-when-using-kubeadm-init}
 
