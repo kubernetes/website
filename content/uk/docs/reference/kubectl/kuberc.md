@@ -4,17 +4,21 @@ content_type: concept
 weight: 70
 ---
 
-{{< feature-state state="beta" for_k8s_version="1.34" >}}
+{{< feature-state state="stable" for_k8s_version="1.38" >}}
 
 Файл конфігурації Kubernetes `kuberc` дозволяє визначити налаштування для {{<glossary_tooltip text="kubectl" term_id="kubectl">}}, такі як типові параметри та псевдоніми команд. На відміну від файлу kubeconfig, файл конфігурації `kuberc` **не** містить відомостей про кластер, імен користувачів або паролів.
 
 У системах Linux/POSIX типове розташування цього файлу конфігурації — `$HOME/.kube/kuberc`. У Windows типовий шлях схожий: `%USERPROFILE%\.kube\kuberc`. Щоб вказати kubectl шлях до власного файлу kuberc, скористайтеся параметром командного рядка `--kuberc` або встановіть змінну середовища `KUBERC`.
 
-Файл `kuberc`, що використовує формат `kubectl.config.k8s.io/v1beta1`, дозволяє визначити такі типи налаштувань користувача:
+Файл `kuberc`, що використовує формат `kubectl.config.k8s.io/v1`, дозволяє визначити такі типи налаштувань користувача:
 
 1. [Aliases](#aliases) — дозволяють створювати коротші версії ваших улюблених команд, за бажанням встановлюючи параметри та аргументи.
 2. [Defaults](#defaults) — дозволяють налаштовувати типові значення параметрів для ваших улюблених команд.
-3. [Політика втулків облікових даних](#credential-plugin-policy) — дозволяє налаштувати політику для втулків облікових даних exec.
+3. [Політика втулків облікових даних](#credential-plugin-policy) — дозволяє налаштувати політику для втулків облікових даних exec.
+
+{{< caution >}}
+Формати `kuberc`, що використовувалися раніше (`kubectl.config.k8s.io/v1beta1` або `kubectl.config.k8s.io/v1alpha1`), [застаріли](/docs/reference/using-api/deprecation-policy/), тому рекомендуємо перейти на `kubectl.config.k8s.io/v1`. Будь-яка з команд `kubectl kuberc set` автоматично переведе конфігурацію на рекомендований формат.
+{{< /caution >}}
 
 ## aliases
 
@@ -23,7 +27,7 @@ weight: 70
 Наступний приклад визначає псевдонім `kubectl getn` для підкоманди `kubectl get`, додатково вказуючи формат виводу JSON: `--output=json`.
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 aliases:
 - name: getn
@@ -41,14 +45,14 @@ aliases:
 
 З цим псевдонімом виконання `kubectl getn pods` типово виведе JSON. Однак, якщо ви виконаєте `kubectl getn pods -oyaml`, вивід буде у форматі YAML.
 
-Повний опис схеми `kuberc` доступний [тут](/docs/reference/config-api/kuberc.v1beta1/).
+Повний опис схеми `kuberc` доступний [тут](/docs/reference/config-api/kuberc.v1/).
 
 ### prependArgs
 
 Цей приклад розширює попередній, вводячи секцію `prependArgs`, яка дозволяє вставляти довільні аргументи безпосередньо після команди kubectl та її підкоманди (якщо така є).
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 aliases:
   - name: getn
@@ -72,7 +76,7 @@ aliases:
 Цей приклад представляє механізм, подібний до вставлення аргументів на початок, але цього разу ми додаватимемо аргументи в кінець команди kubectl.
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 aliases:
 - name: runx
@@ -101,7 +105,7 @@ aliases:
 Цей приклад робить інтерактивне видалення типовим режимом для виклику `kubectl delete`:
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 defaults:
 - command: delete
@@ -118,8 +122,6 @@ defaults:
 З цим налаштуванням, виконання `kubectl delete pod/test-pod` типово запитуватиме підтвердження. Однак, `kubectl delete pod/test-pod --interactive=false` обійде підтвердження.
 
 ## Політика втулків облікових даних {#credential-plugin-policy}
-
-{{< feature-state for_k8s_version="v1.35" state="beta" >}}
 
 Ті, хто редагує `kubeconfig`, можуть вказати виконуваний втулок, який буде використовуватися для отримання облікових даних для автентифікації клієнта в кластері. У конфігурації `kuberc` ви можете встановити політику виконання для таких втулків за допомогою двох полів верхнього рівня. Обидва поля є необовʼязковими.
 
@@ -154,7 +156,7 @@ defaults:
 Як приклад, розглянемо таку конфігурацію списку дозволених втулків:
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 credentialPluginPolicy: Allowlist
 credentialPluginAllowlist:
@@ -171,7 +173,7 @@ credentialPluginAllowlist:
 Наприклад, така конфігурація недійсна:
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 credentialPluginPolicy: Allowlist
 credentialPluginAllowlist:
@@ -206,7 +208,7 @@ credentialPluginAllowlist:
 
 {{< tabs name="tab_with_code" >}}
 {{< tab name="POSIX" codelang="yaml" >}}
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 credentialPluginPolicy: Allowlist
 credentialPluginAllowlist:
@@ -214,7 +216,7 @@ credentialPluginAllowlist:
   - command: /usr/local/bin/my-other-trusted-binary
 {{< /tab >}}
 {{< tab name="Windows" codelang="yaml" >}}
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 credentialPluginPolicy: Allowlist
 credentialPluginAllowlist:
@@ -258,7 +260,7 @@ kubectl kuberc set --section credentialplugin \
 {{< /caution >}}
 
 ```yaml
-apiVersion: kubectl.config.k8s.io/v1beta1
+apiVersion: kubectl.config.k8s.io/v1
 kind: Preference
 defaults:
   # (1) типово server-side apply
@@ -283,7 +285,7 @@ credentialPluginPolicy: DenyAll
 1. Типово — інтерактивне видалення щоразу, коли викликається `kubectl delete`, щоб запобігти випадковому видаленню ресурсів з кластера.
 1. Запуск виконуваних втулків для облікових даних буде заборонено.
 
-## Вимкнення kuberc {#disable-kuberc}
+## Усунення несправностей {#troubleshooting}
 
 Щоб тимчасово вимкнути функціональність `kuberc`, встановіть (і експортуйте) змінну середовища `KUBERC` зі значенням `off`:
 
@@ -291,10 +293,10 @@ credentialPluginPolicy: DenyAll
 export KUBERC=off
 ```
 
-або вимкніть функціональну можливість:
+Це може допомогти зʼясувати, чи не спричиняє проблему ваш `kuberc`.
+
+Також можна запустити `kubectl` із підвищеною докладністю (`-v=5`), щоб отримати докладніший вивід про помилки під час розбору файлу налаштувань:
 
 ```shell
-export KUBECTL_KUBERC=false
+kubectl -v=5 get pods
 ```
-
-Це може допомогти зʼясувати, чи не спричиняє проблему ваш `kuberc`.
