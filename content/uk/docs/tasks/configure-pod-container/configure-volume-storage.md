@@ -18,7 +18,7 @@ weight: 80
 
 ## Налаштування тому для Podʼа {#configure-a-volume-for-a-pod}
 
-У цій вправі ви створюєте Pod з одним контейнером. Цей Pod має том типу [emptyDir](/docs/concepts/storage/volumes/#emptydir), який існує протягом усього життя Podʼа, навіть якщо контейнер завершиться й перезапуститься. Ось файл конфігурації Podʼа:
+У цій вправі ви створюєте Pod з одним контейнером. Цей Pod має том типу [emptyDir](/docs/reference/storage/volume-types/#emptydir), який існує протягом усього життя Podʼа, навіть якщо контейнер завершиться й перезапуститься. Ось файл конфігурації Podʼа:
 
 {{% code_sample file="pods/storage/redis.yaml" %}}
 
