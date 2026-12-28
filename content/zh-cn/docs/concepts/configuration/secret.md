@@ -1553,7 +1553,7 @@ Once the Pod that depends on the Secret is deleted, the kubelet deletes its loca
 of the confidential data from the Secret.
 -->
 只有当某个节点上的 Pod 需要某 Secret 时，对应的 Secret 才会被发送到该节点上。
-如果将 Secret 挂载到 Pod 中，kubelet 会将数据的副本保存在在 `tmpfs` 中，
+如果将 Secret 挂载到 Pod 中，kubelet 会将数据的副本保存在 `tmpfs` 中，
 这样机密的数据不会被写入到持久性存储中。
 一旦依赖于该 Secret 的 Pod 被删除，kubelet 会删除来自于该 Secret 的机密数据的本地副本。
 
