@@ -13,29 +13,23 @@ min-kubernetes-server-version: 1.34
 
 Так само використання ресурсів Podʼом стримують обмеження (limits), які також можна встановити на рівні Podʼа або окремо для контейнерів у Podʼі. І знову, якщо задано обидва, пріоритет мають обмеження на рівні Podʼа. Це дає змогу гнучко керувати ресурсами, контролюючи їх розподіл як на рівні Podʼа, так і на рівні контейнерів.
 
-Щоб вказувати ресурси на рівні Podʼа, потрібно увімкнути функціональну можливість [`PodLevelResources`](/docs/reference/command-line-tools-reference/feature-gates/#PodLevelResources).
-
 Для ресурсів на рівні Podʼа:
 
 * Пріоритет: якщо вказано ресурси і на рівні Podʼа, і на рівні контейнера, пріоритет мають ресурси на рівні Podʼа.
 * QoS: на клас QoS Podʼа насамперед впливають ресурси на рівні Podʼа.
 * OOM Score: під час обчислення коригування OOM score враховуються ресурси і на рівні Podʼа, і на рівні контейнерів.
-* Сумісність: ресурси на рівні Podʼа спроєктовано так, щоб вони були сумісні з наявними можливостями.
 
 ## {{% heading "prerequisites" %}} {#before-you-begin}
 
 {{< include "task-tutorial-prereqs.md" >}} {{< version-check >}}
 
-Функціональна можливість [`PodLevelResources`](/docs/reference/command-line-tools-reference/feature-gates/#PodLevelResources) має бути увімкнена для вашої панелі управління та для всіх вузлів вашого кластера.
-
 ## Обмеження {#limitations}
 
 Для Kubernetes {{< skew currentVersion >}} ресурси на рівні Podʼа мають такі обмеження:
 
-* **Типи ресурсів:** на рівні Podʼа можна вказувати лише ресурси CPU, памʼяті та hugepages.
+* **Типи ресурсів:** на рівні Podʼа можна вказати CPU, памʼять, великі сторінки та PID. Для PID потрібні функціональна можливість [`PerPodPIDLimit`](/docs/reference/command-line-tools-reference/feature-gates/#PerPodPIDLimit) і cgroup v2; підтримуються лише `limits`, а не `requests`. Докладніше дивіться [Обмеження PID для окремих Podʼів](/docs/concepts/policy/pid-limiting/#per-pod-pid-limits).
 * **Операційна система:** ресурси на рівні Podʼа не підтримуються для Podʼів Windows.
 * **Менеджери ресурсів:** менеджер топології, менеджер памʼяті та менеджер CPU підтримують ресурси на рівні Podʼа, коли увімкнено функціональну можливість [`PodLevelResourceManagers`](/docs/reference/command-line-tools-reference/feature-gates/#PodLevelResourceManagers). Докладніше дивіться [Менеджери ресурсів на рівні Podʼа](/docs/concepts/resource-management/resource-managers/#pod-level-resource-managers). Якщо цю функціональну можливість не увімкнено, вони не вирівнюють Podʼи та контейнери на основі ресурсів на рівні Podʼа.
-* **In-Place Resize:** [зміна розміру на місці](/docs/tasks/configure-pod-container/resize-container-resources/) ресурсів на рівні Podʼа потребує функціональної можливості `InPlacePodLevelResourcesVerticalScaling`, яка в Kubernetes {{< skew currentVersion >}} перебуває на стадії альфа. Докладніше дивіться [Зміна розміру ресурсів CPU та памʼяті, призначених Podʼам](/docs/tasks/configure-pod-container/resize-pod-resources/).
 
 <!-- steps -->
 
@@ -157,7 +151,7 @@ NAME                        CPU(cores)   MEMORY(bytes)
 cpu-demo                    974m         <something>
 ```
 
-Нагадаємо, що, встановивши `-cpu "2"`, ви налаштували контейнер на спробу використовувати 2 CPU, але контейнеру дозволено використовувати лише близько 1 CPU. Використання CPU контейнером пригальмовується (throttling), оскільки контейнер намагається використати більше ресурсів CPU, ніж дозволяє обмеження CPU Podʼа.
+Нагадаємо, що, встановивши `-cpus "2"`, ви налаштували контейнер на спробу використовувати 2 CPU, але контейнеру дозволено використовувати лише близько 1 CPU. Використання CPU контейнером пригальмовується (throttling), оскільки контейнер намагається використати більше ресурсів CPU, ніж дозволяє обмеження CPU Podʼа.
 
 ## Створення Podʼа із запитами й обмеженнями ресурсів на рівні Podʼа і на рівні контейнера {#create-a-pod-with-resource-requests-and-limits-at-both-pod-level-and-container-level}
 
@@ -214,7 +208,7 @@ kubectl get pod pod-resources-demo --output=yaml --namespace=pod-resources-examp
 ...
 ```
 
-Оскільки вказано запити й обмеження на рівні Podʼа, гарантовані запити для обох контейнерів у Podʼі разом становитимуть 1 ядро CPU та 100Mi памʼяті. Крім того, обидва контейнери разом не зможуть використовувати більше ресурсів, ніж указано в обмеженнях на рівні Podʼа, тож у сумі вони не перевищать 200 MiB памʼяті та 1 ядра CPU.
+Оскільки вказано запити й обмеження на рівні Podʼа, сумарні запити, гарантовані Podʼу для обох контейнерів, дорівнюють 1 ядру CPU та 100 MiB памʼяті. Крім того, обидва контейнери разом не зможуть перевищити обмеження Podʼа — 200 MiB памʼяті та 1 ядро CPU.
 
 ## Очищення {#clean-up}
 
@@ -228,9 +222,13 @@ kubectl delete namespace pod-resources-example
 
 ### Для розробників застосунків {#for-application-developers}
 
+* [Призначення обмежень PID для окремих Podʼів](/docs/tasks/configure-pod-container/assign-pod-pid-limit/)
+
 * [Призначення ресурсів памʼяті контейнерам і Podʼам](/docs/tasks/configure-pod-container/assign-memory-resource/)
 
 * [Призначення ресурсів CPU контейнерам і Podʼам](/docs/tasks/configure-pod-container/assign-cpu-resource/)
+
+* [Зміна розміру ресурсів CPU та памʼяті, призначених Podʼам](/docs/tasks/configure-pod-container/resize-pod-resources/)
 
 ### Для адміністраторів кластера {#for-cluster-administrators}
 
