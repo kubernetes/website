@@ -53,8 +53,7 @@ examines the headers and/or client certificate.
 Authentication modules include client certificates, plain tokens,
 bootstrap tokens, and JSON Web Tokens (used for ServiceAccounts).
 
-You can specify multiple authentication modules, and Kubernetes tries each one in sequence
-until one of them succeeds.
+When multiple authentication modules are configured, the first module to successfully authenticate the request stops further evaluation.
 
 If Kubernetes cannot authenticate the request, it is rejected with HTTP status code 401.
 Otherwise, the user is authenticated as a specific `username`, and the `username`
@@ -98,10 +97,11 @@ allowed to read objects in the `projectCaribou` namespace:
   "apiVersion": "authorization.k8s.io/v1",
   "kind": "SubjectAccessReview",
   "spec": {
+    "user": "bob"
     "resourceAttributes": {
-      "namespace": "projectCaribou",
+      "namespace": "projectcaribou",
       "verb": "get",
-      "group": "unicorn.example.org",
+      "group": "",
       "resource": "pods"
     }
   }
@@ -142,8 +142,7 @@ This is shown as step **3** in the diagram.
 
 Once a request passes admission control and object validation, Kubernetes writes
 the object to the object store. This is shown as step **4** in the diagram.
-For details on admission control phases (mutating, object schema validation, and validating), see
-[Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/#what-are-they).
+For details, see [Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/#what-are-they).
 
 ## Auditing
 
