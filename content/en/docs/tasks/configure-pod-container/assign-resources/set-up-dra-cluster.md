@@ -45,12 +45,13 @@ and the associated feature relies on a dedicated API kind,
 then you must enable the associated alpha or beta API groups.
 
 Some older DRA drivers or workloads might still need the
-v1beta1 API from Kubernetes 1.30 or v1beta2 from Kubernetes 1.32.
-If and only if support for those is desired, then enable the following
-{{< glossary_tooltip text="API groups" term_id="api-group" >}}:
+v1beta2 API from Kubernetes 1.33.
+If and only if support for that is desired, then enable the following
+{{< glossary_tooltip text="API group" term_id="api-group" >}}:
 
-    * `resource.k8s.io/v1beta1`
-    * `resource.k8s.io/v1beta2`
+   * `resource.k8s.io/v1beta2`
+
+Kubernetes no longer serves `resource.k8s.io/v1beta1` as of v1.38.
 
 Alpha features with separate API types need:
 
