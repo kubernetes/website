@@ -93,7 +93,7 @@ scheduling unit - a group scheduled pod-by-pod has no group-level unit to preemp
 ### Resource claims
 
 The resource claims block expresses which
-[dynamic resource allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)
+[dynamic resource allocation](/docs/concepts/resource-management/dynamic-resource-allocation/)
 claims are shared by every Pod in the group rather than allocated per Pod. Each entry names
 the claim within the group and points at either an existing
 {{< glossary_tooltip text="ResourceClaim" term_id="resourceclaim" >}} or a
