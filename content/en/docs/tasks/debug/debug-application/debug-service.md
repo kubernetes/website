@@ -539,10 +539,9 @@ I1027 22:14:54.040223    5063 proxier.go:294] Adding new service "kube-system/ku
 If you see error messages about not being able to contact the master, you
 should double-check your Node configuration and installation steps.
 
-Kube-proxy supports several [proxy modes](/docs/reference/networking/virtual-ips/#proxy-modes).
-In the example above, the `Using iptables Proxier` log line indicates that
-kube-proxy is using `iptables` mode. Use the section below for the mode running
-on your node.
+Kube-proxy can run in one of a few modes.  In the log listed above, the
+line `Using iptables Proxier` indicates that kube-proxy is running in
+"iptables" mode.  The most common other mode is "ipvs".
 
 #### Iptables mode
 
@@ -572,27 +571,33 @@ config (including node-ports and load-balancers).
 
 #### nftables mode
 
-On a Linux node running kube-proxy in `nftables` mode, inspect the `service-ips`
-map. Use the command that matches the address family of your Service's cluster IP:
+For an IPv4 Service address, run this command on a Linux node where
+`kube-proxy` runs in `nftables` mode:
 
 ```shell
-# IPv4
 sudo nft list map ip kube-proxy service-ips
-# IPv6
-sudo nft list map ip6 kube-proxy service-ips
 ```
 
-Look for the cluster IP, protocol, and port together. For the IPv4 `hostnames`
-Service in this example, look for `10.0.1.175 . tcp . 80`. That entry points to
-the chain for the Service port. To inspect that chain and the rules that select
-and forward traffic to a backend, list the complete `kube-proxy` table:
+In the output, find the entry that matches the Service's cluster IP, protocol,
+and port. For the `hostnames` Service, look for `10.0.1.175 . tcp . 80`.
+The matching entry looks like this:
+
+```none
+10.0.1.175 . tcp . 80 : goto service-EJAJPSCL-default/hostnames/tcp/
+```
+
+The `goto` verdict names the chain for that entry.
+
+To inspect that chain, list the `kube-proxy` table:
 
 ```shell
-# IPv4
 sudo nft list table ip kube-proxy
-# IPv6
-sudo nft list table ip6 kube-proxy
 ```
+
+For this Service, the chain's destination NAT rule sends traffic to one of three
+Pod IP addresses on TCP port 9376: `10.244.0.5`, `10.244.0.6`, or `10.244.0.7`.
+
+For an IPv6 Service address, use `ip6` in place of `ip` in both commands.
 
 #### IPVS mode
 
