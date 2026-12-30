@@ -539,9 +539,10 @@ I1027 22:14:54.040223    5063 proxier.go:294] Adding new service "kube-system/ku
 If you see error messages about not being able to contact the master, you
 should double-check your Node configuration and installation steps.
 
-Kube-proxy can run in one of a few modes.  In the log listed above, the
-line `Using iptables Proxier` indicates that kube-proxy is running in
-"iptables" mode.  The most common other mode is "ipvs".
+Kube-proxy supports several [proxy modes](/docs/reference/networking/virtual-ips/#proxy-modes).
+In the example above, the `Using iptables Proxier` log line indicates that
+kube-proxy is using `iptables` mode. Use the section below for the mode running
+on your node.
 
 #### Iptables mode
 
@@ -568,6 +569,30 @@ one `KUBE-SVC-<hash>` chain.  For each Pod endpoint, there should be a small
 number of rules in that `KUBE-SVC-<hash>` and one `KUBE-SEP-<hash>` chain with
 a small number of rules in it.  The exact rules will vary based on your exact
 config (including node-ports and load-balancers).
+
+#### nftables mode
+
+On a Linux node running kube-proxy in `nftables` mode, inspect the `service-ips`
+map. Use the command that matches the address family of your Service's cluster IP:
+
+```shell
+# IPv4
+sudo nft list map ip kube-proxy service-ips
+# IPv6
+sudo nft list map ip6 kube-proxy service-ips
+```
+
+Look for the cluster IP, protocol, and port together. For the IPv4 `hostnames`
+Service in this example, look for `10.0.1.175 . tcp . 80`. That entry points to
+the chain for the Service port. To inspect that chain and the rules that select
+and forward traffic to a backend, list the complete `kube-proxy` table:
+
+```shell
+# IPv4
+sudo nft list table ip kube-proxy
+# IPv6
+sudo nft list table ip6 kube-proxy
+```
 
 #### IPVS mode
 
