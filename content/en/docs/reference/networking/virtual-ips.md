@@ -687,18 +687,15 @@ checking port with logic that matches the kube-proxy implementation.
 
 {{< feature-state for_k8s_version="v1.28" state="stable" >}}
 
-If the `ProxyTerminatingEndpoints`
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-is enabled in kube-proxy and the traffic policy is `Local`, that node's
-kube-proxy uses a more complicated algorithm to select endpoints for a Service.
-With the feature enabled, kube-proxy checks if the node
-has local endpoints and whether or not all the local endpoints are marked as terminating.
-If there are local endpoints and **all** of them are terminating, then kube-proxy
-will forward traffic to those terminating endpoints. Otherwise, kube-proxy will always
-prefer forwarding traffic to endpoints that are not terminating.
+Within the scope of the applicable traffic policy, kube-proxy prefers endpoints
+with `ready: true`. The `Cluster` policy considers endpoints across the cluster,
+and the `Local` policy considers only endpoints on the node handling the traffic.
 
-This forwarding behavior for terminating endpoints exists to allow `NodePort` and `LoadBalancer`
-Services to gracefully drain connections when using `externalTrafficPolicy: Local`.
+If there are no ready endpoints in that scope, kube-proxy falls back to endpoints
+in the same scope that have both `serving: true` and `terminating: true`.
+
+For `NodePort` and `LoadBalancer` Services with `externalTrafficPolicy: Local`,
+this fallback helps drain connections during rolling updates.
 
 As a deployment goes through a rolling update, nodes backing a load balancer may transition from
 N to 0 replicas of that deployment. In some cases, external load balancers can send traffic to
