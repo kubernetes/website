@@ -1,5 +1,5 @@
 ---
-title: kube-scheduler
+title: क्यूब-शेड्यूलर (kube-scheduler)
 id: kube-scheduler
 full_link: /docs/reference/command-line-tools-reference/kube-scheduler/
 short_description: >

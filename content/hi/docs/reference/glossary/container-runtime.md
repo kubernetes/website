@@ -11,8 +11,8 @@ tags:
   - workload
 ---
 
-एक मूलभूत घटक जो Kubernetes को कंटेनर प्रभावी ढंग से चलाने में सक्षम बनाता है। यह Kubernetes वातावरण में कंटेनरों के निष्पादन और जीवनचक्र का प्रबंधन करने के लिए ज़िम्मेदार है।
+एक मूलभूत घटक जो कुबरनेट्स को कंटेनर प्रभावी ढंग से चलाने में सक्षम बनाता है। यह कुबरनेट्स वातावरण में कंटेनरों के निष्पादन और जीवनचक्र का प्रबंधन करने के लिए ज़िम्मेदार है।
 
 <!--more-->
 
-Kubernetes {{< glossary_tooltip term_id="containerd" >}}, {{< glossary_tooltip term_id="cri-o" >}} जैसे कंटेनर रनटाइम और [Kubernetes CRI (Container Runtime Interface)](https://github.com/kubernetes/community/blob/main/contributors/devel/sig-node/container-runtime-interface.md) के किसी अन्य कार्यान्वयन का समर्थन करता है।
+कुबरनेट्स {{< glossary_tooltip term_id="containerd" >}}, {{< glossary_tooltip term_id="cri-o" >}} जैसे कंटेनर रनटाइम और [कुबरनेट्स CRI (Container Runtime Interface)](https://github.com/kubernetes/community/blob/main/contributors/devel/sig-node/container-runtime-interface.md) के किसी अन्य कार्यान्वयन का समर्थन करता है।

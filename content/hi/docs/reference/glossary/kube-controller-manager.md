@@ -1,5 +1,5 @@
 ---
-title: kube-controller-manager
+title: क्यूब-कंट्रोलर-मैनेजर (kube-controller-manager)
 id: kube-controller-manager
 full_link: /docs/reference/command-line-tools-reference/kube-controller-manager/
 short_description: >
