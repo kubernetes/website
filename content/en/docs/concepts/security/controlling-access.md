@@ -82,7 +82,7 @@ For example, if Bob has the policy below, then he can read Pods only in the name
     "kind": "Policy",
     "spec": {
         "user": "bob",
-        "namespace": "projectCaribou",
+        "namespace": "projectcaribou",
         "resource": "pods",
         "readonly": true
     }
@@ -97,7 +97,7 @@ allowed to read objects in the `projectCaribou` namespace:
   "apiVersion": "authorization.k8s.io/v1",
   "kind": "SubjectAccessReview",
   "spec": {
-    "user": "bob"
+    "user": "bob",
     "resourceAttributes": {
       "namespace": "projectcaribou",
       "verb": "get",
