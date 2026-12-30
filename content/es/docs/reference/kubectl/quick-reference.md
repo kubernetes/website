@@ -493,7 +493,7 @@ Nivel de detalle | Descripción
 `--v=4` | Nivel de detalle de depuración.
 `--v=5` | Nivel de detalle de trazas.
 `--v=6` | Muestra los recursos solicitados.
-`--v=7` | Muestra las cabeceras de las peticiones HTTP.
+`--v=7` | Muestra las cabeceras de las peticiones HTTP (en inglés).
 `--v=8` | Muestra el contenido de las peticiones HTTP.
 `--v=9` | Muestra el contenido de las peticiones HTTP sin truncarlo.
 
