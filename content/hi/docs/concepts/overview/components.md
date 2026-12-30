@@ -40,7 +40,7 @@ card:
 : उन पॉड्स को खोजता है जो अभी तक किसी नोड से बंधे नहीं हैं, और प्रत्येक पॉड को एक उपयुक्त नोड पर असाइन करता है।
 
 [kube-controller-manager](/docs/concepts/architecture/#kube-controller-manager)
-: कुबरनेट्स API के व्यवहार को लागू करने के लिए {{< glossary_tooltip text="कंट्रोलर" term_id="controller" >}} चलाता है।
+: कुबरनेट्स API के व्यवहार को लागू करने के लिए {{< glossary_tooltip text="कंट्रोलर्स" term_id="controller" >}} चलाता है।
 
 [cloud-controller-manager](/docs/concepts/architecture/#cloud-controller-manager) (वैकल्पिक)
 : अंतर्निहित क्लाउड प्रदाता(ओं) के साथ एकीकृत होता है।
@@ -49,10 +49,10 @@ card:
 
 प्रत्येक नोड पर चलते हैं, चल रहे पॉड्स को बनाए रखते हैं और कुबरनेट्स रनटाइम वातावरण प्रदान करते हैं:
 
-[kubelet](/docs/concepts/architecture/#kubelet)
+[क्यूबलेट](/docs/concepts/architecture/#kubelet)
 : सुनिश्चित करता है कि पॉड्स, अपने कंटेनरों सहित, चल रहे हैं।
 
-[kube-proxy](/docs/concepts/architecture/#kube-proxy) (वैकल्पिक)
+[क्यूब-प्रॉक्सी](/docs/concepts/architecture/#kube-proxy) (वैकल्पिक)
 : {{< glossary_tooltip text="सर्विसेज़" term_id="service" >}} को लागू करने के लिए नोड्स पर नेटवर्क नियमों को बनाए रखता है।
 
 [कंटेनर रनटाइम](/docs/concepts/architecture/#container-runtime)
@@ -71,7 +71,7 @@ card:
 [DNS](/docs/concepts/architecture/#dns)
 : क्लस्टर-व्यापी DNS रिज़ॉल्यूशन के लिए।
 
-[वेब UI](/docs/concepts/architecture/#web-ui-dashboard) (Dashboard)
+[वेब UI](/docs/concepts/architecture/#web-ui-dashboard) (डैशबोर्ड)
 : वेब इंटरफ़ेस के माध्यम से क्लस्टर प्रबंधन के लिए।
 
 [कंटेनर रिसोर्स मॉनिटरिंग](/docs/concepts/architecture/#container-resource-monitoring)
