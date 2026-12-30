@@ -729,13 +729,14 @@ apt-get update && apt-get install -y tcpdump
 tcpdump -i any -n
 ```
 
-{{< note >}}
-Don't forget to clean up the debugging Pod when you're finished with it:
+Press Ctrl+C to stop the capture, then run `exit` to leave the debug container.
+From your local terminal, delete the debugging Pod in the same namespace.
+Set `DEBUG_POD_NAME` to the Pod name printed by `kubectl debug` when you
+started this session.
 
 ```shell
-kubectl delete pod node-debugger-mynode-pdx84
+kubectl delete pod "${DEBUG_POD_NAME}"
 ```
-{{< /note >}}
 
 You can also capture traffic from a specific Pod:
 
@@ -743,7 +744,15 @@ You can also capture traffic from a specific Pod:
 kubectl debug --profile=sysadmin pod/${POD_NAME} -n ${NAMESPACE} -it --image=ubuntu:latest
 ```
 
-And then perform the same `tcpdump` command inside the debug container to capture traffic from the Pod's network namespace.
+Install `tcpdump` in this new debug container before starting the capture:
+
+```shell
+apt-get update && apt-get install -y tcpdump
+tcpdump -i any -n
+```
+
+Press Ctrl+C to stop the capture, then run `exit`. This session adds an ephemeral
+container to the existing Pod, so there is no separate debugging Pod to delete.
 
 ## Debugging a Pod or Node while applying a profile {#debugging-profiles}
 
