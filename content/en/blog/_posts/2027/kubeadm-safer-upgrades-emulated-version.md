@@ -113,8 +113,9 @@ scheduler:
 Quote the value so that YAML reads `1.37` as a string, and check the indentation:
 the configuration is a YAML string inside the ConfigMap and is not validated on save.
 
-Nothing restarts yet. kubeadm picks up the argument when it next writes the static Pod
-manifests, in step 2.
+This doesn't trigger any immediate change, because kubeadm only acts on your cluster
+when you (or some automation) run the tool. kubeadm picks up the argument when it next
+writes the static Pod manifests, in step 2.
 
 ## Step 2: Upgrade the control plane binaries
 
@@ -274,7 +275,7 @@ On worker nodes, run `sudo kubeadm upgrade node` first, as usual.
 
 ## Things to keep in mind
 
-- **Emulation does **not** cover Alpha features or Alpha APIs.**
+- **Emulation does _not_ cover Alpha features or Alpha APIs.**
   Don't expect them to behave like the emulated version. This restriction doesn't cover
   emulated versions being Alpha, though - emulating an older version is something you
   can try out!
@@ -282,7 +283,7 @@ On worker nodes, run `sudo kubeadm upgrade node` first, as usual.
   version is rejected, so add gates that are new in v1.38 only after you finalize.
 - **Beta APIs that are off by default need extra care.** If you enable one, read about
   kube-apiserver's
-  [`--emulation-forward-compatible`](/docs/reference/command-line-tools-reference/kube-apiserver/#--emulation-forward-compatible)
+  [`--emulation-forward-compatible`](/docs/reference/command-line-tools-reference/kube-apiserver/#options)
   argument first.
 - **The kubeadm tool only upgrades one minor version at a time.** Kubernetes itself allows skip-version
   upgrades of the binaries, but kubeadm doesn't support them.
