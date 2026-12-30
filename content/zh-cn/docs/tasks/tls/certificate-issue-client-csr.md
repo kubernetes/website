@@ -322,7 +322,7 @@ This is a sample command to create a Role for this new user:
 这是为新用户创建 Role 的示例命令：
 
 ```shell
-kubectl create role developer --verb=create --verb=get --verb=list --verb=update --verb=delete --resource=pods
+kubectl create role developer --verb=create,get,list,update,delete --resource=pods
 ```
 
 <!--
