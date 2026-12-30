@@ -3,13 +3,13 @@ title: सदस्य
 id: member
 full_link: 
 short_description: >
-  K8s समुदाय में निरंतर सक्रिय योगदानकर्ता।
+  कुबरनेट्स समुदाय में निरंतर सक्रिय योगदानकर्ता।
 
 aka: 
 tags:
 - community
 ---
-K8s समुदाय में निरंतर सक्रिय {{< glossary_tooltip text="योगदानकर्ता" term_id="contributor" >}}।
+कुबरनेट्स समुदाय में निरंतर सक्रिय {{< glossary_tooltip text="योगदानकर्ता" term_id="contributor" >}}।
 
 <!--more-->
 
