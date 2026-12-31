@@ -1763,6 +1763,8 @@ Type: Annotation
 
 Example: `kubectl.kubernetes.io/default-container: "front-end-app"`
 
+Used on: Pod
+
 The value of the annotation is the container name that is default for this Pod.
 For example, `kubectl logs` or `kubectl exec` without `-c` or `--container` flag
 will use this default container.
@@ -1772,6 +1774,8 @@ will use this default container.
 Type: Annotation
 
 Example: `kubectl.kubernetes.io/default-logs-container: "front-end-app"`
+
+Used on: Pod
 
 The value of the annotation is the container name that is the default logging container for this
 Pod. For example, `kubectl logs` without `-c` or `--container` flag will use this default
@@ -2552,6 +2556,8 @@ use.
 
 Example: `service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: ELBSecurityPolicy-TLS-1-2-2017-01`
 
+Used on: Service
+
 The official integration with AWS elastic load balancing configures TLS for a Service of
 `type: LoadBalancer` based on this annotation. The value of the annotation is the name
 of an AWS policy for negotiating TLS with a client peer.
@@ -2559,6 +2565,8 @@ of an AWS policy for negotiating TLS with a client peer.
 ### service.beta.kubernetes.io/aws-load-balancer-ssl-ports (beta) {#service-beta-kubernetes-io-aws-load-balancer-ssl-ports}
 
 Example: `service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "*"`
+
+Used on: Service
 
 The official integration with AWS elastic load balancing configures TLS for a Service of
 `type: LoadBalancer` based on this annotation. The value of the annotation is either `"*"`,
@@ -2568,6 +2576,8 @@ list of port numbers.
 ### service.beta.kubernetes.io/aws-load-balancer-subnets (beta) {#service-beta-kubernetes-io-aws-load-balancer-subnets}
 
 Example: `service.beta.kubernetes.io/aws-load-balancer-subnets: "private-a,private-b"`
+
+Used on: Service
 
 Kubernetes' official integration with AWS uses this annotation to configure a
 load balancer and determine in which AWS availability zones to deploy the managed
@@ -2589,12 +2599,16 @@ in the AWS load balancer controller documentation.
 
 Example: `service.beta.kubernetes.io/aws-load-balancer-target-node-labels: "kubernetes.io/os=Linux,topology.kubernetes.io/region=us-east-2"`
 
+Used on: Service
+
 Kubernetes' official integration with AWS uses this annotation to determine which
 nodes in your cluster should be considered as valid targets for the load balancer.
 
 ### service.beta.kubernetes.io/aws-load-balancer-type (beta) {#service-beta-kubernetes-io-aws-load-balancer-type}
 
 Example: `service.beta.kubernetes.io/aws-load-balancer-type: external`
+
+Used on: Service
 
 Kubernetes' official integrations with AWS use this annotation to determine
 whether the AWS cloud provider integration should manage a Service of
