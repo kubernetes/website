@@ -709,19 +709,18 @@ If horizontal autoscaling seems to react slowly, you can use the following decis
 {{< mermaid >}}
 flowchart TD
     A{{"<b>Reconcile slow?</b><br/>reconciliation_duration_seconds"}}:::decision -->|NO| B{{"<b>Queue wait high?</b><br/>workqueue_queue_duration_seconds"}}:::decision
-    B -->|YES| C(["<b>Worker saturation: add workers</b><br/>--concurrent-horizontal-pod-autoscaler-syncs"]):::outcome
-    B -->|NO| D(["<b>Not the HPA controller</b><br/>metric freshness · resync period"]):::outcome
+    B -->|YES| C(["<b>Worker saturation</b><br/>add workers<br/>--concurrent-horizontal-<br/>pod-autoscaler-syncs"]):::outcome
+    B -->|NO| D(["<b>Not the HPA controller</b><br/>metric freshness<br/>resync period"]):::outcome
 
-    A -->|YES| E{{"<b>Metric computation slow?</b><br/>metric_computation_duration_seconds"}}:::decision
-    E -->|YES| F(["<b>Metrics backend</b><br/>metrics-server · KEDA adapter"]):::outcome
-    E -->|NO| G{{"<b>Client requests slow?</b><br/>rest_client_request_duration_seconds"}}:::decision
+    A -->|YES| E{{"<b>Metric computation slow?</b><br/>metric_computation_<br/>duration_seconds"}}:::decision
+    E -->|YES| F(["<b>Metrics backend</b><br/>metrics-server<br/>KEDA adapter"]):::outcome
+    E -->|NO| G{{"<b>Client requests slow?</b><br/>rest_client_request_<br/>duration_seconds"}}:::decision
 
     G -->|NO| H(["<b>Selector path (CPU, locks)</b><br/>pprof · select_pods tracker"]):::gap
-    G -->|YES| I{{"<b>Rate limiter wait high?</b><br/>rest_client_rate_limiter_duration_seconds"}}:::decision
-    G -.- N["<i>rest_client_* includes rate-limiter wait<br/>and every controller: a lead, not proof</i>"]:::note
+    G -->|YES| I{{"<b>Rate limiter wait high?</b><br/>rest_client_rate_limiter_<br/>duration_seconds"}}:::decision
 
-    I -->|YES| J(["<b>Client throttling</b><br/>--kube-api-qps · --kube-api-burst"]):::outcome
-    I -->|NO| K{{"<b>Apiserver requests slow?</b><br/>apiserver_request_duration_seconds"}}:::decision
+    I -->|YES| J(["<b>Client throttling</b><br/>--kube-api-qps<br/>--kube-api-burst"]):::outcome
+    I -->|NO| K{{"<b>Apiserver requests slow?</b><br/>apiserver_request_<br/>duration_seconds"}}:::decision
 
     K -->|YES| L(["<b>Server side</b><br/>APF wait · webhooks · etcd"]):::outcome
     K -->|NO| M(["<b>Network</b><br/>controller-manager ↔ apiserver"]):::outcome
@@ -729,7 +728,6 @@ flowchart TD
     classDef decision fill:#ffffff,stroke:#4a4a4a,stroke-width:1.5px,color:#1a1a1a
     classDef outcome fill:#f2f2f2,stroke:#b3b3b3,stroke-width:1.5px,color:#1a1a1a
     classDef gap fill:#f8e6df,stroke:#d9532f,stroke-width:2px,color:#1a1a1a
-    classDef note fill:none,stroke:none,color:#4a4a4a
 {{< /mermaid >}}
 
 Figure 2. Decision diagram for debugging slow HPA reconciliation
