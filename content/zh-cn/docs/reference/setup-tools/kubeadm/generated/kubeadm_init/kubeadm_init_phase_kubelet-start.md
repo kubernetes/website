@@ -149,15 +149,14 @@ Specify the node name.
 <!--
 Path to a directory that contains files named &quot;target[suffix][+patchtype].extension&quot;. For example, &quot;kube-apiserver0+merge.yaml&quot; or just &quot;etcd.json&quot;. &quot;target&quot; can be one of &quot;kube-apiserver&quot;, &quot;kube-controller-manager&quot;, &quot;kube-scheduler&quot;, &quot;etcd&quot;, &quot;kubeletconfiguration&quot;, &quot;corednsdeployment&quot;, &quot;kubeproxydaemonset&quot;. &quot;patchtype&quot; can be one of &quot;strategic&quot;, &quot;merge&quot; or &quot;json&quot; and they match the patch formats supported by kubectl. The default &quot;patchtype&quot; is &quot;strategic&quot;. &quot;extension&quot; must be either &quot;json&quot; or &quot;yaml&quot;. &quot;suffix&quot; is an optional string that can be used to determine which patches are applied first alpha-numerically.
 -->
-目录路径，指向包含名为 “target[suffix][+patchtype].extension” 的文件的目录。
-例如，"kube-apiserver0+merge.yaml" 或 "etcd.json" 这种简单形式。
-"target" 可以是 “kube-apiserver”、“kube-controller-manager”、
-“kube-scheduler”、“etcd”、“kubeletconfiguration”、
-“corednsdeployment”、“kubeproxydaemonset” 之一，
-"patchtype" 可以是 "strategic"、"merge" 或 "json"
-之一，并且它们与 kubectl 支持的补丁格式匹配。
-默认的 "patchtype" 为 "strategic"。"extension" 必须为 "json" 或 "yaml"。
-"suffix" 是一个可选字符串，可用于确定按字母顺序首先应用哪些补丁。
+目录路径，指向包含名为 <code>target[suffix][+patchtype].extension</code> 的文件的目录。
+例如，<code>kube-apiserver0+merge.yaml</code> 或 <code>etcd.json</code> 这种简单形式。
+<code>target</code> 可以是 <code>kube-apiserver</code>、<code>kube-controller-manager</code>、
+<code>kube-scheduler</code>、<code>etcd</code>、<code>kubeletconfiguration</code>、
+<code>corednsdeployment</code>、<code>kubeproxydaemonset</code> 之一，
+<code>patchtype</code> 可以是 <code>strategic</code>、<code>merge</code> 或 <code>json</code> 之一，并且它们与 kubectl 支持的补丁格式匹配。
+默认的 <code>patchtype</code> 为 <code>strategic</code>。<code>extension</code> 必须为 <code>json</code> 或 <code>yaml</code>。
+<code>suffix</code> 是一个可选字符串，可用于确定按字母顺序首先应用哪些补丁。    
 </p>
 </td>
 </tr>
@@ -186,12 +185,27 @@ Path to a directory that contains files named &quot;target[suffix][+patchtype].e
 <td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 到 '真实' 主机根文件系统的路径。
+指向“真实”主机根文件系统的路径。这将导致 kubeadm chroot 到指定的路径中。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>

@@ -1,11 +1,10 @@
 <!--
 ### Synopsis
+
+Generate the private key for signing service account tokens along with its public key, and save them into sa.key and sa.pub files.
 -->
 ### 概要
 
-<!--
-Generate the private key for signing service account tokens along with its public key, and save them into sa.key and sa.pub files.
--->
 生成用来签署服务账号令牌的私钥及其公钥，并将其保存到 `sa.key` 和
 `sa.pub` 文件中。
 
@@ -39,7 +38,8 @@ kubeadm init phase certs sa [flags]
 </td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 The path where to save and store the certificates.
@@ -53,8 +53,8 @@ The path where to save and store the certificates.
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td>
-</td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for sa
@@ -83,15 +83,31 @@ sa 操作的帮助命令。
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 到 '真实' 主机根文件系统的路径。
+指向“真实”主机根文件系统的路径。这将导致 kubeadm chroot 到指定的路径中。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
