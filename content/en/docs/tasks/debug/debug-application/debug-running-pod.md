@@ -716,10 +716,11 @@ When debugging networking issues, capturing and analyzing network traffic from N
 into connectivity problems, DNS resolution failures, or unexpected network behavior.
 
 You can use `kubectl debug` with the `--profile=sysadmin` flag to run network capture tools on a node.
-First, create a debugging session on the node where your Pod is running:
+Set `NAMESPACE` to the namespace where you want to create the debugging Pod.
+Then start a debugging session on the node where your Pod is running:
 
 ```shell
-kubectl debug --profile=sysadmin node/${NODE_NAME} -it --image=ubuntu:latest
+kubectl debug --profile=sysadmin node/${NODE_NAME} -n "${NAMESPACE:?Set NAMESPACE to the debugging Pod namespace}" -it --image=ubuntu:latest
 ```
 
 Once inside the debug container, install tcpdump and capture traffic on the node's network interfaces:
@@ -730,12 +731,12 @@ tcpdump -i any -n
 ```
 
 Press Ctrl+C to stop the capture, then run `exit` to leave the debug container.
-From your local terminal, delete the debugging Pod in the same namespace.
-Set `DEBUG_POD_NAME` to the Pod name printed by `kubectl debug` when you
-started this session.
+In your local terminal, set `DEBUG_POD_NAME` to the Pod name printed by
+`kubectl debug` when you started this session. Use the same `NAMESPACE`
+value to delete the debugging Pod.
 
 ```shell
-kubectl delete pod "${DEBUG_POD_NAME}"
+kubectl delete pod "${DEBUG_POD_NAME:?Set DEBUG_POD_NAME to the debugging Pod name}" -n "${NAMESPACE:?Set NAMESPACE to the debugging Pod namespace}"
 ```
 
 You can also capture traffic from a specific Pod:
