@@ -10,7 +10,7 @@ tags:
 ---
 {{< glossary_tooltip term_id="pod" >}}の作成と更新の際にセキュリティ制限を強制していた、かつてのKubernetes APIです。
 
-<!--more--> 
+<!--more-->
 
 PodSecurityPolicyはKubernetes v1.21で非推奨となり、v1.25で削除されました。
-代替として、[Pod Security Admission](/ja/docs/concepts/security/pod-security-admission/)またはサードパーティのアドミッションプラグインを使ってください。
+代替として、[Pod Security Admission](/docs/concepts/security/pod-security-admission/)またはサードパーティのアドミッションプラグインを使ってください。
