@@ -1,17 +1,15 @@
 <!--
 ### Synopsis
+
+Generate the self-signed Kubernetes CA to provision identities for other Kubernetes components, and save them into ca.crt and ca.key files.
+
+If both files already exist, kubeadm skips the generation step and existing files will be used.
 -->
 ### 概要
 
-<!--
-Generate the self-signed Kubernetes CA to provision identities for other Kubernetes components, and save them into ca.crt and ca.key files.
--->
 生成自签名的 Kubernetes CA 以便为其他 Kubernetes 组件提供身份标识，
 并将其保存到 `ca.crt` 和 `ca.key` 文件中。
 
-<!--
-If both files already exist, kubeadm skips the generation step and existing files will be used.
--->
 如果两个文件都已存在，则 kubeadm 将跳过生成步骤，使用现有文件。
 
 ```shell
@@ -86,7 +84,7 @@ Don't apply any changes; just output what would be done.
 <!--
 help for ca
 -->
-ca 操作的帮助命令。
+<code>ca</code> 操作的帮助命令。
 </p>
 </td>
 </tr>
@@ -118,7 +116,7 @@ Choose a specific Kubernetes version for the control plane.
 -->
 ### 继承于父命令的选项
 
-   <table style="width: 100%; table-layout: fixed;">
+<table style="width: 100%; table-layout: fixed;">
 <colgroup>
 <col span="1" style="width: 10px;" />
 <col span="1" />
@@ -132,12 +130,26 @@ Choose a specific Kubernetes version for the control plane.
 <td></td><td style="line-height: 130%; word-wrap: break-word;">
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 到 '真实' 主机根文件系统的路径。
+指向“真实”主机根文件系统的路径。这将导致 kubeadm chroot 到指定的路径中。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td><td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
