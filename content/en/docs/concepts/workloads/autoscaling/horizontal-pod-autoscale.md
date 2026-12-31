@@ -707,27 +707,57 @@ guidelines, which cover this exact use case.
 If horizontal autoscaling seems to react slowly, you can use the following decision diagram to narrow down the bottleneck:
 
 {{< mermaid >}}
+%%{init: {"flowchart": {"wrappingWidth": 300, "nodeSpacing": 22, "rankSpacing": 34}}}%%
 flowchart TD
-    A{{"<b>Reconcile slow?</b><br/>reconciliation_duration_seconds"}}:::decision -->|NO| B{{"<b>Queue wait high?</b><br/>workqueue_queue_duration_seconds"}}:::decision
-    B -->|YES| C(["<b>Worker saturation</b><br/>add workers<br/>--concurrent-horizontal-<br/>pod-autoscaler-syncs"]):::outcome
-    B -->|NO| D(["<b>Not the HPA controller</b><br/>metric freshness<br/>resync period"]):::outcome
+    %% Nodes
+    reconcile{{"<b>Reconcile slow?</b><br/>reconciliation_duration_seconds"}}:::decision
+    queue_wait{{"<b>Queue wait high?</b><br/>workqueue_queue_duration_seconds"}}:::decision
+    worker_sat("<b>Worker saturation: add workers</b><br/>--concurrent-horizontal-pod-autoscaler-syncs"):::outcome
+    not_hpa("<b>Not the HPA controller</b><br/>metric freshness · resync period"):::outcome
 
-    A -->|YES| E{{"<b>Metric computation slow?</b><br/>metric_computation_<br/>duration_seconds"}}:::decision
-    E -->|YES| F(["<b>Metrics backend</b><br/>metrics-server<br/>KEDA adapter"]):::outcome
-    E -->|NO| G{{"<b>Client requests slow?</b><br/>rest_client_request_<br/>duration_seconds"}}:::decision
+    metric_comp{{"<b>Metric computation slow?</b><br/>metric_computation_duration_seconds"}}:::decision
+    metrics_backend("<b>Metrics backend</b><br/>metrics-server · KEDA adapter"):::outcome
 
-    G -->|NO| H(["<b>Selector path (CPU, locks)</b><br/>pprof · select_pods tracker"]):::gap
-    G -->|YES| I{{"<b>Rate limiter wait high?</b><br/>rest_client_rate_limiter_<br/>duration_seconds"}}:::decision
+    client_req{{"<b>Client requests slow?</b><br/>rest_client_request_duration_seconds"}}:::decision
+    selector_path("<b>Selector path (CPU, locks)</b><br/>pprof · select_pods tracker"):::newInst
+    client_note["<i>rest_client_* includes rate-limiter wait<br/>and every controller: a lead, not proof</i>"]:::note
 
-    I -->|YES| J(["<b>Client throttling</b><br/>--kube-api-qps<br/>--kube-api-burst"]):::outcome
-    I -->|NO| K{{"<b>Apiserver requests slow?</b><br/>apiserver_request_<br/>duration_seconds"}}:::decision
+    rate_limit{{"<b>Rate limiter wait high?</b><br/>rest_client_rate_limiter_duration_seconds"}}:::decision
+    client_throttling("<b>Client throttling</b><br/>--kube-api-qps · --kube-api-burst"):::outcome
 
-    K -->|YES| L(["<b>Server side</b><br/>APF wait · webhooks · etcd"]):::outcome
-    K -->|NO| M(["<b>Network</b><br/>controller-manager ↔ apiserver"]):::outcome
+    apiserver{{"<b>Apiserver requests slow?</b><br/>apiserver_request_duration_seconds"}}:::decision
+    server_side("<b>Server side</b><br/>APF wait · webhooks · etcd"):::outcome
+    network("<b>Network</b><br/>controller-manager ↔ apiserver"):::outcome
 
-    classDef decision fill:#ffffff,stroke:#4a4a4a,stroke-width:1.5px,color:#1a1a1a
-    classDef outcome fill:#f2f2f2,stroke:#b3b3b3,stroke-width:1.5px,color:#1a1a1a
-    classDef gap fill:#f8e6df,stroke:#d9532f,stroke-width:2px,color:#1a1a1a
+    %% Connections
+    reconcile -->|YES| metric_comp
+    reconcile -->|NO| queue_wait
+    queue_wait -->|YES| worker_sat
+    queue_wait -->|NO| not_hpa
+
+    metric_comp -->|YES| metrics_backend
+    metric_comp -->|NO| client_req
+
+    client_req -->|NO| selector_path
+    client_req -->|YES| rate_limit
+    client_req -.- client_note
+
+    rate_limit -->|YES| client_throttling
+    rate_limit -->|NO| apiserver
+
+    apiserver -->|YES| server_side
+    apiserver -->|NO| network
+
+    %% Styling (high contrast in both kubernetes.io light & dark themes)
+    classDef decision fill:#ffffff,stroke:#334155,color:#1e293b,stroke-width:1.5px
+    classDef outcome fill:#ececec,stroke:#94a3b8,color:#1e293b,stroke-width:1px
+    classDef newInst fill:#efe6e2,stroke:#d95338,color:#1e293b,stroke-width:1.8px
+    classDef note fill:#f8fafc,stroke:#94a3b8,color:#334155,stroke-width:1px,stroke-dasharray:3
+
+    linkStyle 0,1,2,3,4,5,7,9,10,11,12 stroke:#64748b,stroke-width:1.5px
+    linkStyle 6 stroke:#d95338,stroke-width:2px
+    linkStyle 8 stroke:#94a3b8,stroke-width:1.2px,stroke-dasharray:4
+
 {{< /mermaid >}}
 
 Figure 2. Decision diagram for debugging slow HPA reconciliation
