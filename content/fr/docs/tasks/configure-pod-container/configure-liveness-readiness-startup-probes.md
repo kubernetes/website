@@ -172,6 +172,68 @@ Après 15 secondes, visualisez les événements de Pod pour vérifier les livene
 kubectl describe pod goproxy
 ```
 
+## Définir une gRPC liveness probe
+
+{{< feature-state for_k8s_version="v1.27" state="stable" >}}
+
+Si votre application implémente le
+[gRPC Health Checking Protocol](https://github.com/grpc/grpc/blob/master/doc/health-checking.md),
+cet exemple montre comment configurer Kubernetes pour l'utiliser dans les liveness checks de l'application.
+Vous pouvez configurer des readiness et startup probes de la même manière.
+
+Voici un exemple de manifeste :
+
+{{% code_sample file="pods/probe/grpc-liveness.yaml" %}}
+
+Pour essayer le gRPC liveness check, créez un Pod à l'aide de la commande ci-dessous.
+Dans cet exemple, le Pod etcd est configuré pour utiliser une gRPC liveness probe.
+
+```shell
+kubectl apply -f https://k8s.io/examples/pods/probe/grpc-liveness.yaml
+```
+
+Après 15 secondes, visualisez les événements du Pod pour vérifier que le liveness check n'a pas échoué :
+
+```shell
+kubectl describe pod etcd-with-grpc
+```
+
+Lorsque vous utilisez une gRPC probe, il y a quelques détails techniques à connaître :
+
+- Les probes s'exécutent sur l'adresse IP du Pod ou sur son nom d'hôte.
+  Veillez à configurer votre endpoint gRPC pour qu'il écoute sur l'adresse IP du Pod.
+- Par défaut, les probes se connectent en clair (sans chiffrement). Consultez
+  [Utiliser TLS avec les gRPC probes](#grpc-probe-tls) pour savoir comment activer TLS.
+- Il n'y a pas de codes d'erreur pour les probes intégrées. Toutes les erreurs sont considérées comme des échecs de la probe.
+- Si la feature gate `ExecProbeTimeout` est définie à `false`, grpc-health-probe ne respecte **pas**
+  le paramètre `timeoutSeconds` (1 seconde par défaut), alors que la probe intégrée échoue en cas de dépassement du délai.
+
+### Utiliser TLS avec les gRPC probes {#grpc-probe-tls}
+
+{{< feature-state feature_gate_name="GRPCContainerProbeTLS" >}}
+
+Par défaut, le `kubelet` se connecte en clair aux endpoints de santé gRPC. Si votre application
+expose gRPC uniquement via TLS, vous pouvez ajouter le champ `mode` au champ `grpc` dans la
+spécification de la probe et lui donner la valeur `TLS`. Pour cela, la
+[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
+`GRPCContainerProbeTLS` doit être activée à la fois sur le `kube-apiserver` et sur le `kubelet`.
+Elle est activée par défaut à partir de la v1.38. Un `kubelet` antérieur à la v1.38
+ignore `mode: TLS` par défaut et effectue la probe en clair.
+
+{{% code_sample file="pods/probe/grpc-tls-liveness.yaml" %}}
+
+Lorsque `mode` est défini à `TLS`, le `kubelet` se connecte via TLS avec `InsecureSkipVerify`
+et ne vérifie pas le certificat du serveur. Ce comportement est identique à celui des probes HTTPS.
+La vérification du certificat n'est pas prise en charge.
+
+Si la feature gate est désactivée, le `kube-apiserver` supprime le champ `mode` des nouveaux Pods
+et des nouveaux modèles de Pod. Il conserve ce champ sur les objets existants qui l'utilisent déjà.
+
+Si vous désactivez la feature gate sur un `kubelet` et que vous le redémarrez, le `kubelet` effectue
+en clair les probes des Pods en cours d'exécution qui ont `mode: TLS`. Vous n'avez pas besoin de
+recréer ces Pods pour que ce changement soit pris en compte. Si l'endpoint gRPC d'un Pod
+accepte uniquement TLS, les probes de ce Pod échouent.
+
 ## Utilisation d'un port nommé
 
 Vous pouvez utiliser un [ContainerPort](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#containerport-v1-core) nommé pour les HTTP or TCP liveness probes : 
