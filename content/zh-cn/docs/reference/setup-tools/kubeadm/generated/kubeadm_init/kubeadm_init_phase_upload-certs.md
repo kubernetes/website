@@ -28,7 +28,8 @@ kubeadm init phase upload-certs [flags]
 <td colspan="2">--certificate-key string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Key used to encrypt the control-plane certificates in the kubeadm-certs Secret.
@@ -44,7 +45,8 @@ The certificate key is a hex encoded string that is an AES key of size 32 bytes.
 <td colspan="2">--config string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Path to a kubeadm configuration file.
@@ -58,7 +60,8 @@ kubeadm 配置文件的路径。
 <td colspan="2">--dry-run</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Don't apply any changes; just output what would be done.
@@ -72,7 +75,8 @@ Don't apply any changes; just output what would be done.
 <td colspan="2">-h, --help</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 help for upload-certs
@@ -103,7 +107,8 @@ The kubeconfig file to use when talking to the cluster. If the flag is not set, 
 <td colspan="2">--skip-certificate-key-print</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Don't print the key used to encrypt the control-plane certificates.
@@ -117,7 +122,8 @@ Don't print the key used to encrypt the control-plane certificates.
 <td colspan="2">--upload-certs</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
 Upload control-plane certificates to the kubeadm-certs Secret.
@@ -146,15 +152,31 @@ Upload control-plane certificates to the kubeadm-certs Secret.
 <td colspan="2">--rootfs string</td>
 </tr>
 <tr>
-<td></td><td style="line-height: 130%; word-wrap: break-word;">
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
 <p>
 <!--
-[EXPERIMENTAL] The path to the 'real' host root filesystem.
+The path to the 'real' host root filesystem. This will cause kubeadm to chroot into the provided path.
 -->
-[实验] 到 '真实' 主机根文件系统的路径。
+指向主机根文件系统的“真实”路径的路径。这将导致 kubeadm chroot 到指定的路径中。
 </p>
 </td>
 </tr>
+
+<tr>  
+<td colspan="2">-v, --v int</td>  
+</tr>  
+<tr>  
+<td></td>   
+<td style="line-height: 130%; word-wrap: break-word;">  
+<p>  
+<!--  
+number for the log level verbosity
+-->  
+用于表示日志详细程度的数值。
+</p>    
+</td>   
+</tr>  
 
 </tbody>
 </table>
