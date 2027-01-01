@@ -59,7 +59,7 @@ Añadir `--all-namespaces` es algo tan frecuente que conviene conocer la forma a
 
 Establece con qué clúster de Kubernetes se comunica `kubectl` y modifica la información
 de configuración. Consulta la documentación [Autenticación entre clústeres con kubeconfig](/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) para
-obtener información detallada sobre el archivo de configuración.
+conocer en detalle el contenido del archivo kubeconfig.
 
 ```bash
 kubectl config view # Muestra la configuración combinada de kubeconfig.
@@ -69,7 +69,7 @@ KUBECONFIG=~/.kube/config:~/.kube/kubconfig2
 
 kubectl config view
 
-# Muestra la configuración combinada de kubeconfig, los datos de los certificados en bruto y los secretos expuestos
+# Muestra la configuración combinada de kubeconfig, los datos de los certificados en bruto y los Secrets expuestos
 kubectl config view --raw
 
 # obtiene la contraseña del usuario e2e
@@ -109,7 +109,7 @@ alias kn='f() { [ "$1" ] && kubectl config set-context --current --namespace $1 
 
 ## Kubectl apply
 
-`apply` gestiona aplicaciones mediante archivos que definen recursos de Kubernetes. Crea y actualiza recursos en un clúster al ejecutar `kubectl apply`. Esta es la forma recomendada de gestionar aplicaciones de Kubernetes en producción. Consulta el [libro de Kubectl](https://kubectl.docs.kubernetes.io).
+`apply` gestiona aplicaciones mediante archivos que definen recursos de Kubernetes. Al ejecutar `kubectl apply`, crea y actualiza esos elementos en un clúster. Es la manera recomendada de administrarlas en producción en esta plataforma. Consulta el [libro de Kubectl](https://kubectl.docs.kubernetes.io).
 
 ## Creación de objetos
 
@@ -196,7 +196,7 @@ kubectl get pods --sort-by='.status.containerStatuses[0].restartCount'
 # Lista los PersistentVolumes ordenados por capacidad
 kubectl get pv --sort-by=.spec.capacity.storage
 
-# Obtiene la etiqueta de versión de todos los Pods con la etiqueta app=cassandra
+# Obtiene la etiqueta de versión de todos los Pods identificados con app=cassandra
 kubectl get pods --selector=app=cassandra -o \
   jsonpath='{.items[*].metadata.labels.version}'
 
@@ -248,7 +248,7 @@ kubectl get events --sort-by=.metadata.creationTimestamp
 # Lista todos los Events de advertencia
 kubectl events --types=Warning
 
-# Compara el estado actual del clúster con el estado que tendría el clúster si se aplicara el manifiesto.
+# Compara el estado actual del clúster con la situación en la que quedaría si se aplicara el manifiesto.
 kubectl diff -f ./my-manifest.yaml
 
 # Genera un árbol, separado por puntos, de todas las claves devueltas para los nodos
@@ -258,7 +258,7 @@ kubectl get nodes -o json | jq -c 'paths|join(".")'
 # Genera un árbol, separado por puntos, de todas las claves devueltas para los Pods, etc.
 kubectl get pods -o json | jq -c 'paths|join(".")'
 
-# Muestra las variables de entorno de todos los Pods, suponiendo que los Pods tienen un contenedor predeterminado, que se usa el Namespace predeterminado y que se admite el comando `env`.
+# Muestra las variables de entorno de todos los Pods, suponiendo que estos tienen un contenedor por defecto, que se usa el Namespace predeterminado y que se admite el comando `env`.
 # Útil para ejecutar cualquier comando admitido en todos los Pods, no solo `env`
 for pod in $(kubectl get po --output=jsonpath={.items..metadata.name}); do echo $pod && kubectl exec -it $pod -- env; done
 
@@ -333,7 +333,7 @@ KUBE_EDITOR="nano" kubectl edit svc/docker-registry   # Usa un editor alternativ
 kubectl scale --replicas=3 rs/foo                                 # Escala a 3 el ReplicaSet llamado 'foo'
 kubectl scale --replicas=3 -f foo.yaml                            # Escala a 3 el recurso especificado en "foo.yaml"
 kubectl scale --current-replicas=2 --replicas=3 deployment/mysql  # Si el tamaño actual del Deployment llamado mysql es 2, escala mysql a 3
-kubectl scale --replicas=5 rc/foo rc/bar rc/baz                   # Escala varios controladores de replicación
+kubectl scale --replicas=5 rc/foo rc/bar rc/baz                   # Escala varios ReplicationControllers
 ```
 
 ## Eliminación de recursos
@@ -356,7 +356,7 @@ kubectl logs -l name=myLabel                        # muestra los logs de los Po
 kubectl logs my-pod --previous                      # muestra los logs del Pod (stdout) de una ejecución anterior de un contenedor
 kubectl logs my-pod -c my-container                 # muestra los logs de un contenedor del Pod (stdout, caso de varios contenedores)
 kubectl logs -l name=myLabel -c my-container        # muestra los logs de un contenedor de los Pods con la etiqueta name=myLabel (stdout)
-kubectl logs my-pod -c my-container --previous      # muestra los logs de un contenedor del Pod (stdout, caso de varios contenedores) de una ejecución anterior de un contenedor
+kubectl logs my-pod -c my-container --previous      # muestra los logs (stdout) de una ejecución anterior de un contenedor del Pod (si este contiene varios)
 kubectl logs -f my-pod                              # muestra en tiempo real los logs del Pod (stdout)
 kubectl logs -f my-pod -c my-container              # muestra en tiempo real los logs de un contenedor del Pod (stdout, caso de varios contenedores)
 kubectl logs -f -l name=myLabel --all-containers    # muestra en tiempo real los logs de todos los Pods con la etiqueta name=myLabel (stdout)
@@ -403,7 +403,7 @@ kubectl port-forward svc/my-service 5000                  # escucha en el puerto
 kubectl port-forward svc/my-service 5000:my-service-port  # escucha en el puerto local 5000 y reenvía al puerto de destino del Service llamado <my-service-port>
 
 kubectl port-forward deploy/my-deployment 5000:6000       # escucha en el puerto local 5000 y reenvía al puerto 6000 de un Pod creado por <my-deployment>
-kubectl exec deploy/my-deployment -- ls                   # ejecuta un comando en el primer Pod y el primer contenedor del Deployment (casos de uno o varios contenedores)
+kubectl exec deploy/my-deployment -- ls                   # ejecuta un comando en el primer Pod del Deployment y en el contenedor situado al inicio de ese Pod (casos de uno o varios contenedores)
 ```
 
 ## Interacción con nodos y el clúster
@@ -414,7 +414,7 @@ kubectl drain my-node                                                 # Drena my
 kubectl uncordon my-node                                              # Marca my-node como programable
 kubectl top node                                                      # Muestra las métricas de todos los nodos
 kubectl top node my-node                                              # Muestra las métricas de un nodo determinado
-kubectl cluster-info                                                  # Muestra las direcciones del nodo maestro (master) y de los servicios
+kubectl cluster-info                                                  # Muestra las direcciones del nodo maestro (master) y de los Services
 kubectl cluster-info dump                                             # Vuelca el estado actual del clúster en stdout
 kubectl cluster-info dump --output-directory=/path/to/cluster-state   # Vuelca el estado actual del clúster en /path/to/cluster-state
 
@@ -459,7 +459,7 @@ Formato de salida | Descripción
 `-o=jsonpath-file=<filename>` | Imprime los campos definidos por la expresión [jsonpath](/docs/reference/kubectl/jsonpath) del archivo `<filename>`
 `-o=kyaml`    | Muestra un objeto de la API en formato [KYAML](/docs/reference/encodings/kyaml). KYAML es un dialecto de YAML específico de Kubernetes y se puede analizar como YAML.
 `-o=name`     | Imprime solo el nombre del recurso y nada más
-`-o=wide`     | Muestra la salida en formato de texto plano con información adicional; en el caso de los pods, se incluye el nombre del nodo
+`-o=wide`     | Muestra la salida en formato de texto plano con información adicional; en el caso de los Pods, se incluye el nombre del nodo
 `-o=yaml`     | Muestra un objeto de la API en formato YAML
 
 Ejemplos de uso de `-o=custom-columns`:
