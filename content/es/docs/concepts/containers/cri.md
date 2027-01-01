@@ -24,7 +24,7 @@ cada nodo de tu clúster, para que el
 {{< feature-state for_k8s_version="v1.23" state="stable" >}}
 
 El kubelet actúa como cliente cuando se conecta al motor de ejecución de contenedores mediante gRPC.
-Los endpoints del servicio de runtime y del servicio de imágenes deben estar disponibles en el motor de ejecución de
+Los endpoints del servicio de motor de ejecución y del servicio de imágenes deben estar disponibles en el motor de ejecución de
 contenedores, que se puede configurar por separado dentro del kubelet usando la
 [flag de línea de comandos](/docs/reference/command-line-tools-reference/kubelet/)
 `--container-runtime-endpoint`.
