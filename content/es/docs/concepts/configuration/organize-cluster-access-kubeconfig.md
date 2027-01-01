@@ -19,7 +19,7 @@ configuración. Esto no significa que exista un archivo llamado `kubeconfig`.
 
 Por defecto, `kubectl` busca un archivo llamado `config` en el directorio `$HOME/.kube`.
 Puedes especificar otros archivos kubeconfig mediante la configuración de la variable
-de entorno `KUBECONFIG` o mediante la configuracion del flag
+de entorno `KUBECONFIG` o mediante la configuración del flag
 [`--kubeconfig`](/docs/reference/generated/kubectl/kubectl/).
 
 Para obtener instrucciones paso a paso acerca de cómo crear y especificar los archivos kubeconfig,
