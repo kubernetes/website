@@ -25,7 +25,7 @@ source <(kubectl completion bash) # configura el autocompletado de bash en la sh
 echo "source <(kubectl completion bash)" >> ~/.bashrc # añade el autocompletado de forma permanente a tu shell de bash.
 ```
 
-También puedes usar un alias abreviado para `kubectl` que también funciona con el autocompletado:
+Puedes usar un alias abreviado para `kubectl` que también funciona con el autocompletado:
 
 ```bash
 alias k=kubectl
@@ -57,7 +57,7 @@ Añadir `--all-namespaces` es algo tan frecuente que conviene conocer la forma a
 
 ## Contexto y configuración de kubectl
 
-Define con qué clúster de Kubernetes se comunica `kubectl` y modifica la información
+Establece con qué clúster de Kubernetes se comunica `kubectl` y modifica la información
 de configuración. Consulta la documentación [Autenticación entre clústeres con kubeconfig](/docs/tasks/access-application-cluster/configure-access-multiple-clusters/) para
 obtener información detallada sobre el archivo de configuración.
 
@@ -90,24 +90,24 @@ kubectl config set-cluster my-cluster-name           # define una entrada de cl�
 # configura en el kubeconfig la URL del servidor proxy que usará este cliente para sus peticiones
 kubectl config set-cluster my-cluster-name --proxy-url=my-proxy-url
 
-# añade a tu kubeconfig un nuevo usuario que admite autenticación básica
+# añade a tu kubeconf un nuevo usuario que admite autenticación básica
 kubectl config set-credentials kubeuser/foo.kubernetes.com --username=kubeuser --password=kubepassword
 
-# guarda de forma permanente el espacio de nombres para todos los comandos de kubectl posteriores en ese contexto.
+# guarda de forma permanente el Namespace para todos los comandos de kubectl posteriores en ese contexto.
 kubectl config set-context --current --namespace=ggckad-s2
 
-# define un contexto con un nombre de usuario y un espacio de nombres específicos.
+# define un contexto con un nombre de usuario y un Namespace específico.
 kubectl config set-context gce --user=cluster-admin --namespace=foo \
   && kubectl config use-context gce
 
 kubectl config unset users.foo                       # elimina el usuario foo
 
-# alias corto para establecer o mostrar el contexto o el espacio de nombres (solo funciona en bash y shells compatibles con bash; hay que establecer el contexto actual antes de usar kn para definir el espacio de nombres)
+# alias corto para establecer o mostrar el contexto o el Namespace (solo funciona en bash y shells compatibles con bash; hay que establecer el contexto actual antes de usar kn para definir el Namespace)
 alias kx='f() { [ "$1" ] && kubectl config use-context $1 || kubectl config current-context ; } ; f'
 alias kn='f() { [ "$1" ] && kubectl config set-context --current --namespace $1 || kubectl config view --minify | grep namespace | cut -d" " -f6 ; } ; f'
 ```
 
-## kubectl apply
+## Kubectl apply
 
 `apply` gestiona aplicaciones mediante archivos que definen recursos de Kubernetes. Crea y actualiza recursos en un clúster al ejecutar `kubectl apply`. Esta es la forma recomendada de gestionar aplicaciones de Kubernetes en producción. Consulta el [libro de Kubectl](https://kubectl.docs.kubernetes.io).
 
@@ -176,11 +176,11 @@ EOF
 
 ```bash
 # Comandos get con salida básica
-kubectl get services                          # Lista todos los Services del espacio de nombres
-kubectl get pods --all-namespaces             # Lista todos los Pods de todos los espacios de nombres
-kubectl get pods -o wide                      # Lista todos los Pods del espacio de nombres actual, con más detalles
+kubectl get services                          # Lista todos los Services del Namespace
+kubectl get pods --all-namespaces             # Lista todos los Pods de todos los Namespaces
+kubectl get pods -o wide                      # Lista todos los Pods del Namespace actual, con más detalles
 kubectl get deployment my-dep                 # Lista un Deployment concreto
-kubectl get pods                              # Lista todos los Pods del espacio de nombres
+kubectl get pods                              # Lista todos los Pods del Namespace
 kubectl get pod my-pod -o yaml                # Obtiene el YAML de un Pod
 
 # Comandos describe con salida detallada
@@ -211,13 +211,13 @@ kubectl get secret my-secret --template='{{index .data "key-name-with-dashes"}}'
 # llamada 'node-role.kubernetes.io/control-plane')
 kubectl get node --selector='!node-role.kubernetes.io/control-plane'
 
-# Obtiene todos los Pods en ejecución del espacio de nombres
+# Obtiene todos los Pods en ejecución del Namespace
 kubectl get pods --field-selector=status.phase=Running
 
 # Obtiene las ExternalIP de todos los nodos
 kubectl get nodes -o jsonpath='{.items[*].status.addresses[?(@.type=="ExternalIP")].address}'
 
-# Lista los nombres de los Pods que pertenecen a un RC concreto
+# Lista los nombres de los Pods que pertenecen a un RC (ReplicationController) concreto
 # El comando "jq" es útil para transformaciones demasiado complejas para jsonpath; se puede encontrar en https://jqlang.github.io/jq/
 sel=${$(kubectl get rc my-rc --output=json | jq -j '.spec.selector | to_entries | .[] | "\(.key)=\(.value),"')%?}
 echo $(kubectl get pods --selector=$sel --output=jsonpath={.items..metadata.name})
@@ -238,14 +238,14 @@ kubectl get secret my-secret -o go-template='{{range $k,$v := .data}}{{"### "}}{
 # Lista todos los Secrets que usa actualmente un Pod
 kubectl get pods -o json | jq '.items[].spec.containers[].env[]?.valueFrom.secretKeyRef.name' | grep -v null | sort | uniq
 
-# Lista todos los ID de contenedor de los init containers de todos los Pods
-# Útil para limpiar contenedores detenidos sin eliminar los init containers.
+# Lista todos los ID de contenedor de los initContainers de todos los Pods
+# Útil para limpiar contenedores detenidos sin eliminar los initContainers.
 kubectl get pods --all-namespaces -o jsonpath='{range .items[*].status.initContainerStatuses[*]}{.containerID}{"\n"}{end}' | cut -d/ -f3
 
 # Lista los Events ordenados por marca de tiempo
 kubectl get events --sort-by=.metadata.creationTimestamp
 
-# Lista todos los eventos de advertencia
+# Lista todos los Events de advertencia
 kubectl events --types=Warning
 
 # Compara el estado actual del clúster con el estado que tendría el clúster si se aplicara el manifiesto.
@@ -258,7 +258,7 @@ kubectl get nodes -o json | jq -c 'paths|join(".")'
 # Genera un árbol, separado por puntos, de todas las claves devueltas para los Pods, etc.
 kubectl get pods -o json | jq -c 'paths|join(".")'
 
-# Muestra las variables de entorno de todos los Pods, suponiendo que los Pods tienen un contenedor predeterminado, que se usa el espacio de nombres predeterminado y que se admite el comando `env`.
+# Muestra las variables de entorno de todos los Pods, suponiendo que los Pods tienen un contenedor predeterminado, que se usa el Namespace predeterminado y que se admite el comando `env`.
 # Útil para ejecutar cualquier comando admitido en todos los Pods, no solo `env`
 for pod in $(kubectl get po --output=jsonpath={.items..metadata.name}); do echo $pod && kubectl exec -it $pod -- env; done
 
@@ -343,7 +343,7 @@ kubectl delete -f ./pod.json                                      # Elimina un P
 kubectl delete pod unwanted --now                                 # Elimina un Pod sin periodo de gracia
 kubectl delete pod,service baz foo                                # Elimina los Pods y Services que se llaman "baz" y "foo"
 kubectl delete pods,services -l name=myLabel                      # Elimina los Pods y Services con la etiqueta name=myLabel
-kubectl -n my-ns delete pod,svc --all                             # Elimina todos los Pods y Services del espacio de nombres my-ns
+kubectl -n my-ns delete pod,svc --all                             # Elimina todos los Pods y Services del Namespace my-ns
 # Elimina todos los Pods que coinciden con el patrón pattern1 o pattern2 de awk
 kubectl get pods  -n mynamespace --no-headers=true | awk '/pattern1|pattern2/{print $1}' | xargs  kubectl delete -n mynamespace pod
 ```
@@ -361,7 +361,7 @@ kubectl logs -f my-pod                              # muestra en tiempo real los
 kubectl logs -f my-pod -c my-container              # muestra en tiempo real los logs de un contenedor del Pod (stdout, caso de varios contenedores)
 kubectl logs -f -l name=myLabel --all-containers    # muestra en tiempo real los logs de todos los Pods con la etiqueta name=myLabel (stdout)
 kubectl run -i --tty busybox --image=busybox:1.28 -- sh  # Ejecuta un Pod como shell interactiva
-kubectl run nginx --image=nginx -n mynamespace      # Inicia una sola instancia de un Pod de nginx en el espacio de nombres mynamespace
+kubectl run nginx --image=nginx -n mynamespace      # Inicia una sola instancia de un Pod de nginx en el Namespace mynamespace
 kubectl run nginx --image=nginx --dry-run=client -o yaml > pod.yaml
                                                     # Genera la especificación para ejecutar el Pod nginx y la escribe en un archivo llamado pod.yaml
 kubectl attach my-pod -i                            # Se conecta a un contenedor en ejecución
@@ -371,16 +371,16 @@ kubectl exec --stdin --tty my-pod -- /bin/sh        # Acceso mediante shell inte
 kubectl exec my-pod -c my-container -- ls /         # Ejecuta un comando en un Pod existente (caso de varios contenedores)
 kubectl debug my-pod -it --image=busybox:1.28       # Crea una sesión de depuración interactiva dentro de un Pod existente y se conecta a ella de inmediato
 kubectl debug node/my-node -it --image=busybox:1.28 # Crea una sesión de depuración interactiva en un nodo y se conecta a ella de inmediato
-kubectl top pod                                     # Muestra las métricas de todos los Pods del espacio de nombres predeterminado
+kubectl top pod                                     # Muestra las métricas de todos los Pods del Namespace predeterminado
 kubectl top pod POD_NAME --containers               # Muestra las métricas de un Pod determinado y de sus contenedores
 kubectl top pod POD_NAME --sort-by=cpu              # Muestra las métricas de un Pod determinado y las ordena por 'cpu' o 'memory'
 ```
 ## Copia de archivos y directorios hacia y desde contenedores
 
 ```bash
-kubectl cp /tmp/foo_dir my-pod:/tmp/bar_dir            # Copia el directorio local /tmp/foo_dir en /tmp/bar_dir de un Pod remoto del espacio de nombres actual
+kubectl cp /tmp/foo_dir my-pod:/tmp/bar_dir            # Copia el directorio local /tmp/foo_dir en /tmp/bar_dir de un Pod remoto del Namespace actual
 kubectl cp /tmp/foo my-pod:/tmp/bar -c my-container    # Copia el archivo local /tmp/foo en /tmp/bar de un contenedor específico de un Pod remoto
-kubectl cp /tmp/foo my-namespace/my-pod:/tmp/bar       # Copia el archivo local /tmp/foo en /tmp/bar de un Pod remoto del espacio de nombres my-namespace
+kubectl cp /tmp/foo my-namespace/my-pod:/tmp/bar       # Copia el archivo local /tmp/foo en /tmp/bar de un Pod remoto del Namespace my-namespace
 kubectl cp my-namespace/my-pod:/tmp/foo /tmp/bar       # Copia /tmp/foo de un Pod remoto en /tmp/bar de la máquina local
 ```
 {{< note >}}
@@ -389,7 +389,7 @@ Para casos de uso avanzados, como enlaces simbólicos, expansión de comodines o
 {{< /note >}}
 
 ```bash
-tar cf - /tmp/foo | kubectl exec -i -n my-namespace my-pod -- tar xf - -C /tmp/bar           # Copia el archivo local /tmp/foo en /tmp/bar de un Pod remoto del espacio de nombres my-namespace
+tar cf - /tmp/foo | kubectl exec -i -n my-namespace my-pod -- tar xf - -C /tmp/bar           # Copia el archivo local /tmp/foo en /tmp/bar de un Pod remoto del Namespace my-namespace
 kubectl exec -n my-namespace my-pod -- tar cf - /tmp/foo | tar xf - -C /tmp/bar    # Copia /tmp/foo de un Pod remoto en /tmp/bar de la máquina local
 ```
 
@@ -427,7 +427,7 @@ kubectl taint nodes foo dedicated=special-user:NoSchedule
 
 ### Tipos de recursos
 
-Lista todos los tipos de recursos admitidos junto con sus nombres abreviados, su [grupo de API](/docs/concepts/overview/kubernetes-api/#api-groups-and-versioning), si pertenecen a un [espacio de nombres](/docs/concepts/overview/working-with-objects/namespaces) y su [kind](/docs/concepts/overview/working-with-objects/):
+Lista todos los tipos de recursos admitidos junto con sus nombres abreviados, su [grupo de API](/docs/concepts/overview/kubernetes-api/#api-groups-and-versioning), si pertenecen a un [Namespace](/docs/concepts/overview/working-with-objects/namespaces) y su [kind](/docs/concepts/overview/working-with-objects/):
 
 ```bash
 kubectl api-resources
@@ -436,8 +436,8 @@ kubectl api-resources
 Otras operaciones para explorar los recursos de la API:
 
 ```bash
-kubectl api-resources --namespaced=true      # Todos los recursos que pertenecen a un espacio de nombres
-kubectl api-resources --namespaced=false     # Todos los recursos que no pertenecen a un espacio de nombres
+kubectl api-resources --namespaced=true      # Todos los recursos que pertenecen a un Namespace
+kubectl api-resources --namespaced=false     # Todos los recursos que no pertenecen a un Namespace
 kubectl api-resources -o name                # Todos los recursos con salida simple (solo el nombre del recurso)
 kubectl api-resources -o wide                # Todos los recursos con salida ampliada (también llamada "wide")
 kubectl api-resources --verbs=list,get       # Todos los recursos que admiten los verbos de petición "list" y "get"
@@ -468,7 +468,7 @@ Ejemplos de uso de `-o=custom-columns`:
 # Todas las imágenes en ejecución en un clúster
 kubectl get pods -A -o=custom-columns='DATA:spec.containers[*].image'
 
-# Todas las imágenes en ejecución en el espacio de nombres default, agrupadas por Pod
+# Todas las imágenes en ejecución en el Namespace default, agrupadas por Pod
 kubectl get pods --namespace default --output=custom-columns="NAME:.metadata.name,IMAGE:.spec.containers[*].image"
 
  # Todas las imágenes excepto "registry.k8s.io/coredns:1.6.2"
