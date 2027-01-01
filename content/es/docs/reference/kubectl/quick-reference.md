@@ -21,8 +21,8 @@ Estas instrucciones son para Kubernetes v{{< skew currentVersion >}}. Para compr
 ### BASH
 
 ```bash
-source <(kubectl completion bash) # configura el autocompletado de bash en la shell actual; primero hay que instalar el paquete bash-completion.
-echo "source <(kubectl completion bash)" >> ~/.bashrc # añade el autocompletado de forma permanente a tu shell de bash.
+source <(kubectl completion bash) # configura el autocompletado de bash en la terminal actual; primero hay que instalar el paquete bash-completion.
+echo "source <(kubectl completion bash)" >> ~/.bashrc # añade el autocompletado de forma permanente a tu terminal de bash.
 ```
 
 Puedes usar un alias abreviado para `kubectl` que también funciona con el autocompletado:
@@ -35,8 +35,8 @@ complete -o default -F __start_kubectl k
 ### ZSH
 
 ```bash
-source <(kubectl completion zsh)  # configura el autocompletado de zsh en la shell actual
-echo '[[ $commands[kubectl] ]] && source <(kubectl completion zsh)' >> ~/.zshrc # añade el autocompletado de forma permanente a tu shell de zsh
+source <(kubectl completion zsh)  # configura el autocompletado de zsh en la terminal actual
+echo '[[ $commands[kubectl] ]] && source <(kubectl completion zsh)' >> ~/.zshrc # añade el autocompletado de forma permanente a tu terminal de zsh
 ```
 
 ### FISH
@@ -102,14 +102,14 @@ kubectl config set-context gce --user=cluster-admin --namespace=foo \
 
 kubectl config unset users.foo                       # elimina el usuario foo
 
-# alias corto para establecer o mostrar el contexto o el Namespace (solo funciona en bash y shells compatibles con bash; hay que establecer el contexto actual antes de usar kn para definir el Namespace)
+# alias corto para establecer o mostrar el contexto o el Namespace (solo funciona en bash y terminales compatibles con bash; hay que establecer el contexto actual antes de usar kn para definir el Namespace)
 alias kx='f() { [ "$1" ] && kubectl config use-context $1 || kubectl config current-context ; } ; f'
 alias kn='f() { [ "$1" ] && kubectl config set-context --current --namespace $1 || kubectl config view --minify | grep namespace | cut -d" " -f6 ; } ; f'
 ```
 
 ## Kubectl apply
 
-`apply` gestiona aplicaciones mediante archivos que definen recursos de Kubernetes. Al ejecutar `kubectl apply`, crea y actualiza esos elementos en un clúster. Es la manera recomendada de administrarlas en producción en esta plataforma. Consulta el [libro de Kubectl](https://kubectl.docs.kubernetes.io).
+`apply` gestiona aplicaciones mediante archivos que definen recursos de Kubernetes. Al ejecutar `kubectl apply`, crea y actualiza esos elementos en un clúster. Es la manera recomendada de administrarlas en producción. Consulta el [libro de Kubectl](https://kubectl.docs.kubernetes.io).
 
 ## Creación de objetos
 
@@ -248,7 +248,7 @@ kubectl get events --sort-by=.metadata.creationTimestamp
 # Lista todos los Events de advertencia
 kubectl events --types=Warning
 
-# Compara el estado actual del clúster con la situación en la que quedaría si se aplicara el manifiesto.
+# Compara el estado actual del clúster con el estado en el que quedaría el clúster si se aplicara el manifiesto.
 kubectl diff -f ./my-manifest.yaml
 
 # Genera un árbol, separado por puntos, de todas las claves devueltas para los nodos
@@ -356,18 +356,18 @@ kubectl logs -l name=myLabel                        # muestra los logs de los Po
 kubectl logs my-pod --previous                      # muestra los logs del Pod (stdout) de una ejecución anterior de un contenedor
 kubectl logs my-pod -c my-container                 # muestra los logs de un contenedor del Pod (stdout, caso de varios contenedores)
 kubectl logs -l name=myLabel -c my-container        # muestra los logs de un contenedor de los Pods con la etiqueta name=myLabel (stdout)
-kubectl logs my-pod -c my-container --previous      # muestra los logs (stdout) de una ejecución anterior de un contenedor del Pod (si este contiene varios)
+kubectl logs my-pod -c my-container --previous      # muestra los logs de la ejecución anterior de un contenedor del Pod (stdout, caso de varios contenedores)
 kubectl logs -f my-pod                              # muestra en tiempo real los logs del Pod (stdout)
 kubectl logs -f my-pod -c my-container              # muestra en tiempo real los logs de un contenedor del Pod (stdout, caso de varios contenedores)
 kubectl logs -f -l name=myLabel --all-containers    # muestra en tiempo real los logs de todos los Pods con la etiqueta name=myLabel (stdout)
-kubectl run -i --tty busybox --image=busybox:1.28 -- sh  # Ejecuta un Pod como shell interactiva
+kubectl run -i --tty busybox --image=busybox:1.28 -- sh  # Ejecuta un Pod como terminal interactiva
 kubectl run nginx --image=nginx -n mynamespace      # Inicia una sola instancia de un Pod de nginx en el Namespace mynamespace
 kubectl run nginx --image=nginx --dry-run=client -o yaml > pod.yaml
                                                     # Genera la especificación para ejecutar el Pod nginx y la escribe en un archivo llamado pod.yaml
 kubectl attach my-pod -i                            # Se conecta a un contenedor en ejecución
 kubectl port-forward my-pod 5000:6000               # Escucha en el puerto 5000 de la máquina local y reenvía al puerto 6000 de my-pod
 kubectl exec my-pod -- ls /                         # Ejecuta un comando en un Pod existente (caso de 1 contenedor)
-kubectl exec --stdin --tty my-pod -- /bin/sh        # Acceso mediante shell interactiva a un Pod en ejecución (caso de 1 contenedor)
+kubectl exec --stdin --tty my-pod -- /bin/sh        # Acceso mediante una terminal interactiva a un Pod en ejecución (caso de 1 contenedor)
 kubectl exec my-pod -c my-container -- ls /         # Ejecuta un comando en un Pod existente (caso de varios contenedores)
 kubectl debug my-pod -it --image=busybox:1.28       # Crea una sesión de depuración interactiva dentro de un Pod existente y se conecta a ella de inmediato
 kubectl debug node/my-node -it --image=busybox:1.28 # Crea una sesión de depuración interactiva en un nodo y se conecta a ella de inmediato
@@ -403,7 +403,7 @@ kubectl port-forward svc/my-service 5000                  # escucha en el puerto
 kubectl port-forward svc/my-service 5000:my-service-port  # escucha en el puerto local 5000 y reenvía al puerto de destino del Service llamado <my-service-port>
 
 kubectl port-forward deploy/my-deployment 5000:6000       # escucha en el puerto local 5000 y reenvía al puerto 6000 de un Pod creado por <my-deployment>
-kubectl exec deploy/my-deployment -- ls                   # ejecuta un comando en el primer Pod del Deployment y en el contenedor situado al inicio de ese Pod (casos de uno o varios contenedores)
+kubectl exec deploy/my-deployment -- ls                   # ejecuta un comando en el primer Pod del Deployment y en el primer contenedor (casos de uno o varios contenedores)
 ```
 
 ## Interacción con nodos y el clúster
@@ -493,7 +493,7 @@ Nivel de detalle | Descripción
 `--v=4` | Nivel de detalle de depuración.
 `--v=5` | Nivel de detalle de trazas.
 `--v=6` | Muestra los recursos solicitados.
-`--v=7` | Muestra las cabeceras de las peticiones HTTP (en inglés).
+`--v=7` | Muestra las cabeceras de las peticiones HTTP.
 `--v=8` | Muestra el contenido de las peticiones HTTP.
 `--v=9` | Muestra el contenido de las peticiones HTTP sin truncarlo.
 
