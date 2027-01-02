@@ -397,6 +397,12 @@ are available in your cluster, then Pod resource usage can be retrieved either
 from the [Metrics API](/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/#metrics-api)
 directly or from your monitoring tools.
 
+{{< note >}}
+On virtual machines, whether CPU time withheld by the hypervisor (steal time) counts toward a
+container's CPU usage depends on the node's kernel configuration, so CPU-based autoscaling can
+misjudge load on such nodes.
+{{< /note >}}
+
 ### Considerations for memory backed `emptyDir` volumes {#memory-backed-emptydir}
 
 {{< note >}}
