@@ -14,7 +14,7 @@ mount [`emptyDir`](/docs/reference/storage/volume-types/#emptydir)
  {{< glossary_tooltip term_id="volume" text="volumes" >}} into containers.
 
 The kubelet also uses this kind of storage to hold
-[node-level container logs](/docs/concepts/cluster-administration/logging/#logging-at-the-node-level),
+[node-level container logs](/docs/concepts/cluster-administration/logging/#how-nodes-handle-container-logs),
 container images, and the writable layers of running containers.
 
 {{< caution >}}
@@ -47,7 +47,7 @@ In this configuration, you place all different kinds of ephemeral local data
 (`emptyDir` volumes, writeable layers, container images, logs) into one filesystem.
 
 The kubelet also writes
-[node-level container logs](/docs/concepts/cluster-administration/logging/#logging-at-the-node-level)
+[node-level container logs](/docs/concepts/cluster-administration/logging/#how-nodes-handle-container-logs)
 and treats these similarly to ephemeral local storage.
 
 The kubelet writes logs to files inside its configured log directory (`/var/log`
@@ -67,7 +67,7 @@ such as system logs that are not related to Kubernetes; it can even be the root
 filesystem.
 
 The kubelet also writes
-[node-level container logs](/docs/concepts/cluster-administration/logging/#logging-at-the-node-level)
+[node-level container logs](/docs/concepts/cluster-administration/logging/#how-nodes-handle-container-logs)
 into the first filesystem, and treats these similarly to ephemeral local storage.
 
 You also use a separate filesystem, backed by a different logical storage device.
