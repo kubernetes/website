@@ -331,8 +331,8 @@ Verify the snapshot:
 {{% tab name="Use etcdctl (Deprecated)" %}}
 
    {{< note >}}
-   The usage of `etcdctl snapshot status` has been **deprecated** since etcd v3.5.x and is slated for removal from etcd v3.6.
-   It is recommended to utilize [`etcdutl`](https://github.com/etcd-io/etcd/blob/main/etcdutl/README.md) instead.
+   `etcdctl snapshot status` was deprecated in etcd v3.5 and removed in etcd v3.6.
+   With etcd v3.5 or later, use [`etcdutl`](https://github.com/etcd-io/etcd/blob/main/etcdutl/README.md) instead.
    {{< /note >}}
 
    The below example depicts the usage of the `etcdctl` tool for verifying a snapshot:
@@ -435,8 +435,8 @@ either be a snapshot file from a previous backup operation, or from a remaining
 {{% tab name="Use etcdctl (Deprecated)" %}}
 
    {{< note >}}
-   The usage of `etcdctl` for restoring has been **deprecated** since etcd v3.5.x and is slated for removal from etcd v3.6.
-   It is recommended to utilize [`etcdutl`](https://github.com/etcd-io/etcd/blob/main/etcdutl/README.md) instead.
+   `etcdctl snapshot restore` was deprecated in etcd v3.5 and removed in etcd v3.6.
+   With etcd v3.5 or later, use [`etcdutl`](https://github.com/etcd-io/etcd/blob/main/etcdutl/README.md) instead.
    {{< /note >}}
 
    The below example depicts the usage of the `etcdctl` tool for the restore operation:
