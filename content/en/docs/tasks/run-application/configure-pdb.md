@@ -85,6 +85,15 @@ due to a voluntary disruption.
 - Restartable Batch Job:
   - Concern: Job needs to complete in case of voluntary disruption.
     - Possible solution: Do not create a PDB. The Job controller will create a replacement pod.
+- Application scaled by a
+  [HorizontalPodAutoscaler](/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) or
+  updated by a [VerticalPodAutoscaler](/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/):
+  - Concern: when the autoscaler scales the application down to the number of Pods in `minAvailable`
+    or fewer, the PDB allows no disruptions and node drains block. A VerticalPodAutoscaler evicts
+    Pods through the Eviction API, so a PDB that allows no disruptions also blocks those evictions.
+    - Solution: set `maxUnavailable` (for example, 1) instead of an absolute number in `minAvailable`.
+      The PDB then allows at least one Pod to be disrupted while the Pods are healthy, whatever the
+      current number of replicas.
 
 {{< note >}}
 A PodDisruptionBudget only applies to
