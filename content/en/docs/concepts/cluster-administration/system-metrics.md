@@ -314,7 +314,7 @@ is encountered that is not allowed with respect to the allow-list constraints.
 
 ## {{% heading "whatsnext" %}}
 
-* Read about the [Prometheus text format](https://github.com/prometheus/docs/blob/main/docs/instrumenting/exposition_formats.md#text-based-format)
+* Read about the [Prometheus text format](https://prometheus.io/docs/instrumenting/exposition_formats/#prometheus-text-format)
   for metrics
 * See the list of [stable Kubernetes metrics](/docs/reference/instrumentation/metrics/#list-of-stable-kubernetes-metrics)
 * Read about the [Kubernetes deprecation policy](/docs/reference/using-api/deprecation-policy/#deprecating-a-feature-or-behavior)
