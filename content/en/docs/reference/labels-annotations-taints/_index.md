@@ -2760,6 +2760,25 @@ If you create your own RBAC objects and set this annotation to `"false"`, `kubec
 (which allows reconciling arbitrary RBAC objects in a {{< glossary_tooltip text="manifest" term_id="manifest" >}})
 respects this annotation and does not automatically add missing permissions and subjects.
 
+### podpreset.admission.kubernetes.io/exclude (non-functional) {#podpreset-admission-kubernetes-io-exclude}
+
+Type: Annotation
+
+Example: `podpreset.admission.kubernetes.io/exclude: "true"`
+
+Used on: Pod
+
+PodPreset was introduced as an alpha feature in Kubernetes v1.6.
+The PodPreset admission plugin injected information into Pods at creation time,
+based on label selectors.
+Starting in Kubernetes v1.7, if this annotation was set to `"true"` on a Pod,
+the PodPreset admission plugin left that Pod unchanged.
+
+PodPreset remained an alpha feature and was removed in Kubernetes v1.20.
+On Kubernetes v1.20 and later, this annotation has no effect.
+To modify Pods when they are created, use
+[admission webhooks](/docs/reference/access-authn-authz/extensible-admission-controllers/).
+
 ### kubernetes.io/psp (deprecated) {#kubernetes-io-psp}
 
 Type: Annotation
