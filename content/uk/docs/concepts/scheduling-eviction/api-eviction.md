@@ -6,16 +6,19 @@ weight: 110
 
 {{< glossary_definition term_id="api-eviction" length="short" >}} </br>
 
-Ви можете ініціювати виселення, викликавши Eviction API безпосередньо або програмно,
-використовуючи клієнт {{<glossary_tooltip term_id="kube-apiserver" text="API-сервера">}}, наприклад, команду `kubectl drain`. Це створює обʼєкт `Eviction`, що змушує API-сервер завершити роботу Podʼа.
+Ви можете ініціювати виселення, викликавши Eviction API безпосередньо або програмно, використовуючи клієнт {{<glossary_tooltip term_id="kube-apiserver" text="API-сервера">}}, наприклад, команду `kubectl drain`. Це надсилає обʼєкт `Eviction` до підресурсу `pods/<name>/eviction`, що змушує API-сервер завершити роботу Podʼа.
 
-Виселення, ініційовані API, враховують налаштовані вами [`PodDisruptionBudgets`](/docs/tasks/run-application/configure-pdb/) та [`terminationGracePeriodSeconds`](/docs/concepts/workloads/pods/pod-lifecycle#pod-termination).
+Виселення, ініційовані API, враховують налаштовані вами [`PodDisruptionBudgets`](/docs/tasks/run-application/configure-pdb/) та [`terminationGracePeriodSeconds`](/docs/concepts/workloads/pods/pod-termination/).
 
 Використання API для створення обʼєкта Eviction для Podʼа схоже на виконання контрольованої політикою [операції `DELETE`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#delete-delete-a-pod) над Podʼом.
 
+{{< note >}}
+API [EvictionRequest](/docs/concepts/scheduling-eviction/evictionrequest-api/) пропонує альтернативний підхід, який дає змогу декларативно й асинхронно запитувати виселення. Застосунок може використовувати його для підготовки до припинення роботи Podʼа та звітування про перебіг виселення. Докладніше див. у порівнянні [Порівняння з виселенням, ініційованим API, і PodDisruptionBudget](/docs/concepts/scheduling-eviction/evictionrequest-api/#comparison-with-api-initiated-eviction-and-poddisruptionbudgets).
+{{< /note >}}
+
 ## Виклик Eviction API {#calling-the-eviction-api}
 
-Ви можете використовувати [клієнтську бібліотеку Kubernetes](/docs/tasks/administer-cluster/access-cluster-api/#programmatic-access-to-the-api), щоб отримати доступ до API Kubernetes та створити обʼєкт `Eviction`. Для цього надішліть POST-запит на виконання операції, подібний до наведеного нижче прикладу:
+Ви можете використовувати [клієнтську бібліотеку Kubernetes](/docs/tasks/administer-cluster/access-cluster-api/#programmatic-access-to-the-api), щоб отримати доступ до API Kubernetes та надіслати обʼєкт `Eviction` до субресурсу Eviction. Для цього надішліть POST-запит на виконання операції, подібний до наведеного нижче прикладу:
 
 ```json
 {
@@ -36,10 +39,9 @@ curl -v -H 'Content-type: application/json' https://your-cluster-api-endpoint.ex
 
 ## Як працює виселення, ініційоване через API {#how-api-initiated-eviction-works}
 
-Коли ви запитуєте виселення за допомогою API, API-сервер виконує перевірки допуску
-і відповідає одним із таких способів:
+Коли ви запитуєте виселення за допомогою API, API-сервер виконує перевірки допуску і відповідає одним із таких способів:
 
-* `200 OK`: виселення дозволено, субресурс `Eviction` створюється, і Pod видаляється, подібно до надсилання `DELETE`-запиту на URL Podʼа.
+* `200 OK`: виселення дозволено, а API-сервер видаляє Pod, подібно до надсилання запиту `DELETE` на URL Podʼа.
 * `429 Too Many Requests`: виселення на цей момент не дозволено через налаштований {{<glossary_tooltip term_id="pod-disruption-budget" text="PodDisruptionBudget">}}. Можливо, ви зможете спробувати виселення пізніше. Ви також можете отримати цю відповідь через обмеження швидкості API.
 * `500 Internal Server Error`: виселення не дозволено через помилкову конфігурацію, наприклад, якщо декілька PodDisruptionBudget посилаються на той самий Pod.
 
@@ -61,10 +63,15 @@ curl -v -H 'Content-type: application/json' https://your-cluster-api-endpoint.ex
 Якщо ви помічаєте застряглі виселення, спробуйте одне з таких рішень:
 
 * Скасуйте або призупиніть автоматизовану операцію, що викликає проблему. Дослідіть застряглий застосунок, перш ніж перезапустити операцію.
-* Почекайте трохи, а потім безпосередньо видаліть Pod з панелі управління вашого кластера замість використання Eviction API.
+* Зачекайте трохи, а потім безпосередньо видаліть Pod з панелі управління вашого кластера замість використання Eviction API.
+
+{{< note >}}
+Щоб уникнути застряглого виселення застосунків, які мають виконати власну логіку перед завершенням роботи, наприклад спершу запустити Pod-заміщення, розгляньте можливість використання [API EvictionRequest](/docs/concepts/scheduling-eviction/evictionrequest-api/).
+{{< /note >}}
 
 ## {{% heading "whatsnext" %}} {#what-s-next}
 
 * Дізнайтеся, як захистити ваші застосунки за допомогою [бюджету порушень Podʼів](/docs/tasks/run-application/configure-pdb/).
 * Дізнайтеся про [Виселення внаслідок тиску на вузол](/docs/concepts/scheduling-eviction/node-pressure-eviction/).
 * Дізнайтеся про [Пріоритет та витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/).
+* Дізнайтеся про [API EvictionRequest](/docs/concepts/scheduling-eviction/evictionrequest-api/).
