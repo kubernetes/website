@@ -120,11 +120,13 @@ collection on unused images every five minutes and on unused containers every
 minute. You should avoid using external garbage collection tools, as these can
 break the kubelet behavior and remove containers that should exist.
 
-To configure options for unused container and image garbage collection, tune the
+To configure options for unused image garbage collection, tune the
 kubelet using a [configuration file](/docs/tasks/administer-cluster/kubelet-config-file/)
 and change the parameters related to garbage collection using the
 [`KubeletConfiguration`](/docs/reference/config-api/kubelet-config.v1beta1/)
-resource type.
+resource type. The options for unused container garbage collection are kubelet
+command line flags instead; see
+[Container garbage collection](#container-image-garbage-collection).
 
 ### Container image lifecycle
 
@@ -166,15 +168,26 @@ based on image age.
 
 ### Container garbage collection {#container-image-garbage-collection}
 
-The kubelet garbage collects unused containers based on the following variables,
-which you can define:
+The kubelet garbage collects unused containers based on the following variables:
 
 * `MinAge`: the minimum age at which the kubelet can garbage collect a
-  container. Disable by setting to `0`.
-* `MaxPerPodContainer`: the maximum number of dead containers each Pod 
-  can have. Disable by setting to less than `0`.
-* `MaxContainers`: the maximum number of dead containers the cluster can have.
-  Disable by setting to less than `0`.
+  container. Disable by setting to `0`. Set it with the
+  `--minimum-container-ttl-duration` flag. The default is `0`.
+* `MaxPerPodContainer`: the maximum number of dead containers each Pod
+  can have. Disable by setting to less than `0`. Set it with the
+  `--maximum-dead-containers-per-container` flag. The default is `1`.
+* `MaxContainers`: the maximum number of dead containers the node can have.
+  Disable by setting to less than `0`. Set it with the
+  `--maximum-dead-containers` flag. The default is `-1`, which means no limit.
+
+{{< note >}}
+You can only set these variables with the kubelet command line flags listed above.
+They are not fields of the
+[kubelet configuration file](/docs/reference/config-api/kubelet-config.v1beta1/),
+so adding them to that file has no effect. All three flags are deprecated; the
+kubelet recommends setting [eviction thresholds](/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+with `--eviction-hard` or `--eviction-soft` instead.
+{{< /note >}}
 
 In addition to these variables, the kubelet garbage collects unidentified and
 deleted containers, typically starting with the oldest first.
