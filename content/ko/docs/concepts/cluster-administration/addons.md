@@ -41,11 +41,6 @@ weight: 150
 * [CNI-Genie](https://github.com/cni-genie/CNI-Genie)를 사용하면 쿠버네티스가 Calico, Canal, Flannel 또는 Weave와 같은
   CNI 플러그인 중 하나를 선택하여 원활하게 연결할 수 있다.
   CNI-Genie는 [샌드박스 단계의 CNCF 프로젝트](https://www.cncf.io/projects/cni-genie/)이다.
-* [Contiv](https://contivpp.io/)는 구성 가능한 네트워킹(BGP를 사용하는 네이티브 L3,
-  VXLAN을 사용하는 오버레이, 클래식 L2, Cisco-SDN/ACI)과 다양한 사용 사례를 위한 풍부한
-  정책 프레임워크를 제공한다. Contiv 프로젝트는 완전히 [오픈 소스](https://github.com/contiv)로 공개되어 있다.
-  [인스톨러](https://github.com/contiv/install)는 kubeadm 기반 및
-  비-kubeadm 기반 설치 옵션을 모두 제공한다.
 * [Contrail](https://www.juniper.net/us/en/products-services/sdn/contrail/contrail-networking/)은
   [Tungsten Fabric](https://tungsten.io)을 기반으로 하는 오픈 소스 멀티 클라우드
   네트워크 가상화 및 정책 관리 플랫폼이다. Contrail과 Tungsten
@@ -67,7 +62,7 @@ weight: 150
   k0s와 k3s 모두에서 사용된다.
 * [Multus](https://github.com/k8snetworkplumbingwg/multus-cni)는 쿠버네티스의
   다중 네트워크 지원을 위한 멀티 플러그인으로, 모든 CNI 플러그인
-  (예: Calico, Cilium, Contiv, Flannel)뿐만 아니라 쿠버네티스의 SRIOV, DPDK, OVS-DPDK 및
+  (예: Calico, Cilium, Flannel)뿐만 아니라 쿠버네티스의 SRIOV, DPDK, OVS-DPDK 및
   VPP 기반 워크로드도 지원한다.
 * [OVN-Kubernetes](https://github.com/ovn-org/ovn-kubernetes/)는
   Open vSwitch(OVS) 프로젝트에서 나온 가상 네트워킹 구현인
