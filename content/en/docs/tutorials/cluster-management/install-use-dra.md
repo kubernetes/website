@@ -416,8 +416,8 @@ variables to see how the Pods have been handled by the system.
         uid: c4dadf20-392a-474d-a47b-ab82080c8bd7
     {{< /highlight >}}
 
-1.  To check how the driver handled device allocation, get the logs for the
-    driver DaemonSet Pods:
+1.  To check how the driver prepared the allocated device, get the logs for
+    the driver DaemonSet Pods:
 
     ```shell
     kubectl logs -l app.kubernetes.io/name=dra-example-driver -n dra-tutorial
@@ -435,10 +435,13 @@ DRA APIs kinds were updated with the allocation status.
 
 ## Delete a Pod that has a claim {#delete-pod-claim}
 
-When a Pod with a claim is deleted, the DRA driver deallocates the resource so
-it can be available for future scheduling. To validate this behavior, delete the
-Pod that you created in the previous steps and watch the corresponding changes
-to the ResourceClaim and driver.
+When you delete the `pod0` Pod, the kubelet asks the DRA driver to unprepare
+the device on the node. The kubelet does this before it reports the Pod as
+terminated. After the Pod has terminated, kube-controller-manager removes the
+Pod from the `status.reservedFor` list of the ResourceClaim. When that list
+becomes empty, kube-controller-manager also clears `status.allocation`, so the
+device can be allocated again. To validate this behavior, delete the Pod and
+watch the changes to the ResourceClaim and the driver logs.
 
 Delete the `pod0` Pod:
 
@@ -454,9 +457,10 @@ pod "pod0" deleted
 
 ### Observe the DRA state
 
-When the Pod is deleted, the driver deallocates the device from the
-ResourceClaim and updates the ResourceClaim resource in the Kubernetes API. The
-ResourceClaim has a `pending` state until it's referenced in a new Pod.
+After kube-controller-manager removes the reservation for the deleted Pod, the
+`some-gpu` ResourceClaim is not reserved or allocated. Its state is `pending`
+until the scheduler allocates it for a new Pod. If you check right after you
+delete the Pod, the state might still be `allocated,reserved`.
 
 1.  Check the state of the `some-gpu` ResourceClaim:
 
@@ -481,9 +485,8 @@ ResourceClaim has a `pending` state until it's referenced in a new Pod.
     I0820 18:22:15.629376       1 driver.go:138] UnprepareResourceClaims is called: number of claims: 1
     ```
 
-You have now deleted a Pod that had a claim, and observed that the driver took
-action to unprepare the underlying hardware resource and update the DRA APIs to
-reflect that the resource is available again for future scheduling.
+You have now deleted a Pod that had a claim, and observed that the driver
+unprepared the device and that the ResourceClaim is no longer allocated.
 
 ## {{% heading "cleanup" %}}
 
