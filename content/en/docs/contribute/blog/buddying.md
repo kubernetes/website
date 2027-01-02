@@ -74,7 +74,7 @@ article. You then provide a [review](#pull-request-review).
 {{% /tab %}}
 {{% tab name="Markdown / Git editing" %}}
 Some authors prefer to start with
-[collaborative editing](#buddy-support-0); others like to go straight into
+[collaborative editing](#tabs-buddy-support-0); others like to go straight into
 GitHub.
 
 Whichever route they take, your role is to provide feedback that lets the blog team provide
