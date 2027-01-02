@@ -1140,6 +1140,21 @@ Support for this annotation was removed in Kubernetes v1.8 in favor of the
 `initContainerStatuses` field of Pod `.status`.
 The API server drops this annotation from any Pod on which it is set.
 
+### podpreset.admission.kubernetes.io/exclude (deprecated) {#podpreset-admission-kubernetes-io-exclude}
+
+Type: Annotation
+
+Example: `podpreset.admission.kubernetes.io/exclude: "true"`
+
+Used on: Pod
+
+Setting this annotation to `"true"` on a Pod opted that Pod out of mutation by
+the PodPreset admission plugin. PodPreset was an alpha feature that injected
+environment variables, volume mounts, and volumes into Pods at creation time;
+the annotation told the admission plugin not to alter the Pod.
+PodPreset was removed in Kubernetes v1.20, so this annotation no longer has
+any effect.
+
 ### pv.kubernetes.io/bind-completed {#pv-kubernetesiobind-completed}
 
 Type: Annotation
