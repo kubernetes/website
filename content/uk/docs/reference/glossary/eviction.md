@@ -15,7 +15,8 @@ tags:
 
 <!--more-->
 
-Існують два види виселення:
+Існує кілька видів виселення:
 
 * [Виселення внаслідок тиску на вузол](/docs/concepts/scheduling-eviction/node-pressure-eviction/)
 * [Виселення, ініційоване API](/docs/concepts/scheduling-eviction/api-eviction/)
+* [API EvictionRequest](/docs/concepts/scheduling-eviction/evictionrequest-api/)

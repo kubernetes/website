@@ -33,3 +33,4 @@ no_list: true
 * [Пріоритет та витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 * [Виселення внаслідок тиску на вузол](/docs/concepts/scheduling-eviction/node-pressure-eviction/)
 * [Виселення, ініційоване API](/docs/concepts/scheduling-eviction/api-eviction/)
+* [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/)
