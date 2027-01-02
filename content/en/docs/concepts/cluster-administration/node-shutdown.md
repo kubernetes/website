@@ -87,8 +87,7 @@ it will log an error indicating that it needs to be run as a Windows service.
 Note that by default, both configuration options described below,
 `shutdownGracePeriod` and `shutdownGracePeriodCriticalPods`, are set to zero,
 thus not activating the graceful node shutdown functionality.
-To activate the feature, both options should be configured appropriately and
-set to non-zero values.
+For the two-phase shutdown described below, set `shutdownGracePeriod` to at least one second.
 
 Once the kubelet is notified of a node shutdown, it sets a `NotReady` condition on
 the Node, with the `reason` set to `"node is shutting down"`. The kube-scheduler honors this condition
@@ -194,6 +193,9 @@ the settings for `shutdownGracePeriodByPodPriority` could look like:
 | 10000                    | 180 seconds     |
 | 1000                     | 120 seconds     |
 | 0                        | 60 seconds      |
+
+When you configure `shutdownGracePeriodByPodPriority`, leave `shutdownGracePeriod` and
+`shutdownGracePeriodCriticalPods` at zero. The kubelet rejects the configuration if either is non-zero.
 
 The corresponding kubelet config YAML configuration would be:
 
