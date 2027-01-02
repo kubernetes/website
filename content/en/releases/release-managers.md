@@ -174,7 +174,7 @@ GitHub team: [@kubernetes/sig-release-leads](https://github.com/orgs/kubernetes/
 
 ### Chairs
 
-- Jeremy Rickard ([@jeremyrickard](https://github.com/jeremyrickard))
+- Kat Cosgrove ([@katcosgrove](https://github.com/katcosgrove))
 - Sascha Grunert ([@saschagrunert](https://github.com/saschagrunert))
 - Stephen Augustus ([@justaugustus](https://github.com/justaugustus))
 
