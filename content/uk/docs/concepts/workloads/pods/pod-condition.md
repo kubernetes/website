@@ -4,7 +4,7 @@ content_type: concept
 weight: 35
 ---
 
-У Kubernetes багато обʼєктів мають _стани_ (conditions). Стан — це показник певного аспекту фактичного становища того, що представляє обʼєкт. Podʼи мають стани, і стани Podʼів у Kubernetes є важливим аспектом, що дозволяє контролерам (а також тим, хто займається усуненням несправностей) оцінювати справність Podʼів.
+У Kubernetes багато обʼєктів мають _стани_ (conditions). Стан — це показник певного аспекту фактичного становища того, що представляє обʼєкт. Podʼи мають стани, і стани Podʼів у Kubernetes є важливим аспектом, що дозволяє контролерам (а також тим, хто займається усуненням несправностей) оцінювати справність Podʼів.
 
 [Фаза](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase) Podʼа надає високорівневий огляд того, на якому етапі життєвого циклу перебуває Pod, але одне значення не може показати повну картину. Наприклад, Pod може перебувати у фазі `Running`, але не бути готовим до обслуговування трафіку. Стани Podʼа доповнюють фазу, відстежуючи незалежно один від одного різні аспекти статусу Podʼа, наприклад, чи було його заплановано, чи готові його контейнери, чи триває зміна розміру, або чи буде робота Podʼа незабаром порушена через {{< glossary_tooltip text="taint" term_id="taint" >}}.
 
@@ -32,7 +32,7 @@ Kubernetes керує такими станами Podʼа:
 
 [Стани життєвого циклу](#lifecycle-pod-conditions): встановлюються під час проходження Podʼом свого життєвого циклу, приблизно в такому порядку: `PodScheduled`, `PodReadyToStartContainers`, `Initialized`, `ContainersReady`, `Ready`.
 
-[Інші стани](#other-pod-conditions): встановлюються у відповідь на конкретні операції або події: `DisruptionTarget`, `PodResizePending`, `PodResizeInProgress`.
+[Інші стани](#other-pod-conditions): встановлюються у відповідь на конкретні операції або події: `DisruptionTarget`, `PodResizePending`, `PodResizeInProgress`, `SchedulerEvaluationCompleted`.
 
 Крім вбудованих станів, ви можете визначати власні стани за допомогою [шлюзів готовності Podʼа (readiness gates)](#enhanced-pod-readiness).
 
@@ -118,7 +118,7 @@ Kubelet встановлює стан `PodReadyToStartContainers` в `True` пі
 Спеціальний стан Podʼа `DisruptionTarget` додається для того, щоб вказати, що Pod буде видалено через {{<glossary_tooltip term_id="disruption" text="порушення">}}. Поле `reason` цього стану додатково вказує одну з таких причин завершення Podʼа:
 
 `PreemptionByScheduler`
-: Pod підлягає {{<glossary_tooltip term_id="preemption" text="витісненню">}} планувальником, щоб звільнити місце для нового Podʼа з вищим пріоритетом. Для отримання додаткової інформації див. [Пріоритет та витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/).
+: Pod підлягає {{<glossary_tooltip term_id="preemption" text="витісненню">}} планувальником, щоб звільнити місце для Podʼа з вищим пріоритетом (чи то новозапланованого Podʼа, чи Podʼа, розмір якого змінюється на місці). Для отримання додаткової інформації див. [Пріоритет та витіснення Podʼів](/docs/concepts/scheduling-eviction/pod-priority-preemption/).
 
 `DeletionByTaintManager`
 : Pod підлягає видаленню менеджером Taint (який є частиною контролера життєвого циклу вузла в `kube-controller-manager`) через `NoExecute` taint, який Pod не толерує; див. виселення на основі {{<glossary_tooltip term_id="taint" text="taint">}}.
@@ -127,10 +127,10 @@ Kubelet встановлює стан `PodReadyToStartContainers` в `True` пі
 : Pod підлягає виселенню за допомогою {{<glossary_tooltip term_id="api-eviction" text="API Kubernetes">}}.
 
 `DeletionByPodGC`
-: Pod, який привʼязаний до вузла, що більше не існує, підлягає видаленню за допомогою механізму [збору сміття Podʼів](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection).
+: Pod, який привʼязаний до вузла, що більше не існує, підлягає видаленню за допомогою механізму [збору сміття Podʼів](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection).
 
 `TerminationByKubelet`
-: Pod було завершено kubelet через {{<glossary_tooltip term_id="node-pressure-eviction" text="виселення внаслідок тиску на вузол">}}, [коректне вимкнення вузла](/docs/concepts/architecture/nodes/#graceful-node-shutdown) або витіснення заради [системно критичних Podʼів](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/).
+: Pod було завершено kubelet через {{<glossary_tooltip term_id="node-pressure-eviction" text="виселення внаслідок тиску на вузол">}}, [коректне вимкнення вузла](/docs/concepts/cluster-administration/node-shutdown/#graceful-node-shutdown) або витіснення заради [системно критичних Podʼів](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/).
 
 У всіх інших сценаріях порушення, таких як виселення через перевищення [обмежень контейнерів Podʼа](/docs/concepts/configuration/manage-resources-containers/), Podʼи не отримують стан `DisruptionTarget`, оскільки ці порушення, ймовірно, були спричинені самим Podʼом і повторилися б під час повторної спроби.
 
@@ -138,20 +138,21 @@ Kubelet встановлює стан `PodReadyToStartContainers` в `True` пі
 Процес порушення роботи Podʼа може бути зупинено. Панель управління може повторно спробувати продовжити порушення роботи того самого Podʼа, але це не гарантовано. В результаті стан `DisruptionTarget` може бути додано до Podʼа, але цей Pod може фактично не бути видаленим. У такій ситуації через деякий час стан порушення роботи Podʼа буде очищено.
 {{< /note >}}
 
-Разом з очищенням Podʼів, механізм збору сміття Podʼів (PodGC) також позначає їх як невдалі, якщо вони перебувають у нетермінальній фазі (див. також [збір сміття Podʼів](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)).
+Разом з очищенням Podʼів, механізм збору сміття Podʼів (PodGC) також позначає їх як невдалі, якщо вони перебувають у нетермінальній фазі (див. також [збір сміття Podʼів](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection)).
 
 Під час використання Job (або CronJob) ви можете використовувати ці стани порушення роботи Podʼів як частину [політики збоїв Podʼа](/docs/concepts/workloads/controllers/job#pod-failure-policy) вашого Job.
 
 Для отримання додаткової інформації див. [Порушення](/docs/concepts/workloads/pods/disruptions/).
 
-### PodResizePending та PodResizeInProgress {#pod-resize-conditions}
+### PodResizePending, PodResizeInProgress і SchedulerEvaluationCompleted {#pod-resize-conditions}
 
-Kubelet оновлює стани Podʼа, щоб вказати статус запиту на зміну розміру:
+Kubelet і `kube-scheduler` оновлюють стани Podʼа, щоб вказати статус запиту на зміну розміру:
 
 - `type: PodResizePending`: Kubelet не може негайно виконати запит. Поле `message` надає пояснення, чому.
-  - `reason: Infeasible`: Запитана зміна розміру неможлива на поточному вузлі (наприклад, запит більше ресурсів, ніж є на вузлі).
+  - `reason: Infeasible`: Запитана зміна розміру неможлива на поточному вузлі (наприклад, зміна розміру CPU або памʼяті на місці разом з іншою функцією, такою як своп або статична політика CPU manager, яка не підтримує зміну розміру).
   - `reason: Deferred`: Запитана зміна розміру наразі неможлива, але може стати можливою пізніше (наприклад, якщо інший Pod буде видалено). Kubelet повторно спробує зміну розміру.
 - `type: PodResizeInProgress`: Kubelet прийняв зміну розміру та виділив ресурси, але зміни ще застосовуються. Зазвичай це триває недовго, але може зайняти більше часу залежно від типу ресурсу та поведінки середовища виконання. Будь-які помилки під час виконання повідомляються у полі `message` (разом з `reason: Error`).
+- `type: SchedulerEvaluationCompleted` (`reason: DeferredPodResize`): Коли ввімкнено функціональну можливість `InPlacePodVerticalScalingSchedulerPreemption`, `kube-scheduler` установлює цей стан у `True` після завершення перевірки можливості виконання відкладеної зміни розміру (`Deferred`) та, якщо потрібно, витіснення. Kubelet видаляє цей стан, коли приймає зміну розміру (встановлюючи стан `PodResizeInProgress`), зміну скасовано або повторна перевірка показує, що зміна залишається відкладеною через недостатню місткість вузла.
 
 Якщо запитана зміна розміру є _Deferred_, kubelet періодично повторно намагатиметься виконати зміну розміру, наприклад, коли інший Pod буде видалено або зменшено масштаб.
 
@@ -198,7 +199,7 @@ Pod, який використовує власні стани, вважаєть
 
 Коли контейнери Podʼа готові, але принаймні один власний стан відсутній або має значення `False`, kubelet встановлює стан `Ready` Podʼа в `status: "False"` з `reason: ReadinessGatesNotReady`.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтесь про [Життєвий цикл Podʼа](/docs/concepts/workloads/pods/pod-lifecycle/).
 - Дізнайтесь про [Порушення](/docs/concepts/workloads/pods/disruptions/).
