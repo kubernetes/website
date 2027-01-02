@@ -1109,8 +1109,8 @@ MPI, Horovod, Ray, PyTorch 학습 잡과 같이 인덱싱된 잡의 크기를 �
 기본 대체 정책은 잡에 `podFailurePolicy`가 설정되어 있는지 여부에 따라 달라진다.
 잡에 파드 실패 정책이 정의되어 있지 않은 경우 `podReplacementPolicy` 필드를 생략하면 
 `TerminatingOrFailed` 대체 정책이 선택된다.
-제어 플레인은 파드가 삭제되는 즉시 대체 파드를 생성한다.
-(제어 플레인이 해당 잡의 파드에 `deletionTimestamp`가 설정되어 있는 것을 확인하는 즉시).
+컨트롤 플레인은 파드가 삭제되는 즉시 대체 파드를 생성한다.
+(컨트롤 플레인이 해당 잡의 파드에 `deletionTimestamp`가 설정되어 있는 것을 확인하는 즉시).
 파드 실패 정책이 설정된 잡의 경우, 기본 `podReplacementPolicy`는  `Failed`이며 
 다른 값은 허용되지 않는다.
 잡의 파드 실패 정책에 대한 자세한 내용은 [파드 실패 정책](#파드-실패-정책)을 참조한다.
