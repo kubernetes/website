@@ -40,11 +40,17 @@ Continue debugging depending on the state of the pods.
 
 #### My pod stays pending
 
-If a Pod is stuck in `Pending` it means that it can not be scheduled onto a node.
-Generally this is because there are insufficient resources of one type or another
-that prevent scheduling. Look at the output of the `kubectl describe ...` command above.
-There should be messages from the scheduler about why it can not schedule your pod.
-Reasons include:
+A Pod can be in the [`Pending` phase](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase)
+both before and after the scheduler assigns it to a node. Check the `Node` field
+in the output of `kubectl describe pod`.
+
+* If `Node` is `<none>`, check the `Events` section for `FailedScheduling`
+  events. The messages explain why the scheduler could not place the Pod.
+* If `Node` lists a node, check the container states and recent events.
+  For example, a [container might be waiting](#my-pod-stays-waiting)
+  while the kubelet pulls its image.
+
+Common reasons for scheduling failures include:
 
 * **You don't have enough resources**: You may have exhausted the supply of CPU
   or Memory in your cluster, in this case you need to delete Pods, adjust resource
@@ -57,12 +63,12 @@ Reasons include:
   `hostPort` then you can only schedule as many Pods as there are nodes in your Kubernetes cluster.
 
 
-#### My pod stays waiting
+#### My container stays waiting {#my-pod-stays-waiting}
 
-If a Pod is stuck in the `Waiting` state, then it has been scheduled to a worker node, 
-but it can't run on that machine. Again, the information from `kubectl describe ...`
-should be informative. The most common cause of `Waiting` pods is a failure to pull the image.
-There are three things to check:
+`Waiting` is a [container state](/docs/concepts/workloads/pods/pod-lifecycle/#container-state-waiting).
+In the output of `kubectl describe pod`, check the `Reason` under the
+container's `State`. If the reason is `ErrImagePull` or `ImagePullBackOff`,
+look for the image pull error in the `Events` section and check the following:
 
 * Make sure that you have the name of the image correct.
 * Have you pushed the image to the registry?
