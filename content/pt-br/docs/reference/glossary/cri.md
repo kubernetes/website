@@ -1,17 +1,21 @@
 ---
-title: Container runtime interface (CRI)
+title: Interface de execução de contêiner (CRI)
 id: cri
-full_link: /docs/concepts/overview/components/#container-runtime
+full_link: /docs/concepts/architecture/cri
 short_description: >
-    Uma API para agentes de execução de contêineres se integrarem com o kubelet
-
+  Protocolo de comunicação entre o kubelet e o agente de execução de contêineres local.
 
 aka:
 tags:
-- fundamental
+  - fundamental
 ---
-A interface de execução de contêiner (CRI) é uma API para agentes de execução de
-contêineres se integrarem com o kubelet em um nó.
+
+O principal protocolo para a comunicação entre o {{< glossary_tooltip text="kubelet" term_id="kubelet" >}} e o agente de execução de contêineres.
+
 <!--more-->
 
-Para maiores informações, veja as APIs e especificações do [CRI](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-node/container-runtime-interface.md).
+A interface de execução de contêiner (CRI) do Kubernetes define o principal
+protocolo [gRPC](https://grpc.io) para a comunicação entre os
+[componentes do nó](/docs/concepts/architecture/#node-components)
+{{< glossary_tooltip text="kubelet" term_id="kubelet" >}} e
+{{< glossary_tooltip text="agente de execução de contêiner" term_id="container-runtime" >}}.
