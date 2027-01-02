@@ -25,7 +25,7 @@ problems to address:
 4. External-to-Service communications: this is also covered by Services.
 -->
 集群网络系统是 Kubernetes 的核心部分，但是想要准确理解它的工作原理可是个不小的挑战。
-下面列出的是网络系统的的四个主要问题：
+下面列出的是网络系统的四个主要问题：
 
 1. 高度耦合的容器间通信：这个已经被 {{< glossary_tooltip text="Pod" term_id="pod" >}}
    和 `localhost` 通信解决了。

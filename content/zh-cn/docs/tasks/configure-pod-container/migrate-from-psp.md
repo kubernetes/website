@@ -393,7 +393,7 @@ For each updated PodSecurityPolicy:
    updated PSP.
 -->
 3. 创建新的 PodSecurityPolicy。如果存在 Role 或 ClusterRole 对象为用户授权了在所有 PSP
-   上使用 `use` 动词的权限，则所使用的的会是新创建的 PSP 而不是其变更性的副本。
+   上使用 `use` 动词的权限，则所使用的会是新创建的 PSP 而不是其变更性的副本。
 4. 更新你的鉴权配置，为访问新的 PSP 授权。在 RBAC 机制下，这意味着需要更新所有为原 PSP
    授予 `use` 访问权限的 Role 或 ClusterRole 对象，使之也对更新后的 PSP 授权。
 
