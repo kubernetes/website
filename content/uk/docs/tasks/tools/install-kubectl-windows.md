@@ -157,6 +157,8 @@ kubectl надає підтримку автодоповнення для обо
 
 Дивіться [kuberc](/docs/reference/kubectl/kuberc) для отримання докладної інформації.
 
+Покрокові інструкції дивіться в розділі [Налаштування kubectl за допомогою файлу kuberc](/docs/tasks/extend-kubectl/configure-kuberc/).
+
 ### Встановлення втулка `kubectl convert` {#install-kubectl-convert-plugin}
 
 {{< include "included/kubectl-convert-overview.md" >}}
