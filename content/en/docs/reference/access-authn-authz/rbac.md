@@ -194,6 +194,8 @@ rules:
   verbs: ["get", "list"]
 ```
 
+For the permissions required by `pods/exec`, `pods/attach`, and `pods/portforward` over WebSocket and SPDY, see [authorization for Pod streaming subresources](/docs/reference/access-authn-authz/authorization/#request-verb-streaming).
+
 You can also refer to resources by name for certain requests through the `resourceNames` list.
 When specified, requests can be restricted to individual instances of a resource.
 Here is an example that restricts its subject to only `get` or `update` a
