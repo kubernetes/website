@@ -79,6 +79,13 @@
 }
 }
 
+// Docsy already offsets these headings by 5rem. Allow for the second navbar row.
+@include media-breakpoint-between(md, xl) {
+  .td-content :is(h2, h3, h4, h5)[id] {
+    scroll-margin-top: 2.5rem;
+  }
+}
+
 .navbar-bg-onscroll {
   background: var(--bs-body-bg) !important;
   box-shadow: 0 1px 2px var(--bs-border-color);
