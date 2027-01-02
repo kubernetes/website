@@ -269,7 +269,7 @@ which defaults to `10s`.
 
 ## Node conditions {#node-conditions}
 
-The kubelet reports [node conditions](/docs/concepts/architecture/nodes/#condition)
+The kubelet reports [node conditions](/docs/reference/node/node-status/#condition)
 to reflect that the node is under pressure because hard or soft eviction
 threshold is met, independent of configured grace periods.
 
