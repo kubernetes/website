@@ -385,7 +385,7 @@
 /cheatsheet /docs/reference/kubectl/quick-reference/ 302
 
 /docs/whatisk8s/     /docs/concepts/overview/what-is-kubernetes/ 301
-/events/     /docs/community     301
+/events/     /community/     301
 /horizontal-pod-autoscaler/     /docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/ 301
 
 
@@ -393,8 +393,8 @@
 /kubernetes-bootcamp/*     /docs/tutorials/kubernetes-basics/ 301
 /kubernetes/third_party/swagger-ui/     /docs/reference/ 301
 /latest/docs/     /docs/home/ 301
-/media/     /docs/community     301
-/news/     /docs/community     301
+/media/     /community/     301
+/news/     /community/     301
 /resource-quota/     /docs/concepts/policy/resource-quotas/ 301
 /serviceaccount/token/     /docs/tasks/configure-pod-container/configure-service-account/ 301
 /third_party/swagger-ui/*     /docs/reference/ 301
