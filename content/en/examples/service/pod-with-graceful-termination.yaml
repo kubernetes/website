@@ -23,7 +23,8 @@ spec:
         lifecycle:
           preStop:
             # Real life termination may take any time up to terminationGracePeriodSeconds.
-            # In this example - just hang around for at least the duration of terminationGracePeriodSeconds,
+            # In this example - just hang around for the duration of terminationGracePeriodSeconds,
             # at 120 seconds container will be forcibly terminated.
             # Note, all this time nginx will keep processing requests.
-            sleep: 180
+            sleep:
+              seconds: 120
