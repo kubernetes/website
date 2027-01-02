@@ -16,10 +16,10 @@ description: >-
 
 Серії метрик, які генерує kube-state-metrics, допомагають глибше зрозуміти стан кластера, оскільки їх можна використовувати в запитах.
 
-Якщо ви використовуєте Prometheus або інший інструмент із тією самою мовою запитів, наведений нижче запит PromQL повертає кількість Podʼів, які не готові:
+Наведений нижче запит PromQL повертає кількість Podʼів, стан `Ready` яких має значення `False`:
 
-```console
-count(kube_pod_status_ready{condition="false"}) by (namespace, pod)
+```
+sum(kube_pod_status_ready{condition="false"})
 ```
 
 ## Приклад: сповіщення на основі kube-state-metrics {#example-kube-state-metrics-alert-1}
