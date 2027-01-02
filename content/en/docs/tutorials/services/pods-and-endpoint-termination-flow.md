@@ -161,11 +161,13 @@ This allows applications to communicate their state during termination
 and clients (such as load balancers) to implement connection draining functionality.
 These clients may detect terminating endpoints and implement a special logic for them.
 
-In Kubernetes, endpoints that are terminating always have their `ready` status set as `false`.
-This needs to happen for backward
-compatibility, so existing load balancers will not use it for regular traffic.
-If traffic draining on terminating pod is needed, the actual readiness can be
-checked as a condition `serving`.
+By default, terminating endpoints have `ready: false` for backward compatibility,
+so clients that rely on `ready` exclude them from regular traffic. If the Service
+sets `spec.publishNotReadyAddresses: true`, the EndpointSlice controller sets
+`ready: true` even for terminating endpoints.
+
+Clients that support connection draining can check the `serving` condition to
+see whether the backing Pod is still ready.
 
 When Pod is deleted, the old endpoint will also be deleted.
 
