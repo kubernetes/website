@@ -164,7 +164,7 @@ kubectl --context myuser auth whoami
 Це приклад команди для створення Role для цього нового користувача:
 
 ```shell
-kubectl create role developer --verb=create --verb=get --verb=list --verb=update --verb=delete --resource=pods
+kubectl create role developer --verb=create,get,list,update,delete --resource=pods
 ```
 
 Еквівалентний YAML:
