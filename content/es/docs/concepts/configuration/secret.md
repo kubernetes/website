@@ -24,13 +24,13 @@ Un Secret es un objeto que contiene una pequeña cantidad de datos confidenciale
 
 Los usuarios pueden crear Secrets, y el sistema también puede crearlos.
 
-Para usar un Secret, un Pod debe hacer referencia a este. Un Secret puede ser usado con un Pod de dos formas: como archivos en un {{< glossary_tooltip text="volume" term_id="volume" >}} montado en uno o más de sus contenedores, o utilizados por el kubelet al extraer imágenes del pod.
+Para usar un Secret, un Pod debe hacer referencia a este. Un Secret puede ser usado con un Pod de dos formas: como archivos en un {{< glossary_tooltip text="volume" term_id="volume" >}} montado en uno o más de sus contenedores, o utilizados por el kubelet al extraer imágenes del Pod.
 
 ### Secrets incorporados
 
 #### Las Cuentas de Servicio Crean y Adjuntan Secrets con las Credenciales de la API
 
-Kubernetes crea automaticamente Secrets que contienen credenciales para acceder a la API y modifica automáticamente sus pods para usar este tipo de Secret.
+Kubernetes crea automaticamente Secrets que contienen credenciales para acceder a la API y modifica automáticamente sus Pods para usar este tipo de Secret.
 
 La creación y el uso automático de las credenciales de la API, pueden desabilitarse o anularse si se desea. Sin embargo, si todo lo que necesita hacer es acceder de forma segura al apiserver, este es el flujo de trabajo recomendado.
 
@@ -40,7 +40,7 @@ Ver la documentación de [Service Account](/docs/tasks/configure-pod-container/c
 
 #### Creando un Secret Usando kubectl create Secret
 
-Pongamos como ejemplo el caso de una grupo de pods que necesitan acceder a una base de datos. El nombre y contraseña que los pods deberían usar están en los archivos:
+Pongamos como ejemplo el caso de una grupo de Pods que necesitan acceder a una base de datos. El nombre y contraseña que los Pods deberían usar están en los archivos:
 `./username.txt` y `./password.txt` en tu máquina local.
 
 ```shell
@@ -247,7 +247,7 @@ puedes tambien crear un Secret a partir de un generador y luego aplicarlo para c
 Por ejemplo, para generar un Secret a partir de los archivos `./username.txt` y `./password.txt`
 
 ```shell
-# Crear un fichero llamado kustomization.yaml con SecretGenerator
+# Crear un archivo llamado kustomization.yaml con SecretGenerator
 cat <<EOF >./kustomization.yaml
 secretGenerator:
 - name: db-user-pass
@@ -287,7 +287,7 @@ Por ejemplo, para generar un Secret a partir de literales `username=admin` y `pa
 puedes especificar el generador del Secret en `kustomization.yaml` como:
 
 ```shell
-# Crea un fichero kustomization.yaml con SecretGenerator
+# Crea un archivo kustomization.yaml con SecretGenerator
 cat <<EOF >./kustomization.yaml
 secretGenerator:
 - name: db-user-pass
@@ -346,19 +346,19 @@ echo 'MWYyZDFlMmU2N2Rm' | base64 --decode
 
 Los Secrets se pueden montar como volúmenes de datos o ser expuestos como 
 {{< glossary_tooltip text="variables de entorno" term_id="container-env-variables" >}}
-para ser usados por un contenedor en un pod.  También pueden ser utilizados por otras partes del sistema, 
-sin estar directamente expuesto en el pod.  Por ejemplo, pueden tener credenciales que otras partes del sistema usan para interactuar con sistemas externos en su nombre.
+para ser usados por un contenedor en un Pod.  También pueden ser utilizados por otras partes del sistema, 
+sin estar directamente expuesto en el Pod. Por ejemplo, pueden tener credenciales que otras partes del sistema usan para interactuar con sistemas externos en su nombre.
 
 ### Usando Secrets como Archivos de un Pod
 
 Para consumir un Secret en un volumen en un Pod:
 
-1. Crear un Secret o usar uno existente. Múltiples pods pueden referenciar el mismo Secret.
+1. Crear un Secret o usar uno existente. Múltiples Pods pueden referenciar el mismo Secret.
 1. Modifique la definición del Pod para agregar un volumen debajo de `.spec.volumes[]`.  Asigne un nombre al volumen y tenga un campo `.spec.volumes[].secret.secretName` igual al nombre del objeto del Secret.
 1. Agrega un `.spec.containers[].volumeMounts[]` a cada contenedor que necesite un Secret. Especifica `.spec.containers[].volumeMounts[].readOnly = true` y `.spec.containers[].volumeMounts[].mountPath` a un nombre de directorio no utilizado donde desea que aparezca los Secrets.
 1. Modifique la imagen y/o linea de comando para que el programa busque archivos en ese directorio.  Cada llave en el `data` map del los Secrets se convierte en el nombre del archivo bajo `mountPath`.
 
-Este es un ejemplo de un pod que monta un Secret en un volumen:
+Este es un ejemplo de un Pod que monta un Secret en un volumen:
 
 ```yaml
 apiVersion: v1
@@ -451,7 +451,7 @@ Entonces, el Secret será montado en `/etc/foo` y todos los  archivos creados po
 montaje del volumen del Secret tendrán permiso `0400`.
 
 Tenga en cuenta que la especificación JSON no soporta la notación octal, entonces use el valor 256 para
-permisos 0400. Si usa yaml en lugar de json para el pod, puede usar notación octal para especificar permisos de una manera más natural.
+permisos 0400. Si usa yaml en lugar de json para el Pod, puede usar notación octal para especificar permisos de una manera más natural.
 
 También puede usar el mapeo, como en el ejemplo anterior,  y especificar diferentes permisos para diferentes archivos como:
 
@@ -535,13 +535,13 @@ Un contenedor que usa un Secret como
 ### Usando Secrets como Variables de Entorno
 
 Para usar un Secret en una {{< glossary_tooltip text="variable de entorno" term_id="container-env-variables" >}}
-en un pod:
+en un Pod:
 
-1. Crea un Secret o usa uno existente. Múltiples pods pueden hacer referencia a un mismo Secret.
+1. Crea un Secret o usa uno existente. Múltiples Pods pueden hacer referencia a un mismo Secret.
 1. Modifique la definición de su Pod en cada contenedor que desee consumir el valor de una llave Secret para agregar una variable de entorno para cada llave Secret que deseas consumir.   La variable de entorno que consume la llave Secret debe completar el nombre y la llave del  Secret en `env[].valueFrom.secretKeyRef`.
 1. Modifique su imagen y/o linea de comandos para que el programa busque valores en las variables de entorno especificadas.
 
-Esto es un ejemplo de un pod que usa Secrets de variables de entorno:
+Esto es un ejemplo de un Pod que usa Secrets de variables de entorno:
 
 ```yaml
 apiVersion: v1
@@ -589,7 +589,7 @@ echo $SECRET_PASSWORD
 
 ### Usando imagePullSecrets
 
-Una imagePullSecret es una forma de pasar a kubelet un Secret que contiene las credenciales para un registro de imagenes de Docker (u otro) para que pueda obtener una imagen privada en nombre de su pod.
+Una imagePullSecret es una forma de pasar a kubelet un Secret que contiene las credenciales para un registro de imagenes de Docker (u otro) para que pueda obtener una imagen privada en nombre de su Pod.
 
 **Especificar manualmente una imagePullSecret**
 
@@ -597,7 +597,7 @@ El uso de imagePullSecrets se describe en la documentación de las imágenes [im
 
 ### Organización de imagePullSecrets para que se Adjunte Automáticamente
 
-Puede crear manualmente un imagePullSecret, y hacer referencia a él desde un serviceAccount.  Cualquier pod creado con ese serviceAccount 
+Puede crear manualmente un imagePullSecret, y hacer referencia a él desde un serviceAccount. Cualquier Pod creado con ese serviceAccount 
 o ese valor predeterminado para usar serviceAccount, obtendrá su campo imagePullSecret
 establecido en el service account.
 Ver [Agregar ImagePullSecrets a una cuenta de servicio](/docs/tasks/configure-pod-container/configure-service-account/#add-imagepullsecrets-to-a-service-account)
@@ -605,28 +605,28 @@ Ver [Agregar ImagePullSecrets a una cuenta de servicio](/docs/tasks/configure-po
 
 ### Montaje Automatico de Secrets Creados Manualmente
 
-Secrets creados Manualmente, (por ejemplo uno que contiene un token para acceder a una cuenta github) se puede conectar automáticamente a los pods según su cuenta de servicio. Vea [ Inyección de información en pods usando una PodPreset](/docs/tasks/inject-data-application/podpreset/)  para una explicación detallada de este proceso.
+Secrets creados Manualmente, (por ejemplo uno que contiene un token para acceder a una cuenta github) se puede conectar automáticamente a los Pods según su cuenta de servicio. Vea [ Inyección de información en Pods usando una PodPreset](/docs/tasks/inject-data-application/podpreset/)  para una explicación detallada de este proceso.
 
 ## Detalles
 
 ### Restricciones
 
-Las fuentes del volumen del  Secret  se validan para garantizar que la referencia del objeto especificado apunte a un objeto de tipo `Secret`. Por lo tanto, se debe crear un `Secret` antes de que cualquier pod dependa de él.
+Las fuentes del volumen del  Secret se validan para garantizar que la referencia del objeto especificado apunte a un objeto de tipo `Secret`. Por lo tanto, se debe crear un `Secret` antes de que cualquier Pod dependa de él.
 
 Los objetos API Secret residen en {{< glossary_tooltip text="namespace" term_id="namespace" >}}.
-Solo pueden ser referenciados por pods en el mismo namespace.
+Solo pueden ser referenciados por Pods en el mismo namespace.
 
 Los `Secrets` individuales estan limitados a 1MiB de tamaño.  Esto es para desalentar la creación de `Secrets` muy grandes que agotarían la memoria del apiserver y de kubelet.
 Sin embargo la creación de muchos Secrets más pequeños también podría agotar la memoria. Límites más completos en el uso de memoria debido a `Secret` es una característica planificada.
 
-Kubelet solo admite el uso de `Secret` para Pods que obtiene del API server. Esto incluye cualquier pods creado usando kubectl, o indirectamente a través de un controlador de replicación.
-No incluye pods creados a través de los kubelets 
-`--manifest-url` flag, its `--config` flag, o su REST API (estas no son formas comunes de crear pods.)
+Kubelet solo admite el uso de `Secret` para Pods que obtiene del API server. Esto incluye cualquier Pod creado usando kubectl, o indirectamente a través de un controlador de replicación.
+No incluye Pods creados a través de los kubelets 
+`--manifest-url` flag, its `--config` flag, o su REST API (estas no son formas comunes de crear Pods.)
 
-Los Secrets deben crearse antes de que se consuman en pod como variables de entono a menos que estén marcados como optional.  Referencias a Secrets que no existen evitarán que el pod inicie. 
-Las referencias a través de `secretKeyRef` a claves que no existen en un Secret con nombre evitarán que el pod se inicie.
+Los Secrets deben crearse antes de que se consuman en un Pod como variables de entono a menos que estén marcados como optional.  Referencias a Secrets que no existen evitarán que el Pod inicie. 
+Las referencias a través de `secretKeyRef` a claves que no existen en un Secret con nombre evitarán que el Pod se inicie.
 
-Los Secrets que se utilizan para poblar variables de entorno a través de `envFrom` que tienen claves que se consideran nombres de variables de entorno no validos, tendran esas claves omitidas. El Pod se permitira reiniciar. Habrá un evento cuyo motivo es  `InvalidVariableNames` y el mensaje contendrá la lista de claves no validas que se omitieron. El ejemplo muestra un pod que se refiere al default/mysecret que contiene 2 claves no validas, 1 badkey y 2 alsobad.
+Los Secrets que se utilizan para poblar variables de entorno a través de `envFrom` que tienen claves que se consideran nombres de variables de entorno no validos, tendran esas claves omitidas. El Pod se permitira reiniciar. Habrá un evento cuyo motivo es  `InvalidVariableNames` y el mensaje contendrá la lista de claves no validas que se omitieron. El ejemplo muestra un Pod que se refiere al default/mysecret que contiene 2 claves no validas, 1 badkey y 2 alsobad.
 
 ```shell
 kubectl get events
@@ -642,15 +642,15 @@ Cuando se crea un Pod a través de la API, no se verifica que exista un secreto 
 Una vez que se programa el Pod, kubelet intentará obtener el valor del Secret.
 Si el Secret no se puede recuperar será por que no existe o por una falla 
 temporal de conexión al servidor API, kubelet volverá a intentarlo periodicamente.
-Enviará un evento sobre el pod explicando las razones por la que aún no se inició.
+Enviará un evento sobre el Pod explicando las razones por la que aún no se inició.
 Una vez que el Secret es encontrado, kubelet creará y montará el volumen que lo contiene.
-Ninguno de los contenedores del pod se iniciará hasta que se monten todos los volúmenes del pod.
+Ninguno de los contenedores del Pod se iniciará hasta que se monten todos los volúmenes del Pod.
 
 ## Casos de uso
 
 ### Caso de Uso: Pod con llaves ssh
 
-Cree un fichero kustomization.yaml con SecretGenerator conteniendo algunas llaves ssh:
+Cree un archivo kustomization.yaml con SecretGenerator conteniendo algunas llaves ssh:
 
 ```shell
 kubectl create secret generic ssh-key-secret --from-file=ssh-privatekey=/path/to/.ssh/id_rsa --from-file=ssh-publickey=/path/to/.ssh/id_rsa.pub
@@ -664,7 +664,7 @@ secret "ssh-key-secret" created
 Piense detenidamente antes de enviar tus propias llaves ssh: otros usuarios del cluster pueden tener acceso al Secret. Utilice una cuenta de servicio a la que desee que estén accesibles todos los usuarios con los que comparte el cluster de Kubernetes, y pueda revocarlas si se ven comprometidas.
 {{< /caution >}}
 
-Ahora podemos crear un pod que haga referencia al Secret con la llave ssh key y lo consuma en un volumen:
+Ahora podemos crear un Pod que haga referencia al Secret con la llave ssh key y lo consuma en un volumen:
 
 ```yaml
 apiVersion: v1
@@ -698,9 +698,9 @@ El contenedor es libre de usar los datos del Secret para establecer conexión ss
 
 ### Caso de uso: Pods con credenciales prod / test
 
-Este ejemplo ilustra un pod que consume un Secret que contiene credenciales de prod y  otro pod que consume un Secret con credenciales de entorno de prueba.
+Este ejemplo ilustra un Pod que consume un Secret que contiene credenciales de prod y otro Pod que consume un Secret con credenciales de entorno de prueba.
 
-Crear un fichero kustomization.yaml con SecretGenerator
+Crear un archivo kustomization.yaml con SecretGenerator
 
 ```shell
 kubectl create secret generic prod-db-secret --from-literal=username=produser --from-literal=password=Y4nys7f11
@@ -729,7 +729,7 @@ kubectl create secret generic dev-db-secret --from-literal=username=devuser --fr
 No necesitas escapar caracteres especiales en contraseñas de los archivos (`--from-file`).
 {{< /note >}}
 
-Ahora haz los pods:
+Ahora haz los Pods:
 
 ```shell
 cat <<EOF > pod.yaml
@@ -775,7 +775,7 @@ items:
 EOF
 ```
 
-Añade los pods a el mismo fichero kustomization.yaml
+Añade los Pods a el mismo archivo kustomization.yaml
 
 ```shell
 cat <<EOF >> kustomization.yaml
@@ -797,11 +797,11 @@ Ambos contenedores tendrán los siguientes archivos presentes en sus  sistemas d
 /etc/secret-volume/password
 ```
 
-observe cómo las especificaciones para los dos pods difieren solo en un campo;  esto facilita la creación de pods con diferentes capacidades de una plantilla de configuración de pod común.
+observe cómo las especificaciones para los dos Pods difieren solo en un campo;  esto facilita la creación de Pods con diferentes capacidades de una plantilla de configuración de Pod común.
 
-Deberías simplificar aún más la especificación del pod base utilizando dos Cuentas de Servicio:
+Deberías simplificar aún más la especificación del Pod base utilizando dos Cuentas de Servicio:
 uno llamado, `prod-user` con el `prod-db-secret`, y otro llamado,
-`test-user` con el `test-db-secret`.  Luego, la especificación del pod se puede acortar a, por ejemplo:
+`test-user` con el `test-db-secret`.  Luego, la especificación del Pod se puede acortar a, por ejemplo:
 
 ```yaml
 apiVersion: v1
@@ -852,7 +852,7 @@ spec:
 ```
 
 El `secret-volume` contendrá un solo archivo, llamado `.secret-file`, y
-el `dotfile-test-container` tendrá este fichero presente en el path
+el `dotfile-test-container` tendrá este archivo presente en el path
 `/etc/secret-volume/.secret-file`.
 
 {{< note >}}
@@ -860,7 +860,7 @@ Los archivos que comiences con caracterers de punto estan ocultos de la salida d
 tu debes usar `ls -la` para verlos al enumerar los contenidos del directorio.
 {{< /note >}}
 
-### Caso de uso: Secret visible para un contenedor en un pod
+### Caso de uso: Secret visible para un contenedor en un Pod
 
 Considere un programa que necesita manejar solicitudes HTTP, hacer una lógica empresarial compleja y luego firmar algunos mensajes con un HMAC. Debido a que tiene una lógica de aplicación compleja, puede haber una vulnerabilidad de lectura remota de archivos inadvertida en el servidor, lo que podría exponer la clave privada a un atacante.
 
@@ -893,13 +893,13 @@ para que los clientes puedan `watch` recursos individuales, y probablemente esta
 
 ### Protecciones
 
-Debido a que los objetos `Secret` se pueden crear independientemente de los `Pods` que los usan, hay menos riesgo de que el Secret expuesto durante el flujo de trabajo de la creación,  visualización, y edición de pods. El sistema también puede tomar precausiones con los objetos`Secret`, tal como eviar escribirlos en el disco siempre que sea posible.
+Debido a que los objetos `Secret` se pueden crear independientemente de los `Pods` que los usan, hay menos riesgo de que el Secret expuesto durante el flujo de trabajo de la creación,  visualización, y edición de Pods. El sistema también puede tomar precausiones con los objetos`Secret`, tal como eviar escribirlos en el disco siempre que sea posible.
 
-Un Secret solo se envía a un nodo si un pod en ese nodo lo requiere. Kubelet almacena el Secret en un `tmpfs` para que el Secret no se escriba en el almacenamiento de disco. Una vez que se elimina el pod que depende del Secret, kubelet eliminará su copia local de los datos de Secrets.
+Un Secret solo se envía a un nodo si un Pod en ese nodo lo requiere. Kubelet almacena el Secret en un `tmpfs` para que el Secret no se escriba en el almacenamiento de disco. Una vez que se elimina el Pod que depende del Secret, kubelet eliminará su copia local de los datos de Secrets.
 
 Puede haber Secrets para varios Pods en el mismo nodo. Sin embargo, solo los Secrets que solicita un Pod son potencialmente visibles dentro de sus contenedores. Por lo tanto, un Pod no tiene acceso a los Secrets de otro Pod.
 
-Puede haber varios contenedores en un Pod. Sin embargo, cada contenedor en un pod tiene que solicitar el volumen del Secret en su 
+Puede haber varios contenedores en un Pod. Sin embargo, cada contenedor en un Pod tiene que solicitar el volumen del Secret en su 
 `volumeMounts` para que sea visible dentro del contenedor. Esto se puede usar para construir particiones de seguridad útiles en el Pod level](#use-case-secret-visible-to-one-container-in-a-pod).
 
 En la mayoría de las distribuciones Kubernetes-project-maintained, la comunicación entre usuario a el apiserver, y del apiserver a kubelets, ista protegido por SSL/TLS.
@@ -919,7 +919,7 @@ para datos secretos, para que los Secrets no se almacenen en claro en {{< glossa
    - Si ejecuta etcd en un clúster, los administradores deben asegurarse de usar SSL/TSL para la comunicación entre pares etcd.
  - Si configura el Secret a través de un archivo de (JSON o YAML) que tiene los datos del Secret codificados como base64, compartir este archivo o registrarlo en un repositorio de origen significa que el Secret está comprometido. La codificación Base64 no es un método de cifrado y se considera igual que un texto plano.
  - Las aplicaciones aún necesitan proteger el valor del Secret después de leerlo del volumen, como no registrarlo accidentalmente o transmitirlo a una parte no confiable.
- - Un usuario que puede crear un pod que usa un Secret también puede ver el valor del Secret. Incluso si una política del apiserver no permite que ese usuario lea el objeto Secret, el usuario puede ejecutar el pod que expone el Secret.
+ - Un usuario que puede crear un Pod que usa un Secret también puede ver el valor del Secret. Incluso si una política del apiserver no permite que ese usuario lea el objeto Secret, el usuario puede ejecutar el Pod que expone el Secret.
  - Actualmente, cualquier persona con root en cualquier nodo puede leer _cualquier_ secret del apiserver, haciéndose pasar por el kubelet.  Es una característica planificada enviar Secrets a los nodos que realmente lo requieran, para restringir el impacto de una explosión de root en un single node.
 
 ## {{% heading "whatsnext" %}}
