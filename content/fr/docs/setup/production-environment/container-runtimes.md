@@ -132,10 +132,6 @@ kind: KubeletConfiguration
 cgroupDriver: systemd
 ```
 
-{{< note >}}
-À partir de la version v1.22 et ultérieure, lors de la création d’un cluster avec kubeadm, si l’utilisateur ne définit pas le champ `cgroupDriver` dans `KubeletConfiguration`, kubeadm utilise par défaut `systemd`.
-{{< /note >}}
-
 Si vous configurez `systemd` comme pilote de cgroup pour le kubelet, vous devez également
 configurer `systemd` comme pilote de cgroup pour le runtime de conteneur. Consultez
 la documentation de votre runtime de conteneur pour les instructions. Par exemple :
@@ -143,18 +139,17 @@ la documentation de votre runtime de conteneur pour les instructions. Par exempl
 * [containerd](#containerd-systemd)
 * [CRI-O](#cri-o)
 
-Dans Kubernetes {{< skew currentVersion >}}, avec le
-[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
-`KubeletCgroupDriverFromCRI` activé et un runtime de conteneur prenant en charge l’appel CRI `RuntimeConfig`,
-le kubelet détecte automatiquement le pilote de cgroup approprié à partir du runtime
-et ignore la configuration `cgroupDriver` du kubelet.
+Kubernetes s’attend à ce que vous utilisiez un runtime de conteneur qui prend en charge l’appel CRI `RuntimeConfig`.
+Si c’est le cas, le kubelet détecte automatiquement le pilote de cgroup approprié à partir du runtime.
+Avant l’introduction de l’appel CRI `RuntimeConfig`, les anciennes versions de Kubernetes
+utilisaient à la place le paramètre `cgroupDriver` de la configuration du kubelet pour définir le pilote de cgroup.
 
 Cependant, les anciennes versions des runtimes de conteneurs (en particulier
 containerd 1.y et versions inférieures) ne prennent pas en charge l’appel CRI `RuntimeConfig`,
 et peuvent ne pas répondre correctement à cette requête. Dans ce cas, le kubelet revient à utiliser
 la valeur définie dans son propre paramètre `--cgroup-driver`.
 
-Dans Kubernetes 1.37, ce comportement de repli sera supprimé, et les anciennes versions
+Dans une future version de Kubernetes, ce comportement de repli sera supprimé, et les anciennes versions
 de containerd ne fonctionneront pas avec les versions plus récentes du kubelet.
 
 {{< caution >}}
@@ -166,11 +161,6 @@ de ces Pods existants. Redémarrer le kubelet peut ne pas corriger ces erreurs.
 Si vous disposez d’une automatisation adaptée, remplacez le nœud par un autre avec la configuration mise à jour,
 ou réinstallez-le via un système automatisé.
 {{< /caution >}}
-
-### Migration vers le pilote `systemd` dans les clusters gérés par kubeadm
-
-Si vous souhaitez migrer vers le pilote de cgroup `systemd` dans des clusters kubeadm existants,
-suivez la procédure [configuration d’un pilote de cgroup](/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/).
 
 ## Support des versions CRI {#cri-versions}
 
@@ -253,19 +243,15 @@ Si vous appliquez cette modification, assurez-vous de redémarrer containerd :
 sudo systemctl restart containerd
 ```
 
-Lorsque vous utilisez kubeadm, configurez manuellement le
-[pilote de cgroup pour le kubelet](/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/#configuring-the-kubelet-cgroup-driver).
-
-Dans Kubernetes v1.28, vous pouvez activer la détection automatique du pilote de cgroup en tant que fonctionnalité alpha. Voir [pilote de cgroup systemd](#systemd-cgroup-driver)
-pour plus de détails.
+Le kubelet détecte automatiquement le pilote de cgroup. Voir [pilote de cgroup systemd](#systemd-cgroup-driver) pour plus de détails.
 
 #### Remplacement de l’image sandbox (pause) {#override-pause-image-containerd}
 
-Dans votre [configuration containerd](https://github.com/containerd/containerd/blob/main/docs/cri/config.md), vous pouvez remplacer l’image sandbox en définissant la configuration suivante :
+Dans votre [configuration containerd](https://github.com/containerd/containerd/blob/main/docs/cri/config.md), vous pouvez remplacer l’image sandbox en définissant la configuration suivante, au format de configuration `version = 3` introduit avec containerd 2.0 :
 
 ```toml
-[plugins."io.containerd.grpc.v1.cri"]
-  sandbox_image = "registry.k8s.io/pause:3.10"
+[plugins.'io.containerd.cri.v1.images'.pinned_images]
+  sandbox = 'registry.k8s.io/pause:3.10'
 ```
 
 Vous devrez peut-être aussi redémarrer `containerd` après avoir modifié le fichier de configuration :
@@ -292,8 +278,7 @@ cgroup_manager = "cgroupfs"
 Vous devez également noter le changement de `conmon_cgroup`, qui doit être défini sur la valeur `pod` lorsque vous utilisez CRI-O avec `cgroupfs`. Il est généralement nécessaire de garder
 la configuration du pilote de cgroup du kubelet (souvent effectuée via kubeadm) et celle de CRI-O synchronisées.
 
-Dans Kubernetes v1.28, vous pouvez activer la détection automatique du pilote de cgroup comme fonctionnalité alpha. Voir [pilote de cgroup systemd](#systemd-cgroup-driver)
-pour plus de détails.
+Le kubelet détecte automatiquement le pilote de cgroup. Voir [pilote de cgroup systemd](#systemd-cgroup-driver) pour plus de détails.
 
 Pour CRI-O, le socket CRI est `/var/run/crio/crio.sock` par défaut.
 
@@ -339,5 +324,5 @@ L’argument à utiliser est `--pod-infra-container-image`.
 
 ## {{% heading "whatsnext" %}}
 
-En plus d’un runtime de conteneur, votre cluster aura besoin d’un plugin réseau fonctionnel
-[plugin réseau](/docs/concepts/cluster-administration/networking/#how-to-implement-the-kubernetes-network-model).
+En plus d’un runtime de conteneur, votre cluster aura besoin d’un
+[plugin réseau](/docs/concepts/cluster-administration/networking/#how-to-implement-the-kubernetes-network-model) fonctionnel.
