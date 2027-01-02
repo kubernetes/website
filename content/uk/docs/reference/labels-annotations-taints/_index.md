@@ -261,7 +261,7 @@ Kubernetes резервує всі мітки, анотації та позна�
 
 Приклад: `container.apparmor.security.beta.kubernetes.io/my-container: my-custom-profile`
 
-Використовується для: Pods
+Використовується для: Podʼів
 
 Ця анотація дозволяє вам вказати профіль безпеки AppArmor для контейнера в межах Podʼа Kubernetes. Починаючи з версії Kubernetes 1.30, це слід налаштовувати за допомогою поля `appArmorProfile`. Щоб дізнатися більше, перегляньте [підручник з AppArmor](/docs/tutorials/security/apparmor/). У підручнику показано, як використовувати AppArmor для обмеження можливостей і доступу контейнера.
 
@@ -863,6 +863,38 @@ Kubelet заповнює це значенням типу екземпляра, 
 Починаючи з версії v1.17, ця мітка застаріла на користь [topology.kubernetes.io/zone](#topologykubernetesiozone).
 {{< /note >}}
 
+### pod.alpha.kubernetes.io/init-containers (застаріло) {#pod-alpha-kubernetes-io-init-containers}
+
+Тип: Annotation
+
+Використовується для: Pod
+
+Ця анотація використовувалася під час раннього прототипування init-контейнерів, щоб визначати контейнери, які мають завершити роботу до запуску основних контейнерів Podʼа. У Kubernetes v1.8 її підтримку вилучено на користь поля [`initContainers`](/docs/concepts/workloads/pods/init-containers/) у специфікації Podʼа. API-сервер видаляє цю анотацію з будь-якого Podʼа, на якому її встановлено.
+
+### pod.alpha.kubernetes.io/init-container-statuses (застаріло) {#pod-alpha-kubernetes-io-init-container-statuses}
+
+Тип: Annotation
+
+Використовується для: Pod
+
+Ця анотація використовувалася під час раннього прототипування init-контейнерів, щоб повідомляти про їхній стан у Podʼі. У Kubernetes v1.8 її підтримку вилучено на користь поля `initContainerStatuses` у `.status` Podʼа. API-сервер видаляє цю анотацію з будь-якого Podʼа, на якому її встановлено.
+
+### pod.beta.kubernetes.io/init-containers (застаріло) {#pod-beta-kubernetes-io-init-containers}
+
+Тип: Annotation
+
+Використовується для: Pod
+
+Ця анотація використовувалася на бета-етапі розробки init-контейнерів, щоб визначати контейнери, які мають завершити роботу до запуску основних контейнерів Podʼа. У Kubernetes v1.8 її підтримку вилучено на користь поля [`initContainers`](/docs/concepts/workloads/pods/init-containers/) у специфікації Podʼа. API-сервер видаляє цю анотацію з будь-якого Podʼа, на якому її встановлено.
+
+### pod.beta.kubernetes.io/init-container-statuses (застаріло) {#pod-beta-kubernetes-io-init-container-statuses}
+
+Тип: Annotation
+
+Використовується для: Pod
+
+Ця анотація використовувалася на бета-етапі розробки init-контейнерів, щоб повідомляти про їхній стан у Podʼі. У Kubernetes v1.8 її підтримку вилучено на користь поля `initContainerStatuses` у `.status` Podʼа. API-сервер видаляє цю анотацію з будь-якого Podʼа, на якому її встановлено.
+
 ### pv.kubernetes.io/bind-completed {#pv-kubernetesiobind-completed}
 
 Тип: Annotation
@@ -891,7 +923,7 @@ Kubelet заповнює це значенням типу екземпляра, 
 
 Використовується для: PersistentVolume
 
-Ця анотація додається до PersistentVolume (PV), який був динамічно наданий Kubernetes. Її значення — це імʼя втулка тому, який створив том. Вона служить як користувачам (щоб показати, звідки походить PV), так і Kubernetes (щоб розпізнавати динамічно надані PV у своїх рішеннях).
+Ця анотація додається до PersistentVolume (PV), який був динамічно наданий Kubernetes. Її значення — це імʼя втулка тому, який створив том. Вона служить як користувачам (щоб показати, звідки походить PV), так і Kubernetes (щоб розпізнавати динамічно надані PV у своїх рішеннях).
 
 ### pv.kubernetes.io/migrated-to {#pv-kubernetesio-migratedto}
 
@@ -911,7 +943,7 @@ Kubelet заповнює це значенням типу екземпляра, 
 
 Використовується для: Pod
 
-Коли контролер StatefulSet створює Pod для StatefulSet, панель управління встановлює цю мітку на Podʼі. Значення мітки — це імʼя створеного Podʼа.
+Коли контролер StatefulSet створює Pod для StatefulSet, панель управління встановлює цю мітку на Podʼі. Значення мітки — це імʼя створеного Podʼа.
 
 Дивіться [Мітка імені Podʼа](/docs/concepts/workloads/controllers/statefulset/#pod-name-label) у темі StatefulSet для отримання більш детальної інформації.
 
@@ -924,6 +956,42 @@ Kubelet заповнює це значенням типу екземпляра, 
 Використовується для: Namespace
 
 [PodNodeSelector](/docs/reference/access-authn-authz/admission-controllers/#podnodeselector) використовує цей ключ анотації для призначення селекторів вузла до Podʼів у просторах імен.
+
+### scheduling.k8s.io/workload-name {#scheduling-k8s-io-workload-name}
+
+Тип: Annotation
+
+Приклад: `scheduling.k8s.io/workload-name: "trainer-workload"`
+
+Використовується для: Job, Deployment, ReplicaSet
+
+Батьківський контролер установлює цю анотацію на обʼєкті, який він створює для контролера нижчого рівня. Значенням є назва [Workload](/docs/concepts/workloads/workload-api/) у тому самому просторі імен, що містить шаблон, який використовує контролер нижчого рівня. Якщо встановлено цю анотацію, потрібно також установити `scheduling.k8s.io/group-template-name`, і обидва значення мають бути непорожніми. Обʼєкт не повинен також задавати `spec.scheduling`. Анотацію не можна змінювати після створення обʼєкта.
+
+Докладніше див. [Передавання створення PodGroup контролеру нижчого рівня](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller).
+
+### scheduling.k8s.io/group-template-name {#scheduling-k8s-io-group-template-name}
+
+Тип: Annotation
+
+Приклад: `scheduling.k8s.io/group-template-name: "trainer-pgt-0"`
+
+Використовується для: Job, Deployment, ReplicaSet
+
+Батьківський контролер установлює цю анотацію на обʼєкті, який він створює для контролера нижчого рівня. Значенням є назва `PodGroupTemplate` або `CompositePodGroupTemplate` у Workload, назву якого задано в `scheduling.k8s.io/workload-name`. Контролер нижчого рівня створює PodGroup або CompositePodGroup на основі цього шаблону. Якщо встановлено цю анотацію, потрібно також установити `scheduling.k8s.io/workload-name`, і обидва значення мають бути непорожніми. Обʼєкт не повинен також задавати `spec.scheduling`. Анотацію не можна змінювати після створення обʼєкта.
+
+Докладніше див. [Передавання створення PodGroup контролеру нижчого рівня](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller).
+
+### scheduling.k8s.io/parent-compositepodgroup {#scheduling-k8s-io-parent-compositepodgroup}
+
+Тип: Annotation
+
+Приклад: `scheduling.k8s.io/parent-compositepodgroup: "trainer-cpg"`
+
+Використовується для: Job
+
+Батьківський контролер установлює цю анотацію, коли створює [CompositePodGroup](/docs/concepts/workloads/compositepodgroup-api/) і передає створення дочірніх PodGroup або CompositePodGroup контролеру нижчого рівня. Значенням є назва батьківського CompositePodGroup, яку контролер нижчого рівня встановлює в `spec.parentCompositePodGroupName` створених ним обʼєктів. Для Job анотацію не можна змінювати після створення обʼєкта.
+
+Докладніше див. [Передавання створення PodGroup контролеру нижчого рівня](/docs/concepts/workloads/workload-api/workloadbuilder/#delegating-podgroup-creation-to-a-lower-level-controller).
 
 ### topology.kubernetes.io/region {#topologykubernetesioregion}
 
@@ -960,7 +1028,7 @@ Kubernetes робить кілька припущень щодо структу�
 
 Kubernetes може використовувати цю інформацію різними способами. Наприклад, планувальник автоматично намагається розподілити Podʼи в ReplicaSet по вузлах в однозонному кластері (щоб зменшити вплив відмови вузла, див. [kubernetes.io/hostname](#kubernetesiohostname)). З кластерами, які охоплюють кілька зон, ця поведінка розподілу також застосовується до зон (для зменшення впливу відмови зони). Це досягається за допомогою _SelectorSpreadPriority_.
 
-_SelectorSpreadPriority_ — це розміщення за принципом найкращих зусиль (best effort). Якщо зони у вашому кластері є гетерогенними (наприклад, різна кількість вузлів, різні типи вузлів або різні вимоги Podʼів до ресурсів), це розміщення може завадити рівномірному розподілу ваших Podʼів між зонами. Якщо це потрібно, ви можете використовувати однорідні зони (однакова кількість і типи вузлів), щоб зменшити ймовірність нерівномірного розподілу.
+_SelectorSpreadPriority_ — це розміщення за принципом найкращих зусиль (best effort). Якщо зони у вашому кластері є гетерогенними (наприклад, різна кількість вузлів, різні типи вузлів або різні вимоги Podʼів до ресурсів), це розміщення може завадити рівномірному розподілу ваших Podʼів між зонами. Якщо це потрібно, ви можете використовувати однорідні зони (однакова кількість і типи вузлів), щоб зменшити ймовірність нерівномірного розподілу.
 
 Планувальник (за допомогою предиката _VolumeZonePredicate_) також буде забезпечувати, що Podʼи, які вимагають певного тома, будуть розміщені лише в тій же зоні, що й цей том. Томи не можуть бути підключені в різних зонах.
 
@@ -1014,7 +1082,7 @@ _SelectorSpreadPriority_ — це розміщення за принципом �
 
 Використовується для: PersistentVolumeClaim
 
-Ця анотація додається до PVC, яка має бути динамічно наданою. Її значення — це імʼя втулка тому, який має надати том для цієї PVC.
+Ця анотація додається до PVC, яка має бути динамічно наданою. Її значення — це імʼя втулка тому, який має надати том для цієї PVC.
 
 ### volume.kubernetes.io/selected-node {#volume-kubernetes-io-selected-node}
 
@@ -1022,7 +1090,7 @@ _SelectorSpreadPriority_ — це розміщення за принципом �
 
 Використовується для: PersistentVolumeClaim
 
-Ця анотація додається до PVC, яка активується планувальником для динамічного надання. Її значення — це імʼя вибраного вузла.
+Ця анотація додається до PVC, яка активується планувальником для динамічного надання. Її значення — це імʼя вибраного вузла.
 
 ### volumes.kubernetes.io/controller-managed-attach-detach {#volumes-kubernetes-io-controller-managed-attach-detach}
 
@@ -1140,7 +1208,7 @@ Kubernetes асоціює [EndpointSlices](/docs/concepts/services-networking/en
 
 Використовується для: Secret
 
-Панель управління автоматично додає цю мітку до автогенерованих Secretʼів з типом `kubernetes.io/service-account-token`. Ця мітка позначає токен на основі Secret як недійсний для автентифікації. Значення цієї мітки записує дату (в форматі ISO 8601, в часовому поясі UTC), коли панель управління виявляє, що автогенерований Secret не використовувався протягом вказаного періоду (типово — один рік).
+Панель управління автоматично додає цю мітку до автогенерованих Secretʼів з типом `kubernetes.io/service-account-token`. Ця мітка позначає токен на основі Secret як недійсний для автентифікації. Значення цієї мітки записує дату (в форматі ISO 8601, у часовому поясі UTC), коли панель управління виявляє, що автогенерований Secret не використовувався протягом вказаного періоду (типово — один рік).
 
 ### endpoints.kubernetes.io/managed-by (deprecated) {#endpoints-kubernetes-io-managed-by}
 
@@ -1164,7 +1232,7 @@ API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) 
 
 Використовується для: EndpointSlices
 
-Ця мітка використовується для позначення контролера або сутності, яка керує EndpointSlice. Мета цієї мітки — забезпечити можливість керувати різними обʼєктами EndpointSlice різними контролерами або сутностями в межах одного та самого кластера. Значення `endpointslice-controller.k8s.io` вказує на обʼєкт EndpointSlice, який було створено автоматично Kubernetes для Service із {{< glossary_tooltip text="селекторами" term_id="selector" >}}.
+Ця мітка використовується для позначення контролера або сутності, яка керує EndpointSlice. Мета цієї мітки — забезпечити можливість керувати різними обʼєктами EndpointSlice різними контролерами або сутностями в межах одного та самого кластера. Значення `endpointslice-controller.k8s.io` вказує на обʼєкт EndpointSlice, який було створено автоматично Kubernetes для Service із {{< glossary_tooltip text="селекторами" term_id="selector" >}}.
 
 ### endpointslice.kubernetes.io/skip-mirror {#endpointslicekubernetesioskip-mirror}
 
@@ -1282,7 +1350,7 @@ Kubelet може встановити цю анотацію на вузлі, щ�
 
 Приклад: `batch.kubernetes.io/cronjob-scheduled-timestamp: "2016-05-19T03:00:00-07:00"`
 
-Використовується для: Jobs та Pods, що керуються через CronJobs
+Використовується для: Jobs та Podʼів, що керуються через CronJobs
 
 Ця анотація використовується для запису оригінального (очікуваного) часу створення для Job, коли цей Job є частиною CronJob. Панель управління встановлює значення цієї мітки часу у форматі RFC3339. Якщо Job належить до CronJob з вказаною часовою зоною, тоді мітка часу знаходиться в цій часовій зоні. В іншому випадку мітка часу відображається в локальному часі controller-manager.
 
@@ -1302,7 +1370,7 @@ Kubelet може встановити цю анотацію на вузлі, щ�
 
 Приклад: `kubectl.kubernetes.io/default-container: "front-end-app"`
 
-Значення анотації — це імʼя контейнера, яке є типовим для цього Podʼа. Наприклад, команди `kubectl logs` або `kubectl exec` без прапорця `-c` або `--container` використовуватимуть цей типовий контейнер.
+Значення анотації — це імʼя контейнера, яке є типовим для цього Podʼа. Наприклад, команди `kubectl logs` або `kubectl exec` без прапорця `-c` або `--container` використовуватимуть цей типовий контейнер.
 
 ### kubectl.kubernetes.io/default-logs-container (deprecated) {#kubectl-kubernetes-io-default-logs-container-deprecated}
 
@@ -1310,7 +1378,7 @@ Kubelet може встановити цю анотацію на вузлі, щ�
 
 Приклад: `kubectl.kubernetes.io/default-logs-container: "front-end-app"`
 
-Значення анотації — це імʼя контейнера, яке є типовим для логування для цього Podʼа. Наприклад, команда `kubectl logs` без прапорця `-c` або `--container` використовуватиме цей типовий контейнер.
+Значення анотації — це імʼя контейнера, яке є типовим для логування для цього Podʼа. Наприклад, команда `kubectl logs` без прапорця `-c` або `--container` використовуватиме цей типовий контейнер.
 
 {{< note >}}
 Ця анотація є застарілою. Замість цього, слід використовувати анотацію [`kubectl.kubernetes.io/default-container`](#kubectl-kubernetes-io-default-container). Версії Kubernetes 1.25 і новіші ігнорують цю анотацію.
@@ -1408,7 +1476,7 @@ API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) 
 
 Приклад: `job-name: "pi"`
 
-Використовується для: Jobs та Pods, що керуються через Jobs
+Використовується для: Jobs та Podʼів, що керуються через Jobs
 
 {{< note >}}
 Починаючи з Kubernetes 1.27, ця мітка застаріла. Kubernetes 1.27 та новіші версії ігнорують цю мітку і використовують мітку з префіксом `job-name`.
@@ -1420,7 +1488,7 @@ API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) 
 
 Приклад: `controller-uid: "$UID"`
 
-Використовується для: Jobs та Pods, що керуються через Jobs
+Використовується для: Jobs та Podʼів, що керуються через Jobs
 
 {{< note >}}
 Починаючи з Kubernetes 1.27, ця мітка застаріла. Kubernetes 1.27 та новіші версії ігнорують цю мітку і використовують мітку з префіксом `controller-uid`.
@@ -1432,7 +1500,7 @@ API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) 
 
 Приклад: `batch.kubernetes.io/job-name: "pi"`
 
-Використовується для: Jobs та Pods, що керуються через Jobs
+Використовується для: Jobs та Podʼів, що керуються через Jobs
 
 Ця мітка використовується як зручний спосіб для отримання Podʼів, що належать Job. `job-name` походить від `name` Job і надає простий спосіб отримати Podʼи, що належать Job.
 
@@ -1442,7 +1510,7 @@ API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) 
 
 Приклад: `batch.kubernetes.io/controller-uid: "$UID"`
 
-Використовується для: Jobs та Pods, що керуються через Jobs
+Використовується для: Jobs та Podʼів, що керуються через Jobs
 
 Ця мітка використовується як програмний спосіб отримати всі Podʼи, що належать Job. `controller-uid` є унікальним ідентифікатором, який встановлюється в поле `selector`, щоб контролер Job міг отримати всі відповідні Podʼи.
 
@@ -1464,7 +1532,7 @@ API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) 
 
 Використовується для: Namespace
 
-Ця анотація корисна лише тоді, коли активований контролер допуску (Alpha) [PodTolerationRestriction](/docs/reference/access-authn-authz/admission-controllers/#podtolerationrestriction). Значення анотації — це JSON-документ, який визначає список дозволених tolerations для простору імен, який анотується. Під час створення Podʼа або зміни його tolerations API-сервер перевіряє tolerations, щоб переконатися, що вони згадуються у списку дозволених. Pod буде допущено лише у випадку успішної перевірки.
+Ця анотація корисна лише тоді, коли активований контролер допуску (Alpha) [PodTolerationRestriction](/docs/reference/access-authn-authz/admission-controllers/#podtolerationrestriction). Значення анотації — це JSON-документ, який визначає список дозволених tolerations для простору імен, який анотується. Під час створення Podʼа або зміни його tolerations API-сервер перевіряє tolerations, щоб переконатися, що вони згадуються у списку дозволених. Pod буде допущено лише у випадку успішної перевірки.
 
 ### scheduler.alpha.kubernetes.io/preferAvoidPods (deprecated) {#scheduleralphakubernetesio-preferavoidpods}
 
@@ -2072,7 +2140,7 @@ Kubelet перевіряє D-значення розміру `/proc/sys/kernel/p
 
 Ця анотація була актуальною лише у випадку використання обʼєктів [PodSecurityPolicy](/docs/concepts/security/pod-security-policy/). Kubernetes v{{< skew currentVersion >}} не підтримує API PodSecurityPolicy.
 
-Коли контролер допуску PodSecurityPolicy дав дозвіл Podʼу, він модифікував Pod так, щоб мати цю анотацію. Значення анотації було імʼям PodSecurityPolicy, яке використовувалось для валідації.
+Коли контролер допуску PodSecurityPolicy допускав Pod, він додавав до нього цю анотацію. Значення анотації було імʼям PodSecurityPolicy, яке використовувалось для валідації.
 
 ### seccomp.security.alpha.kubernetes.io/pod (non-functional) {#seccomp-security-alpha-kubernetes-io-pod}
 
@@ -2122,9 +2190,9 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад:  `jobset.sigs.k8s.io/jobset-name: "my-jobset"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
-Ця мітка/анотація використовується для зберігання назви JobSet, до якого належить Job або Pod. [JobSet](https://jobset.sigs.k8s.io) — це API розширення, яке ви можете розгорнути у своєму кластері Kubernetes.
+Ця мітка/анотація використовується для зберігання назви JobSet, до якого належить Job або Pod. [JobSet](https://jobset.sigs.k8s.io) — це API розширення, яке ви можете розгорнути у своєму кластері Kubernetes.
 
 ### jobset.sigs.k8s.io/replicatedjob-replicas {#jobset-sigs-k8s-io-replicatedjob-replicas}
 
@@ -2132,7 +2200,7 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад: `jobset.sigs.k8s.io/replicatedjob-replicas: "5"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
 Ця мітка/анотація вказує на кількість реплік для ReplicatedJob.
 
@@ -2142,7 +2210,7 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад: `jobset.sigs.k8s.io/replicatedjob-name: "my-replicatedjob"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
 Ця мітка або анотація зберігає імʼя реплікованого завдання, частиною якого є цей Job або Pod.
 
@@ -2152,7 +2220,7 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад: `jobset.sigs.k8s.io/job-index: "0"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
 Ця мітка/анотація встановлюється контролером JobSet для дочірніх Job і Podʼів. Вона містить індекс репліки Job у межах батьківського ReplicatedJob.
 
@@ -2162,7 +2230,7 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад: `jobset.sigs.k8s.io/job-key: "0f1e93893c4cb372080804ddb9153093cb0d20cefdd37f653e739c232d363feb"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
 Контролер JobSet встановлює цю мітку (а також анотацію з тим самим ключем) на дочірніх Job і Podʼах JobSet. Значенням є хеш SHA256 імені Job разом із його простором імен.
 
@@ -2182,7 +2250,7 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад: `alpha.jobset.sigs.k8s.io/node-selector: "true"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
 Ця мітка/анотація може бути застосована до JobSet. Коли вона встановлена, контролер JobSet змінює Job і відповідні їм Podʼи, додаючи селектори вузлів і tolerations. Це забезпечує ексклюзивне розміщення завдань у кожному домені топології, обмежуючи планування цих Podʼів конкретними вузлами на основі стратегії.
 
@@ -2212,7 +2280,7 @@ Kubernetes до версії 1.25 дозволяв вам налаштовува
 
 Приклад: `jobset.sigs.k8s.io/coordinator: "myjobset-workers-0-0.headless-svc"`
 
-Використовується для: Jobs, Pods
+Використовується для: Jobs, Podʼів
 
 Ця анотація/мітка використовується на Job та Podʼах для зберігання стабільної мережевої точки доступу, через яку можна звернутися до Podʼа координатора, якщо у специфікації [JobSet](https://jobset.sigs.k8s.io) визначено поле `.spec.coordinator`.
 
@@ -2322,7 +2390,7 @@ kubectl taint nodes <node-name> node-role.kubernetes.io/control-plane:NoSchedule
 
 Позначка taint, яку kubeadm раніше застосовував до вузлів панелі управління, щоб дозволити планувати на них лише критичні навантаження. Замінена позначкою taint [`node-role.kubernetes.io/control-plane`](#node-role-kubernetes-io-control-plane-taint). kubeadm більше не встановлює і не використовує цю застарілу позначку taint.
 
-### resource.kubernetes.io/admin-access {#resource-kubernetes-io-admin-access-resource-kubernetes-io-admin-access}
+### resource.kubernetes.io/admin-access {#resource-kubernetes-io-admin-access}
 
 Тип: Label
 
