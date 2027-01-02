@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1154 643" role="img" aria-labelledby="title desc" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="title">GAIA consolidation: before and after</title>
+  <desc id="desc">Before: Kubernetes has SIG Network and the AI Gateway Working Group. SIG Network has three subprojects: Gateway API Inference Extension, Gateway API, and Kube Agentic Networking. The inference extension, the agentic networking project, and the working group all feed into Gateway API, which hosts the GAMMA initiative. After: Kubernetes has SIG Network, which has Gateway API, which hosts both the GAMMA and GAIA initiatives. GAMMA and the working group do not directly own APIs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#a6a6a6"/>
+    </marker>
+  </defs>
+
+  <rect width="1154" height="643" fill="#ffffff"/>
+
+  <!-- Divider between the two halves -->
+  <line x1="722" y1="18" x2="722" y2="624" stroke="#c4c4c4" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+
+  <!-- Headings -->
+  <g font-size="29" fill="#222222" text-anchor="middle">
+    <text x="359" y="64">Before</text>
+    <text x="940" y="64">After</text>
+  </g>
+
+  <!-- Solid connectors: ownership -->
+  <g fill="none" stroke="#a6a6a6" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)">
+    <!-- Before -->
+    <path d="M359 200 V221 H232 V243"/>
+    <path d="M359 221 H486 V243"/>
+    <path d="M232 308 V329 H105.5 V351"/>
+    <path d="M232 329 H359 V351"/>
+    <path d="M359 329 H612 V351"/>
+    <path d="M359 415 V450"/>
+    <!-- After -->
+    <path d="M940 200 V243"/>
+    <path d="M940 308 V351"/>
+  </g>
+
+  <!-- Dotted connectors: collaboration -->
+  <g fill="none" stroke="#b5b5b5" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round">
+    <path d="M330 275.5 H384"/>
+    <path d="M203 383 H257"/>
+    <path d="M486 316 V383"/>
+    <path d="M516 383 H462"/>
+  </g>
+  <g fill="#a6a6a6">
+    <path d="M384 270 L395 275.5 L384 281 Z"/>
+    <path d="M257 377.5 L268 383 L257 388.5 Z"/>
+    <path d="M462 377.5 L451 383 L462 388.5 Z"/>
+  </g>
+
+  <!-- Boxes that own APIs -->
+  <g fill="#cdd9f5" stroke="#8fa8e8" stroke-width="1.5">
+    <rect x="270" y="136" width="178" height="64" rx="6"/>
+    <rect x="143" y="244" width="178" height="64" rx="6"/>
+    <rect x="16.5" y="351" width="178" height="64" rx="6"/>
+    <rect x="270" y="351" width="178" height="64" rx="6"/>
+    <rect x="523" y="351" width="178" height="64" rx="6"/>
+    <rect x="851" y="136" width="178" height="64" rx="6"/>
+    <rect x="851" y="244" width="178" height="64" rx="6"/>
+    <rect x="766" y="351" width="348" height="163" rx="9" stroke-width="2"/>
+  </g>
+
+  <!-- Boxes that do not directly own APIs -->
+  <g fill="#d5e1f1" stroke="#9bbbe0" stroke-width="1.5">
+    <rect x="397" y="244" width="178" height="64" rx="6"/>
+    <rect x="270" y="451" width="178" height="64" rx="6"/>
+  </g>
+
+  <!-- Initiatives inside Gateway API -->
+  <g fill="#edf2fb" stroke="#9bb5e6" stroke-width="1.5">
+    <rect x="789.5" y="421" width="140" height="68" rx="6"/>
+    <rect x="950.5" y="421" width="140" height="68" rx="6"/>
+  </g>
+
+  <!-- Labels -->
+  <g font-size="21" font-weight="600" fill="#27458c" text-anchor="middle">
+    <text x="359" y="175">Kubernetes</text>
+    <text x="232" y="283">SIG Network</text>
+    <text x="359" y="390">Gateway API</text>
+    <text x="612" y="378">Kube Agentic</text>
+    <text x="612" y="402">Networking</text>
+    <text x="105.5" y="377" font-size="16">Gateway API</text>
+    <text x="105.5" y="398" font-size="16">Inference Extension</text>
+    <text x="940" y="175">Kubernetes</text>
+    <text x="940" y="283">SIG Network</text>
+    <text x="940" y="393" font-size="22">Gateway API</text>
+  </g>
+  <g font-size="21" font-weight="600" fill="#2b4a70" text-anchor="middle">
+    <text x="486" y="271">WG AI</text>
+    <text x="486" y="295">Gateway<tspan dy="-9" font-size="12">1</tspan></text>
+    <text x="359" y="490">GAMMA<tspan dy="-9" font-size="12">1</tspan></text>
+    <text x="859.5" y="462">GAMMA<tspan dy="-9" font-size="12">1</tspan></text>
+    <text x="1020.5" y="462">GAIA</text>
+  </g>
+
+  <!-- Footnote -->
+  <text x="940" y="583" font-size="16" fill="#5a6577" text-anchor="middle">1. does not directly own APIs</text>
+</svg>
