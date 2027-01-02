@@ -43,7 +43,7 @@ API Service, що є частиною Kubernetes, — це абстракція
 
 Якщо ваше робоче навантаження використовує HTTP, ви можете скористатися [Ingress](/docs/concepts/services-networking/ingress/), щоб контролювати, як вебтрафік досягає цього навантаження. Ingress не є типом Service, але він діє як точка входу до вашого кластера. Ingress дозволяє обʼєднати правила маршрутизації в одному ресурсі, щоб відкрити доступ до кількох компонентів вашого робочого навантаження, які працюють у кластері окремо, через одного слухача.
 
-API [Gateway](https://gateway-api.sigs.k8s.io/#what-is-the-gateway-api) для Kubernetes надає додаткові можливості порівняно з Ingress і Service. Ви можете додати Gateway до свого кластера — це сімейство API розширення, реалізованих за допомогою {{< glossary_tooltip term_id="CustomResourceDefinition" text="CustomResourceDefinitions" >}}, — а потім використовувати їх для налаштування доступу до мережевих сервісів, що працюють у вашому кластері.
+API [Gateway](https://gateway-api.sigs.k8s.io/#what-is-the-gateway-api) для Kubernetes надає додаткові можливості порівняно з Ingress і Service. Ви можете додати Gateway до свого кластера — це сімейство API розширення, реалізованих за допомогою {{< glossary_tooltip term_id="CustomResourceDefinition" text="CustomResourceDefinitions" >}}, — а потім використовувати їх для налаштування доступу до мережевих сервісів, що працюють у вашому кластері.
 
 ### Виявлення сервісів у стилі cloud native {#cloud-native-service-discovery}
 
@@ -173,7 +173,7 @@ IP-адреси точок доступу _не повинні бути_: loopba
 IP-адреси точок доступу не можуть бути кластерними IP-адресами інших Services Kubernetes, оскільки {{< glossary_tooltip term_id="kube-proxy" >}} не підтримує віртуальні IP-адреси як призначення.
 {{< /note >}}
 
-Для EndpointSlice, який ви створюєте самостійно або у власному коді, також слід вибрати значення для мітки [`endpointslice.kubernetes.io/managed-by`](/docs/reference/labels-annotations-taints/#endpointslicekubernetesiomanaged-by). Якщо ви створюєте власний код контролера для керування EndpointSlices, розгляньте можливість використання значення на кшталт `"my-domain.example/name-of-controller"`. Якщо ви використовуєте сторонній інструмент, використовуйте назву інструмента в нижньому регістрі, замінивши пробіли та інші знаки пунктуації дефісами (`-`). Якщо люди безпосередньо використовують інструмент, такий як `kubectl`, для керування EndpointSlices, використовуйте назву, яка описує це ручне керування, наприклад, `"staff"` або `"cluster-admins"`. Уникайте використання зарезервованого значення `"controller"`, яке позначає EndpointSlices, керовані власною панеллю управління Kubernetes.
+Для EndpointSlice, який ви створюєте самостійно або у власному коді, також слід вибрати значення для мітки [`endpointslice.kubernetes.io/managed-by`](/docs/reference/labels-annotations-taints/#endpointslicekubernetesiomanaged-by). Якщо ви створюєте власний код контролера для керування EndpointSlices, розгляньте можливість використання значення на кшталт `my-domain.example/name-of-controller`. Якщо ви використовуєте сторонній інструмент, використовуйте назву інструмента в нижньому регістрі, замінивши пробіли та інші знаки пунктуації дефісами (`-`). Якщо люди безпосередньо використовують інструмент, такий як `kubectl`, для керування EndpointSlices, використовуйте назву, яка описує це ручне керування, наприклад, _staff_ або _cluster-admins_. Уникайте використання зарезервованого значення _controller_, яке позначає EndpointSlices, керовані власною панеллю управління Kubernetes.
 
 #### Доступ до Service без селектора {#service-no-selector-access}
 
@@ -199,7 +199,7 @@ Service `ExternalName` — це особливий випадок Service, як
 
 {{< feature-state for_k8s_version="v1.33" state="deprecated" >}}
 
-API EndpointSlice є розвитком старішого API [Endpoints](/docs/reference/kubernetes-api/service-resources/endpoints-v1/). Застарілий API Endpoints має кілька проблем порівняно з EndpointSlice:
+API EndpointSlice є розвитком старішого API [Endpoints](/docs/reference/kubernetes-api/core/endpoints-v1/). Застарілий API Endpoints має кілька проблем порівняно з EndpointSlice:
 
 * Він не підтримує двостекові кластери.
 * Він не містить інформації, потрібної для підтримки новіших можливостей, таких як [trafficDistribution](/docs/concepts/services-networking/service/#traffic-distribution).
@@ -263,7 +263,7 @@ spec:
 {{< note >}}
 Як і {{< glossary_tooltip term_id="name" text="назви" >}} в Kubernetes загалом, назви портів мають містити лише буквено-цифрові символи в нижньому регістрі та `-`. Назви портів також мають починатися й закінчуватися буквено-цифровим символом.
 
-Наприклад, назви `123-abc` та `web` є допустимими, а `123_abc` та `-web` — ні.
+Наприклад, назви `123-abc` та `web` є допустимими, а `123_abc` та `-web` — ні.
 {{< /note >}}
 
 ## Тип Service {#publishing-services-service-types}
@@ -439,7 +439,7 @@ status:
 
 {{< feature-state for_k8s_version="v1.24" state="stable" >}}
 
-За бажанням ви можете вимкнути виділення портів вузла для Service з `type: LoadBalancer`, встановивши поле `spec.allocateLoadBalancerNodePorts` у `false`. Це слід використовувати лише для реалізацій балансувальників навантаження, які спрямовують трафік безпосередньо до Podʼів, а не через порти вузла. Стандартно `spec.allocateLoadBalancerNodePorts` має значення `true`, і Services типу LoadBalancer продовжуватимуть виділяти порти вузла. Якщо встановити `spec.allocateLoadBalancerNodePorts` у `false` для наявного Service з виділеними портами вузла, ці порти вузла **не** будуть звільнені автоматично. Щоб звільнити ці порти вузла, ви повинні явно вилучити запис `nodePorts` у кожному порту Service.
+За бажанням ви можете вимкнути виділення портів вузла для Service з `type: LoadBalancer`, встановивши поле `spec.allocateLoadBalancerNodePorts` у `false`. Це слід використовувати лише для реалізацій балансувальників навантаження, які спрямовують трафік безпосередньо до Podʼів, а не через порти вузла. Стандартно `spec.allocateLoadBalancerNodePorts` має значення `true`, і Services типу LoadBalancer продовжуватимуть виділяти порти вузла. Якщо встановити `spec.allocateLoadBalancerNodePorts` у `false` для наявного Service з виділеними портами вузла, ці порти вузла **не** будуть звільнені автоматично. Щоб звільнити ці порти вузла, ви повинні явно вилучити поле `nodePort` у кожному порту Service.
 
 #### Вказання класу реалізації балансувальника навантаження {#load-balancer-class}
 
@@ -455,7 +455,7 @@ status:
 
 Для Service з `type: LoadBalancer` контролер може встановити `.status.loadBalancer.ingress.ipMode`. `.status.loadBalancer.ingress.ipMode` вказує, як поводиться IP-адреса балансувальника навантаження. Його можна вказати лише тоді, коли вказано також поле `.status.loadBalancer.ingress.ip`.
 
-Є два можливі значення для `.status.loadBalancer.ingress.ipMode`: "VIP" та "Proxy". Стандартне значення — "VIP", що означає, що трафік доставляється на вузол із призначенням, встановленим на IP-адресу та порт балансувальника навантаження. Є два випадки, коли встановлюється значення "Proxy", залежно від того, як балансувальник навантаження хмарного провайдера доставляє трафік:
+Є два можливі значення для `.status.loadBalancer.ingress.ipMode`: "VIP" та "Proxy". Стандартне значення — "VIP", що означає, що трафік доставляється на вузол із призначенням, встановленим на IP-адресу та порт балансувальника навантаження. Є два випадки, коли встановлюється значення "Proxy", залежно від того, як балансувальник навантаження хмарного провайдера доставляє трафік:
 
 * Якщо трафік доставляється на вузол, а потім через DNAT до Podʼа, призначенням буде IP-адреса вузла та порт вузла;
 * Якщо трафік доставляється безпосередньо до Podʼа, призначенням буде IP-адреса та порт Podʼа.
@@ -742,7 +742,7 @@ Kubernetes не керує виділенням `externalIPs`; за це від�
 
 Service — це ресурс верхнього рівня в REST API Kubernetes. Ви можете дізнатися більше про [обʼєкт API Service](/docs/reference/generated/kubernetes-api/{{< param "version" >}}/#service-v1-core).
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 Дізнайтеся більше про Services і те, як вони вписуються в Kubernetes:
 
@@ -754,6 +754,6 @@ Service — це ресурс верхнього рівня в REST API Kuberne
 
 * [Віртуальні IP та проксі для Service](/docs/reference/networking/virtual-ips/)
 * [EndpointSlices](/docs/concepts/services-networking/endpoint-slices/)
-* [Довідник API Service](/docs/reference/kubernetes-api/service-resources/service-v1/)
-* [Довідник API EndpointSlice](/docs/reference/kubernetes-api/service-resources/endpoint-slice-v1/)
-* [Довідник API Endpoints (застарілий)](/docs/reference/kubernetes-api/service-resources/endpoints-v1/)
+* [Довідник API Service](/docs/reference/kubernetes-api/core/service-v1/)
+* [Довідник API EndpointSlice](/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/)
+* [Довідник API Endpoints (застарілий)](/docs/reference/kubernetes-api/core/endpoints-v1/)
