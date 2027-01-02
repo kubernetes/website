@@ -9,7 +9,7 @@ card:
 ---
 
 
-Ta strona jest utrzymywana przez [Kubernetes SIG Docs](/docs/contribute/#get-involved-with-sig-docs).
+Ta strona jest utrzymywana przez [Kubernetes SIG Docs](/docs/contribute/participate/).
 Projekt Kubernetes chętnie przyjmie pomoc od wszystkich współtwórców, zarówno nowych, jak i doświadczonych!
 
 Współtwórcy dokumentacji Kubernetesa:
