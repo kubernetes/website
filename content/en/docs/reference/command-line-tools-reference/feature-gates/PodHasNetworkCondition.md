@@ -13,5 +13,5 @@ stages:
 
 removed: true
 ---
-Enable the kubelet to mark the [PodHasNetwork](/docs/concepts/workloads/pods/pod-lifecycle/#pod-has-network)
+Enable the kubelet to mark the [PodHasNetwork](/docs/concepts/workloads/pods/pod-lifecycle/#pod-ready-to-start-containers)
 condition on pods. This was renamed to `PodReadyToStartContainersCondition` in 1.28.
