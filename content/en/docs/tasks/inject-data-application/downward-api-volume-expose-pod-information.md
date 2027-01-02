@@ -131,7 +131,7 @@ total 8
 
 Using symbolic links enables dynamic atomic refresh of the metadata; updates are
 written to a new temporary directory, and the `..data` symlink is updated
-atomically using [rename(2)](http://man7.org/linux/man-pages/man2/rename.2.html).
+atomically using [rename(2)](https://man7.org/linux/man-pages/man2/rename.2.html).
 
 {{< note >}}
 A container using Downward API as a
