@@ -25,7 +25,7 @@ Nếu bạn thấy thông báo tương tự như dưới đây, điều đó có
 The connection to the server <server-name:port> was refused - did you specify the right host or port?
 ```
 
-Thông báo trên, được kubectl trả về, mong bạn kiểm tra lại đường dẫn (bao host và port) tới cluster đã đúng hay chưa
+Thông báo trên, được kubectl trả về, cần bạn kiểm tra lại đường dẫn (bao gồm host và port) tới cluster đã đúng hay chưa
 
 Ví dụ, nếu bạn đang dự định tạo một Kubernetes cluster trên máy tính cá nhân, bạn sẽ cần cài đặt một công cụ như [Minikube](https://minikube.sigs.k8s.io/docs/start/) trước, sau đó chạy lại các lệnh đã nêu ở trên.
 
