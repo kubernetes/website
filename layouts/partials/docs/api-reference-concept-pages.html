@@ -1,0 +1,13 @@
+{{- /* Returns the concept pages whose api_metadata matches this API reference page */ -}}
+{{- $referenceApiVersion := .Params.api_metadata.apiVersion -}}
+{{- $referenceApiType := .Params.api_metadata.kind -}}
+{{- $allInboundConceptPages := partialCached "docs/api-reference-hyperlink-map.gotemplate" (.Site.GetPage "section" "docs/concepts" ) -}}
+{{- $thisPageInboundConceptPages := slice -}}
+{{- range $index, $page := $allInboundConceptPages -}}
+  {{- range $page.Params.api_metadata -}}
+    {{- if (and (eq .apiVersion $referenceApiVersion) (eq .kind $referenceApiType )) -}}
+      {{- $thisPageInboundConceptPages = $thisPageInboundConceptPages | append $page -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $thisPageInboundConceptPages -}}
