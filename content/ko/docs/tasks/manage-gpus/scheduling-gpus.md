@@ -83,70 +83,47 @@ kubectl label nodes node2 accelerator=other-gpu-k915
 
 ## 노드 레이블링 자동화 {#node-labeller}
 
-만약 AMD GPU 디바이스를 사용하고 있다면,
-[노드 레이블러](https://github.com/ROCm/k8s-device-plugin/tree/master/cmd/k8s-node-labeller)를 배치할 수 있다.
-노드 레이블러는 GPU 디바이스의 속성에 따라서 노드에 자동으로 레이블을 달아 주는
-{{< glossary_tooltip text="컨트롤러" term_id="controller" >}}이다.
+관리자는 쿠버네티스 [Node Feature Discovery](https://github.com/kubernetes-sigs/node-feature-discovery)(NFD)를
+배포하여 GPU가 활성화된 모든 노드를 자동으로 검색하고 레이블을 지정할 수 있다.
+NFD는 쿠버네티스 클러스터의 각 노드에서 사용 가능한 하드웨어 기능을 감지한다.
+일반적으로 NFD는 이러한 기능을 노드 레이블로 알리도록 구성되지만, 확장 리소스, 어노테이션 및 노드 테인트(taint)도 추가할 수 있다.
+NFD는 쿠버네티스의 모든 [지원되는 버전](/ko/releases/version-skew-policy/#지원되는-버전)과 호환된다.
+기본적으로 NFD는 감지된 기능에 대한 [기능 레이블(feature labels)](https://kubernetes-sigs.github.io/node-feature-discovery/master/usage/features.html)을 생성한다.
+관리자는 NFD를 활용하여 특정 기능으로 노드에 테인트를 설정함으로써 해당 기능을 요청하는 파드만 그 노드에 스케줄되도록 할 수 있다.
 
-현재 이 컨트롤러는 다음의 속성에 대해 레이블을 추가할 수 있다.
+또한 노드에 적절한 레이블을 추가하는 NFD용 플러그인이 필요하다. 이 레이블은 범용 레이블이거나
+벤더별 레이블일 수 있다. GPU 벤더가 서드파티 NFD 플러그인을 제공할 수 있으므로,
+자세한 내용은 해당 벤더의 문서를 확인한다.
 
-* 디바이스 ID (-device-id)
-* VRAM 크기 (-vram)
-* SIMD 개수 (-simd-count)
-* 계산 유닛 개수 (-cu-count)
-* 펌웨어 및 기능 버전 (-firmware)
-* GPU 계열, 두 개 문자 형태의 축약어 (-family)
-  * SI - Southern Islands
-  * CI - Sea Islands
-  * KV - Kaveri
-  * VI - Volcanic Islands
-  * CZ - Carrizo
-  * AI - Arctic Islands
-  * RV - Raven
-
-```shell
-kubectl describe node cluster-node-23
-```
-
-```
-Name:               cluster-node-23
-Roles:              <none>
-Labels:             beta.amd.com/gpu.cu-count.64=1
-                    beta.amd.com/gpu.device-id.6860=1
-                    beta.amd.com/gpu.family.AI=1
-                    beta.amd.com/gpu.simd-count.256=1
-                    beta.amd.com/gpu.vram.16G=1
-                    kubernetes.io/arch=amd64
-                    kubernetes.io/os=linux
-                    kubernetes.io/hostname=cluster-node-23
-Annotations:        node.alpha.kubernetes.io/ttl: 0
-…
-```
-
-노드 레이블러가 사용된 경우, GPU 타입을 파드 스펙에 명시할 수 있다.
-
-```yaml
+{{< highlight yaml "linenos=false,hl_lines=7-18" >}}
 apiVersion: v1
 kind: Pod
 metadata:
-  name: cuda-vector-add
+  name: example-vector-add
 spec:
   restartPolicy: OnFailure
-  containers:
-    - name: cuda-vector-add
-      # https://github.com/kubernetes/kubernetes/blob/v1.7.11/test/images/nvidia-cuda/Dockerfile
-      image: "registry.k8s.io/cuda-vector-add:v0.1"
-      resources:
-        limits:
-          nvidia.com/gpu: 1
+  # 쿠버네티스 노드 어피니티를 사용하여 컨테이너가 작동하는 데 필요한
+  # 종류의 GPU를 제공하는 노드에 이 파드를 스케줄할 수 있다
   affinity:
     nodeAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
         nodeSelectorTerms:
-        – matchExpressions:
-          – key: beta.amd.com/gpu.family.AI # Arctic Islands GPU family
-            operator: Exist
-```
+        - matchExpressions:
+          - key: "gpu.gpu-vendor.example/installed-memory"
+            operator: Gt # (보다 큼)
+            values: ["40535"]
+          - key: "feature.node.kubernetes.io/pci-10.present" # NFD 기능 레이블
+            operator: In
+            values: ["true"] # (선택 사항) PCI 디바이스 10이 있는 노드에만 스케줄
+  containers:
+    - name: example-vector-add
+      image: "registry.example/example-vector-add:v42"
+      resources:
+        limits:
+          gpu-vendor.example/example-gpu: 1 # 1 GPU 요청
+{{< /highlight >}}
 
-이것은 사용자가 지정한 GPU 타입을 가진 노드에 파드가 스케줄 되도록
-만든다.
+#### GPU 벤더 구현체
+
+- [Intel](https://intel.github.io/intel-device-plugins-for-kubernetes/cmd/gpu_plugin/README.html)
+- [NVIDIA](https://github.com/NVIDIA/k8s-device-plugin)
