@@ -1,7 +1,7 @@
 ---
 title: Dockershim
 id: dockershim
-full_link: /ja/dockershim
+full_link: /dockershim
 short_description: >
    Kubernetesバージョン1.23およびそれ以前のバージョンに存在するコンポーネントです。DockershimによりKubernetesシステムのコンポーネントがDocker Engineと通信できるようになります。
 

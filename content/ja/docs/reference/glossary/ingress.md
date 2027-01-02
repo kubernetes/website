@@ -1,7 +1,7 @@
 ---
 title: Ingress
 id: ingress
-full_link: /ja/docs/concepts/services-networking/ingress/
+full_link: /docs/concepts/services-networking/ingress/
 short_description: >
   クラスター内のServiceに対する外部からのアクセス(主にHTTP)を管理するAPIオブジェクトです。
 

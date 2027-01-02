@@ -1,7 +1,7 @@
 ---
 title: Service
 id: service
-full_link: /ja/docs/concepts/services-networking/service/
+full_link: /docs/concepts/services-networking/service/
 short_description: >
   Podの集合で実行されているアプリケーションをネットワークサービスとして公開する方法。
 tags:

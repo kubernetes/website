@@ -1,7 +1,7 @@
 ---
 title: ネットワークポリシー
 id: network-policy
-full_link: /ja/docs/concepts/services-networking/network-policies/
+full_link: /docs/concepts/services-networking/network-policies/
 short_description: >
   一連のPodがPod同士やその他のネットワークエンドポイントとどのように通信することを許可されるかを定める規定。
 

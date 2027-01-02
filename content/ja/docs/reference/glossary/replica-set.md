@@ -1,7 +1,7 @@
 ---
 title: ReplicaSet
 id: replica-set
-full_link: /ja/docs/concepts/workloads/controllers/replicaset/
+full_link: /docs/concepts/workloads/controllers/replicaset/
 short_description: >
   ReplicaSetは、指定された数のPodレプリカが一度に動作するように保証します。
 

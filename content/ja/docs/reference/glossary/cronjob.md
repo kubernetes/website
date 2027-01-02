@@ -1,7 +1,7 @@
 ---
 title: CronJob
 id: cronjob
-full_link: /ja/docs/concepts/workloads/controllers/cron-jobs/
+full_link: /docs/concepts/workloads/controllers/cron-jobs/
 short_description: >
   定期的なスケジュールで繰り返し実行されるタスク(Job)
 
@@ -11,7 +11,7 @@ tags:
 - core-object
 - workload
 ---
-定期的なスケジュールで実行される[Job](/ja/docs/concepts/workloads/controllers/job/)を管理します。
+定期的なスケジュールで実行される[Job](/docs/concepts/workloads/controllers/job/)を管理します。
 
 <!--more-->
 

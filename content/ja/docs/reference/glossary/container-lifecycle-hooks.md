@@ -1,7 +1,7 @@
 ---
 title: コンテナライフサイクルフック
 id: container-lifecycle-hooks
-full_link: /ja/docs/concepts/containers/container-lifecycle-hooks/
+full_link: /docs/concepts/containers/container-lifecycle-hooks/
 short_description: >
   ライフサイクルフックは、コンテナ管理のライフサイクルにおけるイベントを公開し、イベントが発生したときにユーザーがコードを実行できるようにします。
 

@@ -1,7 +1,7 @@
 ---
 title: ノード
 id: node
-full_link: /ja/docs/concepts/architecture/nodes/
+full_link: /docs/concepts/architecture/nodes/
 short_description: >
   ノードはKubernetesのワーカーマシンです。
 

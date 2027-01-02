@@ -36,7 +36,7 @@ CRIUと対応する統合機能を使用することで、後でフォレンジ�
 * CRI-O: v1.25はフォレンジックコンテナチェックポイント処理をサポートしています。
 
 [containerd-checkpoint-restore-pr]: https://github.com/containerd/containerd/pull/6965
-[container-checkpoint-feature-gate]: https://kubernetes.io/ja/docs/reference/command-line-tools-reference/feature-gates/
+[container-checkpoint-feature-gate]: /docs/reference/command-line-tools-reference/feature-gates/
 
 ### CRI-Oでの使用例
 

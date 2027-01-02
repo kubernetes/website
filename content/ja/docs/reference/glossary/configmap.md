@@ -1,7 +1,7 @@
 ---
 title: ConfigMap
 id: configmap
-full_link: /ja/docs/concepts/configuration/configmap/
+full_link: /docs/concepts/configuration/configmap/
 short_description: >
   機密性のないデータをキーと値のペアで保存するために使用されるAPIオブジェクトです。環境変数、コマンドライン引数、またはボリューム内の設定ファイルとして使用できます。
 aka:

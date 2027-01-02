@@ -1,7 +1,7 @@
 ---
 title: Add-ons
 id: addons
-full_link: /ja/docs/concepts/cluster-administration/addons/
+full_link: /docs/concepts/cluster-administration/addons/
 short_description: >
   Kubernetesの機能を拡張するリソース。
 
@@ -12,4 +12,4 @@ tags:
   Kubernetesの機能を拡張するリソース。
 
 <!--more-->
-[アドオンのインストール](/ja/docs/concepts/cluster-administration/addons/)では、クラスターのアドオン使用について詳しく説明し、いくつかの人気のあるアドオンを列挙します。
+[アドオンのインストール](/docs/concepts/cluster-administration/addons/)では、クラスターのアドオン使用について詳しく説明し、いくつかの人気のあるアドオンを列挙します。

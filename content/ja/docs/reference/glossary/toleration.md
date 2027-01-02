@@ -1,7 +1,7 @@
 ---
 title: Toleration
 id: toleration
-full_link: /ja/docs/concepts/scheduling-eviction/taint-and-toleration/
+full_link: /docs/concepts/scheduling-eviction/taint-and-toleration/
 short_description: >
   key、value、effectの3つの必須属性からなるコアオブジェクトです。
   Tolerationは、対応するTaintを持つノードやノードグループにPodをスケジューリングできるようにします。

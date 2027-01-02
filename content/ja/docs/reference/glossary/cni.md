@@ -1,7 +1,7 @@
 ---
 title: コンテナネットワークインターフェース(CNI)
 id: cni
-full_link: /ja/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
+full_link: /docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
 short_description: >
     コンテナネットワークインターフェース(CNI)プラグインは、appc/CNI仕様に準拠したネットワークプラグインの一種です。
 

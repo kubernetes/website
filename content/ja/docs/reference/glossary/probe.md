@@ -1,7 +1,7 @@
 ---
 title: Probe
 id: probe
-full_link: /ja/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
+full_link: /docs/concepts/workloads/pods/pod-lifecycle/#container-probes
 
 short_description: >
   Pod内のコンテナに対して、kubeletが定期的に実行するチェック。
@@ -14,4 +14,4 @@ Pod内で実行中のコンテナに対して、{{< glossary_tooltip text="kubel
 
 <!--more-->
 
-さらなる情報は[コンテナのProbe](/ja/docs/concepts/workloads/pods/pod-lifecycle/#container-probes)を参照して下さい。
+さらなる情報は[コンテナのProbe](/docs/concepts/workloads/pods/pod-lifecycle/#container-probes)を参照して下さい。

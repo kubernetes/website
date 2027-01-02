@@ -1,7 +1,7 @@
 ---
 title: LimitRange
 id: limitrange
-full_link:  /ja/docs/concepts/policy/limit-range/
+full_link:  /docs/concepts/policy/limit-range/
 short_description: >
   各Namespace内のコンテナまたはPodごとのリソース消費量を制限するための制約を提供します。
 

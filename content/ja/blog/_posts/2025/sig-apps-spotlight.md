@@ -53,7 +53,7 @@ Kubernetesコミュニティにおける私の現在の役割は、SIG Appsの�
 
 1. [ヘルスチェックとReadiness Probe](/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)を実装することで、アプリケーションが正常であり、トラフィックを処理する準備ができていることを確認できます。これにより、信頼性と稼働時間が向上します。これらに加えて、包括的なログ出力、モニタリング、トレーシングのソリューションを組み合わせることで、アプリケーションの動作に関するインサイトを得ることができ、問題の特定と解決を迅速に行うことが可能になります。
 
-2. リソース使用量やカスタムメトリクスに基づいて[アプリケーションをオートスケール](/ja/docs/concepts/workloads/autoscaling/)することで、リソースの使用を最適化し、変動する負荷に対応できるようにします。
+2. リソース使用量やカスタムメトリクスに基づいて[アプリケーションをオートスケール](/docs/concepts/workloads/autoscaling/)することで、リソースの使用を最適化し、変動する負荷に対応できるようにします。
 
 3. ステートレスなアプリケーションにはDeploymentを、ステートフルなアプリケーションにはStatefulSetを、バッチワークロードにはJobやCronJobを、各ノードでデーモンを実行するにはDaemonSetを使用してください。また、OperatorやCRDを活用してKubernetes APIを拡張することで、複雑なアプリケーションのデプロイ・管理・ライフサイクルを自動化でき、運用が容易になり、手動による介入を減らすことができます。
 
@@ -63,7 +63,7 @@ Kubernetesコミュニティにおける私の現在の役割は、SIG Appsの�
 
 **Sandipan: Kubernetesの進化はSIG Appsの活動にどのような影響を与えましたか？最近の変更や今後の機能の中で、SIG Appsにとって特に関連性が高い、あるいは有益だと考えるものはありますか？**
 
-SIG Appsに関わる私たち自身、そしてコミュニティ全体にとっての主な利点は、[カスタムリソース](https://kubernetes.io/ja/docs/concepts/extend-kubernetes/api-extension/custom-resources/)によってKubernetesを拡張できることです。
+SIG Appsに関わる私たち自身、そしてコミュニティ全体にとっての主な利点は、[カスタムリソース](/docs/concepts/extend-kubernetes/api-extension/custom-resources/)によってKubernetesを拡張できることです。
 また、ユーザーが組み込みのコントローラーを活用して独自のカスタムコントローラーを構築し、私たちコアメンテナーが考慮していなかった、あるいはKubernetes内で効率的に対応できなかった高度なユースケースを実現できる点も重要です。
 
 ## SIG Appsへの貢献

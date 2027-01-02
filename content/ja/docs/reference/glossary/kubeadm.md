@@ -1,7 +1,7 @@
 ---
 title: Kubeadm
 id: kubeadm
-full_link: /ja/docs/reference/setup-tools/kubeadm/
+full_link: /docs/reference/setup-tools/kubeadm/
 short_description: >
   Kubernetesを迅速にインストールし、安全なクラスターをセットアップするためのツール。
 

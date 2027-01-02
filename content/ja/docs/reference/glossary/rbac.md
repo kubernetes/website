@@ -1,7 +1,7 @@
 ---
 title: RBAC (Role-Based Access Control)
 id: rbac
-full_link: /ja/docs/reference/access-authn-authz/rbac/
+full_link: /docs/reference/access-authn-authz/rbac/
 short_description: >
   管理者がKubernetes APIを通じてアクセスポリシーを動的に設定できるようにし、認可の判断を管理します。
 
@@ -28,4 +28,4 @@ RoleBinding
 ClusterRoleBinding
 : クラスター全体において、Roleで定義された権限を一連のユーザーに付与します。
 
-詳細については、[RBAC](/ja/docs/reference/access-authn-authz/rbac/)を参照して下さい。
+詳細については、[RBAC](/docs/reference/access-authn-authz/rbac/)を参照して下さい。

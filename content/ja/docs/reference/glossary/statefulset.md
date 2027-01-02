@@ -1,7 +1,7 @@
 ---
 title: StatefulSet
 id: statefulset
-full_link: /ja/docs/concepts/workloads/controllers/statefulset/
+full_link: /docs/concepts/workloads/controllers/statefulset/
 short_description: >
   StatefulSetはPodのデプロイとスケーリングを管理し、永続化ストレージと各Podの永続的な識別子を備えています。
 
