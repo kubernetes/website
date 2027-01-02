@@ -48,7 +48,7 @@ kubelet은 해당 통계치를 ([cAdvisor](https://github.com/google/cadvisor)�
 이런 통계가 어떻게 도착하든 kubelet은 취합된 파드 리소스 사용량 통계를 
 metric-server 리소스 메트릭 API를 통해 노출한다.
 이 API는 kubelet의 인증이 필요한 읽기 전용 포트 상의 
-`/metrics/resource/v1beta1`에서 제공된다.
+`/metrics/resource`에서 제공된다.
 
 ## 완전한 메트릭 파이프라인
 
