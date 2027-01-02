@@ -95,6 +95,39 @@ The workflow of using DRA to allocate devices involves the following types of us
   [DRA preemption](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#preemption)
   for details and limitations.
 
+### DRA and Topology Manager NUMA alignment
+
+DRA resources don't participate in
+[Topology Manager](/docs/tasks/administer-cluster/topology-manager/) decisions.
+As a result, Topology Manager policies, including `single-numa-node`, don't
+guarantee NUMA alignment between DRA devices and resources allocated by
+kubelet-local resource managers (CPU Manager, Memory Manager, and Device
+Manager). A Pod that requests a DRA-managed GPU or NIC together with exclusive
+CPUs or memory can receive them on different NUMA nodes.
+
+This happens because of Pod startup ordering: Topology Manager evaluates
+topology hints from kubelet-local resource managers during Pod admission, while
+the kubelet prepares DRA resources after Pod admission and before it creates the
+Pod sandbox.
+
+Standard `cpu`, `memory`, and `hugepages` resources are managed by kubelet-local
+managers rather than built-in DRA, so Kubernetes doesn't currently provide a
+built-in path to align them with DRA devices through either Topology Manager or
+DRA constraints. (When the
+[`DRANodeAllocatableResources`](/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources)
+feature gate is enabled, custom DRA drivers can map
+[node allocatable resources](/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#node-allocatable-resources)
+such as `cpu`, `memory`, and `hugepages-<size>`, but the feature is not enabled
+by default under v1.38's default `--min-compatibility-version` of `1.37`.)
+
+To align multiple DRA-managed devices with each other on the same NUMA node,
+use [ResourceClaim device constraints](/docs/reference/kubernetes-api/resource/resource-claim-v1/#DeviceConstraint)
+such as `matchAttribute` with the standard `resource.kubernetes.io/numaNode`
+attribute documented in
+[Standard Device Attributes](/docs/reference/node/dra-standard-device-attributes/).
+These constraints only co-select DRA resources; they don't align DRA devices
+with resources managed by kubelet-local managers.
+
 ## {{% heading "whatsnext" %}}
 
 - [Set Up DRA in a Cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)
