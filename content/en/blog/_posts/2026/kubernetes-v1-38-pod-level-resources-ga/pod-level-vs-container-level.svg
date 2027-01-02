@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">Container-level resources vs. Pod-level resources</title>
+  <desc id="desc">Comparison of a two-container Pod with equal CPU requests and limits where app peaks at 1.0 CPU at T1 and sidecar peaks at 1.4 CPUs at T2, while combined usage stays within 2.0 CPUs. Without Pod-level resources, each container is sized for its individual peak (1.0 plus 1.4 equals 2.4 CPUs total), leaving unused CPU trapped in each container. With Pod-level resources, both containers share a single 2.0 CPU Pod-level request and limit, using 0.4 CPU less total allocation.</desc>
+
+  <defs>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; }
+      .mono { font-family: "Courier New", Courier, monospace; }
+    </style>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 10 1 L 2 5 L 10 9 z" fill="#555555"/>
+    </marker>
+    <marker id="arrow-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#555555"/>
+    </marker>
+  </defs>
+
+  <!-- Plain white canvas -->
+  <rect width="880" height="390" fill="#ffffff"/>
+
+  <!-- Legend (top center, draw.io style) -->
+  <rect x="295" y="14" width="14" height="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
+  <text x="315" y="24" font-size="11.5" fill="#222222">app container</text>
+  <rect x="405" y="14" width="14" height="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1"/>
+  <text x="425" y="24" font-size="11.5" fill="#222222">sidecar container</text>
+  <rect x="535" y="14" width="14" height="12" fill="#f5f5f5" stroke="#999999" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="555" y="24" font-size="11.5" fill="#222222">unused CPU</text>
+
+  <!-- Subtle vertical divider between left and right -->
+  <line x1="440" y1="42" x2="440" y2="372" stroke="#d9d9d9" stroke-width="1"/>
+
+  <!-- ================= LEFT: CONTAINER-LEVEL ONLY ================= -->
+  <text x="220" y="58" font-size="14" font-weight="bold" text-anchor="middle">Container-level resources only</text>
+
+  <!-- Config box (draw.io flat box) -->
+  <rect x="34" y="72" width="372" height="48" fill="#f5f5f5" stroke="#666666" stroke-width="1"/>
+  <text x="46" y="91" font-size="11" class="mono">app:     requests.cpu = limits.cpu = 1.0</text>
+  <text x="46" y="109" font-size="11" class="mono">sidecar: requests.cpu = limits.cpu = 1.4</text>
+
+  <!-- Pod outer container (2.4 CPUs = 336px, scale: 140px per CPU, starting at x=64) -->
+  <rect x="34" y="138" width="372" height="168" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+  <rect x="34" y="138" width="372" height="24" fill="#f5f5f5" stroke="#333333" stroke-width="1.2"/>
+  <text x="44" y="154" font-size="11.5" font-weight="bold">Pod (total requests &amp; limits: 2.4 CPUs)</text>
+
+  <!-- T1 row: x=64..400 (336px = 2.4 CPU; app=140px, sidecar=196px) -->
+  <text x="44" y="198" font-size="11.5" font-weight="bold">T1</text>
+  <!-- app container box (1.0 CPU = 140px) -->
+  <rect x="64" y="178" width="140" height="30" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+  <text x="134" y="197" font-size="11" text-anchor="middle">app: 1.0</text>
+  <!-- sidecar container box (1.4 CPU = 196px: 0.5 used = 70px, 0.9 unused = 126px) -->
+  <rect x="204" y="178" width="196" height="30" fill="#f5f5f5" stroke="#82b366" stroke-width="1.2"/>
+  <rect x="204" y="178" width="70" height="30" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+  <text x="239" y="197" font-size="11" text-anchor="middle">0.5</text>
+  <text x="337" y="197" font-size="10.5" fill="#666666" text-anchor="middle">0.9 unused</text>
+  <!-- Hard container boundary wall -->
+  <line x1="204" y1="173" x2="204" y2="213" stroke="#b85450" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+  <!-- T2 row -->
+  <text x="44" y="254" font-size="11.5" font-weight="bold">T2</text>
+  <!-- app container box (1.0 CPU = 140px: 0.5 used = 70px, 0.5 unused = 70px) -->
+  <rect x="64" y="234" width="140" height="30" fill="#f5f5f5" stroke="#6c8ebf" stroke-width="1.2"/>
+  <rect x="64" y="234" width="70" height="30" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+  <text x="99" y="253" font-size="11" text-anchor="middle">0.5</text>
+  <text x="169" y="253" font-size="10.5" fill="#666666" text-anchor="middle">0.5 unused</text>
+  <!-- sidecar container box (1.4 CPU = 196px) -->
+  <rect x="204" y="234" width="196" height="30" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+  <text x="302" y="253" font-size="11" text-anchor="middle">sidecar: 1.4</text>
+  <!-- Hard container boundary wall -->
+  <line x1="204" y1="229" x2="204" y2="269" stroke="#b85450" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+  <!-- Small label for container boundary -->
+  <text x="204" y="286" font-size="10" fill="#b85450" text-anchor="middle">container limit boundary</text>
+
+  <!-- CPU Axis Left (x=64 to x=400; 140px = 1.0 CPU) -->
+  <line x1="64" y1="322" x2="400" y2="322" stroke="#333333" stroke-width="1"/>
+  <line x1="64" y1="318" x2="64" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="64" y="338" font-size="10.5" text-anchor="middle">0</text>
+  <line x1="204" y1="318" x2="204" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="204" y="338" font-size="10.5" text-anchor="middle">1.0</text>
+  <line x1="344" y1="318" x2="344" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="344" y="338" font-size="10.5" text-anchor="middle">2.0</text>
+  <line x1="400" y1="318" x2="400" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="400" y="338" font-size="10.5" font-weight="bold" text-anchor="middle">2.4 CPU</text>
+
+  <!-- Footnote Left -->
+  <text x="220" y="366" font-size="11.5" fill="#444444" text-anchor="middle">Each container sized for its own peak (1.0 + 1.4 = 2.4 CPUs)</text>
+
+  <!-- ================= RIGHT: POD-LEVEL RESOURCES ================= -->
+  <text x="660" y="58" font-size="14" font-weight="bold" text-anchor="middle">Pod-level resources</text>
+
+  <!-- Config box (draw.io flat box) -->
+  <rect x="474" y="72" width="372" height="48" fill="#f5f5f5" stroke="#666666" stroke-width="1"/>
+  <text x="486" y="91" font-size="11" class="mono">spec.resources: requests.cpu = limits.cpu = 2.0</text>
+  <text x="486" y="109" font-size="11" class="mono">containers[app, sidecar]: unset (optional)</text>
+
+  <!-- Pod outer container: 2.0 CPUs = 280px (x=504..784), plus 0.4 CPU gap to x=840 -->
+  <rect x="474" y="138" width="316" height="168" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+  <rect x="474" y="138" width="316" height="24" fill="#f5f5f5" stroke="#333333" stroke-width="1.2"/>
+  <text x="484" y="154" font-size="11.5" font-weight="bold">Pod (shared requests &amp; limits: 2.0 CPUs)</text>
+
+  <!-- Reference dashed vertical line at 2.4 CPUs (x=840) to align with left scale -->
+  <line x1="840" y1="138" x2="840" y2="322" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- Dimension arrow between 2.0 CPU (x=790) and 2.4 CPU (x=840) -->
+  <line x1="794" y1="221" x2="836" y2="221" stroke="#555555" stroke-width="1" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)"/>
+  <text x="815" y="212" font-size="10.5" fill="#444444" text-anchor="middle">-0.4</text>
+  <text x="815" y="236" font-size="10.5" fill="#444444" text-anchor="middle">CPU</text>
+
+  <!-- T1 row: x=504..784 (280px = 2.0 CPU; app 1.0=140px, sidecar 0.5=70px, free 0.5=70px) -->
+  <text x="484" y="198" font-size="11.5" font-weight="bold">T1</text>
+  <rect x="504" y="178" width="280" height="30" fill="#f5f5f5" stroke="#333333" stroke-width="1.2"/>
+  <rect x="504" y="178" width="140" height="30" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+  <text x="574" y="197" font-size="11" text-anchor="middle">app: 1.0</text>
+  <rect x="644" y="178" width="70" height="30" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+  <text x="679" y="197" font-size="11" text-anchor="middle">0.5</text>
+  <text x="749" y="197" font-size="10.5" fill="#666666" text-anchor="middle">0.5 unused</text>
+
+  <!-- T2 row: x=504..784 (280px = 2.0 CPU; app 0.5=70px, sidecar 1.4=196px, free 0.1=14px) -->
+  <text x="484" y="254" font-size="11.5" font-weight="bold">T2</text>
+  <rect x="504" y="234" width="280" height="30" fill="#f5f5f5" stroke="#333333" stroke-width="1.2"/>
+  <rect x="504" y="234" width="70" height="30" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+  <text x="539" y="253" font-size="11" text-anchor="middle">0.5</text>
+  <rect x="574" y="234" width="196" height="30" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+  <text x="672" y="253" font-size="11" text-anchor="middle">sidecar: 1.4</text>
+
+  <!-- Label inside Pod box -->
+  <text x="644" y="286" font-size="10" fill="#555555" text-anchor="middle">shared 2.0 CPU Pod pool (no container limit walls)</text>
+
+  <!-- CPU Axis Right (x=504 to x=840; exact same 140px = 1.0 CPU scale) -->
+  <line x1="504" y1="322" x2="840" y2="322" stroke="#333333" stroke-width="1"/>
+  <line x1="504" y1="318" x2="504" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="504" y="338" font-size="10.5" text-anchor="middle">0</text>
+  <line x1="644" y1="318" x2="644" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="644" y="338" font-size="10.5" text-anchor="middle">1.0</text>
+  <line x1="784" y1="318" x2="784" y2="326" stroke="#333333" stroke-width="1"/>
+  <text x="784" y="338" font-size="10.5" font-weight="bold" text-anchor="middle">2.0</text>
+  <line x1="840" y1="318" x2="840" y2="326" stroke="#999999" stroke-width="1"/>
+  <text x="840" y="338" font-size="10.5" fill="#777777" text-anchor="middle">2.4 CPU</text>
+
+  <!-- Footnote Right -->
+  <text x="660" y="366" font-size="11.5" fill="#444444" text-anchor="middle">Single Pod-level spec; containers share unused CPU (2.0 CPUs total)</text>
+</svg>
