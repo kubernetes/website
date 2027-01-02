@@ -20,6 +20,20 @@ deprecated API versions to newer and more stable API versions.
 
 ## Removed APIs by release
 
+### v1.38
+
+The **v1.38** release stopped serving the following deprecated API versions:
+
+#### Dynamic resource allocation resources {#dra-resources-v138}
+
+The **resource.k8s.io/v1beta1** API version of DeviceClass, ResourceClaim, ResourceClaimTemplate, and ResourceSlice is no longer served as of v1.38.
+
+* Migrate manifests and API clients to use the **resource.k8s.io/v1** API version, available since v1.34.
+* All existing persisted objects are accessible via the new API
+* Notable changes in **resource.k8s.io/v1**:
+  * In ResourceClaim `spec.devices.requests[]` and ResourceClaimTemplate `spec.spec.devices.requests[]`, all fields except `name` and `firstAvailable` are now under `exactly`.
+  * In a ResourceSlice, the fields under `spec.devices[].basic` are now directly under `spec.devices[]`.
+
 ### v1.32
 
 The **v1.32** release stopped serving the following deprecated API versions:
