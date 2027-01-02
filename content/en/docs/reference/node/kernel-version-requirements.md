@@ -53,6 +53,15 @@ For testing/development purposes, you can use older kernels, as far back as 5.4 
 But this is not recommended in production since it may cause problems with other nftables
 users on the system.
 
+### kube proxy `iptables` and `ipvs` proxy modes
+
+The official kube-proxy container image already includes a suitable version of iptables,
+so most clusters need no action.
+
+If you run kube-proxy directly on the host, or build your own kube-proxy image, the `iptables`
+binary that kube-proxy uses must be version 1.6.2 or later. This only affects very old Linux
+distributions, such as CentOS 7.
+
 ## Version 2 control groups
 
 Kubernetes cgroup v1 support is in maintained mode starting from Kubernetes v1.31; using cgroup v2
