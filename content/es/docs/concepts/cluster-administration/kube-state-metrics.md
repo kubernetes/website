@@ -14,7 +14,7 @@ Esta incluye como etiquetas el nombre del contenedor, el nombre del Pod al que p
 
 {{% thirdparty-content single="true" %}}
 
-Un componente externo capaz de recolectar las métricas del endpoint de kube-state-metrics (por ejemplo, Prometheus) puede usarse para habilitar los siguientes casos de uso.
+Un componente externo capaz de recopilar las métricas del endpoint de kube-state-metrics (por ejemplo, a través de Prometheus) puede usarse para habilitar los siguientes casos de uso.
 
 ## Ejemplo: usar métricas de kube-state-metrics para consultar el estado del clúster {#example-kube-state-metrics-query-1}
 
