@@ -1,5 +1,11 @@
 /* DOCUMENTATION */
 
+// Keep H3 midway between H2 and H4 as Bootstrap scales the headings.
+.td-content > h3 {
+  @include font-size(($h2-font-size + $h4-font-size) * 0.5);
+  overflow-wrap: anywhere;
+}
+
 .td-content .tab-content .highlight {
   margin: 0;
 }
