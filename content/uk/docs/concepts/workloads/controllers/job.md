@@ -265,24 +265,30 @@ kubectl logs jobs/pi
 
 {{< feature-state feature_gate_name="WorkloadWithJob" >}}
 
-Коли функціональну можливість [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/#WorkloadWithJob) увімкнено, контролер Job компілює конфігурацію `.spec.scheduling` Job в обʼєкти [Workload](/docs/concepts/workloads/workload-api/) та [PodGroup](/docs/concepts/workloads/podgroup-api/) (`scheduling.k8s.io/v1beta1`) перед створенням будь-яких Podʼів. Це дозволяє вам виражати явний намір планування для Job, такий як [групове планування](/docs/concepts/scheduling-eviction/gang-scheduling/) (всі Podʼи плануються разом або жодного), спільне розташування за топологією та поведінку під час порушень.
+Коли функціональну можливість [`WorkloadWithJob`](/docs/reference/command-line-tools-reference/feature-gates/#WorkloadWithJob) увімкнено, контролер Job компілює конфігурацію `.spec.scheduling` Job в обʼєкти [Workload](/docs/concepts/workloads/workload-api/) та [PodGroup](/docs/concepts/workloads/podgroup-api/) (`scheduling.k8s.io/v1beta1`) перед створенням будь-яких Podʼів. Це дозволяє явно задати намір планування для Job, як-от [групове планування](/docs/concepts/scheduling-eviction/gang-scheduling/) (gang scheduling: усі Podʼи плануються разом або жодного), спільне розташування за топологією та поведінку в разі порушень.
 
-Коли ви опускаєте `.spec.scheduling`, Job типово використовує політику планування `Basic`, яка зберігає стандартний результат планування Pod за Podʼом для звичайного Job. Контролер все одно створює `Workload` та `PodGroup` для кожного відповідного Job (включно з `Basic`), тому спостережувані обʼєкти є узгодженими незалежно від політики.
+Функціональну можливість `WorkloadWithJob` типово вимкнено. Вона залежить від `GenericWorkload`, яку також потрібно увімкнути. Кластер також має надавати групу API `scheduling.k8s.io/v1beta1`, типово вимкнену; увімкніть її, задавши `--runtime-config=scheduling.k8s.io/v1beta1=true` на сервері API. Без цього контролер Job не може створювати обʼєкти `Workload` і `PodGroup` та генерує подію Warning `FailedWorkloadCreate`.
+
+Для автономного Job (без `ownerReference` на контролер), якщо `.spec.scheduling` не задано, типово використовується політика планування `Basic` і все одно створюються `Workload` та `PodGroup`. Це зберігає стандартне планування окремих Podʼів і узгодженість спостережуваних обʼєктів. Про обробку Job із власниками, анотації делегування та `.spec.template.spec.schedulingGroup` див. [Контролери вищого рівня](#higher-level-controllers).
 
 ### Конфігурація планування {#scheduling-configuration}
 
 Поле `.spec.scheduling` приймає такі поля:
 
-- `schedulingPolicy`: потрібно вказати рівно одне з `basic` або `gang`. З `gang` всі Podʼи мають бути запланованими разом, перш ніж будь-який з них буде привʼязаний. Опущене `gang.minCount` стандартно дорівнює `.spec.parallelism` Job. Див. [Політики планування PodGroup](/docs/concepts/workloads/workload-api/policies/).
-- `schedulingConstraints`: обмеження [спільного розташування за топологією](/docs/concepts/workloads/workload-api/topology-aware-scheduling/) для Podʼів Job.
-- `disruptionMode`: чи порушується робота Podʼів окремо (`single`), чи групою (`all`). Див. [порушення та пріоритет](/docs/concepts/workloads/workload-api/disruption-and-priority/).
-- `resourceClaims`: динамічні запити на ресурси, спільні для Podʼів Job.
+- `schedulingPolicy`: необовʼязкове, типово дорівнює `basic`. Якщо його задано, потрібно вказати рівно одне з `basic` або `gang`. З `gang` усі Podʼи мають бути придатними до спільного планування, перш ніж буде привʼязано будь-який із них. Якщо `gang.minCount` не задано, типово використовується `.spec.parallelism` Job. Див. [політики планування PodGroup](/docs/concepts/workloads/workload-api/policies/).
+- `schedulingConstraints`: обмеження [спільного розташування за топологією](/docs/concepts/workloads/workload-api/topology-aware-scheduling/) для Podʼів Job. Це поле потребує функціональної можливості `TopologyAwareWorkloadScheduling`.
+- `disruptionMode`: чи порушується робота Podʼів окремо (`single`), чи групою (`all`). Job, який використовує політику `basic`, зокрема типово, не може задавати `all`. Див. [порушення та пріоритет](/docs/concepts/workloads/workload-api/disruption-and-priority/).
+- `resourceClaims`: динамічні заявки на ресурси, спільні для Podʼів Job. Це поле потребує функціональної можливості `DRAWorkloadResourceClaims`.
 
-Всі поля `.spec.scheduling` є незмінними після створення Job, окрім `schedulingPolicy.gang.minCount`, яке ви можете змінювати, щоб [еластично масштабувати групу](#elastic-indexed-jobs).
+{{< caution >}}
+Job API приймає `schedulingConstraints` і `resourceClaims`, навіть коли відповідну функціональну можливість вимкнено. У цьому разі сервер API без повідомлення про помилку вилучає поле з обʼєктів `Workload` і `PodGroup`, створених контролером Job, тому Job виконується без запитаного обмеження або заявки на ресурси.
+{{< /caution >}}
+
+Після створення Job не можна додати або вилучити `.spec.scheduling`, а всі його поля незмінні, крім `schedulingPolicy.gang.minCount`. Ви можете змінити `minCount` (або `.spec.parallelism`, якщо `minCount` не задано), щоб масштабувати Job із груповим плануванням у режимі завершення `NonIndexed` чи `Indexed`.
 
 ### Групове планування {#gang-scheduling}
 
-Цей Job запитує групове планування для своїх 8 Podʼів, розташованих в одній зоні, робота яких порушується разом:
+Наведений Job запитує групове планування для своїх 8 Podʼів, розташованих в одній зоні, робота яких порушується разом. Спільне розташування в зоні діє лише тоді, коли увімкнено функціональну можливість `TopologyAwareWorkloadScheduling`:
 
 ```yaml
 apiVersion: batch/v1
@@ -298,8 +304,8 @@ spec:
     schedulingPolicy:
       gang: {}                # minCount пропущено -> стандартно дорівнює parallelism (8)
     schedulingConstraints:
-      key:
-      - level: topology.kubernetes.io/zone
+      topology:
+      - key: topology.kubernetes.io/zone
     disruptionMode:
       all: {}                 # робота всієї групи порушується разом
   template:
@@ -316,14 +322,16 @@ spec:
 Коли контролер Job обробляє цей Job, він:
 
 1. Створює обʼєкт [Workload](/docs/concepts/workloads/workload-api/) у тому самому просторі імен, що містить `podGroupTemplate`, скомпільований з `.spec.scheduling` (тут — [політика групового планування](/docs/concepts/workloads/workload-api/policies/) з `minCount: 8`).
-1. Створює обʼєкт PodGroup на основі цього шаблону. PodGroup є одиницею планування під час виконання і містить вбудовану копію політики.
-1. Створює Podʼи з `.spec.schedulingGroup.podGroupName`, встановленим на імʼя PodGroup, звʼязуючи кожен Pod зі своєю групою планування.
+1. Створює обʼєкт PodGroup з цього шаблону. PodGroup є одиницею планування під час виконання та містить вбудовану копію політики.
+1. Створює Podʼи, задаючи `.spec.schedulingGroup.podGroupName` як імʼя PodGroup і повʼязуючи кожен Pod з його групою планування.
 
-Контролер виявляє ці обʼєкти через посилання у специфікації (`Workload.spec.controllerRef` та `PodGroup.spec.workloadRef`), а не за іменем. Обʼєкти, які створює контролер, містять запис `ownerReferences`, що вказує на Job, тому вони видаляються збирачем сміття, коли Job видаляється.
+Контролер знаходить ці обʼєкти за іменем. Імена утворюються з імені та UID Job, тому для видаленого й повторно створеного Job з тим самим іменем створюються нові обʼєкти. Обʼєкти, створені контролером, містять запис `ownerReferences`, який вказує на Job, тому збирач сміття видаляє їх разом із Job. Podʼи повʼязані з `PodGroup` лише через `.spec.schedulingGroup.podGroupName`; вони не мають запису `ownerReferences` для `PodGroup`.
 
 ### Типове (Basic) планування {#default-basic-scheduling}
 
-Job, який опускає `.spec.scheduling`, типово використовує `Basic`, що діє як неявна відмова від групового планування. Його Podʼи плануються так само, як у звичайного Job, при цьому все одно створюються `Workload` та `PodGroup` типу `Basic`:
+Самостійний Job (без `ownerReference` на контролер), у якому не задано `.spec.scheduling`, типово використовує `Basic`, що є неявною відмовою від групового планування. Його Podʼи плануються так само, як у звичайного Job, але `Workload` і `PodGroup` типу `Basic` усе одно створюються. Для Job, яким володіє інший контролер і в якому не задано `.spec.scheduling`, обʼєкти планування не створюються; див. [Контролери вищого рівня](#higher-level-controllers).
+
+Наведений автономний Job використовує типове значення:
 
 ```yaml
 apiVersion: batch/v1
@@ -334,7 +342,7 @@ metadata:
 spec:
   parallelism: 10
   completions: 10
-  # .spec.scheduling пропущено -> типово використовується Basic scheduling.
+  # .spec.scheduling не задано -> типово використовується базове планування.
   template:
     spec:
       restartPolicy: Never
@@ -345,22 +353,49 @@ spec:
 
 ### Контролери вищого рівня {#higher-level-controllers}
 
-Для автономного Job контролер Job володіє як `Workload`, так і `PodGroup`. Коли Job натомість містить `ownerReference` на батьківський контролер, який компілює `Workload` (наприклад, `JobSet`), контролер Job делегує володіння `Workload` цьому батьківському контролеру. Чи створює контролер Job все ще `PodGroup` під час виконання, залежить від того, що делегує батьківський контролер:
+Контролер Job вирішує, які обʼєкти створити, перевіряючи наведене в такому порядку:
 
-- Якщо батьківський контролер встановлює анотацію `scheduling.k8s.io/group-template-name` на Job, контролер Job створює та володіє `PodGroup`, зіставленим з іменованим `PodGroupTemplate` батьківського контролера.
-- В іншому випадку батьківський контролер володіє обома обʼєктами, і контролер Job не створює жодного; він виявляє наявні обʼєкти та використовує їх під час створення Podʼів.
+1. Якщо шаблон Podʼа Job задає `.spec.template.spec.schedulingGroup`, контролер Job не створює жодного з цих обʼєктів. Ви (або контролер вищого рівня) самостійно керуєте `PodGroup`, а Podʼи створюються із заданим `schedulingGroup` без змін.
+1. Якщо Job має анотації `scheduling.k8s.io/workload-name` і `scheduling.k8s.io/group-template-name`, контролер Job створює та володіє лише `PodGroup`, побудованим із зазначеного `PodGroupTemplate` у зазначеному `Workload`. Цей `Workload` може бути скомпільований батьківським контролером (наприклад, `JobSet`) або створений вами заздалегідь. Контролер Job ніколи не змінює та не видаляє його.
+1. Якщо Job задає `.spec.scheduling`, контролер Job створює та володіє і `Workload`, і `PodGroup`, навіть якщо Job належить іншому контролеру.
+1. Інакше для Job без `ownerReference` на контролер створюються `Workload` і `PodGroup` типу `Basic`, а для Job, яким володіє інший контролер, не створюється жоден із них.
 
-Якщо в шаблоні Podʼа Job вже задано `.spec.template.spec.schedulingGroup`, контролер Job не створює жодного обʼєкта, дозволяючи вам (або контролеру вищого рівня) самостійно керувати життєвим циклом `Workload`/`PodGroup`.
+Обидві анотації потрібно задавати разом, із непорожніми значеннями; після створення Job їх не можна змінювати. Батьківський контролер, який задає обидві анотації, також може задати `scheduling.k8s.io/parent-compositepodgroup`, щоб приєднати `PodGroup` Job до [CompositePodGroup](/docs/concepts/workloads/compositepodgroup-api/); ця анотація теж незмінна. Сама по собі вона не діє: без двох інших анотацій контролер Job не створює `PodGroup` для Job із власником. Приєднання до `CompositePodGroup` також потребує функціональної можливості `CompositePodGroup`; якщо її вимкнено, сервер API вилучає батьківське посилання з `PodGroup`.
+
+Споріднені Job, які вибирають той самий `PodGroupTemplate`, отримують кожен власний `PodGroup`.
+
+Не можна задавати `.spec.scheduling` разом із `.spec.template.spec.schedulingGroup` або будь-якою з двох анотацій; сервер API відхиляє такий Job.
 
 ### Поведінка CronJob {#cronjob-behavior}
 
-Jobs, створені за допомогою `CronJob`, є автономними; `CronJob` не створює та не керує обʼєктами `Workload`. Якщо `jobTemplate` CronJob встановлює `.spec.scheduling`, контролер Job створює окремі обʼєкти `Workload` та `PodGroup` для кожного екземпляра Job, скомпільовані з `.spec.scheduling` цього Job (типово `Basic`, якщо опущено). Ці обʼєкти видаляються збирачем сміття, коли кожен Job завершується або видаляється.
+`CronJob` не створює обʼєкти `Workload` і не керує ними. Якщо `jobTemplate` CronJob задає `.spec.scheduling`, контролер Job створює окремі `Workload` і `PodGroup` для кожного екземпляра Job, скомпільовані з `.spec.scheduling` цього Job. Збирач сміття видаляє ці обʼєкти разом із кожним Job.
 
-### Обмеження для альфа-релізу {#workload-integration-limitations}
+Якщо в `jobTemplate` не задано `.spec.scheduling`, контролер Job не створює обʼєкти планування для цих Job, оскільки кожен Job належить `CronJob`.
 
-- Кожен Job відповідає точно одному обʼєкту `PodGroup`; всі Podʼи в Job поділяють єдину політику планування.
-- Лише `schedulingPolicy.gang.minCount` є змінним; всі інші поля `.spec.scheduling` є незмінними після створення.
-- Призупинені Jobs зберігають свої обʼєкти `Workload` та `PodGroup`; вони не видаляються під час призупинення і не створюються заново під час відновлення.
+### Призупинення та відновлення {#workload-integration-suspend}
+
+Коли ви [призупиняєте](#suspending-a-job) Job, контролер Job видаляє `PodGroup`, яким він володіє для цього Job, разом з активними Podʼами Job, звільняючи ресурси планування, повʼязані з групою. `Workload` зберігається. Коли ви відновлюєте Job, контролер створює новий `PodGroup` зі збереженого `Workload`, а потім створює Podʼи, тож Job планується як нова група. Старий `PodGroup` зберігає завершувач `scheduling.k8s.io/podgroup-protection`, доки його Podʼи не завершаться, тому в разі швидкого відновлення Job контролер чекає завершення видалення, перш ніж створити новий `PodGroup` і Podʼи.
+
+Job, створений у призупиненому стані, одразу отримує `Workload`; його `PodGroup` створюється під час першого відновлення Job. Оскільки `Workload` зберігається, `.spec.scheduling` залишається незмінним, поки Job призупинений (за винятком `schedulingPolicy.gang.minCount`).
+
+### Заблоковане планування {#workload-integration-blocked}
+
+Якщо контролер Job не може безпечно використовувати обʼєкти планування для Job, він не створює Podʼи. Натомість він встановлює для Job стан `SchedulingBlocked` зі статусом `True`, генерує подію Warning і повторює спробу. Причина стану є однією з таких:
+
+- `SchedulingDependencyNotFound`: зазначений в анотаціях Job `Workload` або `PodGroupTemplate` ще не існує. Job продовжить роботу, щойно він зʼявиться.
+- `InvalidSchedulingObjects`: наявний `Workload` або `PodGroup` з очікуваним іменем не відповідає Job, або одна з двох анотацій відсутня чи порожня. Відповідні поля незмінні, тому виправити ці обʼєкти на місці неможливо. Видаліть конфліктний `Workload` або `PodGroup`, щоб контролер міг створити його заново. Відсутня або порожня анотація можлива лише для Job, створеного до v1.38, оскільки тепер сервер API відхиляє такий Job.
+
+Job не позначається як невдалий. Щойно проблему буде усунуто, контролер встановить статус стану `False` із причиною `SchedulingObjectsValid` і створює Podʼи.
+
+Увімкнення функціональної можливості під час виконання Job не групує його Podʼи:
+
+- Job, який почався до увімкнення `WorkloadWithJob`, ніколи не отримує `Workload` або `PodGroup`. Контролер продовжує створювати Podʼи без групи планування та не генерує про це подій.
+- Якщо Job має `PodGroup` і водночас активні Podʼи без `.spec.schedulingGroup` (наприклад, після вимкнення та повторного увімкнення функціональної можливості), контролер створює нові Podʼи без `.spec.schedulingGroup` і генерує подію Warning `MixedSchedulingGroup`, доки активні Podʼи без групи не завершаться. Це запобігає змішуванню згрупованих і незгрупованих Podʼів в одному Job.
+
+### Обмеження {#workload-integration-limitations}
+
+- Кожному Job відповідає рівно один `PodGroup`; усі Podʼи Job використовують єдину політику планування.
+- Змінним є лише `schedulingPolicy.gang.minCount`; усі інші поля `.spec.scheduling` незмінні після створення, зокрема й поки Job призупинений, а саме `.spec.scheduling` не можна додати або вилучити.
 
 ## Обробка збоїв Podʼа та контейнера {#handling-pod-and-container-failures}
 
@@ -498,6 +533,34 @@ kubectl get -o yaml job job-backoff-limit-per-index-example
 
 Коли ви використовуєте `podFailurePolicy`, і Job зазнає невдачі через Pod, що відповідає правилу з дією `FailJob`, контролер Job запускає процес завершення Job, додаючи стан `FailureTarget`. Для деталей дивіться [Завершення та очищення Job](#job-termination-and-cleanup).
 
+#### Іменування правил політики збоїв Podʼів {#pod-failure-policy-rule-names}
+
+{{< feature-state feature_gate_name="PodFailurePolicyName" >}}
+
+Щоб визначити, яке правило `FailJob` спричинило збій Job, не шукаючи індекси правил у специфікації Job, ви можете задати необовʼязкове поле `name` для правил у `.spec.podFailurePolicy.rules` (зокрема в `.spec.jobTemplate.spec` CronJob).
+
+```yaml
+podFailurePolicy:
+  rules:
+  - name: exit-code-42
+    action: FailJob
+    onExitCodes:
+      containerName: main
+      operator: In
+      values: [42]
+```
+
+Увімкніть функціональну можливість `PodFailurePolicyName` як на `kube-apiserver` (щоб зберігати імена правил), так і на `kube-controller-manager` (щоб додавати їх до повідомлень про збої).
+
+Імена правил мають таку семантику:
+
+- Кожне `name` має бути дійсним [іменем мітки DNS](/docs/concepts/overview/working-with-objects/names/#dns-label-names) та унікальним серед правил у `.spec.podFailurePolicy.rules`.
+- Оскільки `.spec.podFailurePolicy` у Job незмінна, імена правил задаються під час створення Job.
+- Ви можете задати `name` для правила з будь-якою дією `action`, але контролер Job показує імʼя, лише коли правило з `action: FailJob` відповідає Podʼу, що зазнав збою (через `onExitCodes` або `onPodConditions`). Правила з діями `Ignore`, `Count` або `FailIndex` не генерують повідомлення про збій Job.
+- Коли іменоване правило `FailJob` призводить до збою Job, контролер Job зберігає індекс правила, що починається з нуля, у повідомленні стану `FailureTarget` і додає імʼя правила в дужках, наприклад: `Container main for pod default/example-abcde failed with exit code 42 matching FailJob rule at index 0 (exit-code-42)`. Стан `Failed` копіює ті самі `reason` та `message`, а контролер Job генерує таке саме повідомлення у відповідній події `Warning`.
+- `reason` стану залишається `PodFailurePolicy`, а метрики збоїв Job не змінюються. Сприймайте `message` стану як діагностичний текст для людей, а не як програмний інтерфейс для контролерів.
+- Якщо функціональну можливість `PodFailurePolicyName` вимкнено на `kube-apiserver`, поле `name` для нових Job мовчки ігнорується. Наявні збережені імена правил зберігаються під час оновлень, а якщо цю можливість вимкнено на `kube-controller-manager`, повідомлення про збої не містять імені правила.
+
 ## Політика успіху {#success-policy}
 
 Під час створення Indexed Job ви можете визначити, коли Job може бути визнаний успішним, за допомогою `.spec.successPolicy`, на основі успішних Podʼів.
@@ -606,8 +669,7 @@ Jobs успішні з таких причин:
 
 {{< feature-state for_k8s_version="v1.23" state="stable" >}}
 
-Ще один спосіб автоматично очищати завершені Jobs (`Complete` або `Failed`) — це використовувати механізм TTL, наданий
-[контролером TTL](/docs/concepts/workloads/controllers/ttlafterfinished/) для завершених ресурсів, вказуючи поле `.spec.ttlSecondsAfterFinished` у Job.
+Ще один спосіб автоматично очищати завершені Jobs (`Complete` або `Failed`) — це використовувати механізм TTL, наданий [контролером TTL](/docs/concepts/workloads/controllers/ttlafterfinished/) для завершених ресурсів, вказуючи поле `.spec.ttlSecondsAfterFinished` у Job.
 
 Коли контролер TTL очищує Job, він каскадно видаляє Job, тобто видаляє його залежні обʼєкти, такі як Podʼи, разом з Job. Зверніть увагу, що під час видалення Job будуть дотримані гарантії його життєвого циклу, такі як завершувачі.
 
@@ -634,7 +696,7 @@ Job `pi-with-ttl` стане придатним для автоматичног�
 Якщо поле встановлено в `0`, Job стане придатним для автоматичного видалення одразу після завершення. Якщо поле не вказане, Job не буде очищено контролером TTL після завершення.
 
 {{< note >}}
-Рекомендується встановлювати поле `ttlSecondsAfterFinished`, оскільки некеровані Jobs (Jobs, які ви створили безпосередньо, а не опосередковано через інші API робочого навантаження, такі як CronJob) мають стандартну політику видалення `orphanDependents`, що призводить до того, що Podʼи, створені некерованим Job, залишаються після того, як Job повністю видалено. Навіть якщо {{< glossary_tooltip text="панель управління" term_id="control-plane" >}} зрештою [прибирає збором сміття](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection) Podʼи видаленого Job після їх збою або завершення, іноді ці залишкові Podʼи можуть погіршувати продуктивність кластера або в найгіршому випадку спричинити вихід кластера з ладу через це погіршення.
+Рекомендується встановлювати поле `ttlSecondsAfterFinished`, оскільки некеровані Jobs (Jobs, які ви створили безпосередньо, а не опосередковано через інші API робочого навантаження, такі як CronJob) мають стандартну політику видалення `orphanDependents`, що призводить до того, що Podʼи, створені некерованим Job, залишаються після того, як Job повністю видалено. Навіть якщо {{< glossary_tooltip text="панель управління" term_id="control-plane" >}} зрештою [прибирає збором сміття](/docs/concepts/workloads/pods/pod-termination/#pod-garbage-collection) Podʼи видаленого Job після їх збою або завершення, іноді ці залишкові Podʼи можуть погіршувати продуктивність кластера або в найгіршому випадку спричинити вихід кластера з ладу через це погіршення.
 
 Ви можете використовувати [LimitRanges](/docs/concepts/policy/limit-range/) та [ResourceQuotas](/docs/concepts/policy/resource-quotas/), щоб обмежити кількість ресурсів, які певний простір імен може споживати.
 {{< /note >}}
@@ -688,7 +750,7 @@ Job `pi-with-ttl` стане придатним для автоматичног�
 
 Під час відновлення Job після призупинення його поле `.status.startTime` буде скинуто на поточний час. Це означає, що таймер `.spec.activeDeadlineSeconds` буде зупинений і перезапущений, коли Job буде призупинено та відновлено.
 
-Коли ви призупиняєте Job, будь-які запущені Podʼи, які не мають статусу `Completed`, будуть [завершені](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) з сигналом SIGTERM. Період коректного завершення Podʼа буде дотримано, і ваш Pod має обробити цей сигнал протягом цього періоду. Це може включати в себе збереження прогресу на майбутнє або скасування змін. Podʼи, завершені у такий спосіб, не враховуватимуться при підрахунку `completions` Job.
+Коли ви призупиняєте Job, будь-які запущені Podʼи, які не мають статусу `Completed`, будуть [завершені](/docs/concepts/workloads/pods/pod-termination/) з сигналом SIGTERM. Період коректного завершення Podʼа буде дотримано, і ваш Pod має обробити цей сигнал протягом цього періоду. Це може включати в себе збереження прогресу на майбутнє або скасування змін. Podʼи, завершені у такий спосіб, не враховуватимуться при підрахунку `completions` Job.
 
 Приклад визначення Job в призупиненому стані може виглядати так:
 
@@ -869,7 +931,7 @@ spec:
 - встановити `.spec.scheduling.schedulingPolicy.gang.minCount` безпосередньо, або
 - змінити `.spec.parallelism`, коли `minCount` не встановлено.
 
-При будь-якій зміні контролер перекомпілює `Workload` та повторно синхронізує розмір `PodGroup`, масштабуючи групу на місці без перестворення Job. Оновлення застосовуються лише до Podʼів, які оцінюються в майбутніх циклах планування, і не впливають на вже заплановані Podʼи. `gang.minCount`, більше за `.spec.parallelism`, відхиляється, оскільки така група ніколи не може бути задоволена.
+За будь-якої з цих змін контролер оновлює `minCount` у `Workload` і `PodGroup`, масштабуючи групу на місці без повторного створення Job. Для Job, який вибирає шаблон у наявному `Workload` за допомогою анотацій, розмір `PodGroup` натомість визначається цим шаблоном. Оновлення застосовуються лише до Podʼів, які оцінюються в майбутніх циклах планування, і не впливають на вже заплановані Podʼи. `gang.minCount`, більше за `.spec.parallelism`, відхиляється, оскільки така група ніколи не може бути задоволена.
 {{< /note >}}
 
 ### Відкладене створення Podʼів-замінників {#pod-replacement-policy}
@@ -919,7 +981,7 @@ status:
 {{< note >}}
 При розробці зовнішнього контролера Job, будьте уважні: ваш контролер повинен працювати відповідно до визначень специфікації API та полів статусу обʼєкта Job.
 
-Докладно ознайомтесь з ними в [API Job](/docs/reference/kubernetes-api/workload-resources/job-v1/). Ми також рекомендуємо запустити наскрізні тести сумісності для обʼєкта Job, щоб перевірити вашу реалізацію.
+Докладно ознайомтесь з ними в [API Job](/docs/reference/kubernetes-api/batch/job-v1/). Ми також рекомендуємо запустити наскрізні тести сумісності для обʼєкта Job, щоб перевірити вашу реалізацію.
 
 Нарешті, при розробці зовнішнього контролера Job переконайтеся, що він не використовує завершувач `batch.kubernetes.io/job-tracking`, зарезервований для вбудованого контролера.
 {{< /note >}}
@@ -946,7 +1008,7 @@ Jobs доповнюють [Replication Controllers](/docs/concepts/workloads/con
 
 Перевагою цього підходу є те, що загальний процес отримує гарантію завершення обʼєкта Job, але при цьому повністю контролюється те, які Podʼи створюються і як їм призначається робота.
 
-## {{% heading "whatsnext" %}} {#whats-next}
+## {{% heading "whatsnext" %}} {#what-s-next}
 
 - Дізнайтеся про [Podʼи](/docs/concepts/workloads/pods).
 - Дізнайтеся про різні способи запуску Jobs:
@@ -958,8 +1020,7 @@ Jobs доповнюють [Replication Controllers](/docs/concepts/workloads/con
 - `Job` є частиною REST API Kubernetes. Ознайомтесь з визначенням обʼєкта {{< api-reference page="batch/job-v1" >}}, щоб зрозуміти API для Jobs.
 - Прочитайте про [`CronJob`](/docs/concepts/workloads/controllers/cron-jobs/), який ви можете використовувати для визначення серії Jobs, які виконуватимуться за розкладом, подібно до інструмента UNIX `cron`.
 - Попрактикуйтесь в налаштуванні обробки відновлюваних і невідновлюваних збоїв Podʼів за допомогою `podFailurePolicy` на основі покрокових [прикладів](/docs/tasks/job/pod-failure-policy/).
-- Дізнайтеся про [групове планування](/docs/concepts/scheduling-eviction/gang-scheduling/)
-  для планування паралельних Jobs за принципом "все або нічого".
+- Дізнайтеся про [групове планування](/docs/concepts/scheduling-eviction/gang-scheduling/) для планування паралельних Jobs за принципом «все або нічого».
 
 [Черга, Pod на одиницю роботи]: /docs/tasks/job/coarse-parallel-processing-work-queue/
 [Черга змінної кількості Podʼів]: /docs/tasks/job/fine-parallel-processing-work-queue/
