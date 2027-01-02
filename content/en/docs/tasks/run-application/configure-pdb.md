@@ -122,7 +122,7 @@ that controls this behavior.
 A `PodDisruptionBudget` has three fields:
 
 - A label selector `.spec.selector` to specify the set of
-  pods to which it applies. This field is required.
+  Pods to which it applies.
 - `.spec.minAvailable` which is a description of the number of pods from that
   set that must still be available after the eviction, even in the absence
   of the evicted pod. `minAvailable` can be either an absolute number or a percentage.
@@ -131,7 +131,8 @@ A `PodDisruptionBudget` has three fields:
   It can be either an absolute number or a percentage.
 
 {{< note >}}
-An empty selector (`{}`) matches every pod in the namespace.
+If you omit `.spec.selector` or set it to `null`, the PDB matches no Pods.
+An empty selector (`selector: {}`) matches every Pod in the namespace.
 {{< /note >}}
 
 {{< caution >}}
