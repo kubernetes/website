@@ -12,7 +12,7 @@ weight: 10
 <!-- overview -->
 
 Kubernetes (version 1.3 through to the latest {{< skew latestVersion >}}, and likely onwards) lets you use
-[Container Network Interface](https://github.com/containernetworking/cni)
+[Container Network Interface](https://www.cni.dev/docs/)
 (CNI) plugins for cluster networking. You must use a CNI plugin that is compatible with your
 cluster and that suits your needs. Different plugins are available (both open- and closed- source)
 in the wider Kubernetes ecosystem.
@@ -47,7 +47,7 @@ if you are facing issues following the removal of dockershim.
 For specific information about how a Container Runtime manages the CNI plugins, see the
 documentation for that Container Runtime, for example:
 
-- [containerd](https://github.com/containerd/containerd/blob/main/script/setup/install-cni)
+- [containerd](https://containerd.io/docs/main/cri/)
 - [CRI-O](https://github.com/cri-o/cri-o/blob/main/contrib/cni/README.md)
 
 For specific information about how to install and manage a CNI plugin, see the documentation for
