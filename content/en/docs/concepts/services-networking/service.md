@@ -264,7 +264,7 @@ For an EndpointSlice that you create yourself, or in your own code,
 you should also pick a value to use for the label
 [`endpointslice.kubernetes.io/managed-by`](/docs/reference/labels-annotations-taints/#endpointslicekubernetesiomanaged-by).
 If you create your own controller code to manage EndpointSlices, consider using a
-value similar to `my-domain.example/name-of-controller`. If you are using a third
+value similar to `name-of-controller.my-domain.example`. If you are using a third
 party tool, use the name of the tool in all-lowercase and change spaces and other
 punctuation to dashes (`-`).
 If people are directly using a tool such as `kubectl` to manage EndpointSlices,
