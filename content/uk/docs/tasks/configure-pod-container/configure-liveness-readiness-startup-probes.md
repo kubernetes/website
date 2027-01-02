@@ -138,7 +138,7 @@ kubectl describe pod liveness-http
 
 {{< feature-state feature_gate_name="H2CContainerProbe" >}}
 
-Стандартно `kubelet` надсилає HTTP/1.1 запити під час виконання HTTP проби. Якщо ваш застосунок обслуговує точки доступу стану справності лише через HTTP/2 cleartext (h2c), ви можете додати поле `protocol` до поля `httpGet` у специфікації проби та вказати значення `HTTP2`. Це вимагає, щоб функціональна можливість [`H2CContainerProbe`](/docs/reference/command-line-tools-reference/feature-gates/#H2CContainerProbe) була увімкнена як на `kube-apiserver`, так і на `kubelet`.
+Стандартно `kubelet` надсилає HTTP/1.1 запити під час виконання HTTP проби. Якщо ваш застосунок обслуговує точки доступу стану справності лише через HTTP/2 cleartext (h2c), ви можете додати поле `protocol` до поля `httpGet` у специфікації проби та вказати значення `HTTP2`. Це вимагає, щоб функціональна можливість [`H2CContainerProbe`](/docs/reference/command-line-tools-reference/feature-gates/#H2CContainerProbe) була увімкнена як на `kube-apiserver`, так і на `kubelet`; починаючи з v1.38 її стандартно увімкнено.
 
 {{% code_sample file="pods/probe/h2c-liveness.yaml" %}}
 
@@ -148,6 +148,10 @@ kubectl describe pod liveness-http
 * `protocol: HTTP2` та значення у полі `host`
 
 Якщо функціональну можливість вимкнено, API-сервер видаляє поле `protocol` з нових або оновлених Podʼів.
+
+Якщо функціональну можливість вимкнено на kubelet, наприклад на вузлі з kubelet старішим за v1.38, kubelet ігнорує поле `protocol` і виконує проби через HTTP/1.1. Контейнер, який обслуговує точку перевірки справності лише через h2c, не проходить пробу. Перш ніж встановити `protocol: HTTP2`, переконайтеся, що функціональну можливість увімкнено на кожному вузлі, де може працювати Pod.
+
+Щоб дізнатися, скільки HTTP проб на вузлі використовують кожен протокол, перевірте метрику `kubelet_active_probes` з міткою `protocol`, яку `kubelet` надає через `/metrics/probes`. Мітка `protocol` показує протокол, який використовує kubelet: проба з `protocol: HTTP2` зараховується як `HTTP1`, якщо функціональну можливість вимкнено на цьому kubelet. Рівень стабільності метрики дивіться у [довіднику метрик Kubernetes](/docs/reference/instrumentation/metrics/).
 
 ## Визначення проби життєздатності TCP {#define-a-tcp-liveness-probe}
 
@@ -204,13 +208,15 @@ kubectl describe pod etcd-with-grpc
 
 {{< feature-state feature_gate_name="GRPCContainerProbeTLS" >}}
 
-Стандартно `kubelet` зʼєднується з точками доступу перевірки справності gRPC без шифрування (plaintext). Якщо ваш застосунок обслуговує gRPC лише через TLS, можна додати поле `mode` до поля `grpc` у специфікації проби й вказати значення `TLS`. Для цього потрібно, щоб функціональну можливість [`GRPCContainerProbeTLS`](/docs/reference/command-line-tools-reference/feature-gates/#GRPCContainerProbeTLS) було увімкнено і на `kube-apiserver`, і на `kubelet`.
+Стандартно `kubelet` зʼєднується з точками доступу перевірки справності gRPC без шифрування (plaintext). Якщо ваш застосунок обслуговує gRPC лише через TLS, можна додати поле `mode` до поля `grpc` у специфікації проби й вказати значення `TLS`. Для цього потрібно, щоб функціональну можливість [`GRPCContainerProbeTLS`](/docs/reference/command-line-tools-reference/feature-gates/#GRPCContainerProbeTLS) було увімкнено і на `kube-apiserver`, і на `kubelet`. Починаючи з v1.38 її стандартно увімкнено. Старіший за v1.38 `kubelet` стандартно ігнорує `mode: TLS` і виконує проби без шифрування.
 
 {{% code_sample file="pods/probe/grpc-tls-liveness.yaml" %}}
 
 Коли `mode` встановлено у `TLS`, `kubelet` зʼєднується через TLS з `InsecureSkipVerify` і не перевіряє сертифікат сервера. Це відповідає поведінці HTTPS проб. Перевірка сертифікатів не підтримується.
 
-Якщо функціональну можливість вимкнено, `kube-apiserver` видаляє поле `mode` з нових або оновлених Podʼів.
+Якщо функціональну можливість вимкнено, `kube-apiserver` видаляє поле `mode` з нових Podʼів та їхніх шаблонів. У наявних обʼєктах, які вже використовують це поле, воно зберігається.
+
+Якщо вимкнути функціональну можливість на `kubelet` і перезапустити його, `kubelet` виконуватиме проби запущених Podʼів із `mode: TLS` без шифрування. Повторно створювати ці Podʼи для такої зміни не потрібно. Якщо точка доступу gRPC Podʼа працює лише через TLS, його проби завершаться невдачею.
 
 ## Використання іменованого порту {#use-a-named-port}
 
