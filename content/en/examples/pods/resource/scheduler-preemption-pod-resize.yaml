@@ -1,0 +1,49 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000
+globalDefault: false
+description: "High priority workload"
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: low-priority
+value: 1000
+globalDefault: false
+description: "Low priority workload"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: low-priority-pod
+spec:
+  priorityClassName: low-priority
+  containers:
+  - name: worker
+    image: nginx
+    resources:
+      requests:
+        cpu: "3"
+        memory: "500Mi"
+      limits:
+        cpu: "3"
+        memory: "500Mi"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: high-priority-pod
+spec:
+  priorityClassName: high-priority
+  containers:
+  - name: app
+    image: nginx
+    resources:
+      requests:
+        cpu: "4"
+        memory: "1Gi"
+      limits:
+        cpu: "4"
+        memory: "1Gi"
