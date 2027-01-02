@@ -569,6 +569,36 @@ number of rules in that `KUBE-SVC-<hash>` and one `KUBE-SEP-<hash>` chain with
 a small number of rules in it.  The exact rules will vary based on your exact
 config (including node-ports and load-balancers).
 
+#### nftables mode
+
+For an IPv4 Service address, run this command on a Linux node where
+`kube-proxy` runs in `nftables` mode:
+
+```shell
+sudo nft list map ip kube-proxy service-ips
+```
+
+In the output, find the entry that matches the Service's cluster IP, protocol,
+and port. For the `hostnames` Service, look for `10.0.1.175 . tcp . 80`.
+The matching entry looks like this:
+
+```none
+10.0.1.175 . tcp . 80 : goto service-EJAJPSCL-default/hostnames/tcp/
+```
+
+The `goto` verdict names the chain for that entry.
+
+To inspect that chain, list the `kube-proxy` table:
+
+```shell
+sudo nft list table ip kube-proxy
+```
+
+For this Service, the chain's destination NAT rule sends traffic to one of three
+Pod IP addresses on TCP port 9376: `10.244.0.5`, `10.244.0.6`, or `10.244.0.7`.
+
+For an IPv6 Service address, use `ip6` in place of `ip` in both commands.
+
 #### IPVS mode
 
 In "ipvs" mode, you should see something like the following on a Node:
