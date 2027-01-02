@@ -229,6 +229,24 @@ Katacoda компанией O'Reilly Media в 2019 году.</p>
 информации можно найти в публикации в блоге под названием
 "<a href="/blog/2023/02/14/kubernetes-katacoda-tutorials-stop-from-2023-03-31/">Free Katacoda Kubernetes Tutorials Are Shutting Down</a>."</p>"""
 
+[kubecon_region_china]
+other = "Китай"
+
+[kubecon_region_europe]
+other = "Европа"
+
+[kubecon_region_event]
+other = "Конференция"
+
+[kubecon_region_india]
+other = "Индия"
+
+[kubecon_region_japan]
+other = "Япония"
+
+[kubecon_region_north_america]
+other = "Северная Америка"
+
 [latest_release]
 other = "Последний релиз:"
 
@@ -367,7 +385,7 @@ other = """Репозитории `apt.kubernetes.io` и `yum.kubernetes.io` с 
 other = "от"
 
 [main_cncf_project]
-other = """Мы являемся graduated-проектом <a href="https://cncf.io/">CNCF</a></p>"""
+other = """Kubernetes — проект <a href="https://cncf.io/">CNCF</a> со статусом Graduated."""
 
 [main_community_explore]
 other = "Познакомиться с сообществом"
