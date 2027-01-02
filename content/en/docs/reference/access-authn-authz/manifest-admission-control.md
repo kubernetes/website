@@ -19,7 +19,7 @@ independently of {{< glossary_tooltip text="etcd" term_id="etcd" >}}, and can
 protect API-based admission resources from modification.
 
 To use the feature, configure the `staticManifestsDir` field in the
-[AdmissionConfiguration](/docs/reference/config-api/apiserver-config.v1/#apiserver-k8s-io-v1-AdmissionConfiguration)
+[AdmissionConfiguration](/docs/reference/config-api/apiserver-config.v1/#apiserver-config-k8s-io-v1-AdmissionConfiguration)
 file passed to the kube-apiserver via `--admission-control-config-file`.
 The `ManifestBasedAdmissionControlConfig`
 [feature gate](/docs/reference/command-line-tools-reference/feature-gates/#ManifestBasedAdmissionControlConfig)

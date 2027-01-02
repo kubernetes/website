@@ -212,7 +212,7 @@ specifically relevant in multi-tenant clusters if semi-trusted or untrusted user
 are allowed limited access to a system.
 
 One option for mitigation of this issue would be to use
-[resource quotas](/docs/concepts/policy/resource-quotas/#object-count-quota)
+[resource quotas](/docs/concepts/policy/resource-quotas/#quota-on-object-count)
 to limit the quantity of objects which can be created.
 
 ## {{% heading "whatsnext" %}}

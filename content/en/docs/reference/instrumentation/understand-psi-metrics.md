@@ -17,7 +17,7 @@ Starting with Kubernetes v.1.36, the `KubeletPSI` [feature gate](/docs/reference
 
 PSI metrics are exposed through two different sources:
 - The kubelet's [Summary API](/docs/reference/kubelet-api/stats.v1alpha1/), which provides PSI data at the node, pod, and container level.
-- The `/metrics/cadvisor` endpoint on the kubelet, which exposes PSI metrics in the [Prometheus format](/docs/concepts/cluster-administration/system-metrics#psi-metrics).
+- The `/metrics/cadvisor` endpoint on the kubelet, which exposes PSI metrics in the [Prometheus format](/docs/concepts/cluster-administration/system-metrics#kubelet-pressure-stall-information-psi-metrics).
 
 ### Requirements
 

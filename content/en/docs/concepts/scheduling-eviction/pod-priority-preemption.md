@@ -25,7 +25,7 @@ scheduled.
 An administrator can use ResourceQuota to prevent users from creating pods at
 high priorities.
 
-See [limit Priority Class consumption by default](/docs/concepts/policy/resource-quotas/#limit-priority-class-consumption-by-default)
+See [limit Priority Class consumption by default](/docs/concepts/policy/resource-quotas/#limiting-priorityclass-consumption-by-default)
 for details.
 {{< /warning >}}
 
@@ -581,7 +581,7 @@ that exceeds its requests may be evicted.
 
 ## {{% heading "whatsnext" %}}
 
-* Read about using ResourceQuotas in connection with PriorityClasses: [limit Priority Class consumption by default](/docs/concepts/policy/resource-quotas/#limit-priority-class-consumption-by-default)
+* Read about using ResourceQuotas in connection with PriorityClasses: [limit Priority Class consumption by default](/docs/concepts/policy/resource-quotas/#limiting-priorityclass-consumption-by-default)
 * Learn about [Pod Disruption](/docs/concepts/workloads/pods/disruptions/)
 * Learn about [API-initiated Eviction](/docs/concepts/scheduling-eviction/api-eviction/)
 * Learn about [EvictionRequest API](/docs/concepts/scheduling-eviction/evictionrequest-api/)
